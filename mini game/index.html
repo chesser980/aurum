@@ -556,6 +556,375 @@
       font-size: 0.92rem;
     }
   </style>
+  <script>
+    (function () {
+
+  /* ---------- 1. DŹWIĘKI (Web Audio, bez plików MP3) ---------- */
+  let audioCtx = null;
+  const sfxState = { muted: false };
+
+  function tone(freq, dur, type, vol, when) {
+    if (sfxState.muted) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const t0 = audioCtx.currentTime + (when || 0);
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t0);
+      g.gain.setValueAtTime(vol || 0.06, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    } catch (e) { /* brak obsługi audio: ciche pominięcie */ }
+  }
+
+  const SFX = {
+    reels:   () => [0, 1, 2, 3, 4].forEach(i => tone(600 + i * 60, 0.05, "square", 0.03, i * 0.18)),
+    coin:    () => [1318, 1760, 2093].forEach((f, i) => tone(f, 0.14, "triangle", 0.07, i * 0.07)),
+    whistle: () => { tone(1900, 0.25, "sine", 0.08); tone(1700, 0.4, "sine", 0.08, 0.3); },
+    boom:    () => tone(110, 0.4, "sawtooth", 0.07)
+  };
+
+  // Przycisk wyciszenia w górnym pasku
+  const navRight = document.querySelector(".nav-right");
+  const muteBtn = document.createElement("button");
+  muteBtn.className = "icon-btn";
+  muteBtn.title = "Dźwięk: włącz / wyłącz";
+  muteBtn.textContent = "🔊";
+  muteBtn.onclick = () => {
+    sfxState.muted = !sfxState.muted;
+    muteBtn.textContent = sfxState.muted ? "🔇" : "🔊";
+  };
+  navRight.insertBefore(muteBtn, document.getElementById("themeBtn"));
+
+  // Monety przy każdej wygranej, wykupie i bonusie
+  const _mutateWallet = mutateWallet;
+  mutateWallet = function (o) {
+    _mutateWallet(o);
+    if (o.delta > 0 && /WIN|BONUS|ACHIEVEMENT|PROMOTION|CASHOUT/.test(o.type)) SFX.coin();
+  };
+
+  // Gwizdek przy starcie i końcu meczu
+  const _showToast = showToast;
+  showToast = function (text, type) {
+    _showToast(text, type);
+    if (/LIVE|Koniec/.test(text)) SFX.whistle();
+  };
+
+  /* ---------- 2. WYKUP KUPONU (CASH-OUT) ---------- */
+  // Wartość = stawka × kurs wygranych nóg ÷ kurs nóg pozostałych, minus 10% marży.
+  function cashOutValue(b) {
+    if (b.status !== "PENDING" || b.isFreeBet) return 0;
+    const won = b.legs.filter(l => l.status === "WON");
+    const pend = b.legs.filter(l => l.status === "PENDING");
+    if (!won.length || !pend.length || b.legs.some(l => l.status === "LOST")) return 0;
+    const wonOdds = won.reduce((a, l) => a * l.odds, 1);
+    const pendOdds = pend.reduce((a, l) => a * l.odds, 1);
+    return Math.round(b.stake * wonOdds / pendOdds * 0.9);
+  }
+
+  window.cashOut = function (id) {
+    const b = state.bets.find(x => x.id === id);
+    const v = b ? cashOutValue(b) : 0;
+    if (v <= 0) return showToast("Wykup dla tego kuponu jest niedostępny.", "err");
+    b.status = "CASHED";
+    b.actualPayout = v;
+    mutateWallet({
+      delta: v,
+      type: "CASHOUT",
+      desc: `Wykup kuponu #${b.id.slice(-5).toUpperCase()} (${b.type})`,
+      won: v
+    });
+    saveState();
+    showToast(`💸 Wykupiono kupon za ${formatPLN(v)}`, "ok");
+    renderAll();
+  };
+
+  // Dokładamy przycisk „Wykup” do każdego kuponu w panelu „Aktywne”
+  const _renderActiveBets = renderActiveBetsSidebar;
+  renderActiveBetsSidebar = function () {
+    _renderActiveBets();
+    const pend = state.bets.filter(b => b.status === "PENDING");
+    document.querySelectorAll("#activeBetsSidebarList .slip-item").forEach((el, i) => {
+      const b = pend[i];
+      const v = b ? cashOutValue(b) : 0;
+      if (!v) return;
+      const btn = document.createElement("button");
+      btn.className = "btn btn-gold btn-sm";
+      btn.style.cssText = "width:100%;margin-top:6px;";
+      btn.textContent = `💸 Wykup ${formatPLN(v)}`;
+      btn.onclick = () => window.cashOut(b.id);
+      el.appendChild(btn);
+    });
+  };
+
+  /* ---------- 3. AUTO-SPIN NA SLOCIE ---------- */
+  const autoSel = document.createElement("select");
+  autoSel.id = "autoSel";
+  autoSel.style.cssText = "width:auto;padding:8px 10px;";
+  autoSel.innerHTML =
+    '<option value="0">Auto: OFF</option>' +
+    '<option value="10">Auto ×10</option>' +
+    '<option value="25">Auto ×25</option>' +
+    '<option value="50">Auto ×50</option>';
+  autoSel.onchange = () => { if (autoSel.value === "0") autoLeft = 0; };
+  document.getElementById("spinBtn").insertAdjacentElement("beforebegin", autoSel);
+
+  let autoLeft = 0;
+  const _spinSlot = spinSlot;
+
+  function slotRun() {
+    SFX.reels();
+    _spinSlot();
+    if (!slotSpinning) { autoLeft = 0; return; }   // np. za mało środków: przerwij serię
+    const dur = (slotTurbo ? 120 + 4 * 75 : 320 + 4 * 185) + 200;
+    setTimeout(() => {
+      if (autoLeft > 0) { autoLeft--; slotRun(); }
+    }, dur);
+  }
+
+  spinSlot = function () {
+    if (slotSpinning) return;
+    const n = parseInt(autoSel.value, 10) || 0;
+    autoLeft = Math.max(0, n - 1);
+    slotRun();
+  };
+
+  /* ---------- 4. RELACJA ZDARZEŃ POD MECZEM LIVE ---------- */
+  const _renderMatchCard = renderMatchCardHTML;
+  renderMatchCardHTML = function (m) {
+    const html = _renderMatchCard(m);
+    if (m.status !== "LIVE" || !m.simPlan) return html;
+    const evs = m.simPlan.goalEvents
+      .filter(e => e.minute <= (m.liveMinute || 0))
+      .slice(-4)
+      .reverse();
+    const lines = evs.length
+      ? evs.map(e => `<div style="font-size:0.78rem;padding:3px 0;"><b>${e.minute}'</b> ⚽ Gol dla ${e.team === "H" ? esc(m.homeTeam) : esc(m.awayTeam)}!</div>`).join("")
+      : `<div class="muted" style="font-size:0.78rem;">${m.liveMinute}' · Jeszcze bez bramek</div>`;
+    const feed = `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px;">${lines}</div>`;
+    const i = html.lastIndexOf("</div>");   // wstawiamy relację wewnątrz karty meczu
+    return html.slice(0, i) + feed + html.slice(i);
+  };
+
+  /* ---------- 5. MINIGRA CRASH (jak Aviator) ---------- */
+  const crash = { on: false, t0: 0, point: 1, bet: 0, raf: 0, hist: [] };
+  const crashEl = id => document.getElementById(id);
+  const multAt = sec => Math.exp(0.1 * sec);   // mnożnik rośnie wykładniczo w czasie
+
+  const crashSec = document.createElement("section");
+  crashSec.id = "tab-crash";
+  crashSec.className = "page-section";
+  crashSec.innerHTML = `
+    <div class="card card-gold" style="max-width:760px;margin:0 auto;">
+      <div class="flex-between mb-3">
+        <div>
+          <h2>🚀 <span class="gold-text">Crash</span></h2>
+          <p class="muted" style="font-size:0.82rem;">Mnożnik rośnie. Wypłać, zanim gra się rozbije.</p>
+        </div>
+        <span class="badge" id="crashStatus">Gotowe</span>
+      </div>
+      <div style="height:240px;border-radius:14px;background:#070910;border:1px solid var(--border);display:grid;place-items:center;">
+        <div id="crashMult" style="font-size:clamp(2.6rem,9vw,5rem);font-weight:900;color:#f5c451;">1.00x</div>
+      </div>
+      <div class="flex-between mt-3" style="flex-wrap:wrap;gap:10px;">
+        <div class="flex">
+          <span class="muted" style="font-size:0.8rem;">Stawka (PLN):</span>
+          <input type="number" id="crashStake" value="10" min="1" step="1" style="width:110px;" />
+        </div>
+        <button class="btn btn-gold btn-lg" id="crashBtn" style="min-width:200px;">Start</button>
+      </div>
+      <div id="crashHist" class="flex flex-wrap mt-3"></div>
+      <p class="muted mt-3" style="font-size:0.74rem;">Przewaga kasyna 1%. Stawka jest pobierana na starcie.</p>
+    </div>`;
+  document.querySelector("main").appendChild(crashSec);
+
+  // Zakładka Crash w menu (wersja desktopowa i mobilna)
+  document.querySelectorAll(".nav-btn.admin-tab").forEach(b =>
+    b.insertAdjacentHTML("beforebegin", `<button class="nav-btn" data-tab="crash" onclick="navigate('crash')">🚀 Crash</button>`)
+  );
+  crashEl("crashBtn").onclick = () => window.crashClick();
+
+  function crashPoint() {
+    const r = secureRandFloat();
+    return Math.min(1000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
+  }
+  function crashShow(m, color) {
+    crashEl("crashMult").textContent = m.toFixed(2) + "x";
+    if (color) crashEl("crashMult").style.color = color;
+  }
+  function crashLoop() {
+    const m = multAt((performance.now() - crash.t0) / 1000);
+    if (m >= crash.point) return crashEnd(false);
+    crashShow(m, "#f5c451");
+    crash.raf = requestAnimationFrame(crashLoop);
+  }
+  function crashEnd(cashed, m) {
+    cancelAnimationFrame(crash.raf);
+    crash.on = false;
+    const final = cashed ? m : crash.point;
+    crashShow(final, cashed ? "#4ade80" : "#f43f5e");
+    crashEl("crashStatus").textContent = cashed ? "Wypłacono ✅" : "💥 Crash";
+    const btn = crashEl("crashBtn");
+    btn.textContent = "Start";
+    btn.className = "btn btn-gold btn-lg";
+    crash.hist = [{ x: final, win: cashed }, ...crash.hist].slice(0, 12);
+    crashEl("crashHist").innerHTML = crash.hist
+      .map(h => `<span class="badge ${h.win ? "badge-green" : "badge-red"}">${h.x.toFixed(2)}x</span>`)
+      .join("");
+    if (!cashed) SFX.boom();
+    renderAll();
+  }
+  function crashStart() {
+    const stake = Math.round((parseFloat(crashEl("crashStake").value) || 0) * 100);
+    const vip = getVipConfig();
+    if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka to 1,00 zł.", "err");
+    if (stake > vip.maxBet) return showToast(`Limit stawki dla poziomu ${vip.label} to ${formatPLN(vip.maxBet)}.`, "err");
+    if (stake > state.wallet.balance) return showToast("Za mało środków! Sprawdź Nagrody / Anty-Bankructwo.", "err");
+    mutateWallet({ delta: -stake, type: "CRASH_BET", desc: "Crash — stawka", wagered: stake });
+    saveState();
+    crash.on = true;
+    crash.bet = stake;
+    crash.point = crashPoint();
+    crash.t0 = performance.now();
+    crashEl("crashStatus").textContent = "Lecimy! 🚀";
+    const btn = crashEl("crashBtn");
+    btn.textContent = "WYPŁAĆ";
+    btn.className = "btn btn-green btn-lg";
+    renderAll();
+    crash.raf = requestAnimationFrame(crashLoop);
+  }
+  function crashCashOut() {
+    const m = multAt((performance.now() - crash.t0) / 1000);
+    if (m >= crash.point) return crashEnd(false);   // za późno: gra już się rozbiła
+    cancelAnimationFrame(crash.raf);
+    const pay = Math.round(crash.bet * m);
+    mutateWallet({ delta: pay, type: "CRASH_WIN", desc: `Crash — wypłata @${m.toFixed(2)}`, won: pay, singleWin: pay });
+    saveState();
+    crashEnd(true, m);
+  }
+  window.crashClick = function () {
+    if (!crash.on) return crashStart();
+    crashCashOut();
+  };
+
+  /* ---------- 6. AUTOMATYCZNE KOLEJKI MECZÓW ---------- */
+  const POOLS = {
+    "PKO BP Ekstraklasa": ["Lech Poznań", "Legia Warszawa", "Raków Częstochowa", "Jagiellonia Białystok", "Pogoń Szczecin", "Górnik Zabrze", "Wisła Płock"],
+    "Premier League": ["Arsenal", "Chelsea", "Liverpool", "Tottenham", "Newcastle", "Aston Villa", "Brighton"],
+    "La Liga": ["Real Madryt", "FC Barcelona", "Atletico Madryt", "Sevilla", "Villarreal", "Real Sociedad"],
+    "Serie A": ["Inter Mediolan", "AC Milan", "Juventus", "Napoli", "Roma", "Lazio"],
+    "Bundesliga": ["Bayern Monachium", "Borussia Dortmund", "RB Lipsk", "Bayer Leverkusen", "VfB Stuttgart"]
+  };
+
+  function generateRound(count = 4) {
+    const leagues = Object.keys(POOLS);
+    const now = Date.now();
+    for (let i = 0; i < count; i++) {
+      const league = leagues[secureRandInt(leagues.length)];
+      const pool = POOLS[league].slice();
+      const home = pool.splice(secureRandInt(pool.length), 1)[0];
+      const away = pool[secureRandInt(pool.length)];
+      const pH = 0.25 + secureRandFloat() * 0.45;
+      const pD = 0.22 + secureRandFloat() * 0.06;
+      const pA = Math.max(0.08, 1 - pH - pD);
+      state.matches.push({
+        id: uid("match"),
+        league,
+        homeTeam: home,
+        awayTeam: away,
+        startTime: new Date(now + (1 + i * 2) * 60000).toISOString(),
+        status: "SCHEDULED",
+        homeScore: null,
+        awayScore: null,
+        liveMinute: null,
+        simPlan: null,
+        isFeatured: i < 3,
+        stats: null,
+        markets: generateMarkets(home, away, pH, pD, pA)
+      });
+    }
+    pushNotification("Nowa kolejka! ⚽", `Dodano ${count} nowe mecze do oferty.`);
+    saveState();
+  }
+
+  // Gdy wszystkie mecze są rozliczone, oferta uzupełnia się sama
+  setInterval(() => {
+    if (!state.matches.some(m => m.status !== "FINISHED")) {
+      generateRound();
+      renderAll();
+    }
+  }, 2000);
+
+  /* ---------- 7. PROFIL: WYKRES BANKROLLA I STATYSTYKI TYPERA ---------- */
+  const statBox = (label, value) => `
+    <div class="card" style="background:var(--bg-soft);box-shadow:none;padding:12px;">
+      <div class="muted" style="font-size:0.74rem;">${label}</div>
+      <div style="font-size:1.15rem;font-weight:800;margin-top:2px;">${value}</div>
+    </div>`;
+
+  const _renderProfile = renderProfile;
+  renderProfile = function () {
+    _renderProfile();
+    let box = document.getElementById("statsExtra");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "statsExtra";
+      box.className = "card mb-3";
+      document.getElementById("profileSummaryCards").insertAdjacentElement("afterend", box);
+    }
+
+    const settled = state.bets.filter(b => !b.isFreeBet && ["WON", "LOST", "CASHED"].includes(b.status));
+    const staked = settled.reduce((a, b) => a + b.stake, 0);
+    const returned = settled.reduce((a, b) => a + (b.actualPayout || 0), 0);
+    const hits = settled.filter(b => b.status !== "LOST").length;
+    const hitRate = settled.length ? Math.round(hits / settled.length * 100) : 0;
+    const yieldPct = staked ? (returned - staked) / staked * 100 : 0;
+
+    let streak = 0, bestStreak = 0;
+    [...state.bets].reverse().forEach(b => {
+      if (b.status === "WON") { streak++; bestStreak = Math.max(bestStreak, streak); }
+      else if (b.status === "LOST") streak = 0;
+    });
+
+    const leagueCount = {};
+    state.bets.forEach(b => b.legs.forEach(l => {
+      const m = state.matches.find(x => x.id === l.matchId);
+      if (m) leagueCount[m.league] = (leagueCount[m.league] || 0) + 1;
+    }));
+    const fav = Object.entries(leagueCount).sort((a, b) => b[1] - a[1])[0];
+
+    const pts = [...state.transactions].reverse().map(t => t.balanceAfter);
+    if (pts.length < 2) pts.unshift(pts[0] ?? state.wallet.balance);
+    const W = 600, H = 150;
+    const mn = Math.min(...pts), mx = Math.max(...pts), sp = (mx - mn) || 1;
+    const xy = pts
+      .map((v, i) => `${(i / (pts.length - 1)) * W},${H - 10 - ((v - mn) / sp) * (H - 20)}`)
+      .join(" ");
+
+    box.innerHTML = `
+      <div class="flex-between mb-2">
+        <h3>📈 Historia bankrolla</h3>
+        <span class="muted" style="font-size:0.78rem;">ostatnie ${pts.length - 1} operacji</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="background:var(--bg-soft);border-radius:10px;">
+        <polyline points="${xy}" fill="none" stroke="#eab308" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="grid-4 mt-3" style="gap:10px;">
+        ${statBox("Skuteczność kuponów", hitRate + "%")}
+        ${statBox("Yield (ROI)", (yieldPct >= 0 ? "+" : "") + yieldPct.toFixed(1) + "%")}
+        ${statBox("Ulubiona liga", fav ? esc(fav[0]) : "—")}
+        ${statBox("Najdłuższa seria", bestStreak + " z rzędu")}
+      </div>`;
+  };
+
+  renderAll();
+})();
+  </script>
 </head>
 <body>
   <!-- NAVBAR -->
