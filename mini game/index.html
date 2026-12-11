@@ -904,375 +904,6 @@
             font-size: 0.92rem;
         }
     </style>
-    <script>
-        (function () {
-
-            /* ---------- 1. DŹWIĘKI (Web Audio, bez plików MP3) ---------- */
-            let audioCtx = null;
-            const sfxState = { muted: false };
-
-            function tone(freq, dur, type, vol, when) {
-                if (sfxState.muted) return;
-                try {
-                    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-                    if (audioCtx.state === "suspended") audioCtx.resume();
-                    const t0 = audioCtx.currentTime + (when || 0);
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.type = type || "sine";
-                    o.frequency.setValueAtTime(freq, t0);
-                    g.gain.setValueAtTime(vol || 0.06, t0);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-                    o.connect(g);
-                    g.connect(audioCtx.destination);
-                    o.start(t0);
-                    o.stop(t0 + dur + 0.02);
-                } catch (e) { /* brak obsługi audio: ciche pominięcie */ }
-            }
-
-            const SFX = {
-                reels: () => [0, 1, 2, 3, 4].forEach(i => tone(600 + i * 60, 0.05, "square", 0.03, i * 0.18)),
-                coin: () => [1318, 1760, 2093].forEach((f, i) => tone(f, 0.14, "triangle", 0.07, i * 0.07)),
-                whistle: () => { tone(1900, 0.25, "sine", 0.08); tone(1700, 0.4, "sine", 0.08, 0.3); },
-                boom: () => tone(110, 0.4, "sawtooth", 0.07)
-            };
-
-            // Przycisk wyciszenia w górnym pasku
-            const navRight = document.querySelector(".nav-right");
-            const muteBtn = document.createElement("button");
-            muteBtn.className = "icon-btn";
-            muteBtn.title = "Dźwięk: włącz / wyłącz";
-            muteBtn.textContent = "🔊";
-            muteBtn.onclick = () => {
-                sfxState.muted = !sfxState.muted;
-                muteBtn.textContent = sfxState.muted ? "🔇" : "🔊";
-            };
-            navRight.insertBefore(muteBtn, document.getElementById("themeBtn"));
-
-            // Monety przy każdej wygranej, wykupie i bonusie
-            const _mutateWallet = mutateWallet;
-            mutateWallet = function (o) {
-                _mutateWallet(o);
-                if (o.delta > 0 && /WIN|BONUS|ACHIEVEMENT|PROMOTION|CASHOUT/.test(o.type)) SFX.coin();
-            };
-
-            // Gwizdek przy starcie i końcu meczu
-            const _showToast = showToast;
-            showToast = function (text, type) {
-                _showToast(text, type);
-                if (/LIVE|Koniec/.test(text)) SFX.whistle();
-            };
-
-            /* ---------- 2. WYKUP KUPONU (CASH-OUT) ---------- */
-            // Wartość = stawka × kurs wygranych nóg ÷ kurs nóg pozostałych, minus 10% marży.
-            function cashOutValue(b) {
-                if (b.status !== "PENDING" || b.isFreeBet) return 0;
-                const won = b.legs.filter(l => l.status === "WON");
-                const pend = b.legs.filter(l => l.status === "PENDING");
-                if (!won.length || !pend.length || b.legs.some(l => l.status === "LOST")) return 0;
-                const wonOdds = won.reduce((a, l) => a * l.odds, 1);
-                const pendOdds = pend.reduce((a, l) => a * l.odds, 1);
-                return Math.round(b.stake * wonOdds / pendOdds * 0.9);
-            }
-
-            window.cashOut = function (id) {
-                const b = state.bets.find(x => x.id === id);
-                const v = b ? cashOutValue(b) : 0;
-                if (v <= 0) return showToast("Wykup dla tego kuponu jest niedostępny.", "err");
-                b.status = "CASHED";
-                b.actualPayout = v;
-                mutateWallet({
-                    delta: v,
-                    type: "CASHOUT",
-                    desc: `Wykup kuponu #${b.id.slice(-5).toUpperCase()} (${b.type})`,
-                    won: v
-                });
-                saveState();
-                showToast(`💸 Wykupiono kupon za ${formatPLN(v)}`, "ok");
-                renderAll();
-            };
-
-            // Dokładamy przycisk „Wykup” do każdego kuponu w panelu „Aktywne”
-            const _renderActiveBets = renderActiveBetsSidebar;
-            renderActiveBetsSidebar = function () {
-                _renderActiveBets();
-                const pend = state.bets.filter(b => b.status === "PENDING");
-                document.querySelectorAll("#activeBetsSidebarList .slip-item").forEach((el, i) => {
-                    const b = pend[i];
-                    const v = b ? cashOutValue(b) : 0;
-                    if (!v) return;
-                    const btn = document.createElement("button");
-                    btn.className = "btn btn-gold btn-sm";
-                    btn.style.cssText = "width:100%;margin-top:6px;";
-                    btn.textContent = `💸 Wykup ${formatPLN(v)}`;
-                    btn.onclick = () => window.cashOut(b.id);
-                    el.appendChild(btn);
-                });
-            };
-
-            /* ---------- 3. AUTO-SPIN NA SLOCIE ---------- */
-            const autoSel = document.createElement("select");
-            autoSel.id = "autoSel";
-            autoSel.style.cssText = "width:auto;padding:8px 10px;";
-            autoSel.innerHTML =
-                '<option value="0">Auto: OFF</option>' +
-                '<option value="10">Auto ×10</option>' +
-                '<option value="25">Auto ×25</option>' +
-                '<option value="50">Auto ×50</option>';
-            autoSel.onchange = () => { if (autoSel.value === "0") autoLeft = 0; };
-            document.getElementById("spinBtn").insertAdjacentElement("beforebegin", autoSel);
-
-            let autoLeft = 0;
-            const _spinSlot = spinSlot;
-
-            function slotRun() {
-                SFX.reels();
-                _spinSlot();
-                if (!slotSpinning) { autoLeft = 0; return; }   // np. za mało środków: przerwij serię
-                const dur = (slotTurbo ? 120 + 4 * 75 : 320 + 4 * 185) + 200;
-                setTimeout(() => {
-                    if (autoLeft > 0) { autoLeft--; slotRun(); }
-                }, dur);
-            }
-
-            spinSlot = function () {
-                if (slotSpinning) return;
-                const n = parseInt(autoSel.value, 10) || 0;
-                autoLeft = Math.max(0, n - 1);
-                slotRun();
-            };
-
-            /* ---------- 4. RELACJA ZDARZEŃ POD MECZEM LIVE ---------- */
-            const _renderMatchCard = renderMatchCardHTML;
-            renderMatchCardHTML = function (m) {
-                const html = _renderMatchCard(m);
-                if (m.status !== "LIVE" || !m.simPlan) return html;
-                const evs = m.simPlan.goalEvents
-                    .filter(e => e.minute <= (m.liveMinute || 0))
-                    .slice(-4)
-                    .reverse();
-                const lines = evs.length
-                    ? evs.map(e => `<div style="font-size:0.78rem;padding:3px 0;"><b>${e.minute}'</b> ⚽ Gol dla ${e.team === "H" ? esc(m.homeTeam) : esc(m.awayTeam)}!</div>`).join("")
-                    : `<div class="muted" style="font-size:0.78rem;">${m.liveMinute}' · Jeszcze bez bramek</div>`;
-                const feed = `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px;">${lines}</div>`;
-                const i = html.lastIndexOf("</div>");   // wstawiamy relację wewnątrz karty meczu
-                return html.slice(0, i) + feed + html.slice(i);
-            };
-
-            /* ---------- 5. MINIGRA CRASH (jak Aviator) ---------- */
-            const crash = { on: false, t0: 0, point: 1, bet: 0, raf: 0, hist: [] };
-            const crashEl = id => document.getElementById(id);
-            const multAt = sec => Math.exp(0.1 * sec);   // mnożnik rośnie wykładniczo w czasie
-
-            const crashSec = document.createElement("section");
-            crashSec.id = "tab-crash";
-            crashSec.className = "page-section";
-            crashSec.innerHTML = `
-    <div class="card card-gold" style="max-width:760px;margin:0 auto;">
-      <div class="flex-between mb-3">
-        <div>
-          <h2>🚀 <span class="gold-text">Crash</span></h2>
-          <p class="muted" style="font-size:0.82rem;">Mnożnik rośnie. Wypłać, zanim gra się rozbije.</p>
-        </div>
-        <span class="badge" id="crashStatus">Gotowe</span>
-      </div>
-      <div style="height:240px;border-radius:14px;background:#070910;border:1px solid var(--border);display:grid;place-items:center;">
-        <div id="crashMult" style="font-size:clamp(2.6rem,9vw,5rem);font-weight:900;color:#f5c451;">1.00x</div>
-      </div>
-      <div class="flex-between mt-3" style="flex-wrap:wrap;gap:10px;">
-        <div class="flex">
-          <span class="muted" style="font-size:0.8rem;">Stawka (PLN):</span>
-          <input type="number" id="crashStake" value="10" min="1" step="1" style="width:110px;" />
-        </div>
-        <button class="btn btn-gold btn-lg" id="crashBtn" style="min-width:200px;">Start</button>
-      </div>
-      <div id="crashHist" class="flex flex-wrap mt-3"></div>
-      <p class="muted mt-3" style="font-size:0.74rem;">Przewaga kasyna 1%. Stawka jest pobierana na starcie.</p>
-    </div>`;
-            document.querySelector("main").appendChild(crashSec);
-
-            // Zakładka Crash w menu (wersja desktopowa i mobilna)
-            document.querySelectorAll(".nav-btn.admin-tab").forEach(b =>
-                b.insertAdjacentHTML("beforebegin", `<button class="nav-btn" data-tab="crash" onclick="navigate('crash')">🚀 Crash</button>`)
-            );
-            crashEl("crashBtn").onclick = () => window.crashClick();
-
-            function crashPoint() {
-                const r = secureRandFloat();
-                return Math.min(1000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
-            }
-            function crashShow(m, color) {
-                crashEl("crashMult").textContent = m.toFixed(2) + "x";
-                if (color) crashEl("crashMult").style.color = color;
-            }
-            function crashLoop() {
-                const m = multAt((performance.now() - crash.t0) / 1000);
-                if (m >= crash.point) return crashEnd(false);
-                crashShow(m, "#f5c451");
-                crash.raf = requestAnimationFrame(crashLoop);
-            }
-            function crashEnd(cashed, m) {
-                cancelAnimationFrame(crash.raf);
-                crash.on = false;
-                const final = cashed ? m : crash.point;
-                crashShow(final, cashed ? "#4ade80" : "#f43f5e");
-                crashEl("crashStatus").textContent = cashed ? "Wypłacono ✅" : "💥 Crash";
-                const btn = crashEl("crashBtn");
-                btn.textContent = "Start";
-                btn.className = "btn btn-gold btn-lg";
-                crash.hist = [{ x: final, win: cashed }, ...crash.hist].slice(0, 12);
-                crashEl("crashHist").innerHTML = crash.hist
-                    .map(h => `<span class="badge ${h.win ? "badge-green" : "badge-red"}">${h.x.toFixed(2)}x</span>`)
-                    .join("");
-                if (!cashed) SFX.boom();
-                renderAll();
-            }
-            function crashStart() {
-                const stake = Math.round((parseFloat(crashEl("crashStake").value) || 0) * 100);
-                const vip = getVipConfig();
-                if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka to 1,00 zł.", "err");
-                if (stake > vip.maxBet) return showToast(`Limit stawki dla poziomu ${vip.label} to ${formatPLN(vip.maxBet)}.`, "err");
-                if (stake > state.wallet.balance) return showToast("Za mało środków! Sprawdź Nagrody / Anty-Bankructwo.", "err");
-                mutateWallet({ delta: -stake, type: "CRASH_BET", desc: "Crash — stawka", wagered: stake });
-                saveState();
-                crash.on = true;
-                crash.bet = stake;
-                crash.point = crashPoint();
-                crash.t0 = performance.now();
-                crashEl("crashStatus").textContent = "Lecimy! 🚀";
-                const btn = crashEl("crashBtn");
-                btn.textContent = "WYPŁAĆ";
-                btn.className = "btn btn-green btn-lg";
-                renderAll();
-                crash.raf = requestAnimationFrame(crashLoop);
-            }
-            function crashCashOut() {
-                const m = multAt((performance.now() - crash.t0) / 1000);
-                if (m >= crash.point) return crashEnd(false);   // za późno: gra już się rozbiła
-                cancelAnimationFrame(crash.raf);
-                const pay = Math.round(crash.bet * m);
-                mutateWallet({ delta: pay, type: "CRASH_WIN", desc: `Crash — wypłata @${m.toFixed(2)}`, won: pay, singleWin: pay });
-                saveState();
-                crashEnd(true, m);
-            }
-            window.crashClick = function () {
-                if (!crash.on) return crashStart();
-                crashCashOut();
-            };
-
-            /* ---------- 6. AUTOMATYCZNE KOLEJKI MECZÓW ---------- */
-            const POOLS = {
-                "PKO BP Ekstraklasa": ["Lech Poznań", "Legia Warszawa", "Raków Częstochowa", "Jagiellonia Białystok", "Pogoń Szczecin", "Górnik Zabrze", "Wisła Płock"],
-                "Premier League": ["Arsenal", "Chelsea", "Liverpool", "Tottenham", "Newcastle", "Aston Villa", "Brighton"],
-                "La Liga": ["Real Madryt", "FC Barcelona", "Atletico Madryt", "Sevilla", "Villarreal", "Real Sociedad"],
-                "Serie A": ["Inter Mediolan", "AC Milan", "Juventus", "Napoli", "Roma", "Lazio"],
-                "Bundesliga": ["Bayern Monachium", "Borussia Dortmund", "RB Lipsk", "Bayer Leverkusen", "VfB Stuttgart"]
-            };
-
-            function generateRound(count = 4) {
-                const leagues = Object.keys(POOLS);
-                const now = Date.now();
-                for (let i = 0; i < count; i++) {
-                    const league = leagues[secureRandInt(leagues.length)];
-                    const pool = POOLS[league].slice();
-                    const home = pool.splice(secureRandInt(pool.length), 1)[0];
-                    const away = pool[secureRandInt(pool.length)];
-                    const pH = 0.25 + secureRandFloat() * 0.45;
-                    const pD = 0.22 + secureRandFloat() * 0.06;
-                    const pA = Math.max(0.08, 1 - pH - pD);
-                    state.matches.push({
-                        id: uid("match"),
-                        league,
-                        homeTeam: home,
-                        awayTeam: away,
-                        startTime: new Date(now + (1 + i * 2) * 60000).toISOString(),
-                        status: "SCHEDULED",
-                        homeScore: null,
-                        awayScore: null,
-                        liveMinute: null,
-                        simPlan: null,
-                        isFeatured: i < 3,
-                        stats: null,
-                        markets: generateMarkets(home, away, pH, pD, pA)
-                    });
-                }
-                pushNotification("Nowa kolejka! ⚽", `Dodano ${count} nowe mecze do oferty.`);
-                saveState();
-            }
-
-            // Gdy wszystkie mecze są rozliczone, oferta uzupełnia się sama
-            setInterval(() => {
-                if (!state.matches.some(m => m.status !== "FINISHED")) {
-                    generateRound();
-                    renderAll();
-                }
-            }, 2000);
-
-            /* ---------- 7. PROFIL: WYKRES BANKROLLA I STATYSTYKI TYPERA ---------- */
-            const statBox = (label, value) => `
-    <div class="card" style="background:var(--bg-soft);box-shadow:none;padding:12px;">
-      <div class="muted" style="font-size:0.74rem;">${label}</div>
-      <div style="font-size:1.15rem;font-weight:800;margin-top:2px;">${value}</div>
-    </div>`;
-
-            const _renderProfile = renderProfile;
-            renderProfile = function () {
-                _renderProfile();
-                let box = document.getElementById("statsExtra");
-                if (!box) {
-                    box = document.createElement("div");
-                    box.id = "statsExtra";
-                    box.className = "card mb-3";
-                    document.getElementById("profileSummaryCards").insertAdjacentElement("afterend", box);
-                }
-
-                const settled = state.bets.filter(b => !b.isFreeBet && ["WON", "LOST", "CASHED"].includes(b.status));
-                const staked = settled.reduce((a, b) => a + b.stake, 0);
-                const returned = settled.reduce((a, b) => a + (b.actualPayout || 0), 0);
-                const hits = settled.filter(b => b.status !== "LOST").length;
-                const hitRate = settled.length ? Math.round(hits / settled.length * 100) : 0;
-                const yieldPct = staked ? (returned - staked) / staked * 100 : 0;
-
-                let streak = 0, bestStreak = 0;
-                [...state.bets].reverse().forEach(b => {
-                    if (b.status === "WON") { streak++; bestStreak = Math.max(bestStreak, streak); }
-                    else if (b.status === "LOST") streak = 0;
-                });
-
-                const leagueCount = {};
-                state.bets.forEach(b => b.legs.forEach(l => {
-                    const m = state.matches.find(x => x.id === l.matchId);
-                    if (m) leagueCount[m.league] = (leagueCount[m.league] || 0) + 1;
-                }));
-                const fav = Object.entries(leagueCount).sort((a, b) => b[1] - a[1])[0];
-
-                const pts = [...state.transactions].reverse().map(t => t.balanceAfter);
-                if (pts.length < 2) pts.unshift(pts[0] ?? state.wallet.balance);
-                const W = 600, H = 150;
-                const mn = Math.min(...pts), mx = Math.max(...pts), sp = (mx - mn) || 1;
-                const xy = pts
-                    .map((v, i) => `${(i / (pts.length - 1)) * W},${H - 10 - ((v - mn) / sp) * (H - 20)}`)
-                    .join(" ");
-
-                box.innerHTML = `
-      <div class="flex-between mb-2">
-        <h3>📈 Historia bankrolla</h3>
-        <span class="muted" style="font-size:0.78rem;">ostatnie ${pts.length - 1} operacji</span>
-      </div>
-      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="background:var(--bg-soft);border-radius:10px;">
-        <polyline points="${xy}" fill="none" stroke="#eab308" stroke-width="2.5" vector-effect="non-scaling-stroke" />
-      </svg>
-      <div class="grid-4 mt-3" style="gap:10px;">
-        ${statBox("Skuteczność kuponów", hitRate + "%")}
-        ${statBox("Yield (ROI)", (yieldPct >= 0 ? "+" : "") + yieldPct.toFixed(1) + "%")}
-        ${statBox("Ulubiona liga", fav ? esc(fav[0]) : "—")}
-        ${statBox("Najdłuższa seria", bestStreak + " z rzędu")}
-      </div>`;
-            };
-
-            renderAll();
-        })();
-    </script>
 </head>
 
 <body>
@@ -1384,6 +1015,16 @@
 
             <div class="sportsbook-layout mt-4">
                 <div>
+                    <div id="homeRecentResultsWrap" class="mb-3" style="display:none;">
+                        <div class="flex-between mb-2">
+                            <h2>🏁 Ostatnie wyniki <span class="muted"
+                                    style="font-size:0.8rem; font-weight:600;">(widoczne przez 3 min)</span></h2>
+                            <button class="btn btn-secondary btn-sm" onclick="navigate('sportsbook')">Oferta meczów
+                                →</button>
+                        </div>
+                        <div id="homeRecentResults" class="grid-2"></div>
+                    </div>
+
                     <div class="flex-between mb-3">
                         <h2>🔥 Wyróżnione mecze</h2>
                         <button class="btn btn-secondary btn-sm" onclick="navigate('sportsbook')">Wszystkie mecze
@@ -2344,34 +1985,235 @@
             return { finalHome, finalAway, goalEvents };
         }
 
-        function buildSeedMatches() {
-            const now = Date.now();
-            const MIN = 60 * 1000;
-            const H = 3600 * 1000;
-            const list = [
-                // Pierwszy mecz startuje za 2 minuty, żeby od razu zobaczyć automatyczną symulację LIVE!
-                { league: "PKO BP Ekstraklasa", home: "Lech Poznań", away: "Legia Warszawa", offset: 2 * MIN, feat: true, p: [0.44, 0.28, 0.28], stats: { hf: ["W", "W", "D", "W", "L"], af: ["W", "D", "W", "L", "W"], hg: 2.1, ag: 1.7, hp: 56, ap: 53, hxg: 1.92, axg: 1.54 } },
-                { league: "Liga Mistrzów UEFA", home: "Real Madryt", away: "Manchester City", offset: 15 * MIN, feat: true, p: [0.39, 0.27, 0.34], stats: { hf: ["W", "W", "W", "D", "W"], af: ["W", "D", "W", "W", "L"], hg: 2.4, ag: 2.3, hp: 54, ap: 63, hxg: 2.15, axg: 2.08 } },
-                { league: "Premier League", home: "Arsenal", away: "Wolverhampton", offset: 45 * MIN, feat: true, p: [0.71, 0.18, 0.11], stats: { hf: ["W", "W", "D", "W", "W"], af: ["L", "L", "D", "W", "L"], hg: 2.4, ag: 0.9, hp: 63, ap: 43, hxg: 2.28, axg: 0.95 } },
-                { league: "Betclic 1. Liga", home: "Wisła Kraków", away: "Arka Gdynia", offset: 2 * H, feat: false, p: [0.46, 0.27, 0.27], stats: { hf: ["W", "W", "L", "W", "D"], af: ["W", "D", "W", "W", "D"], hg: 2.0, ag: 1.8, hp: 58, ap: 51, hxg: 1.85, axg: 1.49 } },
-                { league: "La Liga", home: "FC Barcelona", away: "Atletico Madryt", offset: 5 * H, feat: true, p: [0.52, 0.25, 0.23], stats: { hf: ["W", "W", "W", "L", "W"], af: ["W", "D", "W", "D", "W"], hg: 2.5, ag: 1.6, hp: 64, ap: 47, hxg: 2.24, axg: 1.41 } },
-                { league: "Serie A", home: "Inter Mediolan", away: "AC Milan", offset: 9 * H, feat: false, p: [0.48, 0.27, 0.25], stats: { hf: ["W", "D", "W", "W", "W"], af: ["W", "L", "W", "D", "W"], hg: 2.1, ag: 1.7, hp: 57, ap: 52, hxg: 1.96, axg: 1.52 } }
-            ];
-            return list.map(m => ({
+        const TEAM_MAX_INTERVAL_MS = 10 * 60 * 1000; // każdy zespół gra 1 mecz co najwyżej co 10 minut
+        const FINISHED_DISPLAY_MS = 3 * 60 * 1000;   // zakończone mecze widoczne przez 3 minuty
+        const MIN_PREMATCH_LEAD_MS = 75 * 1000;      // min. wyprzedzenie przed startem nowego meczu
+
+        const TEAM_LEAGUE_POOLS = {
+            "PKO BP Ekstraklasa": [
+                { name: "Lech Poznań", rating: 80 },
+                { name: "Legia Warszawa", rating: 80 },
+                { name: "Raków Częstochowa", rating: 79 },
+                { name: "Jagiellonia Białystok", rating: 78 },
+                { name: "Pogoń Szczecin", rating: 74 },
+                { name: "Górnik Zabrze", rating: 71 },
+                { name: "Cracovia", rating: 69 },
+                { name: "Wisła Płock", rating: 66 }
+            ],
+            "Premier League": [
+                { name: "Manchester City", rating: 91 },
+                { name: "Arsenal", rating: 89 },
+                { name: "Liverpool", rating: 89 },
+                { name: "Chelsea", rating: 82 },
+                { name: "Newcastle", rating: 80 },
+                { name: "Aston Villa", rating: 80 },
+                { name: "Tottenham", rating: 79 },
+                { name: "Wolverhampton", rating: 68 }
+            ],
+            "La Liga": [
+                { name: "Real Madryt", rating: 92 },
+                { name: "FC Barcelona", rating: 90 },
+                { name: "Atletico Madryt", rating: 84 },
+                { name: "Villarreal", rating: 77 },
+                { name: "Real Sociedad", rating: 76 },
+                { name: "Sevilla", rating: 73 }
+            ],
+            "Serie A": [
+                { name: "Inter Mediolan", rating: 88 },
+                { name: "Napoli", rating: 84 },
+                { name: "AC Milan", rating: 83 },
+                { name: "Juventus", rating: 83 },
+                { name: "Roma", rating: 78 },
+                { name: "Lazio", rating: 77 }
+            ],
+            "Bundesliga": [
+                { name: "Bayern Monachium", rating: 90 },
+                { name: "Bayer Leverkusen", rating: 85 },
+                { name: "Borussia Dortmund", rating: 84 },
+                { name: "RB Lipsk", rating: 82 },
+                { name: "VfB Stuttgart", rating: 78 },
+                { name: "Eintracht Frankfurt", rating: 76 }
+            ],
+            "Betclic 1. Liga": [
+                { name: "Wisła Kraków", rating: 69 },
+                { name: "Arka Gdynia", rating: 67 },
+                { name: "Ruch Chorzów", rating: 65 },
+                { name: "ŁKS Łódź", rating: 64 }
+            ]
+        };
+
+        const UEFA_GUEST_TEAMS = [
+            { name: "Ajax Amsterdam", rating: 79 },
+            { name: "SL Benfica", rating: 82 },
+            { name: "FC Porto", rating: 81 },
+            { name: "Sporting CP", rating: 83 },
+            { name: "PSV Eindhoven", rating: 80 },
+            { name: "Celtic Glasgow", rating: 75 }
+        ];
+
+        const TEAM_META_MAP = (() => {
+            const map = {};
+            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
+                for (const t of teams) map[t.name] = { league, rating: t.rating };
+            }
+            for (const t of UEFA_GUEST_TEAMS) {
+                map[t.name] = { league: "Liga Mistrzów UEFA", rating: t.rating, isGuest: true };
+            }
+            return map;
+        })();
+
+        function getTeamRating(teamName) {
+            return TEAM_META_MAP[teamName]?.rating ?? 75;
+        }
+
+        function generateTeamForm(rating) {
+            const wProb = Math.min(0.75, Math.max(0.22, (rating - 50) / 55));
+            const dProb = 0.24;
+            const arr = [];
+            for (let i = 0; i < 5; i++) {
+                const r = secureRandFloat();
+                arr.push(r < wProb ? "W" : r < wProb + dProb ? "D" : "L");
+            }
+            return arr;
+        }
+
+        function createAutoMatchObject(league, homeTeam, awayTeam, startMs) {
+            const rH = getTeamRating(homeTeam);
+            const rA = getTeamRating(awayTeam);
+            const diff = (rH + 3.5) - rA;
+            const pD = Math.max(0.15, Math.min(0.29, 0.275 - Math.abs(diff) * 0.004 + (secureRandFloat() - 0.5) * 0.02));
+            const homeShare = 1 / (1 + Math.pow(10, -diff / 22));
+            const pH = (1 - pD) * homeShare;
+            const pA = (1 - pD) * (1 - homeShare);
+
+            const totalStrength = (rH + rA) / 160;
+            const over25 = Math.min(0.68, Math.max(0.42, 0.44 + totalStrength * 0.14 + (secureRandFloat() - 0.5) * 0.06));
+            const bttsYes = Math.min(0.66, Math.max(0.40, 0.56 - Math.abs(diff) * 0.004 + (secureRandFloat() - 0.5) * 0.05));
+
+            const hp = Math.min(68, Math.max(32, Math.round(50 + diff * 0.48 + (secureRandInt(5) - 2))));
+            const ap = 100 - hp;
+            const hxg = Number(Math.max(0.75, (0.95 + pH * 1.9 + (secureRandFloat() - 0.5) * 0.25)).toFixed(2));
+            const axg = Number(Math.max(0.65, (0.85 + pA * 1.85 + (secureRandFloat() - 0.5) * 0.25)).toFixed(2));
+            const hg = Number(Math.max(0.8, (hxg + (secureRandFloat() - 0.45) * 0.35)).toFixed(1));
+            const ag = Number(Math.max(0.7, (axg + (secureRandFloat() - 0.45) * 0.35)).toFixed(1));
+
+            const isDerbyOrTop = (rH + rA) / 2 >= 83 ||
+                (homeTeam === "Lech Poznań" && awayTeam === "Legia Warszawa") ||
+                (homeTeam === "Legia Warszawa" && awayTeam === "Lech Poznań") ||
+                (homeTeam === "Wisła Kraków" && awayTeam === "Arka Gdynia") ||
+                (homeTeam === "Arka Gdynia" && awayTeam === "Wisła Kraków");
+
+            return {
                 id: uid("match"),
-                league: m.league,
-                homeTeam: m.home,
-                awayTeam: m.away,
-                startTime: new Date(now + m.offset).toISOString(),
+                league,
+                homeTeam,
+                awayTeam,
+                startTime: new Date(startMs).toISOString(),
+                finishedAt: null,
+                uiExpired: false,
                 status: "SCHEDULED",
                 homeScore: null,
                 awayScore: null,
                 liveMinute: null,
                 simPlan: null,
-                isFeatured: m.feat,
-                stats: m.stats,
-                markets: generateMarkets(m.home, m.away, m.p[0], m.p[1], m.p[2])
-            }));
+                isFeatured: isDerbyOrTop,
+                stats: {
+                    hf: generateTeamForm(rH),
+                    af: generateTeamForm(rA),
+                    hg,
+                    ag,
+                    hp,
+                    ap,
+                    hxg,
+                    axg
+                },
+                markets: generateMarkets(homeTeam, awayTeam, pH, pD, pA, over25, bttsYes)
+            };
+        }
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = secureRandInt(i + 1);
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function pairTeamsAvoidingRematch(teamNames, scheduleMeta) {
+            let bestPairs = null;
+            let bestRepeats = Infinity;
+            const attempts = teamNames.length >= 4 ? 14 : 1;
+
+            for (let att = 0; att < attempts; att++) {
+                const sh = shuffleArray(teamNames);
+                const pairs = [];
+                let repeats = 0;
+                for (let i = 0; i + 1 < sh.length; i += 2) {
+                    let h = sh[i];
+                    let a = sh[i + 1];
+                    const hMeta = scheduleMeta[h];
+                    const aMeta = scheduleMeta[a];
+                    if (hMeta?.lastOpponent === a) repeats++;
+                    // Rotacja gospodarz/gość względem ostatniego meczu
+                    if (hMeta?.wasHome && !aMeta?.wasHome) [h, a] = [a, h];
+                    else if (secureRandInt(2) === 0 && hMeta?.wasHome === aMeta?.wasHome) [h, a] = [a, h];
+                    pairs.push([h, a]);
+                }
+                if (repeats < bestRepeats) {
+                    bestRepeats = repeats;
+                    bestPairs = pairs;
+                    if (repeats === 0) break;
+                }
+            }
+            return bestPairs || [];
+        }
+
+        function pickBalancedKickoffMs(minMs, maxMs, existingScheduledMs) {
+            if (maxMs <= minMs) return minMs;
+            const span = maxMs - minMs;
+            if (span < 25_000) return minMs + Math.floor(span / 2);
+
+            const candidates = 6;
+            let bestMs = minMs;
+            let bestScore = Infinity;
+            for (let c = 0; c < candidates; c++) {
+                const frac = (c + secureRandFloat()) / candidates;
+                const cand = Math.round(minMs + frac * span);
+                // Preferuj momenty oddalone od innych zaplanowanych startów, żeby mecze ruszały płynnie
+                let crowding = 0;
+                for (const t of existingScheduledMs) {
+                    const dist = Math.abs(cand - t);
+                    if (dist < 90_000) crowding += (90_000 - dist);
+                }
+                if (crowding < bestScore) {
+                    bestScore = crowding;
+                    bestMs = cand;
+                }
+            }
+            return bestMs;
+        }
+
+        function buildSeedMatches() {
+            const now = Date.now();
+            const allPairs = [];
+            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
+                const sh = shuffleArray(teams.map(t => t.name));
+                for (let i = 0; i + 1 < sh.length; i += 2) {
+                    allPairs.push({ league, home: sh[i], away: sh[i + 1] });
+                }
+            }
+            const shuffledPairs = shuffleArray(allPairs);
+            const minOffset = 60 * 1000;                  // pierwszy mecz już za 1 minutę
+            const maxOffset = TEAM_MAX_INTERVAL_MS - 30 * 1000; // ostatni za 9m 30s (wszystkie <= 10 min)
+            const step = shuffledPairs.length > 1 ? (maxOffset - minOffset) / (shuffledPairs.length - 1) : 0;
+
+            return shuffledPairs.map((p, idx) => {
+                const startMs = Math.round(now + minOffset + idx * step);
+                const m = createAutoMatchObject(p.league, p.home, p.away, startMs);
+                if (idx < 3) m.isFeatured = true;
+                return m;
+            });
         }
 
         function createInitialState() {
@@ -2406,6 +2248,7 @@
                 achievementsProgress: {}, // id -> { progress, unlocked, claimed }
                 promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS)),
                 claimedPromos: [],
+                teamSchedule: {},
                 matches: buildSeedMatches(),
                 bets: [],
                 slotSpins: [],
@@ -2452,6 +2295,7 @@
                     if (!parsed.promotions) parsed.promotions = JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS));
                     if (!parsed.claimedPromos) parsed.claimedPromos = [];
                     if (!parsed.statsCounters) parsed.statsCounters = { spins: 0, betsPlaced: 0, betsWon: 0 };
+                    if (!parsed.teamSchedule) parsed.teamSchedule = {};
                     return parsed;
                 }
             } catch (e) { }
@@ -2526,8 +2370,222 @@
         }
 
         /* =========================================================================
-           5. AUTOMATYCZNA SYMULACJA MECZÓW WEDŁUG CZASU POLSKIEGO
+           5. AUTOMATYCZNA SYMULACJA I HARMONOGRAM MECZÓW (<= 10 MIN NA ZESPÓŁ, WYNIKI 3 MIN)
            ========================================================================= */
+        function isRecentlyFinishedMatch(m, now = Date.now()) {
+            if (m.status !== "FINISHED" || !m.finishedAt) return false;
+            return (now - new Date(m.finishedAt).getTime()) < FINISHED_DISPLAY_MS;
+        }
+
+        function formatExpireCountdown(expireMs) {
+            const diffSec = Math.max(0, Math.ceil((Number(expireMs) - Date.now()) / 1000));
+            const mm = String(Math.floor(diffSec / 60)).padStart(2, "0");
+            const ss = String(diffSec % 60).padStart(2, "0");
+            return `${mm}:${ss}`;
+        }
+
+        function recordTeamMatchActivity(match, phase, refNow = Date.now()) {
+            if (!state.teamSchedule) state.teamSchedule = {};
+            const effectiveStart = phase === "START"
+                ? refNow
+                : (match.actualStartMs || Math.min(refNow, new Date(match.startTime).getTime()));
+            const prevH = state.teamSchedule[match.homeTeam] || {};
+            const prevA = state.teamSchedule[match.awayTeam] || {};
+
+            state.teamSchedule[match.homeTeam] = {
+                lastStartMs: effectiveStart,
+                lastFinishMs: phase === "FINISH" ? refNow : (prevH.lastFinishMs || null),
+                lastOpponent: match.awayTeam,
+                wasHome: true
+            };
+            state.teamSchedule[match.awayTeam] = {
+                lastStartMs: effectiveStart,
+                lastFinishMs: phase === "FINISH" ? refNow : (prevA.lastFinishMs || null),
+                lastOpponent: match.homeTeam,
+                wasHome: false
+            };
+        }
+
+        function getTeamNextDeadlineMs(teamName, now) {
+            const hardMax = now + TEAM_MAX_INTERVAL_MS - 10_000; // bufor 10s poniżej 10 minut
+            const meta = state.teamSchedule?.[teamName];
+            if (!meta || !meta.lastStartMs) return hardMax;
+            const byPrevStart = meta.lastStartMs + TEAM_MAX_INTERVAL_MS - 10_000;
+            if (byPrevStart <= now + MIN_PREMATCH_LEAD_MS + 15_000) {
+                return Math.min(hardMax, now + 3 * 60 * 1000);
+            }
+            return Math.min(hardMax, byPrevStart);
+        }
+
+        function ensureTeamMatchSchedule(now = Date.now()) {
+            if (!state.teamSchedule) state.teamSchedule = {};
+            const busyTeams = new Set();
+            const scheduledTimes = [];
+
+            for (const m of state.matches) {
+                if (m.status === "SCHEDULED" || m.status === "LIVE") {
+                    busyTeams.add(m.homeTeam);
+                    busyTeams.add(m.awayTeam);
+                    if (m.status === "SCHEDULED") {
+                        scheduledTimes.push(new Date(m.startTime).getTime());
+                    }
+                }
+            }
+
+            let created = 0;
+            const leftoverUrgent = [];
+
+            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
+                const free = teams.map(t => t.name).filter(name => !busyTeams.has(name));
+                if (free.length === 0) continue;
+
+                free.sort((a, b) => getTeamNextDeadlineMs(a, now) - getTeamNextDeadlineMs(b, now));
+                const earliestDeadline = getTeamNextDeadlineMs(free[0], now);
+
+                // Sprawdź kiedy najwcześniej inny aktywny mecz tej ligi może się zakończyć
+                const activeInLeague = state.matches.filter(m =>
+                    m.league === league && (m.status === "SCHEDULED" || m.status === "LIVE")
+                );
+                let soonestLeagueFinishMs = Infinity;
+                for (const am of activeInLeague) {
+                    const estFin = am.status === "LIVE"
+                        ? now + Math.max(2_000, Math.round(((90 - (am.liveMinute || 1)) / 2) * 1000))
+                        : new Date(am.startTime).getTime() + 45_000;
+                    if (estFin < soonestLeagueFinishMs) soonestLeagueFinishMs = estFin;
+                }
+
+                const allLeagueFree = free.length === teams.length;
+                const fourPlusReady = free.length >= 4 && (
+                    earliestDeadline <= now + 8 * 60 * 1000 ||
+                    soonestLeagueFinishMs > now + 90_000
+                );
+                const pairReadyByDeadline = free.length >= 2 && (
+                    earliestDeadline <= now + 6.5 * 60 * 1000 ||
+                    soonestLeagueFinishMs > earliestDeadline - 2.5 * 60 * 1000
+                );
+
+                let toPair = [];
+                if (allLeagueFree || fourPlusReady || pairReadyByDeadline) {
+                    const evenCount = free.length - (free.length % 2);
+                    toPair = free.slice(0, evenCount);
+                    if (free.length % 2 === 1) {
+                        const oddTeam = free[free.length - 1];
+                        if (getTeamNextDeadlineMs(oddTeam, now) <= now + 5.5 * 60 * 1000) {
+                            leftoverUrgent.push(oddTeam);
+                        }
+                    }
+                } else if (free.length === 1 && earliestDeadline <= now + 5.5 * 60 * 1000) {
+                    leftoverUrgent.push(free[0]);
+                }
+
+                if (toPair.length >= 2) {
+                    const pairs = pairTeamsAvoidingRematch(toPair, state.teamSchedule);
+                    for (const [home, away] of pairs) {
+                        const maxMs = Math.min(getTeamNextDeadlineMs(home, now), getTeamNextDeadlineMs(away, now));
+                        const minMs = Math.min(maxMs, Math.max(now + 45_000, Math.min(now + 2 * 60 * 1000, maxMs - 30_000)));
+                        const kickoffMs = pickBalancedKickoffMs(minMs, maxMs, scheduledTimes);
+                        const newMatch = createAutoMatchObject(league, home, away, kickoffMs);
+                        state.matches.push(newMatch);
+                        busyTeams.add(home);
+                        busyTeams.add(away);
+                        scheduledTimes.push(kickoffMs);
+                        created++;
+                    }
+                }
+            }
+
+            // Awaryjne parowanie pojedynczych wolnych drużyn (np. gdy Admin ręcznie dodał nietypowy mecz jednej drużynie z ligi)
+            if (leftoverUrgent.length > 0) {
+                leftoverUrgent.sort((a, b) => getTeamNextDeadlineMs(a, now) - getTeamNextDeadlineMs(b, now));
+                if (leftoverUrgent.length % 2 === 1) {
+                    const guest = UEFA_GUEST_TEAMS.find(g => !busyTeams.has(g.name));
+                    if (guest) leftoverUrgent.push(guest.name);
+                }
+                for (let i = 0; i + 1 < leftoverUrgent.length; i += 2) {
+                    const home = leftoverUrgent[i];
+                    const away = leftoverUrgent[i + 1];
+                    const maxMs = Math.min(getTeamNextDeadlineMs(home, now), getTeamNextDeadlineMs(away, now));
+                    const minMs = Math.min(maxMs, now + MIN_PREMATCH_LEAD_MS);
+                    const kickoffMs = pickBalancedKickoffMs(minMs, maxMs, scheduledTimes);
+                    state.matches.push(createAutoMatchObject("Liga Mistrzów UEFA", home, away, kickoffMs));
+                    busyTeams.add(home);
+                    busyTeams.add(away);
+                    scheduledTimes.push(kickoffMs);
+                    created++;
+                }
+            }
+
+            return created > 0;
+        }
+
+        function pruneArchivedMatches(now = Date.now()) {
+            const pendingMatchIds = new Set();
+            for (const b of state.bets) {
+                if (b.status === "PENDING") {
+                    for (const l of b.legs) pendingMatchIds.add(l.matchId);
+                }
+            }
+            const beforeLen = state.matches.length;
+            state.matches = state.matches.filter(m => {
+                if (m.status !== "FINISHED") return true;
+                if (pendingMatchIds.has(m.id)) return true;
+                const finMs = m.finishedAt ? new Date(m.finishedAt).getTime() : new Date(m.startTime).getTime();
+                // Usuń z pamięci stare mecze po > 8 minutach od zakończenia (w UI znikają po 3 minutach)
+                const keep = (now - finMs) < 8 * 60 * 1000;
+                if (!keep) {
+                    expandedMatches.delete(m.id);
+                    statsMatches.delete(m.id);
+                }
+                return keep;
+            });
+            return state.matches.length !== beforeLen;
+        }
+
+        function normalizeLoadedMatchesAndSchedule() {
+            const now = Date.now();
+            if (!state.teamSchedule) state.teamSchedule = {};
+            const pendingMatchIds = new Set();
+            for (const b of state.bets) {
+                if (b.status === "PENDING") {
+                    for (const l of b.legs) pendingMatchIds.add(l.matchId);
+                }
+            }
+
+            const seenBusy = new Set();
+            const cleaned = [];
+            for (const m of state.matches) {
+                if (m.status === "FINISHED") {
+                    if (!m.finishedAt) {
+                        m.finishedAt = new Date(new Date(m.startTime).getTime() + 45_000).toISOString();
+                    }
+                    m.uiExpired = (now - new Date(m.finishedAt).getTime()) >= FINISHED_DISPLAY_MS;
+                    cleaned.push(m);
+                } else {
+                    const conflict = seenBusy.has(m.homeTeam) || seenBusy.has(m.awayTeam);
+                    if (conflict && m.status === "SCHEDULED" && !pendingMatchIds.has(m.id) && !m.isManualAdmin) {
+                        continue;
+                    }
+                    seenBusy.add(m.homeTeam);
+                    seenBusy.add(m.awayTeam);
+                    if (m.status === "SCHEDULED" && !m.isManualAdmin) {
+                        const stMs = new Date(m.startTime).getTime();
+                        if (stMs > now + TEAM_MAX_INTERVAL_MS) {
+                            m.startTime = new Date(now + (65 + secureRandInt(480)) * 1000).toISOString();
+                        }
+                    }
+                    cleaned.push(m);
+                }
+            }
+            state.matches = cleaned;
+            pruneArchivedMatches(now);
+            ensureTeamMatchSchedule(now);
+            saveState();
+        }
+
+        function hasPendingBetOnMatch(matchId) {
+            return state.bets.some(b => b.status === "PENDING" && b.legs.some(l => l.matchId === matchId));
+        }
+
         function tickAutoMatches() {
             const clockEl = document.getElementById("polishClock");
             if (clockEl) clockEl.textContent = formatPolishClockNow();
@@ -2535,25 +2593,31 @@
             const now = Date.now();
             let changed = false;
 
-            for (const m of state.matches) {
+            for (const m of [...state.matches]) {
                 const startMs = new Date(m.startTime).getTime();
 
                 if (m.status === "SCHEDULED" && now >= startMs) {
                     const plan = generateMatchSimulationPlan(m);
                     // Jeśli mecz powinien był już się zakończyć ponad 60s temu (np. strona była zamknięta) -> rozlicz od razu
                     if (now - startMs >= 60_000) {
-                        settleMatch(m.id, plan.finalHome, plan.finalAway, true);
+                        settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
                         changed = true;
                     } else {
                         m.status = "LIVE";
+                        m.actualStartMs = now;
                         m.liveMinute = 1;
                         m.homeScore = 0;
                         m.awayScore = 0;
                         m.simPlan = plan;
+                        recordTeamMatchActivity(m, "START", now);
                         // Usuń z roboczego kuponu, jeśli ktoś trzymał ten mecz przed startem
                         betSlip = betSlip.filter(s => s.matchId !== m.id);
-                        pushNotification(`Rozpoczął się mecz! ⚽`, `${m.homeTeam} vs ${m.awayTeam} właśnie wystartował LIVE.`);
-                        showToast(`🔴 LIVE: Rozpoczął się mecz ${m.homeTeam} vs ${m.awayTeam}!`, "gold");
+                        if (hasPendingBetOnMatch(m.id)) {
+                            pushNotification(`Rozpoczął się mecz z Twojego kuponu! ⚽`, `${m.homeTeam} vs ${m.awayTeam} właśnie wystartował LIVE.`);
+                            showToast(`🔴 LIVE: Rozpoczął się mecz ${m.homeTeam} vs ${m.awayTeam}!`, "gold");
+                        } else if (currentTab === "sportsbook" || currentTab === "home") {
+                            showToast(`🔴 LIVE: ${m.homeTeam} vs ${m.awayTeam}`, "gold");
+                        }
                         changed = true;
                     }
                 } else if (m.status === "LIVE") {
@@ -2571,16 +2635,24 @@
                     changed = true;
 
                     if (m.liveMinute >= 90) {
-                        settleMatch(m.id, m.simPlan.finalHome, m.simPlan.finalAway, true);
+                        settleMatch(m.id, m.simPlan.finalHome, m.simPlan.finalAway, true, true);
+                    }
+                } else if (m.status === "FINISHED" && !m.uiExpired && m.finishedAt) {
+                    if (now - new Date(m.finishedAt).getTime() >= FINISHED_DISPLAY_MS) {
+                        m.uiExpired = true;
+                        changed = true;
                     }
                 }
             }
 
+            if (ensureTeamMatchSchedule(now)) changed = true;
+            if (pruneArchivedMatches(now)) changed = true;
+
             if (changed) {
                 saveState();
                 renderAll();
-            } else if (currentTab === "sportsbook") {
-                // Odśwież odliczanie przy aktywnych kuponach i meczach
+            } else if (currentTab === "sportsbook" || currentTab === "home") {
+                // Odśwież odliczanie przy aktywnych kuponach, nadchodzących meczach i 3-minutowych wynikach
                 updateCountdownsOnly();
             }
         }
@@ -2588,6 +2660,9 @@
         function updateCountdownsOnly() {
             document.querySelectorAll("[data-countdown]").forEach(el => {
                 el.textContent = formatCountdown(el.getAttribute("data-countdown"));
+            });
+            document.querySelectorAll("[data-expire-ms]").forEach(el => {
+                el.textContent = formatExpireCountdown(el.getAttribute("data-expire-ms"));
             });
         }
 
@@ -2662,6 +2737,7 @@
                 if (betSlip.length >= 12) return showToast("Maksymalnie 12 zdarzeń na jednym kuponie.", "err");
                 betSlip.push({
                     matchId: match.id,
+                    league: match.league,
                     matchLabel: `${match.homeTeam} vs ${match.awayTeam}`,
                     marketName: foundMarket.name,
                     marketType: foundMarket.type,
@@ -2799,14 +2875,24 @@
             }
         }
 
-        function settleMatch(matchId, homeScore, awayScore, silentIfNoBets = false) {
+        function settleMatch(matchId, homeScore, awayScore, silentIfNoBets = false, skipRender = false) {
             const match = state.matches.find(m => m.id === matchId);
             if (!match || match.status === "FINISHED") return;
+            const now = Date.now();
+            const startMs = new Date(match.startTime).getTime();
+            const isStaleCatchup = (now - startMs) > TEAM_MAX_INTERVAL_MS;
+
             match.status = "FINISHED";
             match.homeScore = homeScore;
             match.awayScore = awayScore;
             match.liveMinute = 90;
             match.simPlan = null;
+            match.finishedAt = isStaleCatchup
+                ? new Date(startMs + 45_000).toISOString()
+                : new Date(now).toISOString();
+            match.uiExpired = isStaleCatchup;
+
+            recordTeamMatchActivity(match, "FINISH", now);
 
             betSlip = betSlip.filter(s => s.matchId !== matchId);
 
@@ -2818,6 +2904,8 @@
                 for (const leg of bet.legs) {
                     if (leg.matchId === matchId && leg.status === "PENDING") {
                         leg.status = evaluateLeg(leg, homeScore, awayScore);
+                        leg.finalScore = `${homeScore}:${awayScore}`;
+                        if (!leg.league) leg.league = match.league;
                         touched = true;
                     }
                 }
@@ -2864,13 +2952,22 @@
                 }
             }
 
-            saveState();
-            if (!silentIfNoBets || settled > 0) {
-                showToast(`🏁 Koniec: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}${settled > 0 ? ` · Rozliczono kuponów: ${settled} (wypłata: ${formatPLN(totalPaid)})` : ""}`, wonCount > 0 ? "ok" : "gold");
-            } else {
-                showToast(`🏁 Koniec meczu: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}`, "gold");
+            if (!skipRender) {
+                ensureTeamMatchSchedule(now);
             }
-            renderAll();
+            saveState();
+            if (!isStaleCatchup) {
+                if (!silentIfNoBets || settled > 0) {
+                    showToast(`🏁 Koniec: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}${settled > 0 ? ` · Rozliczono kuponów: ${settled} (wypłata: ${formatPLN(totalPaid)})` : ""}`, wonCount > 0 ? "ok" : "gold");
+                } else if (currentTab === "sportsbook" || currentTab === "home") {
+                    showToast(`🏁 Koniec meczu: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}`, "gold");
+                }
+            } else if (settled > 0) {
+                showToast(`🏁 Rozliczono zaległy mecz ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam} (kuponów: ${settled})`, wonCount > 0 ? "ok" : "gold");
+            }
+            if (!skipRender) {
+                renderAll();
+            }
         }
 
         /* =========================================================================
@@ -3299,6 +3396,9 @@
                 homeTeam: home,
                 awayTeam: away,
                 startTime: startIso,
+                finishedAt: null,
+                uiExpired: false,
+                isManualAdmin: true,
                 status: "SCHEDULED",
                 homeScore: null,
                 awayScore: null,
@@ -3628,7 +3728,47 @@
             renderHome();
         }
 
+        function renderFinishedResultCardHTML(m) {
+            const expireMs = new Date(m.finishedAt).getTime() + FINISHED_DISPLAY_MS;
+            const m1x2 = m.markets?.find(mk => mk.type === "MATCH_WINNER");
+            const winSel = m.homeScore > m.awayScore ? "1" : m.homeScore < m.awayScore ? "2" : "X";
+            const winOdd = m1x2?.odds?.find(o => o.selection === winSel);
+            const homeWon = m.homeScore > m.awayScore;
+            const awayWon = m.awayScore > m.homeScore;
+
+            return `<div class="card" style="padding:12px 14px; background:var(--bg-elev);">
+        <div class="flex-between" style="font-size:0.73rem; margin-bottom:7px;">
+          <span class="muted"><strong>${esc(m.league)}</strong> · ${formatPolishTime(m.finishedAt)}</span>
+          <div class="flex">
+            ${winOdd ? `<span class="badge badge-gold">${winSel} @ ${winOdd.value.toFixed(2)}</span>` : ""}
+            <span class="badge badge-green">Koniec</span>
+          </div>
+        </div>
+        <div style="font-size:0.93rem;">
+          <div class="flex-between">
+            <span style="font-weight:${homeWon ? "900" : "600"}; color:${homeWon ? "var(--text)" : "var(--muted)"};">${esc(m.homeTeam)}</span>
+            <strong style="color:${homeWon ? "var(--gold)" : "var(--text)"}; font-size:1.02rem;">${m.homeScore}</strong>
+          </div>
+          <div class="flex-between" style="margin-top:3px;">
+            <span style="font-weight:${awayWon ? "900" : "600"}; color:${awayWon ? "var(--text)" : "var(--muted)"};">${esc(m.awayTeam)}</span>
+            <strong style="color:${awayWon ? "var(--gold)" : "var(--text)"}; font-size:1.02rem;">${m.awayScore}</strong>
+          </div>
+        </div>
+        <div class="flex-between mt-2" style="border-top:1px solid var(--border); padding-top:6px; font-size:0.71rem;">
+          <span class="muted">Wynik końcowy (90')</span>
+          <span class="muted">Ukrycie za <b data-expire-ms="${expireMs}">${formatExpireCountdown(expireMs)}</b></span>
+        </div>
+      </div>`;
+        }
+
+        function sortActiveMatches(a, b) {
+            if (a.status === "LIVE" && b.status !== "LIVE") return -1;
+            if (b.status === "LIVE" && a.status !== "LIVE") return 1;
+            return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+        }
+
         function renderHome() {
+            const now = Date.now();
             const promos = getActivePromotions();
             const promoSec = document.getElementById("homePromosSection");
             if (promos.length > 0) {
@@ -3638,10 +3778,24 @@
                 promoSec.style.display = "none";
             }
 
-            const featured = state.matches.filter(m => m.isFeatured && m.status !== "FINISHED").slice(0, 3);
-            document.getElementById("homeFeaturedMatches").innerHTML = featured.length
-                ? featured.map(renderMatchCardHTML).join("")
-                : `<div class="card muted">Wszystkie wyróżnione mecze zostały zakończone.</div>`;
+            const recentFinished = state.matches
+                .filter(m => isRecentlyFinishedMatch(m, now))
+                .sort((a, b) => new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime());
+            const recentWrap = document.getElementById("homeRecentResultsWrap");
+            if (recentFinished.length > 0) {
+                recentWrap.style.display = "block";
+                document.getElementById("homeRecentResults").innerHTML = recentFinished.map(renderFinishedResultCardHTML).join("");
+            } else {
+                recentWrap.style.display = "none";
+                document.getElementById("homeRecentResults").innerHTML = "";
+            }
+
+            const activePool = state.matches.filter(m => m.status !== "FINISHED").sort(sortActiveMatches);
+            const featured = activePool.filter(m => m.isFeatured).slice(0, 4);
+            const homeMatches = featured.length > 0 ? featured : activePool.slice(0, 4);
+            document.getElementById("homeFeaturedMatches").innerHTML = homeMatches.length
+                ? homeMatches.map(renderMatchCardHTML).join("")
+                : `<div class="card muted">Trwa generowanie nowej kolejki spotkań...</div>`;
 
             const lb = buildCombinedLeaderboard().sort((a, b) => b.balance - a.balance).slice(0, 6);
             document.getElementById("homeMiniLeaderboard").innerHTML = lb.map((u, i) => `
@@ -3653,10 +3807,16 @@
         }
 
         function renderSportsbook() {
+            const now = Date.now();
             const clockEl = document.getElementById("polishClock");
             if (clockEl) clockEl.textContent = formatPolishClockNow();
 
-            const leagues = ["ALL", ...new Set(state.matches.map(m => m.league))];
+            const visibleMatches = state.matches.filter(m => m.status !== "FINISHED" || isRecentlyFinishedMatch(m, now));
+            const leagues = ["ALL", ...new Set(visibleMatches.map(m => m.league))];
+            if (selectedLeague !== "ALL" && !leagues.includes(selectedLeague)) {
+                selectedLeague = "ALL";
+            }
+
             document.getElementById("leagueFilters").innerHTML = leagues.map(l => `
         <button class="btn btn-sm ${selectedLeague === l ? "btn-gold" : "btn-secondary"}" onclick="selectedLeague='${esc(l)}'; renderSportsbook();">
           ${l === "ALL" ? "Wszystkie ligi" : esc(l)}
@@ -3664,15 +3824,39 @@
       `).join("");
 
             const q = (document.getElementById("matchSearch").value || "").toLowerCase();
-            const filtered = state.matches.filter(m => {
+            const matchesFilter = m => {
                 if (selectedLeague !== "ALL" && m.league !== selectedLeague) return false;
                 if (q && !(m.homeTeam.toLowerCase().includes(q) || m.awayTeam.toLowerCase().includes(q) || m.league.toLowerCase().includes(q))) return false;
                 return true;
-            });
+            };
 
-            document.getElementById("sportsbookMatchList").innerHTML = filtered.length
-                ? filtered.map(renderMatchCardHTML).join("")
-                : `<div class="card muted" style="text-align:center; padding:32px;">Brak meczów pasujących do filtra.</div>`;
+            const recentFinished = visibleMatches
+                .filter(m => m.status === "FINISHED" && matchesFilter(m))
+                .sort((a, b) => new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime());
+
+            const activeFiltered = visibleMatches
+                .filter(m => m.status !== "FINISHED" && matchesFilter(m))
+                .sort(sortActiveMatches);
+
+            let html = "";
+            if (recentFinished.length > 0) {
+                html += `
+          <div class="mb-3">
+            <div class="flex-between mb-2">
+              <h3 style="font-size:0.98rem;">🏁 Ostatnie wyniki <span class="muted" style="font-size:0.78rem; font-weight:600;">(widoczne przez 3 min)</span></h3>
+              <span class="badge badge-green">${recentFinished.length}</span>
+            </div>
+            <div class="grid-2">${recentFinished.map(renderFinishedResultCardHTML).join("")}</div>
+          </div>`;
+            }
+
+            if (activeFiltered.length > 0) {
+                html += activeFiltered.map(renderMatchCardHTML).join("");
+            } else if (recentFinished.length === 0) {
+                html = `<div class="card muted" style="text-align:center; padding:32px;">Brak meczów pasujących do filtra.</div>`;
+            }
+
+            document.getElementById("sportsbookMatchList").innerHTML = html;
 
             renderBetSlip();
             renderActiveBetsSidebar();
@@ -3771,7 +3955,9 @@
                         : m.status === "FINISHED"
                             ? `<span class="badge ${l.status === "WON" ? "badge-green" : "badge-red"}" style="font-size:0.65rem;">${m.homeScore}:${m.awayScore} · ${l.status}</span>`
                             : `<span class="muted" style="font-size:0.7rem;" data-countdown="${m.startTime}">${formatCountdown(m.startTime)}</span>`)
-                    : "";
+                    : (l.finalScore
+                        ? `<span class="badge ${l.status === "WON" ? "badge-green" : "badge-red"}" style="font-size:0.65rem;">${esc(l.finalScore)} · ${l.status}</span>`
+                        : "");
                 return `<div style="margin-bottom:5px;">
                 <div class="flex-between">
                   <strong style="font-size:0.76rem;">${esc(l.matchLabel)}</strong>
@@ -4114,10 +4300,329 @@
 
         // Start aplikacji + 1-sekundowa pętla czasu polskiego i automatycznej symulacji meczów
         applyTheme();
+        normalizeLoadedMatchesAndSchedule();
         evaluateAllAchievements();
         renderAll();
         tickAutoMatches();
         setInterval(tickAutoMatches, 1000);
+    </script>
+    <script>
+        (function () {
+
+            /* ---------- 1. DŹWIĘKI (Web Audio, bez plików MP3) ---------- */
+            let audioCtx = null;
+            const sfxState = { muted: false };
+
+            function tone(freq, dur, type, vol, when) {
+                if (sfxState.muted) return;
+                try {
+                    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (audioCtx.state === "suspended") audioCtx.resume();
+                    const t0 = audioCtx.currentTime + (when || 0);
+                    const o = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    o.type = type || "sine";
+                    o.frequency.setValueAtTime(freq, t0);
+                    g.gain.setValueAtTime(vol || 0.06, t0);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+                    o.connect(g);
+                    g.connect(audioCtx.destination);
+                    o.start(t0);
+                    o.stop(t0 + dur + 0.02);
+                } catch (e) { /* brak obsługi audio: ciche pominięcie */ }
+            }
+
+            const SFX = {
+                reels: () => [0, 1, 2, 3, 4].forEach(i => tone(600 + i * 60, 0.05, "square", 0.03, i * 0.18)),
+                coin: () => [1318, 1760, 2093].forEach((f, i) => tone(f, 0.14, "triangle", 0.07, i * 0.07)),
+                whistle: () => { tone(1900, 0.25, "sine", 0.08); tone(1700, 0.4, "sine", 0.08, 0.3); },
+                boom: () => tone(110, 0.4, "sawtooth", 0.07)
+            };
+
+            // Przycisk wyciszenia w górnym pasku
+            const navRight = document.querySelector(".nav-right");
+            const muteBtn = document.createElement("button");
+            muteBtn.className = "icon-btn";
+            muteBtn.title = "Dźwięk: włącz / wyłącz";
+            muteBtn.textContent = "🔊";
+            muteBtn.onclick = () => {
+                sfxState.muted = !sfxState.muted;
+                muteBtn.textContent = sfxState.muted ? "🔇" : "🔊";
+            };
+            navRight.insertBefore(muteBtn, document.getElementById("themeBtn"));
+
+            // Monety przy każdej wygranej, wykupie i bonusie
+            const _mutateWallet = mutateWallet;
+            mutateWallet = function (o) {
+                _mutateWallet(o);
+                if (o.delta > 0 && /WIN|BONUS|ACHIEVEMENT|PROMOTION|CASHOUT/.test(o.type)) SFX.coin();
+            };
+
+            // Gwizdek przy starcie i końcu meczu
+            const _showToast = showToast;
+            showToast = function (text, type) {
+                _showToast(text, type);
+                if (/LIVE|Koniec/.test(text)) SFX.whistle();
+            };
+
+            /* ---------- 2. WYKUP KUPONU (CASH-OUT) ---------- */
+            function cashOutValue(b) {
+                if (b.status !== "PENDING" || b.isFreeBet) return 0;
+                const won = b.legs.filter(l => l.status === "WON");
+                const pend = b.legs.filter(l => l.status === "PENDING");
+                if (!won.length || !pend.length || b.legs.some(l => l.status === "LOST")) return 0;
+                const wonOdds = won.reduce((a, l) => a * l.odds, 1);
+                const pendOdds = pend.reduce((a, l) => a * l.odds, 1);
+                return Math.round(b.stake * wonOdds / pendOdds * 0.9);
+            }
+
+            window.cashOut = function (id) {
+                const b = state.bets.find(x => x.id === id);
+                const v = b ? cashOutValue(b) : 0;
+                if (v <= 0) return showToast("Wykup dla tego kuponu jest niedostępny.", "err");
+                b.status = "CASHED";
+                b.actualPayout = v;
+                mutateWallet({
+                    delta: v,
+                    type: "CASHOUT",
+                    desc: `Wykup kuponu #${b.id.slice(-5).toUpperCase()} (${b.type})`,
+                    won: v
+                });
+                saveState();
+                showToast(`💸 Wykupiono kupon za ${formatPLN(v)}`, "ok");
+                renderAll();
+            };
+
+            const _renderActiveBets = renderActiveBetsSidebar;
+            renderActiveBetsSidebar = function () {
+                _renderActiveBets();
+                const pend = state.bets.filter(b => b.status === "PENDING");
+                document.querySelectorAll("#activeBetsSidebarList .slip-item").forEach((el, i) => {
+                    const b = pend[i];
+                    const v = b ? cashOutValue(b) : 0;
+                    if (!v) return;
+                    const btn = document.createElement("button");
+                    btn.className = "btn btn-gold btn-sm";
+                    btn.style.cssText = "width:100%;margin-top:6px;";
+                    btn.textContent = `💸 Wykup ${formatPLN(v)}`;
+                    btn.onclick = () => window.cashOut(b.id);
+                    el.appendChild(btn);
+                });
+            };
+
+            /* ---------- 3. AUTO-SPIN NA SLOCIE ---------- */
+            const autoSel = document.createElement("select");
+            autoSel.id = "autoSel";
+            autoSel.style.cssText = "width:auto;padding:8px 10px;";
+            autoSel.innerHTML =
+                '<option value="0">Auto: OFF</option>' +
+                '<option value="10">Auto ×10</option>' +
+                '<option value="25">Auto ×25</option>' +
+                '<option value="50">Auto ×50</option>';
+            autoSel.onchange = () => { if (autoSel.value === "0") autoLeft = 0; };
+            document.getElementById("spinBtn").insertAdjacentElement("beforebegin", autoSel);
+
+            let autoLeft = 0;
+            const _spinSlot = spinSlot;
+
+            function slotRun() {
+                SFX.reels();
+                _spinSlot();
+                if (!slotSpinning) { autoLeft = 0; return; }
+                const dur = (slotTurbo ? 120 + 4 * 75 : 320 + 4 * 185) + 200;
+                setTimeout(() => {
+                    if (autoLeft > 0) { autoLeft--; slotRun(); }
+                }, dur);
+            }
+
+            spinSlot = function () {
+                if (slotSpinning) return;
+                const n = parseInt(autoSel.value, 10) || 0;
+                autoLeft = Math.max(0, n - 1);
+                slotRun();
+            };
+
+            /* ---------- 4. RELACJA ZDARZEŃ POD MECZEM LIVE ---------- */
+            const _renderMatchCard = renderMatchCardHTML;
+            renderMatchCardHTML = function (m) {
+                const html = _renderMatchCard(m);
+                if (m.status !== "LIVE" || !m.simPlan) return html;
+                const evs = m.simPlan.goalEvents
+                    .filter(e => e.minute <= (m.liveMinute || 0))
+                    .slice(-4)
+                    .reverse();
+                const lines = evs.length
+                    ? evs.map(e => `<div style="font-size:0.78rem;padding:3px 0;"><b>${e.minute}'</b> ⚽ Gol dla ${e.team === "H" ? esc(m.homeTeam) : esc(m.awayTeam)}!</div>`).join("")
+                    : `<div class="muted" style="font-size:0.78rem;">${m.liveMinute}' · Jeszcze bez bramek</div>`;
+                const feed = `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px;">${lines}</div>`;
+                const i = html.lastIndexOf("</div>");
+                return html.slice(0, i) + feed + html.slice(i);
+            };
+
+            /* ---------- 5. MINIGRA CRASH (jak Aviator) ---------- */
+            const crash = { on: false, t0: 0, point: 1, bet: 0, raf: 0, hist: [] };
+            const crashEl = id => document.getElementById(id);
+            const multAt = sec => Math.exp(0.1 * sec);
+
+            const crashSec = document.createElement("section");
+            crashSec.id = "tab-crash";
+            crashSec.className = "page-section";
+            crashSec.innerHTML = `
+    <div class="card card-gold" style="max-width:760px;margin:0 auto;">
+      <div class="flex-between mb-3">
+        <div>
+          <h2>🚀 <span class="gold-text">Crash</span></h2>
+          <p class="muted" style="font-size:0.82rem;">Mnożnik rośnie. Wypłać, zanim gra się rozbije.</p>
+        </div>
+        <span class="badge" id="crashStatus">Gotowe</span>
+      </div>
+      <div style="height:240px;border-radius:14px;background:#070910;border:1px solid var(--border);display:grid;place-items:center;">
+        <div id="crashMult" style="font-size:clamp(2.6rem,9vw,5rem);font-weight:900;color:#f5c451;">1.00x</div>
+      </div>
+      <div class="flex-between mt-3" style="flex-wrap:wrap;gap:10px;">
+        <div class="flex">
+          <span class="muted" style="font-size:0.8rem;">Stawka (PLN):</span>
+          <input type="number" id="crashStake" value="10" min="1" step="1" style="width:110px;" />
+        </div>
+        <button class="btn btn-gold btn-lg" id="crashBtn" style="min-width:200px;">Start</button>
+      </div>
+      <div id="crashHist" class="flex flex-wrap mt-3"></div>
+      <p class="muted mt-3" style="font-size:0.74rem;">Przewaga kasyna 1%. Stawka jest pobierana na starcie.</p>
+    </div>`;
+            document.querySelector("main").appendChild(crashSec);
+
+            document.querySelectorAll(".nav-btn.admin-tab").forEach(b =>
+                b.insertAdjacentHTML("beforebegin", `<button class="nav-btn" data-tab="crash" onclick="navigate('crash')">🚀 Crash</button>`)
+            );
+            crashEl("crashBtn").onclick = () => window.crashClick();
+
+            function crashPoint() {
+                const r = secureRandFloat();
+                return Math.min(1000, Math.max(1, Math.floor((0.99 / (1 - r)) * 100) / 100));
+            }
+            function crashShow(m, color) {
+                crashEl("crashMult").textContent = m.toFixed(2) + "x";
+                if (color) crashEl("crashMult").style.color = color;
+            }
+            function crashLoop() {
+                const m = multAt((performance.now() - crash.t0) / 1000);
+                if (m >= crash.point) return crashEnd(false);
+                crashShow(m, "#f5c451");
+                crash.raf = requestAnimationFrame(crashLoop);
+            }
+            function crashEnd(cashed, m) {
+                cancelAnimationFrame(crash.raf);
+                crash.on = false;
+                const final = cashed ? m : crash.point;
+                crashShow(final, cashed ? "#4ade80" : "#f43f5e");
+                crashEl("crashStatus").textContent = cashed ? "Wypłacono ✅" : "💥 Crash";
+                const btn = crashEl("crashBtn");
+                btn.textContent = "Start";
+                btn.className = "btn btn-gold btn-lg";
+                crash.hist = [{ x: final, win: cashed }, ...crash.hist].slice(0, 12);
+                crashEl("crashHist").innerHTML = crash.hist
+                    .map(h => `<span class="badge ${h.win ? "badge-green" : "badge-red"}">${h.x.toFixed(2)}x</span>`)
+                    .join("");
+                if (!cashed) SFX.boom();
+                renderAll();
+            }
+            function crashStart() {
+                const stake = Math.round((parseFloat(crashEl("crashStake").value) || 0) * 100);
+                const vip = getVipConfig();
+                if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka to 1,00 zł.", "err");
+                if (stake > vip.maxBet) return showToast(`Limit stawki dla poziomu ${vip.label} to ${formatPLN(vip.maxBet)}.`, "err");
+                if (stake > state.wallet.balance) return showToast("Za mało środków! Sprawdź Nagrody / Anty-Bankructwo.", "err");
+                mutateWallet({ delta: -stake, type: "CRASH_BET", desc: "Crash — stawka", wagered: stake });
+                saveState();
+                crash.on = true;
+                crash.bet = stake;
+                crash.point = crashPoint();
+                crash.t0 = performance.now();
+                crashEl("crashStatus").textContent = "Lecimy! 🚀";
+                const btn = crashEl("crashBtn");
+                btn.textContent = "WYPŁAĆ";
+                btn.className = "btn btn-green btn-lg";
+                renderAll();
+                crash.raf = requestAnimationFrame(crashLoop);
+            }
+            function crashCashOut() {
+                const m = multAt((performance.now() - crash.t0) / 1000);
+                if (m >= crash.point) return crashEnd(false);
+                cancelAnimationFrame(crash.raf);
+                const pay = Math.round(crash.bet * m);
+                mutateWallet({ delta: pay, type: "CRASH_WIN", desc: `Crash — wypłata @${m.toFixed(2)}`, won: pay, singleWin: pay });
+                saveState();
+                crashEnd(true, m);
+            }
+            window.crashClick = function () {
+                if (!crash.on) return crashStart();
+                crashCashOut();
+            };
+
+            /* ---------- 6. PROFIL: WYKRES BANKROLLA I STATYSTYKI TYPERA ---------- */
+            const statBox = (label, value) => `
+    <div class="card" style="background:var(--bg-soft);box-shadow:none;padding:12px;">
+      <div class="muted" style="font-size:0.74rem;">${label}</div>
+      <div style="font-size:1.15rem;font-weight:800;margin-top:2px;">${value}</div>
+    </div>`;
+
+            const _renderProfile = renderProfile;
+            renderProfile = function () {
+                _renderProfile();
+                let box = document.getElementById("statsExtra");
+                if (!box) {
+                    box = document.createElement("div");
+                    box.id = "statsExtra";
+                    box.className = "card mb-3";
+                    document.getElementById("profileSummaryCards").insertAdjacentElement("afterend", box);
+                }
+
+                const settled = state.bets.filter(b => !b.isFreeBet && ["WON", "LOST", "CASHED"].includes(b.status));
+                const staked = settled.reduce((a, b) => a + b.stake, 0);
+                const returned = settled.reduce((a, b) => a + (b.actualPayout || 0), 0);
+                const hits = settled.filter(b => b.status !== "LOST").length;
+                const hitRate = settled.length ? Math.round(hits / settled.length * 100) : 0;
+                const yieldPct = staked ? (returned - staked) / staked * 100 : 0;
+
+                let streak = 0, bestStreak = 0;
+                [...state.bets].reverse().forEach(b => {
+                    if (b.status === "WON") { streak++; bestStreak = Math.max(bestStreak, streak); }
+                    else if (b.status === "LOST") streak = 0;
+                });
+
+                const leagueCount = {};
+                state.bets.forEach(b => b.legs.forEach(l => {
+                    const lg = l.league || state.matches.find(x => x.id === l.matchId)?.league;
+                    if (lg) leagueCount[lg] = (leagueCount[lg] || 0) + 1;
+                }));
+                const fav = Object.entries(leagueCount).sort((a, b) => b[1] - a[1])[0];
+
+                const pts = [...state.transactions].reverse().map(t => t.balanceAfter);
+                if (pts.length < 2) pts.unshift(pts[0] ?? state.wallet.balance);
+                const W = 600, H = 150;
+                const mn = Math.min(...pts), mx = Math.max(...pts), sp = (mx - mn) || 1;
+                const xy = pts
+                    .map((v, i) => `${(i / (pts.length - 1)) * W},${H - 10 - ((v - mn) / sp) * (H - 20)}`)
+                    .join(" ");
+
+                box.innerHTML = `
+      <div class="flex-between mb-2">
+        <h3>📈 Historia bankrolla</h3>
+        <span class="muted" style="font-size:0.78rem;">ostatnie ${pts.length - 1} operacji</span>
+      </div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" style="background:var(--bg-soft);border-radius:10px;">
+        <polyline points="${xy}" fill="none" stroke="#eab308" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+      </svg>
+      <div class="grid-4 mt-3" style="gap:10px;">
+        ${statBox("Skuteczność kuponów", hitRate + "%")}
+        ${statBox("Yield (ROI)", (yieldPct >= 0 ? "+" : "") + yieldPct.toFixed(1) + "%")}
+        ${statBox("Ulubiona liga", fav ? esc(fav[0]) : "—")}
+        ${statBox("Najdłuższa seria", bestStreak + " z rzędu")}
+      </div>`;
+            };
+
+            renderAll();
+        })();
     </script>
 </body>
 
