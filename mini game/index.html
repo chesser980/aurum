@@ -903,6 +903,113 @@
             font-weight: 800;
             font-size: 0.92rem;
         }
+
+        /* League Standings Table & Cup/Relegation Zones */
+        .standings-table th,
+        .standings-table td {
+            padding: 9px 10px;
+            white-space: nowrap;
+        }
+
+        .standings-table tbody tr {
+            border-left: 4px solid transparent;
+            transition: background 0.14s;
+        }
+
+        .standings-table tbody tr:hover {
+            background: var(--bg-soft);
+        }
+
+        .pos-pill {
+            display: inline-grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            background: var(--bg-soft);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        .standings-table tr.zone-ucl {
+            border-left-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.07);
+        }
+        .standings-table tr.zone-ucl .pos-pill {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border-color: rgba(59, 130, 246, 0.45);
+        }
+
+        .standings-table tr.zone-uel {
+            border-left-color: #f97316;
+            background: rgba(249, 115, 22, 0.07);
+        }
+        .standings-table tr.zone-uel .pos-pill {
+            background: rgba(249, 115, 22, 0.2);
+            color: #fb923c;
+            border-color: rgba(249, 115, 22, 0.45);
+        }
+
+        .standings-table tr.zone-uecl {
+            border-left-color: #06b6d4;
+            background: rgba(6, 182, 212, 0.07);
+        }
+        .standings-table tr.zone-uecl .pos-pill {
+            background: rgba(6, 182, 212, 0.2);
+            color: #22d3ee;
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        .standings-table tr.zone-promo {
+            border-left-color: #22c55e;
+            background: rgba(34, 197, 94, 0.07);
+        }
+        .standings-table tr.zone-promo .pos-pill {
+            background: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border-color: rgba(34, 197, 94, 0.45);
+        }
+
+        .standings-table tr.zone-playoff {
+            border-left-color: #84cc16;
+            background: rgba(132, 204, 22, 0.07);
+        }
+        .standings-table tr.zone-playoff .pos-pill {
+            background: rgba(132, 204, 22, 0.2);
+            color: #a3e635;
+            border-color: rgba(132, 204, 22, 0.45);
+        }
+
+        .standings-table tr.zone-relpo {
+            border-left-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.07);
+        }
+        .standings-table tr.zone-relpo .pos-pill {
+            background: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .standings-table tr.zone-rel {
+            border-left-color: #f43f5e;
+            background: rgba(244, 63, 94, 0.07);
+        }
+        .standings-table tr.zone-rel .pos-pill {
+            background: rgba(244, 63, 94, 0.2);
+            color: #fb7185;
+            border-color: rgba(244, 63, 94, 0.45);
+        }
+
+        .legend-dot {
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 
@@ -919,6 +1026,7 @@
             <nav class="nav-links">
                 <button class="nav-btn active" data-tab="home" onclick="navigate('home')">Start</button>
                 <button class="nav-btn" data-tab="sportsbook" onclick="navigate('sportsbook')">⚽ Bukmacher</button>
+                <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele</button>
                 <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Slot 777</button>
                 <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & VIP</button>
                 <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
@@ -953,6 +1061,7 @@
         <div class="mobile-nav">
             <button class="nav-btn active" data-tab="home" onclick="navigate('home')">Start</button>
             <button class="nav-btn" data-tab="sportsbook" onclick="navigate('sportsbook')">⚽ Bukmacher</button>
+            <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele</button>
             <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Slot 777</button>
             <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody</button>
             <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
@@ -1022,7 +1131,7 @@
                             <button class="btn btn-secondary btn-sm" onclick="navigate('sportsbook')">Oferta meczów
                                 →</button>
                         </div>
-                        <div id="homeRecentResults" class="grid-2"></div>
+                        <div id="homeRecentResults" class="grid-3"></div>
                     </div>
 
                     <div class="flex-between mb-3">
@@ -1047,13 +1156,14 @@
         <section id="tab-sportsbook" class="page-section">
             <div class="flex-between mb-3">
                 <div>
-                    <h2>⚽ Zakłady Bukmacherskie</h2>
-                    <p class="muted" style="font-size:0.85rem;">Mecze rozpoczynają się i rozliczają automatycznie po
-                        wybiciu godziny czasu polskiego. Możliwe są zarówno zwycięstwa faworytów, jak i wielkie
-                        sensacje.</p>
+                    <h2>⚽ Zakłady Bukmacherskie — Sezon 2026/2027</h2>
+                    <p class="muted" style="font-size:0.85rem;">Pełne składy lig 2026/2027 · Wycena kursów uwzględnia siłę zespołu, formę z 5 meczów, miejsce w tabeli oraz historię wysymulowanych meczów H2H.</p>
                 </div>
-                <div class="badge badge-gold" style="padding:7px 12px; font-size:0.82rem;">
-                    🇵🇱 Czas polski: <span id="polishClock">--:--:--</span>
+                <div class="flex flex-wrap">
+                    <button class="btn btn-secondary btn-sm" onclick="openLeagueTable(selectedLeague !== 'ALL' ? selectedLeague : 'PKO BP Ekstraklasa')">📊 Tabele ligowe</button>
+                    <div class="badge badge-gold" style="padding:7px 12px; font-size:0.82rem;">
+                        🇵🇱 Czas polski: <span id="polishClock">--:--:--</span>
+                    </div>
                 </div>
             </div>
 
@@ -1131,6 +1241,50 @@
                         <div id="activeBetsSidebarList"></div>
                     </div>
                 </aside>
+            </div>
+        </section>
+
+        <!-- 2B. TABELE LIGOWE (SEZON 2026/2027) -->
+        <section id="tab-tables" class="page-section">
+            <div class="flex-between mb-3">
+                <div>
+                    <h2>📊 Tabele Ligowe — Sezon <span class="gold-text">2026/2027</span></h2>
+                    <p class="muted" style="font-size:0.85rem;">
+                        Aktualne tabele symulowanego sezonu (system każdy z każdym — mecz i rewanż). Po zakończeniu sezonu rozgrywki startują od nowa w tym samym składzie, a wyniki pozostają w bazie H2H i formie.
+                    </p>
+                </div>
+                <button class="btn btn-gold btn-sm" onclick="selectedLeague = selectedTableLeague; navigate('sportsbook');">⚽ Obstawiaj tę ligę →</button>
+            </div>
+
+            <div id="tableLeagueTabs" class="flex flex-wrap mb-3"></div>
+            <div id="tableMetaHeader" class="card card-gold mb-3"></div>
+
+            <div class="card">
+                <div class="table-wrap">
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th style="width:46px;">#</th>
+                                <th>Drużyna</th>
+                                <th title="Rozegrane mecze">M</th>
+                                <th title="Zwycięstwa">Z</th>
+                                <th title="Remisy">R</th>
+                                <th title="Porażki">P</th>
+                                <th title="Bramki zdobyte : stracone">Bramki</th>
+                                <th title="Bilans bramek">+/−</th>
+                                <th title="Punkty">PKT</th>
+                                <th title="Forma w ostatnich 5 wysymulowanych meczach">Forma (5)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leagueTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="leagueTableLegend" class="flex flex-wrap mt-3" style="padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; gap:14px;"></div>
+            </div>
+
+            <div id="leagueChampionsHistoryWrap" class="card mt-3" style="display:none;">
+                <h3 class="mb-2">🏆 Zakończone symulacje sezonu 2026/2027</h3>
+                <div id="leagueChampionsHistory" class="grid-3"></div>
             </div>
         </section>
 
@@ -1985,150 +2139,156 @@
             return { finalHome, finalAway, goalEvents };
         }
 
-        const TEAM_MAX_INTERVAL_MS = 10 * 60 * 1000; // każdy zespół gra 1 mecz co najwyżej co 10 minut
-        const FINISHED_DISPLAY_MS = 3 * 60 * 1000;   // zakończone mecze widoczne przez 3 minuty
-        const MIN_PREMATCH_LEAD_MS = 75 * 1000;      // min. wyprzedzenie przed startem nowego meczu
+        const TEAM_MAX_INTERVAL_MS = 10 * 60 * 1000;   // każdy zespół gra 1 mecz co najwyżej co 10 minut
+        const FINISHED_DISPLAY_MS = 3 * 60 * 1000;     // zakończone mecze widoczne przez 3 minuty
+        const ROUND_PERIOD_MS = 7 * 60 * 1000;         // odstęp między kolejnymi kolejkami danej ligi
+        const ROUND_STAGGER_MS = 150 * 1000;           // rozłożenie godzin startu meczów w kolejce (0–150 s)
+        const MIN_ROUND_LEAD_MS = 75 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
+        const LEAGUE_PHASE_MS = 65 * 1000;             // przesunięcie kolejek między ligami (płynny rytm meczów)
+        // Maks. odstęp między meczami jednego zespołu: 7 min + 150 s = 9,5 min (< 10 min)
+        const SEASON_LABEL = "2026/2027";
+        const LEAGUE_SYS_VERSION = 1;
+        const HOME_ADVANTAGE = 3.5;
 
-        const TEAM_LEAGUE_POOLS = {
-            "PKO BP Ekstraklasa": [
-                { name: "Lech Poznań", rating: 80 },
-                { name: "Legia Warszawa", rating: 80 },
-                { name: "Raków Częstochowa", rating: 79 },
-                { name: "Jagiellonia Białystok", rating: 78 },
-                { name: "Pogoń Szczecin", rating: 74 },
-                { name: "Górnik Zabrze", rating: 71 },
-                { name: "Cracovia", rating: 69 },
-                { name: "Wisła Płock", rating: 66 }
-            ],
-            "Premier League": [
-                { name: "Manchester City", rating: 91 },
-                { name: "Arsenal", rating: 89 },
-                { name: "Liverpool", rating: 89 },
-                { name: "Chelsea", rating: 82 },
-                { name: "Newcastle", rating: 80 },
-                { name: "Aston Villa", rating: 80 },
-                { name: "Tottenham", rating: 79 },
-                { name: "Wolverhampton", rating: 68 }
-            ],
-            "La Liga": [
-                { name: "Real Madryt", rating: 92 },
-                { name: "FC Barcelona", rating: 90 },
-                { name: "Atletico Madryt", rating: 84 },
-                { name: "Villarreal", rating: 77 },
-                { name: "Real Sociedad", rating: 76 },
-                { name: "Sevilla", rating: 73 }
-            ],
-            "Serie A": [
-                { name: "Inter Mediolan", rating: 88 },
-                { name: "Napoli", rating: 84 },
-                { name: "AC Milan", rating: 83 },
-                { name: "Juventus", rating: 83 },
-                { name: "Roma", rating: 78 },
-                { name: "Lazio", rating: 77 }
-            ],
-            "Bundesliga": [
-                { name: "Bayern Monachium", rating: 90 },
-                { name: "Bayer Leverkusen", rating: 85 },
-                { name: "Borussia Dortmund", rating: 84 },
-                { name: "RB Lipsk", rating: 82 },
-                { name: "VfB Stuttgart", rating: 78 },
-                { name: "Eintracht Frankfurt", rating: 76 }
-            ],
-            "Betclic 1. Liga": [
-                { name: "Wisła Kraków", rating: 69 },
-                { name: "Arka Gdynia", rating: 67 },
-                { name: "Ruch Chorzów", rating: 65 },
-                { name: "ŁKS Łódź", rating: 64 }
-            ]
+        const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+        // Strefy tabel (kolorowanie miejsc pucharowych / awansowych / spadkowych)
+        const Z_UCL = { cls: "zone-ucl", color: "#3b82f6" };
+        const Z_UEL = { cls: "zone-uel", color: "#f97316" };
+        const Z_UECL = { cls: "zone-uecl", color: "#06b6d4" };
+        const Z_PROMO = { cls: "zone-promo", color: "#22c55e" };
+        const Z_PLAYOFF = { cls: "zone-playoff", color: "#84cc16" };
+        const Z_RELPO = { cls: "zone-relpo", color: "#f59e0b" };
+        const Z_REL = { cls: "zone-rel", color: "#f43f5e" };
+        const zone = (from, to, base, label) => ({ from, to, cls: base.cls, color: base.color, label });
+
+        // Pełne składy lig na sezon 2026/2027 (114 drużyn w 6 ligach).
+        // UKRYTA baza ocen siły zespołów (drugi element tablicy) — niewidoczna w UI, stanowi bazę wyceny kursów.
+        const LEAGUE_CONFIG = {
+            "PKO BP Ekstraklasa": {
+                flag: "🇵🇱",
+                zones: [
+                    zone(1, 1, Z_UCL, "Liga Mistrzów (el.)"),
+                    zone(2, 3, Z_UECL, "Liga Konferencji (el.)"),
+                    zone(16, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Lech Poznań", 78], ["Raków Częstochowa", 78], ["Jagiellonia Białystok", 77], ["Legia Warszawa", 77],
+                    ["Pogoń Szczecin", 74], ["Górnik Zabrze", 74], ["Cracovia", 72], ["Widzew Łódź", 72],
+                    ["Zagłębie Lubin", 71], ["GKS Katowice", 71], ["Korona Kielce", 70], ["Radomiak Radom", 70],
+                    ["Motor Lublin", 70], ["Piast Gliwice", 70], ["Wisła Kraków", 70], ["Wisła Płock", 69],
+                    ["Śląsk Wrocław", 69], ["Wieczysta Kraków", 67]
+                ]
+            },
+            "Premier League": {
+                flag: "🇬🇧",
+                zones: [
+                    zone(1, 4, Z_UCL, "Liga Mistrzów"),
+                    zone(5, 5, Z_UEL, "Liga Europy"),
+                    zone(6, 6, Z_UECL, "Liga Konferencji"),
+                    zone(18, 20, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Arsenal", 91], ["Manchester City", 90], ["Liverpool", 89], ["Chelsea", 85],
+                    ["Newcastle United", 83], ["Aston Villa", 83], ["Manchester United", 82], ["Tottenham Hotspur", 81],
+                    ["Brighton", 80], ["Crystal Palace", 80], ["Nottingham Forest", 79], ["Bournemouth", 79],
+                    ["Brentford", 78], ["Fulham", 77], ["Everton", 77], ["Leeds United", 74],
+                    ["Sunderland", 74], ["Coventry City", 72], ["Ipswich Town", 72], ["Hull City", 70]
+                ]
+            },
+            "La Liga": {
+                flag: "🇪🇸",
+                zones: [
+                    zone(1, 4, Z_UCL, "Liga Mistrzów"),
+                    zone(5, 5, Z_UEL, "Liga Europy"),
+                    zone(6, 6, Z_UECL, "Liga Konferencji"),
+                    zone(18, 20, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Real Madryt", 91], ["FC Barcelona", 91], ["Atletico Madryt", 86], ["Athletic Bilbao", 82],
+                    ["Villarreal", 82], ["Real Betis", 81], ["Real Sociedad", 79], ["Celta Vigo", 78],
+                    ["Osasuna", 76], ["Sevilla", 76], ["Valencia", 76], ["Rayo Vallecano", 76],
+                    ["Espanyol", 75], ["Getafe", 75], ["Deportivo Alaves", 74], ["Elche", 73],
+                    ["Levante", 72], ["Deportivo La Coruña", 72], ["Malaga", 71], ["Racing Santander", 71]
+                ]
+            },
+            "Serie A": {
+                flag: "🇮🇹",
+                zones: [
+                    zone(1, 4, Z_UCL, "Liga Mistrzów"),
+                    zone(5, 5, Z_UEL, "Liga Europy"),
+                    zone(6, 6, Z_UECL, "Liga Konferencji"),
+                    zone(18, 20, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Inter Mediolan", 88], ["Napoli", 86], ["AC Milan", 85], ["Juventus", 84],
+                    ["Atalanta", 83], ["AS Roma", 83], ["Como", 81], ["Lazio", 80],
+                    ["Bologna", 80], ["Fiorentina", 78], ["Torino", 76], ["Udinese", 75],
+                    ["Genoa", 75], ["Sassuolo", 75], ["Parma", 74], ["Cagliari", 73],
+                    ["Lecce", 72], ["Venezia", 72], ["Monza", 71], ["Frosinone", 70]
+                ]
+            },
+            "Bundesliga": {
+                flag: "🇩🇪",
+                zones: [
+                    zone(1, 4, Z_UCL, "Liga Mistrzów"),
+                    zone(5, 5, Z_UEL, "Liga Europy"),
+                    zone(6, 6, Z_UECL, "Liga Konferencji"),
+                    zone(16, 16, Z_RELPO, "Baraż o utrzymanie"),
+                    zone(17, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Bayern Monachium", 92], ["Bayer Leverkusen", 85], ["Borussia Dortmund", 85], ["RB Lipsk", 83],
+                    ["VfB Stuttgart", 82], ["Eintracht Frankfurt", 81], ["SC Freiburg", 79], ["TSG Hoffenheim", 79],
+                    ["FSV Mainz 05", 77], ["Borussia Mönchengladbach", 77], ["Werder Brema", 76], ["Union Berlin", 76],
+                    ["FC Augsburg", 75], ["Hamburger SV", 75], ["FC Köln", 75], ["Schalke 04", 73],
+                    ["SC Paderborn", 71], ["SV Elversberg", 70]
+                ]
+            },
+            "Betclic 1. Liga": {
+                flag: "🇵🇱",
+                zones: [
+                    zone(1, 2, Z_PROMO, "Awans bezpośredni"),
+                    zone(3, 6, Z_PLAYOFF, "Baraże o awans"),
+                    zone(16, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Lechia Gdańsk", 68], ["Arka Gdynia", 67], ["Bruk-Bet Termalica Nieciecza", 66], ["ŁKS Łódź", 65],
+                    ["Miedź Legnica", 65], ["Stal Mielec", 65], ["Polonia Warszawa", 64], ["Ruch Chorzów", 64],
+                    ["Puszcza Niepołomice", 63], ["Odra Opole", 62], ["Pogoń Grodzisk Mazowiecki", 62], ["Chrobry Głogów", 61],
+                    ["Stal Rzeszów", 61], ["Polonia Bytom", 61], ["Pogoń Siedlce", 60], ["Podbeskidzie Bielsko-Biała", 60],
+                    ["Warta Poznań", 60], ["Unia Skierniewice", 57]
+                ]
+            }
         };
-
-        const UEFA_GUEST_TEAMS = [
-            { name: "Ajax Amsterdam", rating: 79 },
-            { name: "SL Benfica", rating: 82 },
-            { name: "FC Porto", rating: 81 },
-            { name: "Sporting CP", rating: 83 },
-            { name: "PSV Eindhoven", rating: 80 },
-            { name: "Celtic Glasgow", rating: 75 }
-        ];
+        const LEAGUE_ORDER = Object.keys(LEAGUE_CONFIG);
 
         const TEAM_META_MAP = (() => {
             const map = {};
-            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
-                for (const t of teams) map[t.name] = { league, rating: t.rating };
-            }
-            for (const t of UEFA_GUEST_TEAMS) {
-                map[t.name] = { league: "Liga Mistrzów UEFA", rating: t.rating, isGuest: true };
+            for (const [league, cfg] of Object.entries(LEAGUE_CONFIG)) {
+                for (const [name, rating] of cfg.teams) map[name] = { league, rating };
             }
             return map;
         })();
 
+        function pairKey(a, b) {
+            return [a, b].sort().join("||");
+        }
+
+        const DERBY_KEYS = new Set([
+            ["Lech Poznań", "Legia Warszawa"], ["Wisła Kraków", "Cracovia"], ["Wisła Kraków", "Wieczysta Kraków"],
+            ["Cracovia", "Wieczysta Kraków"], ["Legia Warszawa", "Widzew Łódź"], ["Śląsk Wrocław", "Zagłębie Lubin"],
+            ["Górnik Zabrze", "GKS Katowice"], ["Lechia Gdańsk", "Arka Gdynia"], ["Stal Mielec", "Stal Rzeszów"],
+            ["Ruch Chorzów", "Polonia Bytom"], ["Arsenal", "Tottenham Hotspur"], ["Liverpool", "Everton"],
+            ["Manchester City", "Manchester United"], ["Liverpool", "Manchester United"], ["Arsenal", "Chelsea"],
+            ["Real Madryt", "FC Barcelona"], ["Real Madryt", "Atletico Madryt"], ["Sevilla", "Real Betis"],
+            ["Athletic Bilbao", "Real Sociedad"], ["Inter Mediolan", "AC Milan"], ["AS Roma", "Lazio"],
+            ["Juventus", "Torino"], ["Inter Mediolan", "Juventus"], ["Bayern Monachium", "Borussia Dortmund"],
+            ["Borussia Dortmund", "Schalke 04"], ["Hamburger SV", "Werder Brema"]
+        ].map(([a, b]) => pairKey(a, b)));
+
         function getTeamRating(teamName) {
-            return TEAM_META_MAP[teamName]?.rating ?? 75;
-        }
-
-        function generateTeamForm(rating) {
-            const wProb = Math.min(0.75, Math.max(0.22, (rating - 50) / 55));
-            const dProb = 0.24;
-            const arr = [];
-            for (let i = 0; i < 5; i++) {
-                const r = secureRandFloat();
-                arr.push(r < wProb ? "W" : r < wProb + dProb ? "D" : "L");
-            }
-            return arr;
-        }
-
-        function createAutoMatchObject(league, homeTeam, awayTeam, startMs) {
-            const rH = getTeamRating(homeTeam);
-            const rA = getTeamRating(awayTeam);
-            const diff = (rH + 3.5) - rA;
-            const pD = Math.max(0.15, Math.min(0.29, 0.275 - Math.abs(diff) * 0.004 + (secureRandFloat() - 0.5) * 0.02));
-            const homeShare = 1 / (1 + Math.pow(10, -diff / 22));
-            const pH = (1 - pD) * homeShare;
-            const pA = (1 - pD) * (1 - homeShare);
-
-            const totalStrength = (rH + rA) / 160;
-            const over25 = Math.min(0.68, Math.max(0.42, 0.44 + totalStrength * 0.14 + (secureRandFloat() - 0.5) * 0.06));
-            const bttsYes = Math.min(0.66, Math.max(0.40, 0.56 - Math.abs(diff) * 0.004 + (secureRandFloat() - 0.5) * 0.05));
-
-            const hp = Math.min(68, Math.max(32, Math.round(50 + diff * 0.48 + (secureRandInt(5) - 2))));
-            const ap = 100 - hp;
-            const hxg = Number(Math.max(0.75, (0.95 + pH * 1.9 + (secureRandFloat() - 0.5) * 0.25)).toFixed(2));
-            const axg = Number(Math.max(0.65, (0.85 + pA * 1.85 + (secureRandFloat() - 0.5) * 0.25)).toFixed(2));
-            const hg = Number(Math.max(0.8, (hxg + (secureRandFloat() - 0.45) * 0.35)).toFixed(1));
-            const ag = Number(Math.max(0.7, (axg + (secureRandFloat() - 0.45) * 0.35)).toFixed(1));
-
-            const isDerbyOrTop = (rH + rA) / 2 >= 83 ||
-                (homeTeam === "Lech Poznań" && awayTeam === "Legia Warszawa") ||
-                (homeTeam === "Legia Warszawa" && awayTeam === "Lech Poznań") ||
-                (homeTeam === "Wisła Kraków" && awayTeam === "Arka Gdynia") ||
-                (homeTeam === "Arka Gdynia" && awayTeam === "Wisła Kraków");
-
-            return {
-                id: uid("match"),
-                league,
-                homeTeam,
-                awayTeam,
-                startTime: new Date(startMs).toISOString(),
-                finishedAt: null,
-                uiExpired: false,
-                status: "SCHEDULED",
-                homeScore: null,
-                awayScore: null,
-                liveMinute: null,
-                simPlan: null,
-                isFeatured: isDerbyOrTop,
-                stats: {
-                    hf: generateTeamForm(rH),
-                    af: generateTeamForm(rA),
-                    hg,
-                    ag,
-                    hp,
-                    ap,
-                    hxg,
-                    axg
-                },
-                markets: generateMarkets(homeTeam, awayTeam, pH, pD, pA, over25, bttsYes)
-            };
+            return TEAM_META_MAP[teamName]?.rating ?? 70;
         }
 
         function shuffleArray(arr) {
@@ -2140,80 +2300,195 @@
             return copy;
         }
 
-        function pairTeamsAvoidingRematch(teamNames, scheduleMeta) {
-            let bestPairs = null;
-            let bestRepeats = Infinity;
-            const attempts = teamNames.length >= 4 ? 14 : 1;
-
-            for (let att = 0; att < attempts; att++) {
-                const sh = shuffleArray(teamNames);
+        // Niepubliczny terminarz sezonu "każdy z każdym" (mecz + rewanż) metodą Bergera
+        function generateDoubleRoundRobin(n) {
+            const ids = [...Array(n).keys()];
+            if (n % 2 === 1) ids.push(-1);
+            const m = ids.length;
+            let arr = ids.slice();
+            const firstHalf = [];
+            for (let r = 0; r < m - 1; r++) {
                 const pairs = [];
-                let repeats = 0;
-                for (let i = 0; i + 1 < sh.length; i += 2) {
-                    let h = sh[i];
-                    let a = sh[i + 1];
-                    const hMeta = scheduleMeta[h];
-                    const aMeta = scheduleMeta[a];
-                    if (hMeta?.lastOpponent === a) repeats++;
-                    // Rotacja gospodarz/gość względem ostatniego meczu
-                    if (hMeta?.wasHome && !aMeta?.wasHome) [h, a] = [a, h];
-                    else if (secureRandInt(2) === 0 && hMeta?.wasHome === aMeta?.wasHome) [h, a] = [a, h];
-                    pairs.push([h, a]);
+                for (let i = 0; i < m / 2; i++) {
+                    const a = arr[i], b = arr[m - 1 - i];
+                    if (a === -1 || b === -1) continue;
+                    const flip = i === 0 ? r % 2 === 1 : (r + i) % 2 === 1;
+                    pairs.push(flip ? [b, a] : [a, b]);
                 }
-                if (repeats < bestRepeats) {
-                    bestRepeats = repeats;
-                    bestPairs = pairs;
-                    if (repeats === 0) break;
-                }
+                firstHalf.push(pairs);
+                arr = [arr[0], arr[m - 1], ...arr.slice(1, m - 1)];
             }
-            return bestPairs || [];
+            const secondHalf = firstHalf.map(round => round.map(([h, a]) => [a, h]));
+            return [...firstHalf, ...secondHalf];
         }
 
-        function pickBalancedKickoffMs(minMs, maxMs, existingScheduledMs) {
-            if (maxMs <= minMs) return minMs;
-            const span = maxMs - minMs;
-            if (span < 25_000) return minMs + Math.floor(span / 2);
+        /* ---------- Tabela, forma i H2H (wyłącznie z wysymulowanych meczów) ---------- */
+        let leagueDataVersion = 0;
+        const standingsCache = {};
 
-            const candidates = 6;
-            let bestMs = minMs;
-            let bestScore = Infinity;
-            for (let c = 0; c < candidates; c++) {
-                const frac = (c + secureRandFloat()) / candidates;
-                const cand = Math.round(minMs + frac * span);
-                // Preferuj momenty oddalone od innych zaplanowanych startów, żeby mecze ruszały płynnie
-                let crowding = 0;
-                for (const t of existingScheduledMs) {
-                    const dist = Math.abs(cand - t);
-                    if (dist < 90_000) crowding += (90_000 - dist);
-                }
-                if (crowding < bestScore) {
-                    bestScore = crowding;
-                    bestMs = cand;
-                }
-            }
-            return bestMs;
-        }
-
-        function buildSeedMatches() {
-            const now = Date.now();
-            const allPairs = [];
-            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
-                const sh = shuffleArray(teams.map(t => t.name));
-                for (let i = 0; i + 1 < sh.length; i += 2) {
-                    allPairs.push({ league, home: sh[i], away: sh[i + 1] });
-                }
-            }
-            const shuffledPairs = shuffleArray(allPairs);
-            const minOffset = 60 * 1000;                  // pierwszy mecz już za 1 minutę
-            const maxOffset = TEAM_MAX_INTERVAL_MS - 30 * 1000; // ostatni za 9m 30s (wszystkie <= 10 min)
-            const step = shuffledPairs.length > 1 ? (maxOffset - minOffset) / (shuffledPairs.length - 1) : 0;
-
-            return shuffledPairs.map((p, idx) => {
-                const startMs = Math.round(now + minOffset + idx * step);
-                const m = createAutoMatchObject(p.league, p.home, p.away, startMs);
-                if (idx < 3) m.isFeatured = true;
-                return m;
+        function getLeagueStandings(leagueName) {
+            const lg = state.leagueSys?.leagues?.[leagueName];
+            if (!lg) return [];
+            const c = standingsCache[leagueName];
+            if (c && c.v === leagueDataVersion && c.table === lg.table) return c.rows;
+            const rows = lg.teams.map(name => {
+                const t = lg.table[name] || [0, 0, 0, 0, 0, 0, 0];
+                return { name, p: t[0], w: t[1], d: t[2], l: t[3], gf: t[4], ga: t[5], pts: t[6] };
             });
+            rows.sort((x, y) =>
+                y.pts - x.pts ||
+                (y.gf - y.ga) - (x.gf - x.ga) ||
+                y.gf - x.gf ||
+                y.w - x.w ||
+                x.name.localeCompare(y.name, "pl")
+            );
+            rows.forEach((r, i) => { r.pos = i + 1; });
+            standingsCache[leagueName] = { v: leagueDataVersion, table: lg.table, rows };
+            return rows;
+        }
+
+        function getTeamStanding(team) {
+            const meta = TEAM_META_MAP[team];
+            if (!meta) return null;
+            return getLeagueStandings(meta.league).find(r => r.name === team) || null;
+        }
+
+        function getTeamForm(team) {
+            return state.leagueSys?.form?.[team] || "";
+        }
+
+        function getH2HView(home, away) {
+            const rec = state.leagueSys?.h2h?.[pairKey(home, away)];
+            if (!rec || !rec.n) return null;
+            const [A, B] = [home, away].sort();
+            const homeIsA = home === A;
+            return {
+                n: rec.n,
+                homeWins: homeIsA ? rec.a : rec.b,
+                awayWins: homeIsA ? rec.b : rec.a,
+                draws: rec.d,
+                homeGoals: homeIsA ? rec.ga : rec.gb,
+                awayGoals: homeIsA ? rec.gb : rec.ga,
+                last: (rec.l || []).map(([hs, as, hA, ed]) => ({ home: hA ? A : B, away: hA ? B : A, hs, as, ed }))
+            };
+        }
+
+        // 1. Forma z ostatnich 5 wysymulowanych meczów: od ok. -2,2 do +2,5 pkt siły
+        function getFormAdjustment(team) {
+            const f = getTeamForm(team);
+            if (!f.length) return 0;
+            const pts = f.split("").reduce((a, c) => a + (c === "W" ? 3 : c === "D" ? 1 : 0), 0);
+            const avg = pts / f.length;
+            return ((avg - 1.4) / 1.6) * 2.5 * Math.min(1, f.length / 3);
+        }
+
+        // 2. Aktualne miejsce w tabeli ligowej: od -2,0 do +2,0 pkt siły (waga rośnie wraz z liczbą kolejek)
+        function getTableAdjustment(team) {
+            const st = getTeamStanding(team);
+            if (!st || st.p === 0) return 0;
+            const n = getLeagueStandings(TEAM_META_MAP[team].league).length;
+            const rel = ((n + 1) / 2 - st.pos) / ((n - 1) / 2);
+            return rel * 2.0 * Math.min(1, st.p / 8);
+        }
+
+        // 3. Bezpośrednie pojedynki H2H (wyłącznie z wysymulowanych meczów): od -2,0 do +2,0 pkt siły
+        function getH2HAdjustment(home, away) {
+            const v = getH2HView(home, away);
+            if (!v || !v.last.length) return 0;
+            const weights = [1, 0.85, 0.72, 0.61, 0.52, 0.44];
+            let sum = 0, wSum = 0;
+            v.last.slice(0, 6).forEach((x, i) => {
+                const winner = x.hs > x.as ? x.home : x.as > x.hs ? x.away : null;
+                const s = winner === home ? 1 : winner === away ? -1 : 0;
+                sum += s * weights[i];
+                wSum += weights[i];
+            });
+            return (sum / wSum) * 2.0 * Math.min(1, v.last.length / 3);
+        }
+
+        // Wycena prawdopodobieństw meczu: ukryta baza siły + własne boisko + forma (5) + miejsce w tabeli + H2H
+        function computeMatchProbabilities(homeTeam, awayTeam) {
+            const rH = getTeamRating(homeTeam);
+            const rA = getTeamRating(awayTeam);
+            const effH = rH + getFormAdjustment(homeTeam) + getTableAdjustment(homeTeam) + HOME_ADVANTAGE;
+            const effA = rA + getFormAdjustment(awayTeam) + getTableAdjustment(awayTeam);
+            const diff = effH - effA + getH2HAdjustment(homeTeam, awayTeam);
+
+            const pD = clampNum(0.275 - Math.abs(diff) * 0.0045 + (secureRandFloat() - 0.5) * 0.015, 0.14, 0.30);
+            const homeShare = 1 / (1 + Math.pow(10, -diff / 22));
+            const pH = (1 - pD) * homeShare;
+            const pA = (1 - pD) * (1 - homeShare);
+
+            let over25 = 0.44 + (((rH + rA) / 2) - 70) / 100 * 0.6;
+            let bttsYes = 0.54 - Math.abs(diff) * 0.004;
+            const sH = getTeamStanding(homeTeam), sA = getTeamStanding(awayTeam);
+            if (sH && sA && sH.p >= 3 && sA.p >= 3) {
+                const tot = ((sH.gf + sH.ga) / sH.p + (sA.gf + sA.ga) / sA.p) / 2;
+                const seasonal = clampNum((tot - 1.3) / 2.6, 0.3, 0.72);
+                const w = Math.min(1, Math.min(sH.p, sA.p) / 10) * 0.5;
+                over25 = over25 * (1 - w) + seasonal * w;
+                const scoreRate = Math.min(sH.gf / sH.p, sA.gf / sA.p);
+                bttsYes = bttsYes * (1 - w) + clampNum(0.3 + scoreRate * 0.2, 0.35, 0.68) * w;
+            }
+            over25 = clampNum(over25 + (secureRandFloat() - 0.5) * 0.04, 0.38, 0.70);
+            bttsYes = clampNum(bttsYes + (secureRandFloat() - 0.5) * 0.04, 0.38, 0.68);
+
+            return { pH, pD, pA, over25, bttsYes, diff };
+        }
+
+        function isFeaturedFixture(homeTeam, awayTeam) {
+            if (DERBY_KEYS.has(pairKey(homeTeam, awayTeam))) return true;
+            if ((getTeamRating(homeTeam) + getTeamRating(awayTeam)) / 2 >= 84) return true;
+            const sH = getTeamStanding(homeTeam), sA = getTeamStanding(awayTeam);
+            return !!(sH && sA && sH.p >= 5 && sH.pos <= 3 && sA.pos <= 3);
+        }
+
+        function createAutoMatchObject(league, homeTeam, awayTeam, startMs, round = null, edition = null) {
+            const pr = computeMatchProbabilities(homeTeam, awayTeam);
+            return {
+                id: uid("match"),
+                league,
+                homeTeam,
+                awayTeam,
+                startTime: new Date(startMs).toISOString(),
+                finishedAt: null,
+                uiExpired: false,
+                fixture: round !== null,
+                round,
+                edition,
+                status: "SCHEDULED",
+                homeScore: null,
+                awayScore: null,
+                liveMinute: null,
+                simPlan: null,
+                isFeatured: isFeaturedFixture(homeTeam, awayTeam),
+                stats: null,
+                markets: generateMarkets(homeTeam, awayTeam, pr.pH, pr.pD, pr.pA, pr.over25, pr.bttsYes)
+            };
+        }
+
+        function createLeagueSeasonState(leagueName, edition, firstRoundBaseMs) {
+            const cfg = LEAGUE_CONFIG[leagueName];
+            const teams = shuffleArray(cfg.teams.map(t => t[0]));
+            const table = {};
+            for (const t of teams) table[t] = [0, 0, 0, 0, 0, 0, 0]; // M, Z, R, P, BZ, BS, PKT
+            return {
+                edition,
+                teams,
+                fixtures: generateDoubleRoundRobin(teams.length),
+                nextRound: 0,
+                roundBase: firstRoundBaseMs - ROUND_PERIOD_MS,
+                table
+            };
+        }
+
+        function createLeagueSystem(now = Date.now()) {
+            const sys = { v: LEAGUE_SYS_VERSION, leagues: {}, form: {}, h2h: {}, history: {} };
+            LEAGUE_ORDER.forEach((name, idx) => {
+                sys.leagues[name] = createLeagueSeasonState(name, 1, now + MIN_ROUND_LEAD_MS + 15_000 + idx * LEAGUE_PHASE_MS);
+                sys.history[name] = [];
+            });
+            return sys;
         }
 
         function createInitialState() {
@@ -2248,8 +2523,8 @@
                 achievementsProgress: {}, // id -> { progress, unlocked, claimed }
                 promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS)),
                 claimedPromos: [],
-                teamSchedule: {},
-                matches: buildSeedMatches(),
+                leagueSys: createLeagueSystem(),
+                matches: [],
                 bets: [],
                 slotSpins: [],
                 transactions: [
@@ -2268,6 +2543,7 @@
         let currentTab = "home";
         let slipTab = "builder"; // 'builder' | 'active'
         let selectedLeague = "ALL";
+        let selectedTableLeague = LEAGUE_ORDER[0];
         let expandedMatches = new Set();
         let statsMatches = new Set();
         let betSlip = [];
@@ -2295,7 +2571,6 @@
                     if (!parsed.promotions) parsed.promotions = JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS));
                     if (!parsed.claimedPromos) parsed.claimedPromos = [];
                     if (!parsed.statsCounters) parsed.statsCounters = { spins: 0, betsPlaced: 0, betsWon: 0 };
-                    if (!parsed.teamSchedule) parsed.teamSchedule = {};
                     return parsed;
                 }
             } catch (e) { }
@@ -2370,7 +2645,7 @@
         }
 
         /* =========================================================================
-           5. AUTOMATYCZNA SYMULACJA I HARMONOGRAM MECZÓW (<= 10 MIN NA ZESPÓŁ, WYNIKI 3 MIN)
+           5. LIGI 2026/2027: TERMINARZ, TABELE, FORMA, H2H + AUTOMATYCZNA SYMULACJA
            ========================================================================= */
         function isRecentlyFinishedMatch(m, now = Date.now()) {
             if (m.status !== "FINISHED" || !m.finishedAt) return false;
@@ -2384,138 +2659,121 @@
             return `${mm}:${ss}`;
         }
 
-        function recordTeamMatchActivity(match, phase, refNow = Date.now()) {
-            if (!state.teamSchedule) state.teamSchedule = {};
-            const effectiveStart = phase === "START"
-                ? refNow
-                : (match.actualStartMs || Math.min(refNow, new Date(match.startTime).getTime()));
-            const prevH = state.teamSchedule[match.homeTeam] || {};
-            const prevA = state.teamSchedule[match.awayTeam] || {};
-
-            state.teamSchedule[match.homeTeam] = {
-                lastStartMs: effectiveStart,
-                lastFinishMs: phase === "FINISH" ? refNow : (prevH.lastFinishMs || null),
-                lastOpponent: match.awayTeam,
-                wasHome: true
-            };
-            state.teamSchedule[match.awayTeam] = {
-                lastStartMs: effectiveStart,
-                lastFinishMs: phase === "FINISH" ? refNow : (prevA.lastFinishMs || null),
-                lastOpponent: match.homeTeam,
-                wasHome: false
-            };
+        function pushTeamForm(team, ch) {
+            const sys = state.leagueSys;
+            sys.form[team] = ((sys.form[team] || "") + ch).slice(-5);
         }
 
-        function getTeamNextDeadlineMs(teamName, now) {
-            const hardMax = now + TEAM_MAX_INTERVAL_MS - 10_000; // bufor 10s poniżej 10 minut
-            const meta = state.teamSchedule?.[teamName];
-            if (!meta || !meta.lastStartMs) return hardMax;
-            const byPrevStart = meta.lastStartMs + TEAM_MAX_INTERVAL_MS - 10_000;
-            if (byPrevStart <= now + MIN_PREMATCH_LEAD_MS + 15_000) {
-                return Math.min(hardMax, now + 3 * 60 * 1000);
-            }
-            return Math.min(hardMax, byPrevStart);
+        function recordH2HResult(home, away, hs, as, edition) {
+            const sys = state.leagueSys;
+            const key = pairKey(home, away);
+            const [A] = [home, away].sort();
+            const homeIsA = home === A;
+            const rec = sys.h2h[key] || (sys.h2h[key] = { n: 0, a: 0, b: 0, d: 0, ga: 0, gb: 0, l: [] });
+            const gA = homeIsA ? hs : as;
+            const gB = homeIsA ? as : hs;
+            rec.n++;
+            rec.ga += gA;
+            rec.gb += gB;
+            if (gA > gB) rec.a++;
+            else if (gB > gA) rec.b++;
+            else rec.d++;
+            rec.l.unshift([hs, as, homeIsA ? 1 : 0, edition || 1]);
+            if (rec.l.length > 6) rec.l.length = 6;
         }
 
-        function ensureTeamMatchSchedule(now = Date.now()) {
-            if (!state.teamSchedule) state.teamSchedule = {};
-            const busyTeams = new Set();
-            const scheduledTimes = [];
+        function applyTableResult(row, gf, ga) {
+            row[0]++;
+            if (gf > ga) { row[1]++; row[6] += 3; }
+            else if (gf === ga) { row[2]++; row[6] += 1; }
+            else row[3]++;
+            row[4] += gf;
+            row[5] += ga;
+        }
 
-            for (const m of state.matches) {
-                if (m.status === "SCHEDULED" || m.status === "LIVE") {
-                    busyTeams.add(m.homeTeam);
-                    busyTeams.add(m.awayTeam);
-                    if (m.status === "SCHEDULED") {
-                        scheduledTimes.push(new Date(m.startTime).getTime());
-                    }
-                }
+        // Zapis wyniku meczu ligowego: tabela bieżącej edycji + forma (5) + historia H2H (zachowywana między sezonami)
+        function recordFixtureResult(match, hs, as) {
+            const sys = state.leagueSys;
+            if (!sys || !match.fixture || match.resultRecorded) return;
+            match.resultRecorded = true;
+            recordH2HResult(match.homeTeam, match.awayTeam, hs, as, match.edition);
+            pushTeamForm(match.homeTeam, hs > as ? "W" : hs === as ? "D" : "L");
+            pushTeamForm(match.awayTeam, as > hs ? "W" : hs === as ? "D" : "L");
+            const lg = sys.leagues[match.league];
+            if (lg && lg.edition === match.edition && lg.table[match.homeTeam] && lg.table[match.awayTeam]) {
+                applyTableResult(lg.table[match.homeTeam], hs, as);
+                applyTableResult(lg.table[match.awayTeam], as, hs);
             }
+            leagueDataVersion++;
+        }
 
-            let created = 0;
-            const leftoverUrgent = [];
+        // Publikacja kolejnej kolejki z terminarza (kursy wyliczane z aktualnej formy, tabeli i H2H; każdy zespół gra <= co 10 min)
+        function createLeagueRound(leagueName, now) {
+            const lg = state.leagueSys.leagues[leagueName];
+            const roundIdx = lg.nextRound;
+            const maxBase = now + TEAM_MAX_INTERVAL_MS - ROUND_STAGGER_MS - 15_000;
+            const base = clampNum(lg.roundBase + ROUND_PERIOD_MS, now + MIN_ROUND_LEAD_MS, maxBase);
+            const pairs = shuffleArray(lg.fixtures[roundIdx]);
+            const k = pairs.length;
+            pairs.forEach(([hi, ai], i) => {
+                const off = k > 1 ? Math.round((i * ROUND_STAGGER_MS) / (k - 1)) : 0;
+                state.matches.push(createAutoMatchObject(leagueName, lg.teams[hi], lg.teams[ai], base + off, roundIdx + 1, lg.edition));
+            });
+            lg.roundBase = base;
+            lg.nextRound = roundIdx + 1;
+        }
 
-            for (const [league, teams] of Object.entries(TEAM_LEAGUE_POOLS)) {
-                const free = teams.map(t => t.name).filter(name => !busyTeams.has(name));
-                if (free.length === 0) continue;
-
-                free.sort((a, b) => getTeamNextDeadlineMs(a, now) - getTeamNextDeadlineMs(b, now));
-                const earliestDeadline = getTeamNextDeadlineMs(free[0], now);
-
-                // Sprawdź kiedy najwcześniej inny aktywny mecz tej ligi może się zakończyć
-                const activeInLeague = state.matches.filter(m =>
-                    m.league === league && (m.status === "SCHEDULED" || m.status === "LIVE")
-                );
-                let soonestLeagueFinishMs = Infinity;
-                for (const am of activeInLeague) {
-                    const estFin = am.status === "LIVE"
-                        ? now + Math.max(2_000, Math.round(((90 - (am.liveMinute || 1)) / 2) * 1000))
-                        : new Date(am.startTime).getTime() + 45_000;
-                    if (estFin < soonestLeagueFinishMs) soonestLeagueFinishMs = estFin;
-                }
-
-                const allLeagueFree = free.length === teams.length;
-                const fourPlusReady = free.length >= 4 && (
-                    earliestDeadline <= now + 8 * 60 * 1000 ||
-                    soonestLeagueFinishMs > now + 90_000
-                );
-                const pairReadyByDeadline = free.length >= 2 && (
-                    earliestDeadline <= now + 6.5 * 60 * 1000 ||
-                    soonestLeagueFinishMs > earliestDeadline - 2.5 * 60 * 1000
-                );
-
-                let toPair = [];
-                if (allLeagueFree || fourPlusReady || pairReadyByDeadline) {
-                    const evenCount = free.length - (free.length % 2);
-                    toPair = free.slice(0, evenCount);
-                    if (free.length % 2 === 1) {
-                        const oddTeam = free[free.length - 1];
-                        if (getTeamNextDeadlineMs(oddTeam, now) <= now + 5.5 * 60 * 1000) {
-                            leftoverUrgent.push(oddTeam);
-                        }
-                    }
-                } else if (free.length === 1 && earliestDeadline <= now + 5.5 * 60 * 1000) {
-                    leftoverUrgent.push(free[0]);
-                }
-
-                if (toPair.length >= 2) {
-                    const pairs = pairTeamsAvoidingRematch(toPair, state.teamSchedule);
-                    for (const [home, away] of pairs) {
-                        const maxMs = Math.min(getTeamNextDeadlineMs(home, now), getTeamNextDeadlineMs(away, now));
-                        const minMs = Math.min(maxMs, Math.max(now + 45_000, Math.min(now + 2 * 60 * 1000, maxMs - 30_000)));
-                        const kickoffMs = pickBalancedKickoffMs(minMs, maxMs, scheduledTimes);
-                        const newMatch = createAutoMatchObject(league, home, away, kickoffMs);
-                        state.matches.push(newMatch);
-                        busyTeams.add(home);
-                        busyTeams.add(away);
-                        scheduledTimes.push(kickoffMs);
-                        created++;
-                    }
-                }
+        // Koniec sezonu: brak zmian w uczestnikach ligi, reset tabeli od nowa, zachowanie wszystkich wyników w H2H i formie
+        function finishLeagueSeason(leagueName, now) {
+            const sys = state.leagueSys;
+            const lg = sys.leagues[leagueName];
+            const rows = getLeagueStandings(leagueName);
+            const champ = rows[0];
+            if (!sys.history[leagueName]) sys.history[leagueName] = [];
+            if (champ) {
+                sys.history[leagueName].unshift({
+                    ed: lg.edition,
+                    champ: champ.name,
+                    pts: champ.pts,
+                    second: rows[1]?.name || "",
+                    third: rows[2]?.name || ""
+                });
+                sys.history[leagueName] = sys.history[leagueName].slice(0, 12);
+                pushNotification(`🏆 Koniec sezonu: ${leagueName}`, `${champ.name} mistrzem (edycja #${lg.edition}, ${champ.pts} pkt). Startuje nowa symulacja sezonu ${SEASON_LABEL} w tym samym składzie.`);
+                showToast(`🏆 ${champ.name} mistrzem ligi ${leagueName} (${champ.pts} pkt)!`, "gold");
             }
+            const nextFirstBase = clampNum(
+                lg.roundBase + ROUND_PERIOD_MS,
+                now + MIN_ROUND_LEAD_MS,
+                now + TEAM_MAX_INTERVAL_MS - ROUND_STAGGER_MS - 15_000
+            );
+            sys.leagues[leagueName] = createLeagueSeasonState(leagueName, lg.edition + 1, nextFirstBase);
+            leagueDataVersion++;
+        }
 
-            // Awaryjne parowanie pojedynczych wolnych drużyn (np. gdy Admin ręcznie dodał nietypowy mecz jednej drużynie z ligi)
-            if (leftoverUrgent.length > 0) {
-                leftoverUrgent.sort((a, b) => getTeamNextDeadlineMs(a, now) - getTeamNextDeadlineMs(b, now));
-                if (leftoverUrgent.length % 2 === 1) {
-                    const guest = UEFA_GUEST_TEAMS.find(g => !busyTeams.has(g.name));
-                    if (guest) leftoverUrgent.push(guest.name);
+        function ensureLeagueRounds(now = Date.now()) {
+            const sys = state.leagueSys;
+            if (!sys) return false;
+            let changed = false;
+            LEAGUE_ORDER.forEach((name, idx) => {
+                if (!sys.leagues[name]) {
+                    sys.leagues[name] = createLeagueSeasonState(name, 1, now + MIN_ROUND_LEAD_MS + idx * LEAGUE_PHASE_MS);
+                    sys.history[name] = sys.history[name] || [];
+                    changed = true;
                 }
-                for (let i = 0; i + 1 < leftoverUrgent.length; i += 2) {
-                    const home = leftoverUrgent[i];
-                    const away = leftoverUrgent[i + 1];
-                    const maxMs = Math.min(getTeamNextDeadlineMs(home, now), getTeamNextDeadlineMs(away, now));
-                    const minMs = Math.min(maxMs, now + MIN_PREMATCH_LEAD_MS);
-                    const kickoffMs = pickBalancedKickoffMs(minMs, maxMs, scheduledTimes);
-                    state.matches.push(createAutoMatchObject("Liga Mistrzów UEFA", home, away, kickoffMs));
-                    busyTeams.add(home);
-                    busyTeams.add(away);
-                    scheduledTimes.push(kickoffMs);
-                    created++;
+                const lg = sys.leagues[name];
+                const roundInProgress = state.matches.some(m =>
+                    m.fixture && m.league === name && m.edition === lg.edition &&
+                    (m.status === "SCHEDULED" || m.status === "LIVE")
+                );
+                if (roundInProgress) return;
+                if (lg.nextRound >= lg.fixtures.length) {
+                    finishLeagueSeason(name, now);
                 }
-            }
-
-            return created > 0;
+                createLeagueRound(name, now);
+                changed = true;
+            });
+            return changed;
         }
 
         function pruneArchivedMatches(now = Date.now()) {
@@ -2530,7 +2788,7 @@
                 if (m.status !== "FINISHED") return true;
                 if (pendingMatchIds.has(m.id)) return true;
                 const finMs = m.finishedAt ? new Date(m.finishedAt).getTime() : new Date(m.startTime).getTime();
-                // Usuń z pamięci stare mecze po > 8 minutach od zakończenia (w UI znikają po 3 minutach)
+                // Statystyki tabeli, formy i H2H są już utrwalone; obiekt meczu usuwamy po >8 min (w UI znika po 3 min)
                 const keep = (now - finMs) < 8 * 60 * 1000;
                 if (!keep) {
                     expandedMatches.delete(m.id);
@@ -2541,44 +2799,37 @@
             return state.matches.length !== beforeLen;
         }
 
+        function getPendingBetMatchIds() {
+            const ids = new Set();
+            for (const b of state.bets) {
+                if (b.status === "PENDING") for (const l of b.legs) ids.add(l.matchId);
+            }
+            return ids;
+        }
+
         function normalizeLoadedMatchesAndSchedule() {
             const now = Date.now();
-            if (!state.teamSchedule) state.teamSchedule = {};
-            const pendingMatchIds = new Set();
-            for (const b of state.bets) {
-                if (b.status === "PENDING") {
-                    for (const l of b.legs) pendingMatchIds.add(l.matchId);
-                }
+            delete state.teamSchedule;
+            const pendingIds = getPendingBetMatchIds();
+
+            if (!state.leagueSys || state.leagueSys.v !== LEAGUE_SYS_VERSION) {
+                state.leagueSys = createLeagueSystem(now);
+                state.matches = state.matches.filter(m =>
+                    m.isManualAdmin || pendingIds.has(m.id) || m.status === "FINISHED"
+                );
             }
 
-            const seenBusy = new Set();
-            const cleaned = [];
             for (const m of state.matches) {
                 if (m.status === "FINISHED") {
                     if (!m.finishedAt) {
                         m.finishedAt = new Date(new Date(m.startTime).getTime() + 45_000).toISOString();
                     }
                     m.uiExpired = (now - new Date(m.finishedAt).getTime()) >= FINISHED_DISPLAY_MS;
-                    cleaned.push(m);
-                } else {
-                    const conflict = seenBusy.has(m.homeTeam) || seenBusy.has(m.awayTeam);
-                    if (conflict && m.status === "SCHEDULED" && !pendingMatchIds.has(m.id) && !m.isManualAdmin) {
-                        continue;
-                    }
-                    seenBusy.add(m.homeTeam);
-                    seenBusy.add(m.awayTeam);
-                    if (m.status === "SCHEDULED" && !m.isManualAdmin) {
-                        const stMs = new Date(m.startTime).getTime();
-                        if (stMs > now + TEAM_MAX_INTERVAL_MS) {
-                            m.startTime = new Date(now + (65 + secureRandInt(480)) * 1000).toISOString();
-                        }
-                    }
-                    cleaned.push(m);
                 }
             }
-            state.matches = cleaned;
+            leagueDataVersion++;
             pruneArchivedMatches(now);
-            ensureTeamMatchSchedule(now);
+            ensureLeagueRounds(now);
             saveState();
         }
 
@@ -2597,9 +2848,8 @@
                 const startMs = new Date(m.startTime).getTime();
 
                 if (m.status === "SCHEDULED" && now >= startMs) {
-                    const plan = generateMatchSimulationPlan(m);
-                    // Jeśli mecz powinien był już się zakończyć ponad 60s temu (np. strona była zamknięta) -> rozlicz od razu
                     if (now - startMs >= 60_000) {
+                        const plan = generateMatchSimulationPlan(m);
                         settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
                         changed = true;
                     } else {
@@ -2608,22 +2858,18 @@
                         m.liveMinute = 1;
                         m.homeScore = 0;
                         m.awayScore = 0;
-                        m.simPlan = plan;
-                        recordTeamMatchActivity(m, "START", now);
-                        // Usuń z roboczego kuponu, jeśli ktoś trzymał ten mecz przed startem
+                        m.simPlan = generateMatchSimulationPlan(m);
                         betSlip = betSlip.filter(s => s.matchId !== m.id);
                         if (hasPendingBetOnMatch(m.id)) {
                             pushNotification(`Rozpoczął się mecz z Twojego kuponu! ⚽`, `${m.homeTeam} vs ${m.awayTeam} właśnie wystartował LIVE.`);
                             showToast(`🔴 LIVE: Rozpoczął się mecz ${m.homeTeam} vs ${m.awayTeam}!`, "gold");
-                        } else if (currentTab === "sportsbook" || currentTab === "home") {
-                            showToast(`🔴 LIVE: ${m.homeTeam} vs ${m.awayTeam}`, "gold");
                         }
                         changed = true;
                     }
                 } else if (m.status === "LIVE") {
                     if (!m.simPlan) m.simPlan = generateMatchSimulationPlan(m);
-                    // 90 minut symulowane w ~45 sekund (2 minuty meczowe co 1 sekundę rzeczywistą)
-                    m.liveMinute = Math.min(90, (m.liveMinute || 1) + 2);
+                    const t0 = m.actualStartMs || startMs;
+                    m.liveMinute = Math.min(90, 1 + 2 * Math.floor(Math.max(0, now - t0) / 1000));
                     let h = 0, a = 0;
                     for (const ev of m.simPlan.goalEvents) {
                         if (ev.minute <= m.liveMinute) {
@@ -2645,14 +2891,13 @@
                 }
             }
 
-            if (ensureTeamMatchSchedule(now)) changed = true;
+            if (ensureLeagueRounds(now)) changed = true;
             if (pruneArchivedMatches(now)) changed = true;
 
             if (changed) {
                 saveState();
                 renderAll();
             } else if (currentTab === "sportsbook" || currentTab === "home") {
-                // Odśwież odliczanie przy aktywnych kuponach, nadchodzących meczach i 3-minutowych wynikach
                 updateCountdownsOnly();
             }
         }
@@ -2892,7 +3137,7 @@
                 : new Date(now).toISOString();
             match.uiExpired = isStaleCatchup;
 
-            recordTeamMatchActivity(match, "FINISH", now);
+            recordFixtureResult(match, homeScore, awayScore);
 
             betSlip = betSlip.filter(s => s.matchId !== matchId);
 
@@ -2953,14 +3198,12 @@
             }
 
             if (!skipRender) {
-                ensureTeamMatchSchedule(now);
+                ensureLeagueRounds(now);
             }
             saveState();
             if (!isStaleCatchup) {
                 if (!silentIfNoBets || settled > 0) {
                     showToast(`🏁 Koniec: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}${settled > 0 ? ` · Rozliczono kuponów: ${settled} (wypłata: ${formatPLN(totalPaid)})` : ""}`, wonCount > 0 ? "ok" : "gold");
-                } else if (currentTab === "sportsbook" || currentTab === "home") {
-                    showToast(`🏁 Koniec meczu: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}`, "gold");
                 }
             } else if (settled > 0) {
                 showToast(`🏁 Rozliczono zaległy mecz ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam} (kuponów: ${settled})`, wonCount > 0 ? "ok" : "gold");
@@ -3437,8 +3680,12 @@
             if (open.length === 0) return showToast("Wszystkie mecze są już rozliczone.", "gold");
             open.forEach(m => {
                 const plan = generateMatchSimulationPlan(m);
-                settleMatch(m.id, plan.finalHome, plan.finalAway);
+                settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
             });
+            ensureLeagueRounds(Date.now());
+            saveState();
+            showToast(`🎲 Zasymulowano i rozliczono ${open.length} otwartych meczów!`, "ok");
+            renderAll();
         }
 
         function adminAddTask() {
@@ -3569,6 +3816,8 @@
             if (!confirm("Czy na pewno chcesz zresetować cały symulator do stanu początkowego?")) return;
             state = createInitialState();
             betSlip = [];
+            leagueDataVersion++;
+            ensureLeagueRounds(Date.now());
             saveState();
             showToast("🗑️ Zresetowano grę do stanu startowego.", "gold");
             renderAll();
@@ -3624,12 +3873,74 @@
       </div>`;
         }
 
+        function openLeagueTable(leagueName) {
+            if (LEAGUE_CONFIG[leagueName]) {
+                selectedTableLeague = leagueName;
+            }
+            navigate("tables");
+        }
+
+        function renderFormPillsHTML(formStr, emptyText = "—") {
+            if (!formStr || !formStr.length) {
+                return `<span class="muted" style="font-size:0.75rem;">${emptyText}</span>`;
+            }
+            const mapLabel = { W: ["Z", "Zwycięstwo"], D: ["R", "Remis"], L: ["P", "Porażka"] };
+            return formStr.split("").map(ch => {
+                const [lbl, ttl] = mapLabel[ch] || [ch, ""];
+                return `<span class="form-pill form-${ch}" title="${ttl}">${lbl}</span>`;
+            }).join("");
+        }
+
+        function renderMatchStatsPanelHTML(match) {
+            const sH = getTeamStanding(match.homeTeam);
+            const sA = getTeamStanding(match.awayTeam);
+            const fH = getTeamForm(match.homeTeam);
+            const fA = getTeamForm(match.awayTeam);
+            const h2h = getH2HView(match.homeTeam, match.awayTeam);
+
+            const teamBox = (name, st, form) => `
+              <div>
+                <div class="flex-between">
+                  <strong>${esc(name)}</strong>
+                  ${st ? `<span class="badge badge-gold">#${st.pos} · ${st.pts} pkt</span>` : `<span class="badge">Mecz spoza ligi</span>`}
+                </div>
+                <div class="mt-2">
+                  <span class="muted" style="font-size:0.73rem; margin-right:6px;">Forma (5):</span>
+                  ${renderFormPillsHTML(form, "Brak rozegranych meczów")}
+                </div>
+                ${st ? `<div class="muted mt-2" style="font-size:0.74rem;">Bilans w tabeli: <b>${st.p}M</b> (${st.w}Z · ${st.d}R · ${st.l}P) · Bramki: <b>${st.gf}:${st.ga}</b></div>` : ""}
+              </div>`;
+
+            const h2hHtml = h2h
+                ? `<div class="flex-between flex-wrap" style="gap:6px;">
+                     <span><b>H2H (wysymulowane: ${h2h.n})</b> · ${esc(match.homeTeam)}: <b style="color:var(--green)">${h2h.homeWins}</b> · Remisy: <b>${h2h.draws}</b> · ${esc(match.awayTeam)}: <b style="color:var(--green)">${h2h.awayWins}</b> (gole ${h2h.homeGoals}:${h2h.awayGoals})</span>
+                     ${LEAGUE_CONFIG[match.league] ? `<button class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.72rem;" onclick="openLeagueTable('${esc(match.league)}')">📊 Tabela ligi</button>` : ""}
+                   </div>
+                   <div class="flex flex-wrap mt-2" style="gap:6px;">
+                     ${h2h.last.slice(0, 5).map(x => `<span class="badge">Sez.#${x.ed}: ${esc(x.home)} ${x.hs}:${x.as} ${esc(x.away)}</span>`).join("")}
+                   </div>`
+                : `<div class="flex-between flex-wrap">
+                     <span class="muted"><b>H2H:</b> Brak wcześniejszych wysymulowanych spotkań bezpośrednich tej pary.</span>
+                     ${LEAGUE_CONFIG[match.league] ? `<button class="btn btn-secondary btn-sm" style="padding:3px 9px; font-size:0.72rem;" onclick="openLeagueTable('${esc(match.league)}')">📊 Tabela ligi</button>` : ""}
+                   </div>`;
+
+            return `
+        <div class="mt-3" style="background:var(--bg-soft); padding:12px; border-radius:10px; font-size:0.78rem;">
+          <div class="grid-2">${teamBox(match.homeTeam, sH, fH)}${teamBox(match.awayTeam, sA, fA)}</div>
+          <div style="border-top:1px solid var(--border); margin-top:10px; padding-top:9px; font-size:0.75rem;">
+            ${h2hHtml}
+          </div>
+        </div>`;
+        }
+
         function renderMatchCardHTML(match) {
             const m1x2 = match.markets.find(m => m.type === "MATCH_WINNER");
             const extras = match.markets.filter(m => m.type !== "MATCH_WINNER");
             const playable = match.status === "SCHEDULED";
             const isExp = expandedMatches.has(match.id);
             const isStats = statsMatches.has(match.id);
+            const sH = getTeamStanding(match.homeTeam);
+            const sA = getTeamStanding(match.awayTeam);
 
             const odds1x2Html = m1x2 ? m1x2.odds.map(o => {
                 const sel = betSlip.some(s => s.oddId === o.id);
@@ -3639,20 +3950,7 @@
         </button>`;
             }).join("") : "";
 
-            const statsHtml = isStats && match.stats ? `
-        <div class="grid-2 mt-3" style="background:var(--bg-soft); padding:12px; border-radius:10px; font-size:0.78rem;">
-          <div>
-            <strong>${esc(match.homeTeam)}</strong>
-            <div class="mt-2">${match.stats.hf.map(f => `<span class="form-pill form-${f}">${f}</span>`).join("")}</div>
-            <div class="muted mt-2">Śr. goli: <b>${match.stats.hg}</b> · xG: <b>${match.stats.hxg}</b> · Posiadanie: <b>${match.stats.hp}%</b></div>
-          </div>
-          <div>
-            <strong>${esc(match.awayTeam)}</strong>
-            <div class="mt-2">${match.stats.af.map(f => `<span class="form-pill form-${f}">${f}</span>`).join("")}</div>
-            <div class="muted mt-2">Śr. goli: <b>${match.stats.ag}</b> · xG: <b>${match.stats.axg}</b> · Posiadanie: <b>${match.stats.ap}%</b></div>
-          </div>
-        </div>
-      ` : "";
+            const statsHtml = isStats ? renderMatchStatsPanelHTML(match) : "";
 
             const extrasHtml = isExp ? `
         <div class="mt-3" style="border-top:1px solid var(--border); padding-top:12px;">
@@ -3682,10 +3980,13 @@
                     ? `<span class="badge badge-green">Koniec ${match.homeScore}:${match.awayScore}</span>`
                     : `<span class="badge" data-countdown="${match.startTime}">${formatCountdown(match.startTime)}</span>`;
 
+            const leagueFlag = LEAGUE_CONFIG[match.league]?.flag || "⚽";
+            const roundInfo = match.round ? ` · Kol. ${match.round}` : "";
+
             return `<div class="card match-card">
         <div class="match-head">
-          <div class="flex">
-            <strong style="color:var(--text)">${esc(match.league)}</strong>
+          <div class="flex flex-wrap">
+            <strong style="color:var(--text)">${leagueFlag} ${esc(match.league)}${roundInfo}</strong>
             ${match.isFeatured ? `<span class="badge badge-gold">🔥 HIT</span>` : ""}
             ${statusBadge}
           </div>
@@ -3695,11 +3996,11 @@
         <div class="match-main">
           <div>
             <div class="flex-between" style="font-size:1rem; font-weight:800;">
-              <span>${esc(match.homeTeam)}</span>
+              <span>${esc(match.homeTeam)} ${sH && sH.p > 0 ? `<span class="muted" style="font-size:0.74rem; font-weight:600;">(#${sH.pos})</span>` : ""}</span>
               ${match.homeScore !== null ? `<span style="color:var(--gold)">${match.homeScore}</span>` : ""}
             </div>
             <div class="flex-between" style="font-size:1rem; font-weight:800; margin-top:4px;">
-              <span>${esc(match.awayTeam)}</span>
+              <span>${esc(match.awayTeam)} ${sA && sA.p > 0 ? `<span class="muted" style="font-size:0.74rem; font-weight:600;">(#${sA.pos})</span>` : ""}</span>
               ${match.awayScore !== null ? `<span style="color:var(--gold)">${match.awayScore}</span>` : ""}
             </div>
           </div>
@@ -3707,7 +4008,7 @@
         </div>
 
         <div class="flex-between mt-3" style="border-top:1px solid var(--border); padding-top:10px; font-size:0.78rem;">
-          <button class="btn btn-secondary btn-sm" onclick="toggleStats('${match.id}')">📊 ${isStats ? "Ukryj statystyki" : "Statystyki"}</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleStats('${match.id}')">📊 ${isStats ? "Ukryj statystyki" : "Forma, Tabela & H2H"}</button>
           <button class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="toggleExpand('${match.id}')">
             ${isExp ? "▲ Zwiń rynki" : `▼ +${extras.length} rynków (BTTS, O/U, Handicap, DW)`}
           </button>
@@ -3846,7 +4147,7 @@
               <h3 style="font-size:0.98rem;">🏁 Ostatnie wyniki <span class="muted" style="font-size:0.78rem; font-weight:600;">(widoczne przez 3 min)</span></h3>
               <span class="badge badge-green">${recentFinished.length}</span>
             </div>
-            <div class="grid-2">${recentFinished.map(renderFinishedResultCardHTML).join("")}</div>
+            <div class="grid-3">${recentFinished.map(renderFinishedResultCardHTML).join("")}</div>
           </div>`;
             }
 
@@ -4287,10 +4588,109 @@
                 : `<p class="muted" style="font-size:0.84rem;">Brak utworzonych promocji.</p>`;
         }
 
+        function renderTables() {
+            if (!LEAGUE_CONFIG[selectedTableLeague]) selectedTableLeague = LEAGUE_ORDER[0];
+            const cfg = LEAGUE_CONFIG[selectedTableLeague];
+            const lg = state.leagueSys?.leagues?.[selectedTableLeague];
+            if (!lg) return;
+
+            document.getElementById("tableLeagueTabs").innerHTML = LEAGUE_ORDER.map(name => {
+                const c = LEAGUE_CONFIG[name];
+                return `<button class="btn btn-sm ${selectedTableLeague === name ? "btn-gold" : "btn-secondary"}" onclick="selectedTableLeague='${esc(name)}'; renderTables();">
+                  ${c.flag} ${esc(name)}
+                </button>`;
+            }).join("");
+
+            const rows = getLeagueStandings(selectedTableLeague);
+            const totalRounds = lg.fixtures.length;
+            const totalMatches = totalRounds * (lg.teams.length / 2);
+            const playedMatches = Math.round(rows.reduce((acc, r) => acc + r.p, 0) / 2);
+            const pct = totalMatches > 0 ? Math.min(100, Math.round((playedMatches / totalMatches) * 100)) : 0;
+
+            document.getElementById("tableMetaHeader").innerHTML = `
+              <div class="flex-between">
+                <div>
+                  <h3 style="font-size:1.1rem;">${cfg.flag} ${esc(selectedTableLeague)} <span class="badge badge-gold">Sezon ${SEASON_LABEL} · Symulacja #${lg.edition}</span></h3>
+                  <div class="muted mt-2" style="font-size:0.8rem;">
+                    Kolejka: <b>${lg.nextRound} / ${totalRounds}</b> · Rozegrane mecze: <b>${playedMatches} / ${totalMatches}</b> (${pct}%) · Uczestników: <b>${lg.teams.length}</b>
+                  </div>
+                </div>
+                <button class="btn btn-secondary btn-sm" onclick="selectedLeague='${esc(selectedTableLeague)}'; navigate('sportsbook');">
+                  🎯 Kursy: ${esc(selectedTableLeague)}
+                </button>
+              </div>
+              <div class="progress-track mt-2"><div class="progress-fill" style="width:${pct}%"></div></div>
+            `;
+
+            const liveByTeam = {};
+            for (const m of state.matches) {
+                if (m.status === "LIVE" && m.league === selectedTableLeague) {
+                    liveByTeam[m.homeTeam] = `${m.homeScore}:${m.awayScore} (${m.liveMinute}')`;
+                    liveByTeam[m.awayTeam] = `${m.homeScore}:${m.awayScore} (${m.liveMinute}')`;
+                }
+            }
+
+            document.getElementById("leagueTableBody").innerHTML = rows.map(r => {
+                const z = cfg.zones.find(x => r.pos >= x.from && r.pos <= x.to);
+                const gd = r.gf - r.ga;
+                const gdColor = gd > 0 ? "var(--green)" : gd < 0 ? "var(--red)" : "var(--muted)";
+                const gdStr = gd > 0 ? `+${gd}` : `${gd}`;
+                const liveTag = liveByTeam[r.name]
+                    ? `<span class="badge badge-live" style="margin-left:6px; font-size:0.65rem;">LIVE ${liveByTeam[r.name]}</span>`
+                    : "";
+
+                return `<tr class="${z ? z.cls : ""}">
+                  <td><span class="pos-pill" title="${z ? esc(z.label) : ""}">${r.pos}</span></td>
+                  <td><strong>${esc(r.name)}</strong>${liveTag}</td>
+                  <td>${r.p}</td>
+                  <td style="color:var(--green); font-weight:600;">${r.w}</td>
+                  <td>${r.d}</td>
+                  <td style="color:var(--red);">${r.l}</td>
+                  <td>${r.gf}:${r.ga}</td>
+                  <td style="color:${gdColor}; font-weight:700;">${gdStr}</td>
+                  <td><strong style="color:var(--gold); font-size:0.95rem;">${r.pts}</strong></td>
+                  <td>${renderFormPillsHTML(getTeamForm(r.name))}</td>
+                </tr>`;
+            }).join("");
+
+            document.getElementById("leagueTableLegend").innerHTML =
+                cfg.zones.map(z => {
+                    const range = z.from === z.to ? `${z.from}.` : `${z.from}.–${z.to}.`;
+                    return `<div class="flex" style="gap:6px;">
+                      <span class="legend-dot" style="background:${z.color}"></span>
+                      <span><b>${range}</b> ${esc(z.label)}</span>
+                    </div>`;
+                }).join("") +
+                `<div class="muted" style="margin-left:auto; font-size:0.75rem;">
+                  🔄 Stały skład ${SEASON_LABEL} — po ${totalRounds}. kolejce tabela startuje od nowa z zachowaniem historii H2H
+                </div>`;
+
+            const hist = state.leagueSys?.history?.[selectedTableLeague] || [];
+            const histWrap = document.getElementById("leagueChampionsHistoryWrap");
+            if (hist.length > 0) {
+                histWrap.style.display = "block";
+                document.getElementById("leagueChampionsHistory").innerHTML = hist.map(h => `
+                  <div class="card" style="background:var(--bg-soft); box-shadow:none; padding:12px;">
+                    <div class="flex-between">
+                      <span class="badge badge-gold">Symulacja #${h.ed}</span>
+                      <strong style="color:var(--green); font-size:0.82rem;">${h.pts} pkt</strong>
+                    </div>
+                    <div class="mt-2" style="font-size:0.92rem;">🏆 <strong>${esc(h.champ)}</strong></div>
+                    <div class="muted mt-2" style="font-size:0.75rem;">
+                      ${h.second ? `🥈 ${esc(h.second)}` : ""}${h.third ? ` · 🥉 ${esc(h.third)}` : ""}
+                    </div>
+                  </div>
+                `).join("");
+            } else {
+                histWrap.style.display = "none";
+            }
+        }
+
         function renderAll() {
             renderNavbar();
             if (currentTab === "home") renderHome();
             if (currentTab === "sportsbook") renderSportsbook();
+            if (currentTab === "tables") renderTables();
             if (currentTab === "casino") renderCasino();
             if (currentTab === "rewards") renderRewards();
             if (currentTab === "leaderboard") renderLeaderboard();
