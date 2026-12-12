@@ -2367,6 +2367,343 @@
                 font-size: 0.72rem;
             }
         }
+        /* Rich LIVE Match Stats, LIVE Quick Bets & BetBuilder */
+        .live-stats-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+            padding: 7px 8px;
+            border-radius: 10px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            font-size: 0.7rem;
+            text-align: center;
+        }
+        .live-stats-strip strong {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        .live-quick-row {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        @media (max-width: 680px) {
+            .live-stats-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .live-quick-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        .bb-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 9px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--muted);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .bb-toggle-btn.active {
+            background: linear-gradient(135deg, rgba(234, 179, 8, 0.28), rgba(202, 138, 4, 0.14));
+            border-color: var(--gold);
+            color: var(--gold);
+            box-shadow: 0 0 12px rgba(234, 179, 8, 0.22);
+        }
+        .ako-boost-pill {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border-radius: 9px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.42);
+            color: var(--green);
+            font-size: 0.76rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+        /* Puchar Aurum Bracket & Outrights */
+        .cup-bracket {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(210px, 1fr));
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+        .cup-stage-col {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cup-stage-title {
+            font-size: 0.78rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--gold);
+            padding: 6px 10px;
+            border-radius: 9px;
+            background: var(--gold-bg);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            text-align: center;
+        }
+        .cup-tie-card {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 9px 10px;
+            font-size: 0.78rem;
+        }
+        .cup-tie-card.is-final {
+            border-color: rgba(250, 204, 21, 0.7);
+            background: linear-gradient(180deg, rgba(234, 179, 8, 0.14), var(--bg-soft));
+        }
+        .cup-team-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 0;
+            gap: 6px;
+        }
+        .cup-team-row.winner {
+            color: var(--green);
+            font-weight: 900;
+        }
+        /* Reactions & Floating Live Shoutbox */
+        .coupon-react-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px dashed var(--border);
+        }
+        .react-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--text);
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.14s;
+        }
+        .react-btn:hover {
+            border-color: var(--gold);
+        }
+        .react-btn.active-react {
+            background: var(--gold-bg);
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .chat-fab {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 88;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #facc15, #ca8a04);
+            color: #090d16;
+            font-weight: 900;
+            font-size: 0.82rem;
+            border: none;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+        }
+        .chat-drawer {
+            position: fixed;
+            right: 18px;
+            bottom: 68px;
+            width: min(350px, calc(100vw - 24px));
+            height: 410px;
+            z-index: 89;
+            background: var(--bg-elev);
+            border: 1.5px solid rgba(234, 179, 8, 0.55);
+            border-radius: 16px;
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .chat-drawer.open {
+            display: flex;
+        }
+        .chat-messages-box {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.79rem;
+        }
+        .chat-msg {
+            padding: 7px 9px;
+            border-radius: 10px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            word-break: break-word;
+        }
+        .chat-msg.is-sys {
+            background: var(--gold-bg);
+            border-color: rgba(234, 179, 8, 0.45);
+            color: var(--gold);
+            font-weight: 700;
+        }
+        @media (max-width: 720px) {
+            .chat-fab {
+                bottom: 72px;
+                right: 12px;
+                padding: 8px 12px;
+                font-size: 0.76rem;
+            }
+            .chat-drawer {
+                bottom: 118px;
+                right: 12px;
+                height: 360px;
+            }
+        }
+        /* Synchronized European Roulette LIVE */
+        .roul-felt {
+            background: radial-gradient(ellipse at 50% 25%, #14532d 0%, #092d1a 60%, #05180e 100%);
+            border: 2px solid rgba(250, 204, 21, 0.55);
+            border-radius: 18px;
+            padding: 16px;
+            color: #f8fafc;
+            margin: 12px 0;
+        }
+        .roul-wheel-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 10px 0 14px;
+        }
+        .roul-wheel-disk {
+            width: 146px;
+            height: 146px;
+            border-radius: 50%;
+            border: 6px solid #ca8a04;
+            background: conic-gradient(
+                #16a34a 0deg 9.7deg,
+                #dc2626 9.7deg 19.4deg, #0f172a 19.4deg 29.1deg,
+                #dc2626 29.1deg 38.9deg, #0f172a 38.9deg 48.6deg,
+                #dc2626 48.6deg 58.3deg, #0f172a 58.3deg 68.1deg,
+                #dc2626 68.1deg 77.8deg, #0f172a 77.8deg 87.5deg,
+                #dc2626 87.5deg 97.3deg, #0f172a 97.3deg 107deg,
+                #dc2626 107deg 116.7deg, #0f172a 116.7deg 126.4deg,
+                #dc2626 126.4deg 136.2deg, #0f172a 136.2deg 145.9deg,
+                #dc2626 145.9deg 155.6deg, #0f172a 155.6deg 165.4deg,
+                #dc2626 165.4deg 175.1deg, #0f172a 175.1deg 184.8deg,
+                #dc2626 184.8deg 194.6deg, #0f172a 194.6deg 204.3deg,
+                #dc2626 204.3deg 214deg, #0f172a 214deg 223.7deg,
+                #dc2626 223.7deg 233.5deg, #0f172a 233.5deg 243.2deg,
+                #dc2626 243.2deg 252.9deg, #0f172a 252.9deg 262.7deg,
+                #dc2626 262.7deg 272.4deg, #0f172a 272.4deg 282.1deg,
+                #dc2626 282.1deg 291.9deg, #0f172a 291.9deg 301.6deg,
+                #dc2626 301.6deg 311.3deg, #0f172a 311.3deg 321deg,
+                #dc2626 321deg 330.8deg, #0f172a 330.8deg 340.5deg,
+                #dc2626 340.5deg 350.2deg, #0f172a 350.2deg 360deg
+            );
+            box-shadow: 0 0 26px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.7);
+            position: relative;
+            display: grid;
+            place-items: center;
+            transition: transform 4.6s cubic-bezier(0.12, 0.82, 0.18, 1);
+        }
+        .roul-wheel-core {
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1e293b, #090d16);
+            border: 3px solid #facc15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.45rem;
+            color: #fde047;
+        }
+        .roul-num-grid {
+            display: grid;
+            grid-template-columns: 44px repeat(12, minmax(0, 1fr));
+            gap: 4px;
+            margin: 10px 0;
+        }
+        @media (max-width: 760px) {
+            .roul-num-grid {
+                grid-template-columns: repeat(6, minmax(0, 1fr));
+            }
+        }
+        .roul-cell {
+            height: 38px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            color: #fff;
+            font-weight: 900;
+            font-size: 0.78rem;
+            cursor: pointer;
+            position: relative;
+            transition: 0.13s;
+        }
+        .roul-cell.is-green { background: #15803d; }
+        .roul-cell.is-red { background: #b91c1c; }
+        .roul-cell.is-black { background: #0f172a; }
+        .roul-cell:hover:not(:disabled) { border-color: #fde047; transform: scale(1.04); }
+        .roul-cell.has-chip { box-shadow: inset 0 0 0 2px #fde047; }
+        .roul-cell.is-winner { box-shadow: 0 0 18px #4ade80, inset 0 0 0 2px #bbf7d0; transform: scale(1.07); z-index: 2; }
+        .roul-outside-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+        .roul-outside-grid-6 {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+        }
+        @media (max-width: 680px) {
+            .roul-outside-grid-6 { grid-template-columns: repeat(3, 1fr); }
+        }
+        .roul-pill {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 0.74rem;
+            font-weight: 900;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .roul-pill.is-green { background: #15803d; }
+        .roul-pill.is-red { background: #dc2626; }
+        .roul-pill.is-black { background: #111827; }
     </style>
 </head>
 
@@ -2427,8 +2764,9 @@
 
             <nav class="nav-links">
                 <button class="nav-btn" data-tab="sportsbook" onclick="navigate('sportsbook')">⚽ Bukmacher</button>
-                <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele</button>
+                <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele & Puchar</button>
                 <button class="nav-btn" data-tab="community-bets" onclick="navigate('community-bets')">🎫 Kupony graczy</button>
+                <button class="nav-btn" data-tab="challenges" onclick="navigate('challenges')">⚔️ Wyzwania PvP</button>
                 <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Kasyno</button>
                 <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & VIP</button>
                 <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
@@ -2608,14 +2946,26 @@
 
                     <!-- Zakładka 1: Budowanie kuponu -->
                     <div id="slipBuilderPane">
-                        <div class="flex-between mb-2">
-                            <span class="badge badge-gold" id="slipTypeBadge">PUSTY</span>
-                            <button class="btn btn-secondary btn-sm" onclick="clearBetSlip()">Wyczyść</button>
+                        <div class="flex-between mb-2" style="gap:6px; flex-wrap:wrap;">
+                            <div class="flex" style="gap:6px;">
+                                <span class="badge badge-gold" id="slipTypeBadge">PUSTY</span>
+                                <button type="button" class="bb-toggle-btn" id="betBuilderToggleBtn" onclick="toggleBetBuilderMode()" title="Łącz wiele rynków z jednego meczu na jednym kuponie">
+                                    🧱 BetBuilder: OFF
+                                </button>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="clearBetSlip()">Wyczyść</button>
                         </div>
 
                         <div id="betSlipItems"></div>
 
                         <div id="betSlipControls" style="display:none;">
+                            <div id="slipBoostSummary"></div>
+
+                            <div id="tacticalBoosterWrap" class="mt-2 mb-2" style="display:none;">
+                                <label style="font-size:0.76rem; font-weight:700; color:#38bdf8;">⚡ Karta taktyczna ze Sklepu:</label>
+                                <select id="tacticalBoosterSelect" class="mt-2" onchange="renderBetSlip()"></select>
+                            </div>
+
                             <div id="freeBetSelectorWrap" class="mt-2 mb-2" style="display:none;">
                                 <label style="font-size:0.78rem; font-weight:700; color:var(--gold);">✨ Użyj Free Bet
                                     (wypłata czystego zysku):</label>
@@ -2662,51 +3012,109 @@
             </div>
         </section>
 
-        <!-- 2B. TABELE LIGOWE (SEZON 2026/2027) -->
+        <!-- 2B. TABELE LIGOWE, PUCHAR AURUM (LIGA MISTRZÓW) I ZAKŁADY DŁUGOTERMINOWE -->
         <section id="tab-tables" class="page-section">
-            <div class="flex-between mb-3">
+            <div class="flex-between mb-3 flex-wrap" style="gap:10px;">
                 <div>
-                    <h2>📊 Tabele Ligowe — Sezon <span class="gold-text">2026/2027</span></h2>
-                    <p class="muted" style="font-size:0.85rem;">
-                        Aktualne tabele symulowanego sezonu (system każdy z każdym — mecz i rewanż). Po zakończeniu
-                        sezonu rozgrywki startują od nowa w tym samym składzie, a wyniki pozostają w bazie H2H i formie.
+                    <h2>📊 Tabele, <span class="gold-text">Puchar Aurum</span> & Outrights 2026/2027</h2>
+                    <p class="muted" style="font-size:0.84rem;">
+                        Śledź tabele 6 lig, drabinkę pucharową 16 najlepszych drużyn (1/8 → Finał z dogrywkami i karnymi) oraz długoterminowe kursy na Mistrza, Top 4 i Spadek.
                     </p>
                 </div>
-                <button class="btn btn-gold btn-sm"
-                    onclick="selectedLeague = selectedTableLeague; navigate('sportsbook');">⚽ Obstawiaj tę ligę
-                    →</button>
-            </div>
-
-            <div id="tableLeagueTabs" class="flex flex-wrap mb-3"></div>
-            <div id="tableMetaHeader" class="card card-gold mb-3"></div>
-
-            <div class="card">
-                <div class="table-wrap">
-                    <table class="standings-table">
-                        <thead>
-                            <tr>
-                                <th style="width:46px;">#</th>
-                                <th>Drużyna</th>
-                                <th title="Rozegrane mecze">M</th>
-                                <th title="Zwycięstwa">Z</th>
-                                <th title="Remisy">R</th>
-                                <th title="Porażki">P</th>
-                                <th title="Bramki zdobyte : stracone">Bramki</th>
-                                <th title="Bilans bramek">+/−</th>
-                                <th title="Punkty">PKT</th>
-                                <th title="Forma w ostatnich 5 wysymulowanych meczach">Forma (5)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="leagueTableBody"></tbody>
-                    </table>
+                <div class="flex flex-wrap">
+                    <button type="button" class="btn btn-sm btn-gold" id="tblViewBtn-standings" onclick="setTablesView('standings')">📊 Tabele Ligowe</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="tblViewBtn-cup" onclick="setTablesView('cup')">🏆 Puchar Aurum (UCL)</button>
+                    <button type="button" class="btn btn-sm btn-secondary" id="tblViewBtn-outrights" onclick="setTablesView('outrights')">📈 Długoterminowe</button>
                 </div>
-                <div id="leagueTableLegend" class="flex flex-wrap mt-3"
-                    style="padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; gap:14px;"></div>
             </div>
 
-            <div id="leagueChampionsHistoryWrap" class="card mt-3" style="display:none;">
-                <h3 class="mb-2">🏆 Zakończone symulacje sezonu 2026/2027</h3>
-                <div id="leagueChampionsHistory" class="grid-3"></div>
+            <!-- Widok 1: Tabele Ligowe -->
+            <div id="tablesPane-standings">
+                <div class="flex-between mb-3 flex-wrap" style="gap:8px;">
+                    <div id="tableLeagueTabs" class="flex flex-wrap"></div>
+                    <button class="btn btn-gold btn-sm"
+                        onclick="selectedLeague = selectedTableLeague; navigate('sportsbook');">⚽ Obstawiaj tę ligę →</button>
+                </div>
+                <div id="tableMetaHeader" class="card card-gold mb-3"></div>
+
+                <div class="card">
+                    <div class="table-wrap">
+                        <table class="standings-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:46px;">#</th>
+                                    <th>Drużyna</th>
+                                    <th title="Rozegrane mecze">M</th>
+                                    <th title="Zwycięstwa">Z</th>
+                                    <th title="Remisy">R</th>
+                                    <th title="Porażki">P</th>
+                                    <th title="Bramki zdobyte : stracone">Bramki</th>
+                                    <th title="Bilans bramek">+/−</th>
+                                    <th title="Punkty">PKT</th>
+                                    <th title="Forma w ostatnich 5 wysymulowanych meczach">Forma (5)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leagueTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div id="leagueTableLegend" class="flex flex-wrap mt-3"
+                        style="padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; gap:14px;"></div>
+                </div>
+
+                <div id="leagueChampionsHistoryWrap" class="card mt-3" style="display:none;">
+                    <h3 class="mb-2">🏆 Zakończone symulacje sezonu 2026/2027</h3>
+                    <div id="leagueChampionsHistory" class="grid-3"></div>
+                </div>
+            </div>
+
+            <!-- Widok 2: Puchar Aurum (Liga Mistrzów — Drabinka Pucharowa) -->
+            <div id="tablesPane-cup" style="display:none;">
+                <div class="card card-gold mb-3" id="aurumCupHeader"></div>
+                <div class="card mb-3">
+                    <div class="cup-bracket" id="aurumCupBracket"></div>
+                </div>
+                <div class="card" id="aurumCupHistoryWrap" style="display:none;">
+                    <h3 class="mb-2">👑 Zdobywcy Pucharu Aurum</h3>
+                    <div id="aurumCupHistory" class="grid-3"></div>
+                </div>
+            </div>
+
+            <!-- Widok 3: Zakłady Długoterminowe (Outrights) -->
+            <div id="tablesPane-outrights" style="display:none;">
+                <div class="card card-gold mb-3">
+                    <div class="flex-between flex-wrap" style="gap:10px;">
+                        <div>
+                            <h3>📈 Zakłady Długoterminowe (Outrights) — Sezon 2026/2027</h3>
+                            <p class="muted mt-2" style="font-size:0.8rem;">Wybierz ligę, stawkę i obstaw Mistrza ligi, Top 4 (awans) lub Spadek. Kursy aktualizują się po każdej kolejce, a rozliczenie następuje automatycznie na koniec sezonu!</p>
+                        </div>
+                        <div class="flex flex-wrap" style="gap:6px;">
+                            <label class="muted" style="font-size:0.76rem; font-weight:700;">Stawka (PLN):</label>
+                            <input type="number" id="outrightStakeInput" value="20" min="1" step="1" style="width:92px; padding:7px 9px;" />
+                        </div>
+                    </div>
+                    <div id="outrightLeagueTabs" class="flex flex-wrap mt-3"></div>
+                </div>
+                <div class="card mb-3">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Drużyna</th>
+                                    <th>PKT (M)</th>
+                                    <th>🏆 Mistrz ligi</th>
+                                    <th>⭐ Top 4 / Awans</th>
+                                    <th>🔻 Spadek</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outrightsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="mb-2">🎫 Twoje zakłady długoterminowe (<span id="myOutrightsCount">0</span>)</h3>
+                    <div id="myOutrightBetsList"></div>
+                </div>
             </div>
         </section>
 
@@ -2758,6 +3166,63 @@
             <div id="communityBetsList"></div>
         </section>
 
+        <!-- 2D. WYZWANIA PVP 1V1 BEZ MARŻY & POJEDYNEK 15 MIN -->
+        <section id="tab-challenges" class="page-section">
+            <div class="flex-between mb-3 flex-wrap" style="gap:10px;">
+                <div>
+                    <h2>⚔️ Wyzwania PvP 1v1 <span class="badge badge-gold">0% MARŻY BUKMACHERA</span></h2>
+                    <p class="muted" style="font-size:0.84rem;">Rzucaj wyzwania znajomym na konkretny mecz (zwycięzca zgarnia 100% puli bez marży!) lub zmierz się w 15-minutowym Pojedynku Zysku.</p>
+                </div>
+            </div>
+
+            <div class="grid-2 mb-3">
+                <div class="card card-gold">
+                    <h3>⚽ Rzuć wyzwanie na mecz 1v1 (0% marży)</h3>
+                    <p class="muted mt-2" style="font-size:0.78rem;">Wybierz nierozpoczęty mecz, swoją stronę oraz stawkę. Inny gracz przyjmuje przeciwną stronę — wygrany zabiera całą pulę 2×!</p>
+                    <div class="mt-3">
+                        <label class="muted" style="font-size:0.74rem; font-weight:700;">Mecz (przedmeczowy):</label>
+                        <select id="pvpMatchSelect" class="mt-2"></select>
+                    </div>
+                    <div class="grid-2 mt-2">
+                        <div>
+                            <label class="muted" style="font-size:0.74rem; font-weight:700;">Twoja strona (kontra rywala):</label>
+                            <select id="pvpSideSelect" class="mt-2">
+                                <option value="1|X2">Gospodarz wygra (1) vs X2</option>
+                                <option value="2|1X">Gość wygra (2) vs 1X</option>
+                                <option value="OVER25|UNDER25">Powyżej 2.5 goli vs Poniżej 2.5</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="muted" style="font-size:0.74rem; font-weight:700;">Stawka każdego gracza (PLN):</label>
+                            <input type="number" id="pvpMatchStake" value="50" min="1" step="1" class="mt-2" />
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-gold mt-3" style="width:100%;" onclick="createPvpMatchChallenge()">⚔️ Utwórz wyzwanie meczowe (0% marży)</button>
+                </div>
+
+                <div class="card card-gold">
+                    <h3>⏱️ Pojedynek kolejki — Sprint 15 minut</h3>
+                    <p class="muted mt-2" style="font-size:0.78rem;">Kto wykręci wyższy bilans netto w ciągu 15 minut od przyjęcia wyzwania, ten zgarnia całą pulę 2× z depozytu!</p>
+                    <div class="mt-3">
+                        <label class="muted" style="font-size:0.74rem; font-weight:700;">Stawka pojedynku 15-min (PLN):</label>
+                        <input type="number" id="pvpDuelStake" value="25" min="1" step="1" class="mt-2" />
+                    </div>
+                    <div class="flex flex-wrap mt-2">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pvpDuelStake').value=10">10 zł</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pvpDuelStake').value=25">25 zł</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pvpDuelStake').value=50">50 zł</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('pvpDuelStake').value=100">100 zł</button>
+                    </div>
+                    <button type="button" class="btn btn-green mt-3" style="width:100%;" onclick="createPvpProfitDuel()">⏱️ Otwórz Pojedynek 15-minutowy</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 class="mb-3">🔥 Otwarte, aktywne i rozliczone wyzwania PvP</h3>
+                <div id="pvpChallengesList"></div>
+            </div>
+        </section>
+
         <!-- 3. CENTRUM KASYNA (4 GRY: SLOT 777, CHICKEN ROAD, SKRZYNKI 9/1, BLACKJACK) -->
         <section id="tab-casino" class="page-section">
             <div class="flex-between mb-3">
@@ -2796,6 +3261,13 @@
                     <span>
                         <span class="cg-title">Bet on Blackjack</span>
                         <span class="cg-sub">LIVE 24/7 · 13 rynków</span>
+                    </span>
+                </button>
+                <button type="button" class="casino-game-tab" id="cgTab-roulette" onclick="switchCasinoGame('roulette')">
+                    <span class="cg-icon">🎡</span>
+                    <span>
+                        <span class="cg-title">Ruletka LIVE</span>
+                        <span class="cg-sub">Wspólny stół UTC · ×36</span>
                     </span>
                 </button>
             </div>
@@ -3194,6 +3666,59 @@
                                     <li><b>Krupier / Gracz z Blackjackiem:</b> dana strona uzyskała 21 pkt dokładnie w swoich pierwszych 2 kartach.</li>
                                 </ul>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GRA 5: WSPÓLNA RULETKA EUROPEJSKA LIVE (ZSYNCHRONIZOWANA UTC) -->
+            <div id="casinoPane-roulette" class="casino-pane" style="display:none;">
+                <div class="card card-gold" style="max-width:1080px; margin:0 auto;">
+                    <div class="flex-between flex-wrap" style="gap:8px;">
+                        <div>
+                            <h2>🎡 <span class="gold-text">Ruletka Europejska LIVE (Wspólny Stół)</span></h2>
+                            <p class="muted" style="font-size:0.82rem;">Zsynchronizowana wg czasu UTC (cykl 25 s) — wszyscy zalogowani gracze widzą ten sam numer w tej samej sekundzie!</p>
+                        </div>
+                        <span class="badge badge-gold" id="roulRoundBadge">Runda UTC #—</span>
+                    </div>
+
+                    <div class="roul-felt">
+                        <div class="flex-between flex-wrap mb-2" style="gap:8px;">
+                            <div class="flex flex-wrap" style="gap:5px; align-items:center;">
+                                <span class="muted" style="font-size:0.74rem; color:#cbd5e1;">Ostatnie numery:</span>
+                                <div id="roulHistoryStrip" class="flex flex-wrap" style="gap:5px;"></div>
+                            </div>
+                            <span class="badge badge-live" id="roulPhaseBadge">OBSTAWIANIE · 15s</span>
+                        </div>
+
+                        <div class="roul-wheel-wrap">
+                            <div class="roul-wheel-disk" id="roulWheelDisk">
+                                <div class="roul-wheel-core" id="roulWheelCore">?</div>
+                            </div>
+                            <div style="min-width:220px; text-align:center;">
+                                <div style="font-size:1.1rem; font-weight:900; color:#fde047;" id="roulStatusHeading">POSTAW ŻETONY NA STOLE</div>
+                                <div class="muted mt-2" style="color:#cbd5e1; font-size:0.82rem;" id="roulStatusSub">Wszyscy gracze grają tę samą rundę równocześnie</div>
+                                <div class="mt-3" id="roulResultBanner" style="min-height:28px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="roul-num-grid" id="roulNumbersGrid"></div>
+                        <div class="roul-outside-grid" id="roulDozensGrid"></div>
+                        <div class="roul-outside-grid-6" id="roulEvenMoneyGrid"></div>
+                    </div>
+
+                    <div class="bobj-stake-bar">
+                        <div class="flex flex-wrap" style="gap:7px;">
+                            <span class="muted" style="font-size:0.77rem; font-weight:800;">💰 Żeton:</span>
+                            <button type="button" class="bobj-chip-btn" data-roul-chip="200" onclick="setRouletteChip(2)">2 zł</button>
+                            <button type="button" class="bobj-chip-btn" data-roul-chip="500" onclick="setRouletteChip(5)">5 zł</button>
+                            <button type="button" class="bobj-chip-btn active-chip" data-roul-chip="1000" onclick="setRouletteChip(10)">10 zł</button>
+                            <button type="button" class="bobj-chip-btn" data-roul-chip="2500" onclick="setRouletteChip(25)">25 zł</button>
+                            <button type="button" class="bobj-chip-btn" data-roul-chip="5000" onclick="setRouletteChip(50)">50 zł</button>
+                            <button type="button" class="bobj-chip-btn" data-roul-chip="10000" onclick="setRouletteChip(100)">100 zł</button>
+                        </div>
+                        <div class="flex flex-wrap" style="gap:8px; margin-left:auto; font-size:0.8rem;">
+                            <span>Postawiono w rundzie: <strong id="roulMyRoundStake" style="color:var(--gold);">0,00 zł</strong></span>
                         </div>
                     </div>
                 </div>
@@ -3694,6 +4219,22 @@
 
     <div id="formTooltipPortal" class="form-tooltip-portal" role="tooltip" aria-hidden="true"></div>
 
+    <!-- ZWIJANY CZAT NA ŻYWO (SHOUTBOX) -->
+    <button type="button" class="chat-fab" id="liveChatFab" onclick="toggleLiveChat()">
+        💬 Czat LIVE <span class="badge badge-red" id="chatUnreadBadge" style="display:none; padding:2px 6px; font-size:0.68rem;">0</span>
+    </button>
+    <div class="chat-drawer" id="liveChatDrawer">
+        <div class="flex-between" style="padding:10px 12px; border-bottom:1px solid var(--border); background:var(--bg-soft);">
+            <strong style="font-size:0.84rem; color:var(--gold);">💬 Czat Graczy AurumBet LIVE</strong>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px;" onclick="toggleLiveChat()">✕</button>
+        </div>
+        <div class="chat-messages-box" id="liveChatMessages"></div>
+        <form onsubmit="sendLiveChatMessage(event)" style="display:flex; gap:6px; padding:8px; border-top:1px solid var(--border); background:var(--bg-soft);">
+            <input type="text" id="liveChatInput" placeholder="Napisz wiadomość..." maxlength="200" autocomplete="off" style="padding:7px 9px; font-size:0.8rem;" />
+            <button type="submit" class="btn btn-gold btn-sm">Wyślij</button>
+        </form>
+    </div>
+
     <div class="toast-box" id="toastBox"></div>
 
     <script>
@@ -3945,6 +4486,11 @@
                 return { id: uid("odd"), selection: sc, label: "Wynik " + sc, value: Math.max(4.5, Math.round((1 / (p * 1.078)) * 100) / 100) };
             });
 
+            const cornersOverP = clampNum(0.42 + over25 * 0.22, 0.35, 0.68);
+            const [oCornO, oCornU] = probabilitiesToOdds([cornersOverP, 1 - cornersOverP], 0.062);
+            const cardsOverP = clampNum(0.46 + (1 - Math.abs(pH - pA)) * 0.14, 0.36, 0.66);
+            const [oCardO, oCardU] = probabilitiesToOdds([cardsOverP, 1 - cardsOverP], 0.062);
+
             return [
                 {
                     id: uid("mkt"), type: "MATCH_WINNER", name: "Wynik meczu (1X2)", line: null,
@@ -3981,6 +4527,20 @@
                     odds: [
                         { id: uid("odd"), selection: "HOME_-1.5", label: homeTeam + " -1.5", value: oHcpH },
                         { id: uid("odd"), selection: "AWAY_+1.5", label: awayTeam + " +1.5", value: oHcpA }
+                    ]
+                },
+                {
+                    id: uid("mkt"), type: "CORNERS_OU", name: "Rzuty rożne Powyżej/Poniżej 8.5", line: 8.5,
+                    odds: [
+                        { id: uid("odd"), selection: "OVER", label: "Rożne +8.5", value: oCornO },
+                        { id: uid("odd"), selection: "UNDER", label: "Rożne −8.5", value: oCornU }
+                    ]
+                },
+                {
+                    id: uid("mkt"), type: "CARDS_OU", name: "Kartki Powyżej/Poniżej 3.5", line: 3.5,
+                    odds: [
+                        { id: uid("odd"), selection: "OVER", label: "Kartki +3.5", value: oCardO },
+                        { id: uid("odd"), selection: "UNDER", label: "Kartki −3.5", value: oCardU }
                     ]
                 },
                 {
@@ -4071,13 +4631,133 @@
                 else { finalHome = loserGoals; finalAway = winnerGoals; }
             }
 
-            // 3. Deterministyczne minuty bramek (2'–89') identyczne dla każdego gracza LIVE
+            // 3. Deterministyczne minuty bramek (2'–89') oraz bogata relacja LIVE (kartki, rożne, słupki, karne, xG, posiadanie)
+            const goalFlavors = ["⚽ Gol", "⚽ Gol", "⚽ Gol (główka)", "⚽ Gol z kontry", "⚽ Gol (rzut karny!)"];
             const goalEvents = [];
-            for (let i = 0; i < finalHome; i++) goalEvents.push({ team: "H", minute: 2 + randInt(88) });
-            for (let i = 0; i < finalAway; i++) goalEvents.push({ team: "A", minute: 2 + randInt(88) });
+            for (let i = 0; i < finalHome; i++) {
+                goalEvents.push({ type: "GOAL", team: "H", minute: 2 + randInt(88), label: goalFlavors[randInt(goalFlavors.length)] });
+            }
+            for (let i = 0; i < finalAway; i++) {
+                goalEvents.push({ type: "GOAL", team: "A", minute: 2 + randInt(88), label: goalFlavors[randInt(goalFlavors.length)] });
+            }
             goalEvents.sort((a, b) => a.minute - b.minute);
 
-            return { finalHome, finalAway, goalEvents };
+            const cornersH = Math.max(1, Math.min(13, poissonSample(4.4 + pH * 2.4, rng)));
+            const cornersA = Math.max(1, Math.min(12, poissonSample(3.8 + pA * 2.4, rng)));
+            const cardsH = Math.min(6, poissonSample(1.85, rng));
+            const cardsA = Math.min(6, poissonSample(1.95, rng));
+            const hasRed = rng() < 0.14;
+            const redTeam = rng() < 0.5 ? "H" : "A";
+            const shotsH = Math.max(finalHome + 2, poissonSample(9.5 + pH * 6, rng));
+            const shotsA = Math.max(finalAway + 2, poissonSample(8.2 + pA * 6, rng));
+            const possH = clampNum(Math.round(50 + (pH - pA) * 24 + (rng() - 0.5) * 10), 33, 68);
+            const xgH = Number(Math.max(finalHome * 0.65, finalHome * 0.78 + shotsH * 0.065 + (rng() * 0.35)).toFixed(2));
+            const xgA = Number(Math.max(finalAway * 0.65, finalAway * 0.78 + shotsA * 0.065 + (rng() * 0.35)).toFixed(2));
+
+            const extraEvents = [];
+            for (let i = 0; i < cardsH; i++) extraEvents.push({ type: "YELLOW", team: "H", minute: 6 + randInt(82), label: "🟨 Żółta kartka" });
+            for (let i = 0; i < cardsA; i++) extraEvents.push({ type: "YELLOW", team: "A", minute: 6 + randInt(82), label: "🟨 Żółta kartka" });
+            if (hasRed) extraEvents.push({ type: "RED", team: redTeam, minute: 38 + randInt(48), label: "🟥 Czerwona kartka!" });
+            const woodCount = rng() < 0.55 ? 1 : rng() < 0.2 ? 2 : 0;
+            for (let i = 0; i < woodCount; i++) {
+                extraEvents.push({ type: "POST", team: rng() < pH / (pH + pA) ? "H" : "A", minute: 10 + randInt(76), label: "🥅 Słupek / poprzeczka!" });
+            }
+            if (rng() < 0.12) {
+                extraEvents.push({ type: "PEN_MISS", team: rng() < 0.5 ? "H" : "A", minute: 20 + randInt(64), label: "❌ Niewykorzystany rzut karny!" });
+            }
+
+            const timeline = [...goalEvents, ...extraEvents].sort((a, b) => a.minute - b.minute);
+
+            // Dogrywka i karne dla meczów pucharowych (Puchar Aurum) przy remisie po 90'
+            let knockoutWinner = null;
+            let knockoutNote = "";
+            if (match.isKnockout && finalHome === finalAway) {
+                const etH = rng() < 0.32 ? 1 : 0;
+                const etA = rng() < 0.32 ? 1 : 0;
+                if (etH !== etA) {
+                    knockoutWinner = etH > etA ? "H" : "A";
+                    knockoutNote = `po dogrywce ${finalHome + etH}:${finalAway + etA}`;
+                } else {
+                    const penH = 3 + randInt(3);
+                    let penA = 3 + randInt(3);
+                    if (penH === penA) {
+                        if (rng() < pH / (pH + pA)) { knockoutWinner = "H"; penA = Math.max(1, penH - 1); }
+                        else { knockoutWinner = "A"; penA = penH + 1; }
+                    } else {
+                        knockoutWinner = penH > penA ? "H" : "A";
+                    }
+                    knockoutNote = `karne ${penH}:${penA}`;
+                }
+            } else if (match.isKnockout) {
+                knockoutWinner = finalHome > finalAway ? "H" : "A";
+            }
+
+            return {
+                finalHome,
+                finalAway,
+                goalEvents,
+                timeline,
+                finalStats: { cornersH, cornersA, cardsH, cardsA, shotsH, shotsA, possH, xgH, xgA },
+                knockoutWinner,
+                knockoutNote
+            };
+        }
+
+        // Dynamiczna wycena kursów LIVE (1X2, Następny gol, Powyżej/Poniżej kolejnej linii) na podstawie minuty i wyniku
+        function computeLiveMatchMarkets(match) {
+            const min = clampNum(match.liveMinute || 1, 1, 90);
+            const open = match.status === "LIVE" && min < 86;
+            const hs = match.homeScore || 0;
+            const as = match.awayScore || 0;
+            const remFrac = Math.max(0.04, (90 - min) / 90);
+
+            const { pH, pA, over25 } = extractFairProbsFromMatch(match);
+            const totalLam90 = 1.75 + over25 * 1.45;
+            const shareH = clampNum(pH / Math.max(0.01, pH + pA), 0.22, 0.78);
+            const lamH = totalLam90 * shareH * remFrac;
+            const lamA = totalLam90 * (1 - shareH) * remFrac;
+
+            const pois = (lam, k) => {
+                let f = 1;
+                for (let i = 2; i <= k; i++) f *= i;
+                return Math.exp(-lam) * Math.pow(lam, k) / f;
+            };
+            const pArrH = [0, 1, 2, 3, 4].map(k => pois(lamH, k));
+            const pArrA = [0, 1, 2, 3, 4].map(k => pois(lamA, k));
+
+            let livePH = 0, livePD = 0, livePA = 0;
+            for (let i = 0; i <= 4; i++) {
+                for (let j = 0; j <= 4; j++) {
+                    const pr = pArrH[i] * pArrA[j];
+                    const fh = hs + i, fa = as + j;
+                    if (fh > fa) livePH += pr;
+                    else if (fh === fa) livePD += pr;
+                    else livePA += pr;
+                }
+            }
+            const sum1x2 = Math.max(0.001, livePH + livePD + livePA);
+            livePH = clampNum(livePH / sum1x2, 0.015, 0.96);
+            livePD = clampNum(livePD / sum1x2, 0.015, 0.96);
+            livePA = clampNum(livePA / sum1x2, 0.015, 0.96);
+            const [o1, oX, o2] = probabilitiesToOdds([livePH, livePD, livePA], 0.07);
+
+            const pNoGoal = Math.exp(-(lamH + lamA));
+            const pNextH = clampNum((1 - pNoGoal) * (lamH / Math.max(0.001, lamH + lamA)), 0.02, 0.94);
+            const pNextA = clampNum((1 - pNoGoal) * (lamA / Math.max(0.001, lamH + lamA)), 0.02, 0.94);
+            const pNextN = clampNum(pNoGoal, 0.02, 0.94);
+            const [oNextH, oNextN, oNextA] = probabilitiesToOdds([pNextH, pNextN, pNextA], 0.07);
+
+            const nextLine = hs + as + 0.5;
+            const pOverNext = clampNum(1 - pNoGoal, 0.03, 0.95);
+            const [oLiveOver, oLiveUnder] = probabilitiesToOdds([pOverNext, 1 - pOverNext], 0.068);
+
+            return {
+                open,
+                nextLine,
+                o1, oX, o2,
+                oNextH, oNextN, oNextA,
+                oLiveOver, oLiveUnder
+            };
         }
 
         const TEAM_MAX_INTERVAL_MS = 10 * 60 * 1000;   // każdy zespół gra 1 mecz co najwyżej co 10 minut
@@ -4576,7 +5256,10 @@
                     { id: uid("ntf"), title: "Witamy w AurumBet!", message: "Otrzymałeś 100,00 zł na start oraz 3 darmowe spiny powitalne.", read: false, createdAt: new Date().toISOString() }
                 ],
                 seenLeaderEventIds: [],
-                seenLeaderInitDone: false
+                seenLeaderInitDone: false,
+                outrightBets: [],
+                shop: { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0 },
+                claimedTourneys: []
             };
         }
 
@@ -4587,6 +5270,10 @@
                 settledMatches: {},
                 leaderboardLeaders: {},
                 leaderChangeEvents: [],
+                aurumCup: null,
+                couponMeta: {},
+                chatMessages: [],
+                pvpChallenges: [],
                 achievementsDef: JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS)),
                 promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS))
             };
@@ -4610,6 +5297,7 @@
         let expandedMatches = new Set();
         let statsMatches = new Set();
         let betSlip = [];
+        let betBuilderMode = false;
 
         let slotGrid = [
             ["SEVEN", "WILD", "CHERRY"],
@@ -4642,7 +5330,10 @@
                 transactions: state.transactions,
                 notifications: state.notifications,
                 seenLeaderEventIds: Array.isArray(state.seenLeaderEventIds) ? state.seenLeaderEventIds.slice(0, 60) : [],
-                seenLeaderInitDone: !!state.seenLeaderInitDone
+                seenLeaderInitDone: !!state.seenLeaderInitDone,
+                outrightBets: Array.isArray(state.outrightBets) ? state.outrightBets.slice(0, 60) : [],
+                shop: state.shop || { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0 },
+                claimedTourneys: Array.isArray(state.claimedTourneys) ? state.claimedTourneys.slice(0, 30) : []
             };
         }
 
@@ -4653,6 +5344,10 @@
                 settledMatches: state.settledMatches || {},
                 leaderboardLeaders: state.leaderboardLeaders || {},
                 leaderChangeEvents: Array.isArray(state.leaderChangeEvents) ? state.leaderChangeEvents.slice(0, 25) : [],
+                aurumCup: state.aurumCup || null,
+                couponMeta: state.couponMeta || {},
+                chatMessages: Array.isArray(state.chatMessages) ? state.chatMessages.slice(0, 60) : [],
+                pvpChallenges: Array.isArray(state.pvpChallenges) ? state.pvpChallenges.slice(0, 50) : [],
                 achievementsDef: state.achievementsDef,
                 promotions: state.promotions
             };
@@ -4811,15 +5506,18 @@
             consumeUnseenLeaderEvents(emitNotifications);
         }
 
-        function recordSettledMatchInWorld(matchId, homeScore, awayScore, league = "", finishedAtIso = null) {
+        function recordSettledMatchInWorld(matchId, homeScore, awayScore, league = "", finishedAtIso = null, finalStats = null, goalTimeline = null) {
             if (!matchId || homeScore === null || awayScore === null || homeScore === undefined || awayScore === undefined) return;
             if (!state.settledMatches || typeof state.settledMatches !== "object") state.settledMatches = {};
             const t = finishedAtIso ? new Date(finishedAtIso).getTime() : Date.now();
+            const prev = state.settledMatches[matchId] || {};
             state.settledMatches[matchId] = {
                 hs: Number(homeScore),
                 as: Number(awayScore),
-                lg: league || state.settledMatches[matchId]?.lg || "",
-                t: Number.isFinite(t) ? t : Date.now()
+                lg: league || prev.lg || "",
+                t: Number.isFinite(t) ? t : Date.now(),
+                st: finalStats || prev.st || null,
+                gt: goalTimeline || prev.gt || null
             };
             const keys = Object.keys(state.settledMatches);
             if (keys.length > 1500) {
@@ -4960,6 +5658,14 @@
             state.notifications = Array.isArray(saved.notifications) ? saved.notifications : base.notifications;
             state.seenLeaderEventIds = Array.isArray(saved.seenLeaderEventIds) ? saved.seenLeaderEventIds : [];
             state.seenLeaderInitDone = saved.seenLeaderInitDone === true;
+            state.outrightBets = Array.isArray(saved.outrightBets) ? saved.outrightBets : [];
+            state.shop = {
+                ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "",
+                boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0,
+                ...(saved.shop || {}),
+                boosters: { BOOST_20: 0, AKO_INSURANCE: 0, ...(saved.shop?.boosters || {}) }
+            };
+            state.claimedTourneys = Array.isArray(saved.claimedTourneys) ? saved.claimedTourneys : [];
         }
 
         function applyIncomingWorldData(data, updatedAt, skipRender = false) {
@@ -5015,8 +5721,29 @@
                 state.leaderChangeEvents = [];
             }
 
+            if (data.aurumCup && typeof data.aurumCup === "object") {
+                state.aurumCup = data.aurumCup;
+            }
+            if (data.couponMeta && typeof data.couponMeta === "object") {
+                state.couponMeta = data.couponMeta;
+            } else if (!state.couponMeta) {
+                state.couponMeta = {};
+            }
+            if (Array.isArray(data.chatMessages)) {
+                state.chatMessages = data.chatMessages.slice(0, 60);
+            } else if (!Array.isArray(state.chatMessages)) {
+                state.chatMessages = [];
+            }
+            if (Array.isArray(data.pvpChallenges)) {
+                state.pvpChallenges = data.pvpChallenges.slice(0, 50);
+            } else if (!Array.isArray(state.pvpChallenges)) {
+                state.pvpChallenges = [];
+            }
+
             leagueDataVersion++;
             reconcilePendingBetsWithFinishedMatches();
+            if (typeof reconcileOutrightBets === "function") reconcileOutrightBets();
+            if (typeof reconcilePvpPayouts === "function") reconcilePvpPayouts();
             evaluateAllAchievements();
             consumeUnseenLeaderEvents(!skipRender);
             if (!skipRender && appReady) renderAll();
@@ -5582,6 +6309,7 @@
             applyTheme();
             evaluateAllAchievements();
             startBobjEngine();
+            startRouletteLoop();
             renderAll();
             tickAutoMatches();
             setupRealtimeSubscriptions();
@@ -5908,14 +6636,24 @@
             const champ = rows[0];
             if (!sys.history[leagueName]) sys.history[leagueName] = [];
             if (champ) {
+                const cfg = LEAGUE_CONFIG[leagueName];
+                const relZone = cfg?.zones?.find(z => z.cls === "zone-rel");
+                const relFrom = relZone ? relZone.from : Math.max(1, rows.length - 2);
+                const top4 = rows.slice(0, 4).map(r => r.name);
+                const relegated = rows.filter(r => r.pos >= relFrom).map(r => r.name);
                 sys.history[leagueName].unshift({
                     ed: lg.edition,
                     champ: champ.name,
                     pts: champ.pts,
                     second: rows[1]?.name || "",
-                    third: rows[2]?.name || ""
+                    third: rows[2]?.name || "",
+                    top4,
+                    relegated
                 });
                 sys.history[leagueName] = sys.history[leagueName].slice(0, 12);
+                if (typeof settleOutrightBetsForSeason === "function") {
+                    settleOutrightBetsForSeason(leagueName, lg.edition, champ.name, top4, relegated);
+                }
                 pushNotification(`🏆 Koniec sezonu: ${leagueName}`, `${champ.name} mistrzem (edycja #${lg.edition}, ${champ.pts} pkt). Startuje nowa symulacja sezonu ${SEASON_LABEL} w tym samym składzie.`);
                 showToast(`🏆 ${champ.name} mistrzem ligi ${leagueName} (${champ.pts} pkt)!`, "gold");
             }
@@ -5957,7 +6695,275 @@
                 createLeagueRound(name, now);
                 changed = true;
             });
+            if (typeof ensureAurumCup === "function" && ensureAurumCup(now)) changed = true;
             return changed;
+        }
+
+        /* ---------- 5B. PUCHAR AURUM (LIGA MISTRZÓW) & ZAKŁADY DŁUGOTERMINOWE (OUTRIGHTS) ---------- */
+        let activeTablesView = "standings"; // 'standings' | 'cup' | 'outrights'
+        const CUP_STAGES = [
+            { key: "R16", label: "1/8 Finału", ties: 8 },
+            { key: "QF", label: "Ćwierćfinał", ties: 4 },
+            { key: "SF", label: "Półfinał", ties: 2 },
+            { key: "FINAL", label: "WIELKI FINAŁ", ties: 1 }
+        ];
+
+        function setTablesView(view) {
+            if (!["standings", "cup", "outrights"].includes(view)) return;
+            activeTablesView = view;
+            renderTables();
+        }
+
+        function seedAurumCup16Teams() {
+            const quotas = [
+                ["Premier League", 4],
+                ["La Liga", 4],
+                ["Serie A", 3],
+                ["Bundesliga", 3],
+                ["PKO BP Ekstraklasa", 1],
+                ["Betclic 1. Liga", 1]
+            ];
+            const picked = [];
+            for (const [lgName, cnt] of quotas) {
+                const rows = getLeagueStandings(lgName);
+                const sorted = rows.length && rows[0].p > 0
+                    ? rows.map(r => r.name)
+                    : (LEAGUE_CONFIG[lgName]?.teams || []).map(t => t[0]);
+                for (let i = 0; i < cnt && i < sorted.length; i++) {
+                    if (!picked.includes(sorted[i])) picked.push(sorted[i]);
+                }
+            }
+            return shuffleArray(picked.slice(0, 16));
+        }
+
+        function scheduleAurumCupStageMatches(cup, stageIdx, now) {
+            const stCfg = CUP_STAGES[stageIdx];
+            const ties = cup.rounds[stageIdx];
+            if (!stCfg || !Array.isArray(ties)) return false;
+            let added = false;
+            const baseStart = now + 95_000;
+            ties.forEach((tie, idx) => {
+                if (tie.matchId || !tie.home || !tie.away) return;
+                const m = createAutoMatchObject("Puchar Aurum", tie.home, tie.away, baseStart + idx * 14_000, null, cup.edition);
+                m.isFeatured = true;
+                m.isKnockout = true;
+                m.cupEdition = cup.edition;
+                m.cupStageIdx = stageIdx;
+                m.cupTieIdx = idx;
+                m.cupStageLabel = stCfg.label;
+                for (const mk of m.markets) {
+                    for (const o of mk.odds) {
+                        o.value = Math.max(1.05, Math.round(o.value * 1.06 * 100) / 100);
+                    }
+                }
+                state.matches.push(m);
+                tie.matchId = m.id;
+                added = true;
+            });
+            return added;
+        }
+
+        function ensureAurumCup(now = Date.now()) {
+            let changed = false;
+            if (!state.aurumCup || !Array.isArray(state.aurumCup.rounds) || state.aurumCup.rounds.length !== 4) {
+                const teams = seedAurumCup16Teams();
+                const r16 = [];
+                for (let i = 0; i < 8; i++) {
+                    r16.push({ home: teams[i * 2], away: teams[i * 2 + 1], hs: null, as: null, winner: null, note: "", matchId: null });
+                }
+                state.aurumCup = {
+                    edition: (state.aurumCup?.edition || 0) + 1,
+                    stageIdx: 0,
+                    rounds: [r16, [], [], []],
+                    champions: Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : []
+                };
+                scheduleAurumCupStageMatches(state.aurumCup, 0, now);
+                return true;
+            }
+            const cup = state.aurumCup;
+            const curTies = cup.rounds[cup.stageIdx] || [];
+            if (curTies.length && curTies.some(t => !t.matchId && !t.winner)) {
+                if (scheduleAurumCupStageMatches(cup, cup.stageIdx, now)) changed = true;
+            }
+            if (curTies.length && curTies.every(t => !!t.winner)) {
+                if (cup.stageIdx < 3) {
+                    const nextIdx = cup.stageIdx + 1;
+                    const nextTies = [];
+                    for (let i = 0; i < curTies.length; i += 2) {
+                        nextTies.push({
+                            home: curTies[i].winner,
+                            away: curTies[i + 1].winner,
+                            hs: null, as: null, winner: null, note: "", matchId: null
+                        });
+                    }
+                    cup.rounds[nextIdx] = nextTies;
+                    cup.stageIdx = nextIdx;
+                    scheduleAurumCupStageMatches(cup, nextIdx, now);
+                    changed = true;
+                } else {
+                    const champ = curTies[0].winner;
+                    const runnerUp = curTies[0].home === champ ? curTies[0].away : curTies[0].home;
+                    cup.champions.unshift({ ed: cup.edition, champ, runnerUp, score: `${curTies[0].hs}:${curTies[0].as}${curTies[0].note ? ` (${curTies[0].note})` : ""}` });
+                    if (cup.champions.length > 10) cup.champions.length = 10;
+                    pushNotification("🏆 Zdobywca Pucharu Aurum!", `${champ} wygrał finał Pucharu Aurum (Edycja #${cup.edition}) pokonując ${runnerUp}!`);
+                    if (typeof postSystemChatMessage === "function") {
+                        postSystemChatMessage(`🏆 ${champ} zdobywa Puchar Aurum #${cup.edition} (finał vs ${runnerUp}: ${curTies[0].hs}:${curTies[0].as})!`);
+                    }
+                    const nextTeams = seedAurumCup16Teams();
+                    const r16 = [];
+                    for (let i = 0; i < 8; i++) {
+                        r16.push({ home: nextTeams[i * 2], away: nextTeams[i * 2 + 1], hs: null, as: null, winner: null, note: "", matchId: null });
+                    }
+                    state.aurumCup = {
+                        edition: cup.edition + 1,
+                        stageIdx: 0,
+                        rounds: [r16, [], [], []],
+                        champions: cup.champions
+                    };
+                    scheduleAurumCupStageMatches(state.aurumCup, 0, now);
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
+        function onAurumCupMatchFinished(match, hs, as) {
+            if (!match || !match.isKnockout || !state.aurumCup) return;
+            const cup = state.aurumCup;
+            if (match.cupEdition !== cup.edition) return;
+            const ties = cup.rounds?.[match.cupStageIdx];
+            const tie = ties?.[match.cupTieIdx];
+            if (!tie || tie.winner) return;
+            tie.hs = hs;
+            tie.as = as;
+            tie.note = match.knockoutNote || "";
+            if (hs > as) tie.winner = tie.home;
+            else if (as > hs) tie.winner = tie.away;
+            else tie.winner = match.knockoutWinner === "A" ? tie.away : tie.home;
+        }
+
+        function computeLeagueOutrightOdds(leagueName) {
+            const cfg = LEAGUE_CONFIG[leagueName];
+            const lg = state.leagueSys?.leagues?.[leagueName];
+            if (!cfg || !lg) return [];
+            const rows = getLeagueStandings(leagueName);
+            const totalRounds = lg.fixtures?.length || 34;
+            const relZone = cfg.zones.find(z => z.cls === "zone-rel");
+            const relCount = relZone ? (relZone.to - relZone.from + 1) : 3;
+
+            const scores = rows.map(r => {
+                const rem = Math.max(0, totalRounds - r.p);
+                const rating = getTeamRating(r.name);
+                const expectedPts = r.pts + rem * clampNum(1.38 + (rating - 75) * 0.045, 0.55, 2.45);
+                return { row: r, rating, expectedPts };
+            });
+
+            const expVals = scores.map(s => s.expectedPts);
+            const maxExp = Math.max(...expVals);
+            const minExp = Math.min(...expVals);
+
+            const champWeights = scores.map(s => Math.exp((s.expectedPts - maxExp) / 4.2));
+            const champSum = champWeights.reduce((a, b) => a + b, 0) || 1;
+
+            const top4Weights = scores.map(s => Math.exp((s.expectedPts - maxExp) / 7.5));
+            const top4Sum = top4Weights.reduce((a, b) => a + b, 0) || 1;
+
+            const relWeights = scores.map(s => Math.exp((minExp - s.expectedPts) / 5.5));
+            const relSum = relWeights.reduce((a, b) => a + b, 0) || 1;
+
+            return scores.map((s, idx) => {
+                const pChamp = clampNum(champWeights[idx] / champSum, 0.008, 0.92);
+                const pTop4 = clampNum((top4Weights[idx] / top4Sum) * 4, 0.02, 0.94);
+                const pRel = clampNum((relWeights[idx] / relSum) * relCount, 0.015, 0.93);
+                return {
+                    team: s.row.name,
+                    pos: s.row.pos,
+                    pts: s.row.pts,
+                    p: s.row.p,
+                    edition: lg.edition,
+                    champOdd: Math.max(1.06, Math.min(120, Math.round((0.93 / pChamp) * 100) / 100)),
+                    top4Odd: Math.max(1.06, Math.min(45, Math.round((0.93 / pTop4) * 100) / 100)),
+                    relOdd: Math.max(1.06, Math.min(60, Math.round((0.93 / pRel) * 100) / 100))
+                };
+            });
+        }
+
+        function placeOutrightBet(leagueName, teamName, marketType, oddsVal) {
+            const lg = state.leagueSys?.leagues?.[leagueName];
+            if (!lg) return;
+            const pln = parseFloat(document.getElementById("outrightStakeInput")?.value) || 0;
+            const stake = Math.round(pln * 100);
+            const vip = getVipConfig();
+            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka zakładu długoterminowego to 1,00 zł.", "err");
+            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            if (stake > state.wallet.balance) return showToast("Niewystarczające środki w portfelu!", "err");
+
+            const mktLabel = marketType === "CHAMPION" ? "Mistrz ligi" : marketType === "TOP4" ? "Top 4 / Awans" : "Spadek z ligi";
+            const pot = Math.min(Math.round(stake * oddsVal), MAX_PAYOUT_CAP);
+            mutateWallet({
+                delta: -stake,
+                type: "OUTRIGHT_BET",
+                desc: `Outright ${leagueName} #${lg.edition}: ${teamName} (${mktLabel}) @${oddsVal.toFixed(2)}`,
+                wagered: stake
+            });
+
+            if (!Array.isArray(state.outrightBets)) state.outrightBets = [];
+            state.outrightBets.unshift({
+                id: uid("out"),
+                league: leagueName,
+                edition: lg.edition,
+                team: teamName,
+                marketType,
+                marketLabel: mktLabel,
+                odds: oddsVal,
+                stake,
+                potentialPayout: pot,
+                actualPayout: 0,
+                status: "PENDING",
+                createdAt: new Date().toISOString()
+            });
+            saveState(true);
+            showToast(`📈 Postawiono zakład długoterminowy: ${teamName} (${mktLabel}) @${oddsVal.toFixed(2)}!`, "ok");
+            renderAll();
+        }
+
+        function settleOutrightBetsForSeason(leagueName, edition, champName, top4Arr, relArr) {
+            if (!Array.isArray(state.outrightBets)) return;
+            let changed = false;
+            for (const ob of state.outrightBets) {
+                if (ob.status !== "PENDING" || ob.league !== leagueName || ob.edition !== edition) continue;
+                let won = false;
+                if (ob.marketType === "CHAMPION") won = ob.team === champName;
+                else if (ob.marketType === "TOP4") won = Array.isArray(top4Arr) && top4Arr.includes(ob.team);
+                else if (ob.marketType === "RELEGATION") won = Array.isArray(relArr) && relArr.includes(ob.team);
+
+                ob.status = won ? "WON" : "LOST";
+                ob.actualPayout = won ? ob.potentialPayout : 0;
+                changed = true;
+                if (won && ob.actualPayout > 0) {
+                    mutateWallet({
+                        delta: ob.actualPayout,
+                        type: "OUTRIGHT_WIN",
+                        desc: `Wygrany Outright: ${ob.team} (${ob.marketLabel}, ${leagueName} #${edition})`,
+                        won: ob.actualPayout,
+                        singleWin: ob.actualPayout,
+                        wonOdds: ob.odds
+                    });
+                    pushNotification("📈 Wygrany zakład długoterminowy!", `${ob.team} (${ob.marketLabel}) w ${leagueName} — wypłata ${formatPLN(ob.actualPayout)}!`);
+                }
+            }
+            if (changed) saveState(true);
+        }
+
+        function reconcileOutrightBets() {
+            if (!Array.isArray(state.outrightBets) || !state.leagueSys?.history) return;
+            for (const ob of state.outrightBets) {
+                if (ob.status !== "PENDING") continue;
+                const hist = (state.leagueSys.history[ob.league] || []).find(h => h.ed === ob.edition);
+                if (hist) {
+                    settleOutrightBetsForSeason(ob.league, ob.edition, hist.champ, hist.top4 || [hist.champ, hist.second, hist.third], hist.relegated || []);
+                }
+            }
         }
 
         function pruneArchivedMatches(now = Date.now()) {
@@ -6096,6 +7102,7 @@
 
             if (ensureLeagueRounds(now)) { uiChanged = true; worldChanged = true; }
             if (pruneArchivedMatches(now)) { uiChanged = true; worldChanged = true; }
+            if (typeof reconcilePvpPayouts === "function" && reconcilePvpPayouts(now)) { uiChanged = true; worldChanged = true; }
 
             if (worldChanged) saveWorldState();
             if (playerChanged) saveState(true);
@@ -6178,11 +7185,115 @@
         }
 
         /* =========================================================================
-           7. BUKMACHERKA: KUPON, OBSTAWIANIE I ROZLICZANIE
+           7. BUKMACHERKA: KUPON, OBSTAWIANIE LIVE, BETBUILDER, AKO BOOST I ROZLICZANIE
            ========================================================================= */
+        function toggleBetBuilderMode() {
+            betBuilderMode = !betBuilderMode;
+            const btn = document.getElementById("betBuilderToggleBtn");
+            if (btn) {
+                btn.classList.toggle("active", betBuilderMode);
+                btn.textContent = betBuilderMode ? "🧱 BetBuilder: ON" : "🧱 BetBuilder: OFF";
+            }
+            showToast(betBuilderMode ? "🧱 BetBuilder włączony — możesz łączyć różne rynki z jednego meczu!" : "🧱 BetBuilder wyłączony (1 typ na mecz).", "gold");
+            renderBetSlip();
+        }
+
+        function areLegsContradictory(a, b) {
+            if (a.matchId !== b.matchId) return false;
+            if (a.marketType === b.marketType) return true;
+            const pair = [a, b];
+            const mw = pair.find(x => x.marketType === "MATCH_WINNER");
+            const dc = pair.find(x => x.marketType === "DOUBLE_CHANCE");
+            if (mw && dc) {
+                if (mw.selection === "1" && dc.selection === "X2") return true;
+                if (mw.selection === "2" && dc.selection === "1X") return true;
+                if (mw.selection === "X" && dc.selection === "12") return true;
+            }
+            const ou = pair.find(x => x.marketType === "OVER_UNDER");
+            const btts = pair.find(x => x.marketType === "BTTS");
+            if (ou && btts && (ou.marketLine ?? 2.5) <= 1.5 && ou.selection === "UNDER" && btts.selection === "YES") return true;
+            return false;
+        }
+
+        function computeSlipPricing(items, boosterId = "") {
+            if (!items || !items.length) {
+                return { rawOdds: 1, betBuilderFactor: 1, akoBoostPct: 0, boosterOddsMult: 1, finalOdds: 1, qualifyingAkoLegs: 0, hasSameMatchCombo: false };
+            }
+            let rawOdds = 1;
+            const byMatch = new Map();
+            for (const s of items) {
+                rawOdds *= Number(s.odds || 1);
+                byMatch.set(s.matchId, (byMatch.get(s.matchId) || 0) + 1);
+            }
+            let extraSameMatchLegs = 0;
+            for (const cnt of byMatch.values()) {
+                if (cnt > 1) extraSameMatchLegs += (cnt - 1);
+            }
+            // Korekta korelacji dla BetBuildera (0.88 za każdy dodatkowy rynek w obrębie tego samego meczu)
+            const betBuilderFactor = extraSameMatchLegs > 0 ? Math.pow(0.88, extraSameMatchLegs) : 1;
+            const qualifyingAkoLegs = items.filter(s => Number(s.odds || 0) >= 1.30).length;
+            let akoBoostPct = 0;
+            if (qualifyingAkoLegs >= 10) akoBoostPct = 30;
+            else if (qualifyingAkoLegs >= 6) akoBoostPct = 15;
+            else if (qualifyingAkoLegs >= 4) akoBoostPct = 5;
+
+            const boosterOddsMult = boosterId === "BOOST_20" ? 1.20 : 1.0;
+            const finalOdds = Math.max(1.01, Math.round(rawOdds * betBuilderFactor * (1 + akoBoostPct / 100) * boosterOddsMult * 100) / 100);
+            return {
+                rawOdds: Math.round(rawOdds * 100) / 100,
+                betBuilderFactor,
+                akoBoostPct,
+                boosterOddsMult,
+                finalOdds,
+                qualifyingAkoLegs,
+                hasSameMatchCombo: extraSameMatchLegs > 0
+            };
+        }
+
+        function toggleLiveQuickSelection(matchId, marketType, selection, selectionLabel, oddsVal, marketLine = null) {
+            const match = state.matches.find(m => m.id === matchId);
+            if (!match || match.status !== "LIVE" || (match.liveMinute || 1) >= 86) {
+                return showToast("Zakłady LIVE dla tego meczu są już zamknięte (86'+).", "err");
+            }
+            const oddId = `live_${match.id}_${marketType}_${selection}_${marketLine ?? ""}`;
+            const idx = betSlip.findIndex(s => s.oddId === oddId);
+            if (idx >= 0) {
+                betSlip.splice(idx, 1);
+            } else {
+                const candidate = {
+                    matchId: match.id,
+                    league: match.league,
+                    matchLabel: `${match.homeTeam} vs ${match.awayTeam}`,
+                    marketName: marketType === "LIVE_NEXT_GOAL" ? "🔴 LIVE Następny gol" : `🔴 LIVE Gole P/P ${marketLine}`,
+                    marketType,
+                    marketLine,
+                    oddId,
+                    selection,
+                    selectionLabel,
+                    odds: Number(oddsVal),
+                    isLive: true,
+                    placedAtGoals: (match.homeScore || 0) + (match.awayScore || 0),
+                    placedAtMin: match.liveMinute || 1
+                };
+                if (betBuilderMode) {
+                    betSlip = betSlip.filter(s => !(s.matchId === matchId && areLegsContradictory(s, candidate)));
+                } else {
+                    betSlip = betSlip.filter(s => s.matchId !== matchId);
+                }
+                if (betSlip.length >= 12) return showToast("Maksymalnie 12 zdarzeń na jednym kuponie.", "err");
+                betSlip.push(candidate);
+                if (currentTab === "sportsbook") setSlipTab("builder");
+            }
+            renderSportsbook();
+            renderHome();
+        }
+
         function toggleSelection(matchId, oddId) {
             const match = state.matches.find(m => m.id === matchId);
-            if (!match || match.status !== "SCHEDULED") return;
+            if (!match) return;
+            const isPre = match.status === "SCHEDULED";
+            const isLiveOpen = match.status === "LIVE" && (match.liveMinute || 1) < 86;
+            if (!isPre && !isLiveOpen) return;
 
             let foundMarket = null, foundOdd = null;
             for (const mk of match.markets) {
@@ -6191,24 +7302,40 @@
             }
             if (!foundOdd) return;
 
+            let effectiveOdd = foundOdd.value;
+            if (isLiveOpen) {
+                if (foundMarket.type !== "MATCH_WINNER") {
+                    return showToast("W trakcie meczu LIVE dostępne są kursy LIVE 1X2, Następny gol oraz LIVE Powyżej/Poniżej.", "gold");
+                }
+                const live = computeLiveMatchMarkets(match);
+                effectiveOdd = foundOdd.selection === "1" ? live.o1 : foundOdd.selection === "X" ? live.oX : live.o2;
+            }
+
             const idx = betSlip.findIndex(s => s.oddId === oddId);
             if (idx >= 0) {
                 betSlip.splice(idx, 1);
             } else {
-                betSlip = betSlip.filter(s => s.matchId !== matchId);
-                if (betSlip.length >= 12) return showToast("Maksymalnie 12 zdarzeń na jednym kuponie.", "err");
-                betSlip.push({
+                const candidate = {
                     matchId: match.id,
                     league: match.league,
                     matchLabel: `${match.homeTeam} vs ${match.awayTeam}`,
-                    marketName: foundMarket.name,
+                    marketName: isLiveOpen ? `🔴 LIVE ${foundMarket.name}` : foundMarket.name,
                     marketType: foundMarket.type,
                     marketLine: foundMarket.line,
                     oddId: foundOdd.id,
                     selection: foundOdd.selection,
-                    selectionLabel: foundOdd.label,
-                    odds: foundOdd.value
-                });
+                    selectionLabel: isLiveOpen ? `${foundOdd.label} [LIVE ${match.liveMinute || 1}']` : foundOdd.label,
+                    odds: effectiveOdd,
+                    isLive: isLiveOpen,
+                    placedAtGoals: isLiveOpen ? ((match.homeScore || 0) + (match.awayScore || 0)) : 0
+                };
+                if (betBuilderMode) {
+                    betSlip = betSlip.filter(s => !(s.matchId === matchId && areLegsContradictory(s, candidate)));
+                } else {
+                    betSlip = betSlip.filter(s => s.matchId !== matchId);
+                }
+                if (betSlip.length >= 12) return showToast("Maksymalnie 12 zdarzeń na jednym kuponie.", "err");
+                betSlip.push(candidate);
                 if (currentTab === "sportsbook") setSlipTab("builder");
             }
             renderSportsbook();
@@ -6233,11 +7360,13 @@
         function placeBet() {
             if (betSlip.length === 0) return;
 
-            // Weryfikacja, czy żaden mecz z kuponu nie wystartował przed kliknięciem
+            // Weryfikacja, czy mecze na kuponie nadal przyjmują zakłady (przedmeczowe lub LIVE < 86')
             for (const s of betSlip) {
                 const m = state.matches.find(x => x.id === s.matchId);
-                if (!m || m.status !== "SCHEDULED") {
-                    return showToast(`Mecz ${s.matchLabel} nie przyjmuje już zakładów przedmeczowych.`, "err");
+                const okPre = m && m.status === "SCHEDULED" && !s.isLive;
+                const okLive = m && m.status === "LIVE" && s.isLive && (m.liveMinute || 1) < 86;
+                if (!okPre && !okLive) {
+                    return showToast(`Mecz ${s.matchLabel} nie przyjmuje już wybranego zakładu.`, "err");
                 }
             }
 
@@ -6245,7 +7374,19 @@
             const fbId = document.getElementById("freeBetSelect").value;
             const fbVoucher = fbId ? state.vouchers.find(v => v.id === fbId && v.type === "FREE_BET" && v.remainingUses > 0) : null;
 
-            const totalOdds = Math.round(betSlip.reduce((acc, s) => acc * s.odds, 1) * 100) / 100;
+            const boosterSel = document.getElementById("tacticalBoosterSelect");
+            const chosenBooster = boosterSel ? boosterSel.value : "";
+            const inv = state.shop?.boosters || {};
+            let activeBooster = "";
+            if (chosenBooster && (inv[chosenBooster] || 0) > 0) {
+                if (chosenBooster === "AKO_INSURANCE" && betSlip.length < 3) {
+                    return showToast("Ubezpieczenie 1 błędu AKO wymaga co najmniej 3 zdarzeń na kuponie.", "err");
+                }
+                activeBooster = chosenBooster;
+            }
+
+            const pricing = computeSlipPricing(betSlip, activeBooster);
+            const totalOdds = pricing.finalOdds;
             let isFreeBet = false, freeBetValue = 0, cashStake = 0, potentialPayout = 0;
 
             if (fbVoucher) {
@@ -6262,8 +7403,12 @@
                 potentialPayout = Math.min(Math.round(cashStake * totalOdds), MAX_PAYOUT_CAP);
             }
 
+            if (activeBooster) {
+                state.shop.boosters[activeBooster] = Math.max(0, (state.shop.boosters[activeBooster] || 0) - 1);
+            }
+
             const betId = uid("bet");
-            const betType = betSlip.length === 1 ? "SOLO" : "AKO";
+            const betType = pricing.hasSameMatchCombo ? "BetBuilder" : betSlip.length === 1 ? "SOLO" : "AKO";
 
             state.statsCounters.betsPlaced += 1;
 
@@ -6271,7 +7416,7 @@
                 mutateWallet({
                     delta: -cashStake,
                     type: "BET_STAKE",
-                    desc: `Kupon ${betType} (${betSlip.length}) @ ${totalOdds.toFixed(2)}`,
+                    desc: `Kupon ${betType} (${betSlip.length}) @ ${totalOdds.toFixed(2)}${pricing.akoBoostPct ? ` [+${pricing.akoBoostPct}% AKO]` : ""}${activeBooster ? ` [${activeBooster}]` : ""}`,
                     wagered: cashStake
                 });
             } else {
@@ -6286,6 +7431,10 @@
                 isFreeBet,
                 freeBetValue,
                 totalOdds,
+                akoBoostPct: pricing.akoBoostPct,
+                betBuilderFactor: pricing.betBuilderFactor,
+                boosterUsed: activeBooster || null,
+                hasAkoInsurance: activeBooster === "AKO_INSURANCE",
                 potentialPayout,
                 actualPayout: 0,
                 createdAt: new Date().toISOString(),
@@ -6294,12 +7443,12 @@
 
             betSlip = [];
             saveState(true);
-            showToast(`✅ Kupon ${betType} przyjęty! Możesz go śledzić w zakładce „Aktywne”.`, "ok");
+            showToast(`✅ Kupon ${betType} (@${totalOdds.toFixed(2)}) przyjęty!`, "ok");
             setSlipTab("active");
             renderAll();
         }
 
-        function evaluateLeg(leg, homeScore, awayScore) {
+        function evaluateLeg(leg, homeScore, awayScore, matchStats = null, goalTimeline = null) {
             const total = homeScore + awayScore;
             switch (leg.marketType) {
                 case "MATCH_WINNER":
@@ -6332,6 +7481,26 @@
                 }
                 case "CORRECT_SCORE":
                     return leg.selection === `${homeScore}:${awayScore}` ? "WON" : "LOST";
+                case "CORNERS_OU": {
+                    const line = leg.marketLine ?? 8.5;
+                    const totC = matchStats ? ((matchStats.cornersH || 0) + (matchStats.cornersA || 0)) : null;
+                    if (totC === null) return "VOID";
+                    return leg.selection === "OVER" ? (totC > line ? "WON" : "LOST") : (totC < line ? "WON" : "LOST");
+                }
+                case "CARDS_OU": {
+                    const line = leg.marketLine ?? 3.5;
+                    const totCards = matchStats ? ((matchStats.cardsH || 0) + (matchStats.cardsA || 0)) : null;
+                    if (totCards === null) return "VOID";
+                    return leg.selection === "OVER" ? (totCards > line ? "WON" : "LOST") : (totCards < line ? "WON" : "LOST");
+                }
+                case "LIVE_NEXT_GOAL": {
+                    const idx = Number(leg.placedAtGoals || 0);
+                    const nextTeam = Array.isArray(goalTimeline) && goalTimeline.length > idx ? goalTimeline[idx] : "NONE";
+                    if (leg.selection === "HOME") return nextTeam === "H" ? "WON" : "LOST";
+                    if (leg.selection === "AWAY") return nextTeam === "A" ? "WON" : "LOST";
+                    if (leg.selection === "NONE") return nextTeam === "NONE" ? "WON" : "LOST";
+                    return "VOID";
+                }
                 default:
                     return "VOID";
             }
@@ -6340,12 +7509,15 @@
         function settleBetsForMatch(match, homeScore, awayScore, silentIfNoBets = false, isStaleCatchup = false) {
             let settled = 0, wonCount = 0, totalPaid = 0, anyLegPersisted = false;
 
+            const matchStats = match.finalStats || match.simPlan?.finalStats || state.settledMatches?.[match.id]?.st || null;
+            const goalTimeline = match.finalGoalTimeline || (match.simPlan?.goalEvents ? match.simPlan.goalEvents.map(g => g.team) : null) || state.settledMatches?.[match.id]?.gt || null;
+
             for (const bet of state.bets) {
                 if (!bet || !Array.isArray(bet.legs)) continue;
                 let touched = false;
                 for (const leg of bet.legs) {
                     if (leg.matchId === match.id && (leg.status === "PENDING" || !leg.finalScore)) {
-                        leg.status = evaluateLeg(leg, homeScore, awayScore);
+                        leg.status = evaluateLeg(leg, homeScore, awayScore, matchStats, goalTimeline);
                         leg.finalScore = `${homeScore}:${awayScore}`;
                         leg.settledAt = match.finishedAt || new Date().toISOString();
                         if (!leg.league && match.league) leg.league = match.league;
@@ -6357,11 +7529,23 @@
                 // powyższa pętla trwale zapisała wynik i status pozostałych zdarzeń w kuponie!
                 if (!touched || bet.status !== "PENDING") continue;
 
-                const hasLost = bet.legs.some(l => l.status === "LOST");
+                const lostCount = bet.legs.filter(l => l.status === "LOST").length;
                 const hasPending = bet.legs.some(l => l.status === "PENDING");
-                if (hasLost) {
-                    bet.status = "LOST";
+                // Z ubezpieczeniem 1 błędu AKO czekamy na wszystkie mecze, jeśli na razie jest tylko 1 błąd
+                if (lostCount > 0 && !(bet.hasAkoInsurance && lostCount === 1 && hasPending)) {
                     bet.settledAt = new Date().toISOString();
+                    if (bet.hasAkoInsurance && lostCount === 1 && !hasPending && bet.legs.length >= 3 && !bet.isFreeBet && bet.stake > 0) {
+                        bet.status = "VOID";
+                        bet.actualPayout = bet.stake;
+                        mutateWallet({
+                            delta: bet.stake,
+                            type: "BET_REFUND",
+                            desc: `🛡️ Ubezpieczenie AKO (1 błąd) — zwrot stawki ${formatPLN(bet.stake)}`
+                        });
+                        pushNotification("🛡️ Ubezpieczenie AKO zadziałało!", `Kupon miał dokładnie 1 błąd — zwrócono 100% stawki (${formatPLN(bet.stake)}).`);
+                    } else {
+                        bet.status = "LOST";
+                    }
                     settled++;
                 } else if (!hasPending) {
                     const allVoid = bet.legs.every(l => l.status === "VOID");
@@ -6375,7 +7559,12 @@
                     } else {
                         bet.status = "WON";
                         state.statsCounters.betsWon += 1;
-                        const effOdds = Math.round(bet.legs.reduce((a, l) => l.status === "WON" ? a * l.odds : a, 1) * 100) / 100;
+                        const wonLegs = bet.legs.filter(l => l.status === "WON");
+                        const rawWonOdds = wonLegs.reduce((a, l) => a * l.odds, 1);
+                        const bbFac = bet.betBuilderFactor || 1;
+                        const akoMult = 1 + ((bet.akoBoostPct || 0) / 100);
+                        const bMult = bet.boosterUsed === "BOOST_20" ? 1.20 : 1;
+                        const effOdds = Math.round(rawWonOdds * bbFac * akoMult * bMult * 100) / 100;
                         const payout = bet.isFreeBet
                             ? Math.min(Math.max(0, Math.round(bet.freeBetValue * (effOdds - 1))), MAX_PAYOUT_CAP)
                             : Math.min(Math.round(bet.stake * effOdds), MAX_PAYOUT_CAP);
@@ -6389,6 +7578,9 @@
                                 singleWin: payout,
                                 wonOdds: effOdds
                             });
+                            if (typeof postSystemChatMessage === "function" && (effOdds >= 5.0 || payout >= 20000)) {
+                                postSystemChatMessage(`🔥 ${state.user.username} trafił kupon ${bet.type} @${effOdds.toFixed(2)} (+${formatPLN(payout)})!`);
+                            }
                         } else {
                             evaluateAllAchievements();
                         }
@@ -6421,18 +7613,25 @@
             const startMs = new Date(match.startTime).getTime();
             const isStaleCatchup = (now - startMs) > TEAM_MAX_INTERVAL_MS;
 
+            const planForStats = match.simPlan || generateMatchSimulationPlan(match);
             match.status = "FINISHED";
             match.homeScore = homeScore;
             match.awayScore = awayScore;
             match.liveMinute = 90;
+            match.finalStats = planForStats.finalStats || null;
+            match.finalGoalTimeline = Array.isArray(planForStats.goalEvents) ? planForStats.goalEvents.map(g => g.team) : null;
+            match.knockoutWinner = planForStats.knockoutWinner || null;
+            match.knockoutNote = planForStats.knockoutNote || "";
             match.simPlan = null;
             match.finishedAt = isStaleCatchup
                 ? new Date(startMs + 45_000).toISOString()
                 : new Date(now).toISOString();
             match.uiExpired = isStaleCatchup;
 
-            recordSettledMatchInWorld(match.id, homeScore, awayScore, match.league, match.finishedAt);
+            recordSettledMatchInWorld(match.id, homeScore, awayScore, match.league, match.finishedAt, match.finalStats, match.finalGoalTimeline);
             recordFixtureResult(match, homeScore, awayScore);
+            if (typeof onAurumCupMatchFinished === "function") onAurumCupMatchFinished(match, homeScore, awayScore);
+            if (typeof settlePvpChallengesForMatch === "function") settlePvpChallengesForMatch(match, homeScore, awayScore);
             betSlip = betSlip.filter(s => s.matchId !== matchId);
 
             const settled = settleBetsForMatch(match, homeScore, awayScore, silentIfNoBets, isStaleCatchup);
@@ -6455,10 +7654,11 @@
         let slotAutoLeft = 0;
 
         function switchCasinoGame(game) {
-            if (!["slot", "chicken", "chests", "blackjack"].includes(game)) return;
+            if (!["slot", "chicken", "chests", "blackjack", "roulette"].includes(game)) return;
             activeCasinoGame = game;
             if (game !== "slot") slotAutoLeft = 0;
             if (game === "blackjack") startBobjEngine();
+            if (game === "roulette") startRouletteLoop();
             renderCasino();
         }
 
@@ -6483,7 +7683,7 @@
         }
 
         function isAnyCasinoRoundActive() {
-            return !!(slotSpinning || chickenState.active || chestsState.active || bjState.active);
+            return !!(slotSpinning || chickenState.active || chestsState.active || bjState.active || (roulState && roulState.bets.length > 0));
         }
 
         function resetCasinoVolatileStates() {
@@ -6504,6 +7704,8 @@
             stopBobjEngine();
             bjState.active = false;
             bjState.bets = [];
+            stopRouletteLoop();
+            if (roulState) roulState.bets = [];
         }
 
         /* ---------- 8A. SLOT 777 (WEWNĘTRZNE RTP ~94.95%) ---------- */
@@ -8481,6 +9683,266 @@
             }
         }
 
+        /* ---------- 8E. WSPÓLNA RULETKA EUROPEJSKA LIVE (ZSYNCHRONIZOWANA UTC) ---------- */
+        const ROUL_RED_SET = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+        const ROUL_CYCLE_MS = 25_000;
+        const ROUL_BET_END_MS = 15_000;
+        const ROUL_SPIN_END_MS = 20_500;
+
+        const roulState = {
+            chipGrosze: 1000,
+            bets: [], // { id, roundId, type, val, label, mult, stake }
+            settledRounds: new Set(),
+            lastRenderedSpinRound: -1,
+            wheelDeg: 0,
+            loopTimer: null
+        };
+
+        function getRouletteColor(num) {
+            if (num === 0) return "green";
+            return ROUL_RED_SET.has(num) ? "red" : "black";
+        }
+
+        function getRouletteOutcomeForRound(roundId) {
+            const rng = mulberry32(hashStringToSeed32("AURUM_ROULETTE_UTC_V1|" + roundId));
+            return Math.floor(rng() * 37); // 0..36 identyczne dla wszystkich graczy na świecie
+        }
+
+        function getRouletteClockState(nowMs = Date.now()) {
+            const roundId = Math.floor(nowMs / ROUL_CYCLE_MS);
+            const inCycle = nowMs % ROUL_CYCLE_MS;
+            let phase = "BETTING";
+            let remSec = Math.ceil((ROUL_BET_END_MS - inCycle) / 1000);
+            if (inCycle >= ROUL_SPIN_END_MS) {
+                phase = "RESULT";
+                remSec = Math.ceil((ROUL_CYCLE_MS - inCycle) / 1000);
+            } else if (inCycle >= ROUL_BET_END_MS) {
+                phase = "SPINNING";
+                remSec = Math.ceil((ROUL_SPIN_END_MS - inCycle) / 1000);
+            }
+            return { roundId, phase, remSec: Math.max(0, remSec), inCycle };
+        }
+
+        function setRouletteChip(pln) {
+            roulState.chipGrosze = Math.max(MIN_BET_GROSZE, Math.round(pln * 100));
+            document.querySelectorAll("[data-roul-chip]").forEach(b => {
+                b.classList.toggle("active-chip", Number(b.getAttribute("data-roul-chip")) === roulState.chipGrosze);
+            });
+        }
+
+        function placeRouletteBet(type, val, label, mult) {
+            const clk = getRouletteClockState();
+            if (clk.phase !== "BETTING") {
+                return showToast("Obstawianie w tej rundzie Ruletki zostało zamknięte — poczekaj na kolejną rundę!", "err");
+            }
+            const stake = roulState.chipGrosze;
+            const vip = getVipConfig();
+            const curRoundStake = roulState.bets.filter(b => b.roundId === clk.roundId).reduce((s, b) => s + b.stake, 0);
+            if (curRoundStake + stake > vip.maxBet) {
+                return showToast(`Limit stawki w rundzie ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            }
+            if (stake > state.wallet.balance) return showToast("Niewystarczające środki w portfelu!", "err");
+
+            mutateWallet({
+                delta: -stake,
+                type: "ROULETTE_BET",
+                desc: `Ruletka LIVE #${clk.roundId} — ${label} (×${mult})`,
+                wagered: stake
+            });
+            roulState.bets.push({ id: uid("rb"), roundId: clk.roundId, type, val, label, mult, stake });
+            window.AurumSFX?.step();
+            saveState(true);
+            renderNavbar();
+            renderRoulette();
+        }
+
+        function evalRouletteBetWin(b, num) {
+            if (b.type === "NUM") return num === Number(b.val);
+            if (num === 0) return false;
+            if (b.type === "COLOR") return getRouletteColor(num) === b.val;
+            if (b.type === "PARITY") return b.val === "EVEN" ? num % 2 === 0 : num % 2 === 1;
+            if (b.type === "HALF") return b.val === "LOW" ? num <= 18 : num >= 19;
+            if (b.type === "DOZEN") {
+                const d = Number(b.val);
+                return num >= (d - 1) * 12 + 1 && num <= d * 12;
+            }
+            return false;
+        }
+
+        function settleRouletteRoundIfNeeded(roundId) {
+            if (roulState.settledRounds.has(roundId)) return;
+            const roundBets = roulState.bets.filter(b => b.roundId === roundId);
+            if (!roundBets.length) {
+                roulState.settledRounds.add(roundId);
+                return;
+            }
+            roulState.settledRounds.add(roundId);
+            const winNum = getRouletteOutcomeForRound(roundId);
+            let staked = 0, payout = 0, bestMult = 0;
+            for (const b of roundBets) {
+                staked += b.stake;
+                if (evalRouletteBetWin(b, winNum)) {
+                    const p = Math.min(Math.round(b.stake * b.mult), MAX_PAYOUT_CAP);
+                    payout += p;
+                    if (b.mult > bestMult) bestMult = b.mult;
+                }
+            }
+            payout = Math.min(payout, MAX_PAYOUT_CAP);
+            if (payout > 0) {
+                mutateWallet({
+                    delta: payout,
+                    type: "ROULETTE_WIN",
+                    desc: `Ruletka LIVE #${roundId} (nr ${winNum}) — wygrana ${formatPLN(payout)}`,
+                    won: payout,
+                    singleWin: payout,
+                    wonOdds: bestMult
+                });
+                if (currentTab === "casino" && activeCasinoGame === "roulette") {
+                    showToast(`🎡 Ruletka LIVE #${roundId}: wypadło ${winNum}! Wygrana ${formatPLN(payout)}!`, "ok");
+                }
+            } else {
+                if (currentTab === "casino" && activeCasinoGame === "roulette") window.AurumSFX?.boom();
+                evaluateAllAchievements();
+            }
+            recordCasinoRound("Ruletka LIVE", `Runda #${roundId} · Numer ${winNum}`, staked, payout, staked > 0 ? payout / staked : 0);
+            roulState.bets = roulState.bets.filter(b => b.roundId !== roundId);
+            saveState(true);
+            renderNavbar();
+        }
+
+        function ensureRouletteBoardDOM() {
+            const numGrid = document.getElementById("roulNumbersGrid");
+            const dozGrid = document.getElementById("roulDozensGrid");
+            const emGrid = document.getElementById("roulEvenMoneyGrid");
+            if (!numGrid || !dozGrid || !emGrid) return;
+            if (numGrid.children.length === 37) return;
+
+            let nHtml = `<button type="button" class="roul-cell is-green" data-roul-key="NUM:0" onclick="placeRouletteBet('NUM',0,'Numer 0',36)">0</button>`;
+            for (let n = 1; n <= 36; n++) {
+                const col = getRouletteColor(n);
+                nHtml += `<button type="button" class="roul-cell is-${col}" data-roul-key="NUM:${n}" onclick="placeRouletteBet('NUM',${n},'Numer ${n}',36)">${n}</button>`;
+            }
+            numGrid.innerHTML = nHtml;
+
+            dozGrid.innerHTML = [
+                [1, "1. Tuzin (1–12) · ×3"],
+                [2, "2. Tuzin (13–24) · ×3"],
+                [3, "3. Tuzin (25–36) · ×3"]
+            ].map(([d, lbl]) => `<button type="button" class="btn btn-secondary btn-sm" data-roul-key="DOZEN:${d}" onclick="placeRouletteBet('DOZEN',${d},'${lbl}',3)">${lbl}</button>`).join("");
+
+            emGrid.innerHTML = [
+                ["HALF", "LOW", "1–18 · ×2", ""],
+                ["PARITY", "EVEN", "Parzyste · ×2", ""],
+                ["COLOR", "red", "🔴 Czerwone · ×2", "background:#991b1b;color:#fff;border-color:#dc2626;"],
+                ["COLOR", "black", "⚫ Czarne · ×2", "background:#0f172a;color:#fff;border-color:#475569;"],
+                ["PARITY", "ODD", "Nieparzyste · ×2", ""],
+                ["HALF", "HIGH", "19–36 · ×2", ""]
+            ].map(([t, v, lbl, st]) => `<button type="button" class="btn btn-secondary btn-sm" style="${st}" data-roul-key="${t}:${v}" onclick="placeRouletteBet('${t}','${v}','${lbl}',2)">${lbl}</button>`).join("");
+        }
+
+        function startRouletteLoop() {
+            ensureRouletteBoardDOM();
+            if (roulState.loopTimer) return;
+            roulState.loopTimer = setInterval(() => {
+                if (!appReady) return;
+                const clk = getRouletteClockState();
+                // Rozlicz rundy, w których gracz miał zakłady
+                for (const b of [...roulState.bets]) {
+                    if (b.roundId < clk.roundId || (b.roundId === clk.roundId && clk.phase === "RESULT")) {
+                        settleRouletteRoundIfNeeded(b.roundId);
+                    }
+                }
+                if (currentTab === "casino" && activeCasinoGame === "roulette") {
+                    renderRoulette();
+                }
+            }, 300);
+        }
+
+        function stopRouletteLoop() {
+            if (roulState.loopTimer) {
+                clearInterval(roulState.loopTimer);
+                roulState.loopTimer = null;
+            }
+        }
+
+        function renderRoulette() {
+            ensureRouletteBoardDOM();
+            const clk = getRouletteClockState();
+            const winNum = getRouletteOutcomeForRound(clk.roundId);
+            const winCol = getRouletteColor(winNum);
+
+            const rdEl = document.getElementById("roulRoundBadge");
+            if (rdEl) rdEl.textContent = `Runda UTC #${clk.roundId}`;
+
+            const phEl = document.getElementById("roulPhaseBadge");
+            const headEl = document.getElementById("roulStatusHeading");
+            const subEl = document.getElementById("roulStatusSub");
+            const coreEl = document.getElementById("roulWheelCore");
+            const diskEl = document.getElementById("roulWheelDisk");
+            const resEl = document.getElementById("roulResultBanner");
+
+            if (clk.phase === "BETTING") {
+                if (phEl) { phEl.className = "badge badge-green"; phEl.textContent = `🟢 OBSTAWIANIE · ${clk.remSec}s`; }
+                if (headEl) headEl.textContent = `POSTAW SWOJE ŻETONY (${clk.remSec}s)`;
+                if (subEl) subEl.textContent = "Wszyscy gracze online grają wspólnie tę samą rundę UTC";
+                if (coreEl) { coreEl.textContent = `${clk.remSec}s`; coreEl.style.color = "#fde047"; }
+                if (resEl) resEl.innerHTML = "";
+            } else if (clk.phase === "SPINNING") {
+                if (phEl) { phEl.className = "badge badge-gold"; phEl.textContent = `🎡 KRĘCENIE KOŁEM · ${clk.remSec}s`; }
+                if (headEl) headEl.textContent = "KULKA W RUCHU — ZAKŁADY ZAMKNIĘTE";
+                if (subEl) subEl.textContent = "Losowanie zsynchronizowanego numeru rundy...";
+                if (coreEl) { coreEl.textContent = "🎡"; coreEl.style.color = "#fde047"; }
+                if (diskEl && roulState.lastRenderedSpinRound !== clk.roundId) {
+                    roulState.lastRenderedSpinRound = clk.roundId;
+                    roulState.wheelDeg += 1080 + (winNum * 9.73);
+                    diskEl.style.transform = `rotate(${roulState.wheelDeg.toFixed(1)}deg)`;
+                    window.AurumSFX?.reels();
+                }
+            } else {
+                settleRouletteRoundIfNeeded(clk.roundId);
+                if (phEl) { phEl.className = "badge badge-live"; phEl.textContent = `🏁 WYNIK: ${winNum} · Nowa za ${clk.remSec}s`; }
+                const colLabel = winCol === "green" ? "ZIELONE (ZERO)" : winCol === "red" ? "CZERWONE" : "CZARNE";
+                if (headEl) headEl.textContent = `WYPADŁ NUMER ${winNum} · ${colLabel}`;
+                if (subEl) subEl.textContent = `Kolejna wspólna runda za ${clk.remSec}s...`;
+                if (coreEl) {
+                    coreEl.textContent = String(winNum);
+                    coreEl.style.color = winCol === "green" ? "#4ade80" : winCol === "red" ? "#f87171" : "#e2e8f0";
+                }
+                if (resEl) {
+                    resEl.innerHTML = `<span class="badge ${winCol === "green" ? "badge-green" : "badge-gold"}" style="font-size:0.82rem; padding:5px 12px;">🎯 Numer #${winNum} (${colLabel})</span>`;
+                }
+            }
+
+            // Historia ostatnich 12 zsynchronizowanych rund UTC
+            const histEl = document.getElementById("roulHistoryStrip");
+            if (histEl) {
+                const lastDoneId = clk.phase === "RESULT" ? clk.roundId : clk.roundId - 1;
+                if (histEl.dataset.lastId !== String(lastDoneId)) {
+                    const pills = [];
+                    for (let i = 0; i < 12; i++) {
+                        const n = getRouletteOutcomeForRound(lastDoneId - i);
+                        pills.push(`<span class="roul-pill is-${getRouletteColor(n)}">${n}</span>`);
+                    }
+                    histEl.innerHTML = pills.join("");
+                    histEl.dataset.lastId = String(lastDoneId);
+                }
+            }
+
+            // Podświetlenie postawionych żetonów oraz wygranego pola
+            const roundBets = roulState.bets.filter(b => b.roundId === clk.roundId);
+            const stakedKeys = new Set(roundBets.map(b => `${b.type}:${b.val}`));
+            const totalStaked = roundBets.reduce((s, b) => s + b.stake, 0);
+            const stEl = document.getElementById("roulMyRoundStake");
+            if (stEl) stEl.textContent = formatPLN(totalStaked);
+
+            document.querySelectorAll("[data-roul-key]").forEach(btn => {
+                const key = btn.getAttribute("data-roul-key");
+                btn.disabled = clk.phase !== "BETTING";
+                btn.classList.toggle("has-chip", stakedKeys.has(key));
+                btn.classList.toggle("is-winner", clk.phase === "RESULT" && key === `NUM:${winNum}`);
+            });
+        }
+
         /* =========================================================================
            9. NAGRODY, PROMOCJE, ZADANIA I KODY ZAPROSZENIOWE
            ========================================================================= */
@@ -9344,15 +10806,73 @@
         }
 
         function buildMatchLiveFeedHTML(match) {
-            if (match.status !== "LIVE" || !match.simPlan || !Array.isArray(match.simPlan.goalEvents)) return "";
-            const evs = match.simPlan.goalEvents
-                .filter(e => e.minute <= (match.liveMinute || 0))
-                .slice(-4)
-                .reverse();
-            const lines = evs.length
-                ? evs.map(e => `<div style="font-size:0.78rem;padding:3px 0;"><b>${e.minute}'</b> ⚽ Gol dla ${e.team === "H" ? esc(match.homeTeam) : esc(match.awayTeam)}!</div>`).join("")
-                : `<div class="muted" style="font-size:0.78rem;">${match.liveMinute || 1}' · Jeszcze bez bramek</div>`;
-            return `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px;">${lines}</div>`;
+            if (match.status !== "LIVE" || !match.simPlan) return "";
+            const min = clampNum(match.liveMinute || 1, 1, 90);
+            const frac = min / 90;
+            const st = match.simPlan.finalStats || { cornersH: 4, cornersA: 4, cardsH: 1, cardsA: 1, shotsH: 8, shotsA: 7, possH: 50, xgH: 1.1, xgA: 0.9 };
+            const curShotsH = Math.max(match.homeScore || 0, Math.round(st.shotsH * frac));
+            const curShotsA = Math.max(match.awayScore || 0, Math.round(st.shotsA * frac));
+            const curCornH = Math.round(st.cornersH * frac);
+            const curCornA = Math.round(st.cornersA * frac);
+            const curXgH = (st.xgH * frac).toFixed(2);
+            const curXgA = (st.xgA * frac).toFixed(2);
+            const possH = st.possH || 50;
+            const possA = 100 - possH;
+
+            const timeline = Array.isArray(match.simPlan.timeline) ? match.simPlan.timeline : (match.simPlan.goalEvents || []);
+            const visEvents = timeline.filter(e => e.minute <= min);
+            const curCardsH = visEvents.filter(e => (e.type === "YELLOW" || e.type === "RED") && e.team === "H").length;
+            const curCardsA = visEvents.filter(e => (e.type === "YELLOW" || e.type === "RED") && e.team === "A").length;
+
+            const statsHtml = `
+              <div class="live-stats-strip">
+                <div><span class="muted">Posiadanie</span><strong>${possH}% – ${possA}%</strong></div>
+                <div><span class="muted">xG</span><strong>${curXgH} – ${curXgA}</strong></div>
+                <div><span class="muted">Strzały</span><strong>${curShotsH} – ${curShotsA}</strong></div>
+                <div><span class="muted">Rożne 🚩</span><strong>${curCornH} – ${curCornA}</strong></div>
+                <div><span class="muted">Kartki 🟨</span><strong>${curCardsH} – ${curCardsA}</strong></div>
+              </div>`;
+
+            // Zakłady LIVE w trakcie meczu (otwarte do 85' włącznie)
+            const live = computeLiveMatchMarkets(match);
+            const liveBetsHtml = live.open ? `
+              <div class="live-quick-row">
+                <div>
+                  <div class="muted" style="font-size:0.68rem; font-weight:700; margin-bottom:4px;">🔴 LIVE Następny gol</div>
+                  <div class="odd-grid-3">
+                    <button type="button" class="odd-btn ${betSlip.some(s => s.matchId === match.id && s.marketType === "LIVE_NEXT_GOAL" && s.selection === "HOME") ? "selected" : ""}" style="padding:6px 4px;" onclick="toggleLiveQuickSelection('${match.id}','LIVE_NEXT_GOAL','HOME','Nast. gol: ${esc(match.homeTeam).replace(/'/g, "")}',${live.oNextH})">
+                      <span class="muted" style="font-size:0.68rem;">Gosp.</span><span class="odd-val" style="font-size:0.84rem;">${live.oNextH.toFixed(2)}</span>
+                    </button>
+                    <button type="button" class="odd-btn ${betSlip.some(s => s.matchId === match.id && s.marketType === "LIVE_NEXT_GOAL" && s.selection === "NONE") ? "selected" : ""}" style="padding:6px 4px;" onclick="toggleLiveQuickSelection('${match.id}','LIVE_NEXT_GOAL','NONE','Brak kolejnego gola',${live.oNextN})">
+                      <span class="muted" style="font-size:0.68rem;">Brak</span><span class="odd-val" style="font-size:0.84rem;">${live.oNextN.toFixed(2)}</span>
+                    </button>
+                    <button type="button" class="odd-btn ${betSlip.some(s => s.matchId === match.id && s.marketType === "LIVE_NEXT_GOAL" && s.selection === "AWAY") ? "selected" : ""}" style="padding:6px 4px;" onclick="toggleLiveQuickSelection('${match.id}','LIVE_NEXT_GOAL','AWAY','Nast. gol: ${esc(match.awayTeam).replace(/'/g, "")}',${live.oNextA})">
+                      <span class="muted" style="font-size:0.68rem;">Gość</span><span class="odd-val" style="font-size:0.84rem;">${live.oNextA.toFixed(2)}</span>
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.68rem; font-weight:700; margin-bottom:4px;">🔴 LIVE Gole P/P ${live.nextLine}</div>
+                  <div class="odd-grid-2">
+                    <button type="button" class="odd-btn ${betSlip.some(s => s.matchId === match.id && s.marketType === "OVER_UNDER" && s.isLive && s.selection === "OVER") ? "selected" : ""}" style="padding:6px 4px;" onclick="toggleLiveQuickSelection('${match.id}','OVER_UNDER','OVER','LIVE Powyżej ${live.nextLine}',${live.oLiveOver},${live.nextLine})">
+                      <span class="muted" style="font-size:0.68rem;">+${live.nextLine}</span><span class="odd-val" style="font-size:0.84rem;">${live.oLiveOver.toFixed(2)}</span>
+                    </button>
+                    <button type="button" class="odd-btn ${betSlip.some(s => s.matchId === match.id && s.marketType === "OVER_UNDER" && s.isLive && s.selection === "UNDER") ? "selected" : ""}" style="padding:6px 4px;" onclick="toggleLiveQuickSelection('${match.id}','OVER_UNDER','UNDER','LIVE Poniżej ${live.nextLine}',${live.oLiveUnder},${live.nextLine})">
+                      <span class="muted" style="font-size:0.68rem;">−${live.nextLine}</span><span class="odd-val" style="font-size:0.84rem;">${live.oLiveUnder.toFixed(2)}</span>
+                    </button>
+                  </div>
+                </div>
+              </div>` : `<div class="muted mb-2" style="font-size:0.71rem;">🔒 Zakłady LIVE zamknięte w końcówce meczu (86'+)</div>`;
+
+            const recentEvs = visEvents.slice(-5).reverse();
+            const lines = recentEvs.length
+                ? recentEvs.map(e => {
+                    const teamNm = e.team === "H" ? esc(match.homeTeam) : esc(match.awayTeam);
+                    const lbl = e.label || "⚽ Gol";
+                    return `<div style="font-size:0.77rem;padding:2.5px 0;"><b>${e.minute}'</b> ${lbl} — <b>${teamNm}</b></div>`;
+                }).join("")
+                : `<div class="muted" style="font-size:0.77rem;">${min}' · Intensywna gra w środku pola, brak kluczowych zdarzeń</div>`;
+            return `<div style="border-top:1px solid var(--border);padding-top:8px;margin-top:10px;">${statsHtml}${liveBetsHtml}${lines}</div>`;
         }
 
         function buildMatchExtrasInnerHTML(match) {
@@ -9393,7 +10913,10 @@
         function renderMatchCardHTML(match) {
             const m1x2 = match.markets.find(m => m.type === "MATCH_WINNER");
             const extras = match.markets.filter(m => m.type !== "MATCH_WINNER");
-            const playable = match.status === "SCHEDULED";
+            const isPre = match.status === "SCHEDULED";
+            const isLiveOpen = match.status === "LIVE" && (match.liveMinute || 1) < 86;
+            const playable1x2 = isPre || isLiveOpen;
+            const liveOdds = isLiveOpen ? computeLiveMatchMarkets(match) : null;
             const isExp = expandedMatches.has(match.id);
             const isStats = statsMatches.has(match.id);
             const sH = getTeamStanding(match.homeTeam);
@@ -9401,9 +10924,10 @@
 
             const odds1x2Html = m1x2 ? m1x2.odds.map(o => {
                 const sel = betSlip.some(s => s.oddId === o.id);
-                return `<button type="button" class="odd-btn ${sel ? "selected" : ""}" data-odd-id="${esc(o.id)}" ${!playable ? "disabled" : ""} onclick="toggleSelection('${match.id}','${o.id}')">
-          <span class="muted">${esc(o.selection)}</span>
-          <span class="odd-val">${o.value.toFixed(2)}</span>
+                const val = liveOdds ? (o.selection === "1" ? liveOdds.o1 : o.selection === "X" ? liveOdds.oX : liveOdds.o2) : o.value;
+                return `<button type="button" class="odd-btn ${sel ? "selected" : ""}" data-odd-id="${esc(o.id)}" data-mkt-type="MATCH_WINNER" data-sel="${esc(o.selection)}" ${!playable1x2 ? "disabled" : ""} onclick="toggleSelection('${match.id}','${o.id}')">
+          <span class="muted">${isLiveOpen ? "🔴 " : ""}${esc(o.selection)}</span>
+          <span class="odd-val">${val.toFixed(2)}</span>
         </button>`;
             }).join("") : "";
 
@@ -9412,18 +10936,18 @@
             const liveFeedHtml = buildMatchLiveFeedHTML(match);
             const statusBadge = buildMatchStatusBadgeHTML(match);
 
-            const leagueFlag = LEAGUE_CONFIG[match.league]?.flag || "⚽";
-            const roundInfo = match.round ? ` · Kol. ${match.round}` : "";
+            const leagueFlag = match.isKnockout ? "🏆" : (LEAGUE_CONFIG[match.league]?.flag || "⚽");
+            const roundInfo = match.cupStageLabel ? ` · ${match.cupStageLabel}` : (match.round ? ` · Kol. ${match.round}` : "");
             const hPosTxt = sH && sH.p > 0 ? `(#${sH.pos})` : "";
             const aPosTxt = sA && sA.p > 0 ? `(#${sA.pos})` : "";
             const hScoreTxt = match.homeScore !== null && match.homeScore !== undefined ? String(match.homeScore) : "";
             const aScoreTxt = match.awayScore !== null && match.awayScore !== undefined ? String(match.awayScore) : "";
 
-            return `<div class="card match-card" data-match-id="${esc(match.id)}">
+            return `<div class="card match-card ${match.isKnockout ? "card-gold" : ""}" data-match-id="${esc(match.id)}">
         <div class="match-head">
           <div class="flex flex-wrap">
-            <strong style="color:var(--text)">${leagueFlag} ${esc(match.league)}${roundInfo}</strong>
-            ${match.isFeatured ? `<span class="badge badge-gold">🔥 HIT</span>` : ""}
+            <strong style="color:${match.isKnockout ? "var(--gold)" : "var(--text)"}">${leagueFlag} ${esc(match.league)}${roundInfo}</strong>
+            ${match.isKnockout ? `<span class="badge badge-gold">⚡ PODBITA OFERTA +6%</span>` : match.isFeatured ? `<span class="badge badge-gold">🔥 HIT</span>` : ""}
             <span data-role="status-wrap">${statusBadge}</span>
           </div>
           <span>${formatPolishTime(match.startTime)} (PL)</span>
@@ -9531,7 +11055,9 @@
                 }
             }
 
-            // 4. Przyciski kursów (1X2 + rozwinięte rynki) — aktualizacja klas i wartości w miejscu bez niszczenia węzłów
+            // 4. Przyciski kursów (1X2 z dynamicznymi kursami LIVE + rozwinięte rynki)
+            const isLiveOpen = match.status === "LIVE" && (match.liveMinute || 1) < 86;
+            const liveOdds = isLiveOpen ? computeLiveMatchMarkets(match) : null;
             const oddMap = new Map();
             for (const mk of match.markets) {
                 for (const o of mk.odds) oddMap.set(o.id, o);
@@ -9539,26 +11065,31 @@
             const selectedOddIds = new Set(betSlip.map(s => s.oddId));
             cardEl.querySelectorAll("button[data-odd-id]").forEach(btn => {
                 const oid = btn.getAttribute("data-odd-id");
+                const isMain1x2 = btn.getAttribute("data-mkt-type") === "MATCH_WINNER";
                 const oddObj = oddMap.get(oid);
                 const isSel = selectedOddIds.has(oid);
+                const canClick = isMain1x2 ? (playable || isLiveOpen) : playable;
                 btn.classList.toggle("selected", isSel);
-                if (btn.disabled !== !playable) btn.disabled = !playable;
+                if (btn.disabled !== !canClick) btn.disabled = !canClick;
                 if (oddObj) {
                     const valEl = btn.querySelector(".odd-val");
-                    const nextVal = oddObj.value.toFixed(2);
+                    const dynVal = (isMain1x2 && liveOdds)
+                        ? (oddObj.selection === "1" ? liveOdds.o1 : oddObj.selection === "X" ? liveOdds.oX : liveOdds.o2)
+                        : oddObj.value;
+                    const nextVal = dynVal.toFixed(2);
                     if (valEl && valEl.textContent !== nextVal) valEl.textContent = nextVal;
                 }
             });
 
-            // 5. Relacja bramek LIVE pod meczem
+            // 5. Bogata relacja LIVE (statystyki, kursy LIVE Następny gol / O/U, kartki, słupki, bramki)
             const liveFeedWrap = cardEl.querySelector('[data-role="live-feed"]');
             if (liveFeedWrap) {
                 if (match.status !== "LIVE" || !match.simPlan) {
                     if (liveFeedWrap.innerHTML !== "") liveFeedWrap.innerHTML = "";
                     cardEl.dataset.feedSig = "none";
                 } else {
-                    const visGoals = match.simPlan.goalEvents.filter(e => e.minute <= (match.liveMinute || 0)).length;
-                    const feedSig = visGoals > 0 ? `goals:${visGoals}` : `nogoals:${match.liveMinute || 1}`;
+                    const liveSlipKey = betSlip.filter(s => s.matchId === match.id && s.isLive).map(s => s.oddId).join(",");
+                    const feedSig = `live:${Math.floor((match.liveMinute || 1) / 2)}:${match.homeScore}:${match.awayScore}:${liveSlipKey}`;
                     if (cardEl.dataset.feedSig !== feedSig) {
                         liveFeedWrap.innerHTML = buildMatchLiveFeedHTML(match);
                         cardEl.dataset.feedSig = feedSig;
@@ -9938,11 +11469,59 @@
             const activeFB = freeBets.find(v => v.id === fbSel.value);
             document.getElementById("cashStakeWrap").style.display = activeFB ? "none" : "block";
 
-            const totalOdds = Math.round(betSlip.reduce((a, s) => a * s.odds, 1) * 100) / 100;
+            // Karty taktyczne (dopalacze ze Sklepu)
+            const boosters = state.shop?.boosters || {};
+            const bWrap = document.getElementById("tacticalBoosterWrap");
+            const bSel = document.getElementById("tacticalBoosterSelect");
+            let activeBooster = "";
+            if (bWrap && bSel) {
+                const availB = [];
+                if ((boosters.BOOST_20 || 0) > 0) availB.push({ id: "BOOST_20", label: `⚡ Super Kurs +20% (szt.: ${boosters.BOOST_20})` });
+                if ((boosters.AKO_INSURANCE || 0) > 0 && betSlip.length >= 3) availB.push({ id: "AKO_INSURANCE", label: `🛡️ Ubezpieczenie 1 błędu AKO (szt.: ${boosters.AKO_INSURANCE})` });
+                const bSig = availB.map(x => x.id + x.label).join("|");
+                if (availB.length > 0) {
+                    bWrap.style.display = "block";
+                    const prevB = bSel.value;
+                    if (bSel.dataset.bSig !== bSig) {
+                        bSel.innerHTML = `<option value="">Bez karty taktycznej</option>` +
+                            availB.map(x => `<option value="${x.id}">${esc(x.label)}</option>`).join("");
+                        if (availB.some(x => x.id === prevB)) bSel.value = prevB;
+                        bSel.dataset.bSig = bSig;
+                    }
+                    activeBooster = bSel.value;
+                } else {
+                    bWrap.style.display = "none";
+                    if (bSel.dataset.bSig !== "NONE") { bSel.innerHTML = `<option value=""></option>`; bSel.dataset.bSig = "NONE"; }
+                }
+            }
+
+            const pricing = computeSlipPricing(betSlip, activeBooster);
+            const boostBox = document.getElementById("slipBoostSummary");
+            if (boostBox) {
+                const parts = [];
+                if (pricing.hasSameMatchCombo) {
+                    parts.push(`<div class="ako-boost-pill" style="background:rgba(234,179,8,0.14);border-color:rgba(234,179,8,0.45);color:var(--gold);"><span>🧱 BetBuilder aktywny</span><span>Korekta korelacji ×${pricing.betBuilderFactor.toFixed(2)}</span></div>`);
+                }
+                if (pricing.akoBoostPct > 0) {
+                    parts.push(`<div class="ako-boost-pill"><span>🚀 AKO Boost (${pricing.qualifyingAkoLegs} typów ≥1.30)</span><span>+${pricing.akoBoostPct}%</span></div>`);
+                } else if (betSlip.length >= 2 && pricing.qualifyingAkoLegs < 4) {
+                    parts.push(`<div class="muted mb-2" style="font-size:0.71rem;">💡 Dodaj ${4 - pricing.qualifyingAkoLegs} typ(y) o kursie ≥1.30, aby odblokować <b>+5% AKO Boost</b> (do +30% przy 10+!).</div>`);
+                }
+                if (activeBooster === "BOOST_20") {
+                    parts.push(`<div class="ako-boost-pill" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);color:#38bdf8;"><span>⚡ Karta Super Kurs</span><span>+20%</span></div>`);
+                } else if (activeBooster === "AKO_INSURANCE") {
+                    parts.push(`<div class="ako-boost-pill" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.45);color:#38bdf8;"><span>🛡️ Ubezpieczenie AKO</span><span>Zwrot przy 1 błędzie</span></div>`);
+                }
+                boostBox.innerHTML = parts.join("");
+            }
+
+            const totalOdds = pricing.finalOdds;
             const stakeGrosze = Math.round((parseFloat(document.getElementById("betStakeInput").value) || 0) * 100);
             const pot = activeFB
                 ? Math.min(Math.max(0, Math.round(activeFB.value * (totalOdds - 1))), MAX_PAYOUT_CAP)
                 : Math.min(Math.round(stakeGrosze * totalOdds), MAX_PAYOUT_CAP);
+
+            if (pricing.hasSameMatchCombo) badge.textContent = `BetBuilder (${betSlip.length})`;
 
             document.getElementById("slipTotalOdds").textContent = totalOdds.toFixed(2);
             document.getElementById("slipPotentialWin").textContent = formatPLN(pot);
@@ -10053,7 +11632,7 @@
             const vipLimEl = document.getElementById("casinoVipLimitBadge");
             if (vipLimEl) vipLimEl.textContent = `Poziom ${vip.label} · Maks. stawka: ${formatPLN(vip.maxBet)}`;
 
-            ["slot", "chicken", "chests", "blackjack"].forEach(g => {
+            ["slot", "chicken", "chests", "blackjack", "roulette"].forEach(g => {
                 document.getElementById("cgTab-" + g)?.classList.toggle("active", activeCasinoGame === g);
                 const pane = document.getElementById("casinoPane-" + g);
                 if (pane) pane.style.display = activeCasinoGame === g ? "block" : "none";
@@ -10123,6 +11702,7 @@
             renderChickenRoad();
             renderChestsGame();
             renderBlackjack();
+            if (typeof renderRoulette === "function") renderRoulette();
 
             // Wspólna historia pozostałych gier kasynowych
             const histCard = document.getElementById("casinoGamesHistoryCard");
@@ -10449,8 +12029,184 @@
                       <span>Stawka: <b>${stakeTxt}</b> · Kurs: <b style="color:var(--gold);">@${Number(b.totalOdds || 1).toFixed(2)}</b></span>
                       ${payoutHtml}
                     </div>
+                    ${(() => {
+                        const openLegs = b.legs.filter(l => {
+                            const mm = state.matches.find(x => x.id === l.matchId);
+                            return mm && mm.status === "SCHEDULED";
+                        });
+                        const meta = state.couponMeta?.[b.id] || {};
+                        const copies = Number(meta.copies || 0);
+                        const rx = meta.reactions || {};
+                        const uidMe = currentUser?.id || "";
+                        const rxBtn = emoji => {
+                            const arr = Array.isArray(rx[emoji]) ? rx[emoji] : [];
+                            const active = arr.includes(uidMe);
+                            return `<button type="button" class="react-btn ${active ? "active-react" : ""}" onclick="toggleCouponReaction('${esc(b.id)}','${emoji}')">${emoji} <span>${arr.length}</span></button>`;
+                        };
+                        return `<div class="coupon-react-bar">
+                          <div class="flex" style="gap:5px;">
+                            ${rxBtn("🔥")}${rxBtn("💀")}${rxBtn("🤡")}
+                            ${copies > 0 ? `<span class="badge badge-gold" style="font-size:0.66rem;">🔥 Skopiowało: ${copies}</span>` : ""}
+                          </div>
+                          ${openLegs.length > 0 ? `<button type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:0.74rem;" onclick="copyCommunityCoupon('${esc(item.userId)}','${esc(b.id)}')">📋 Skopiuj na kupon (${openLegs.length})</button>` : ""}
+                        </div>`;
+                    })()}
                   </div>`;
             }).join("") + `</div>`;
+        }
+
+        function copyCommunityCoupon(authorId, betId) {
+            let sourceBet = null;
+            if (currentUser && authorId === currentUser.id) {
+                sourceBet = state.bets.find(x => x.id === betId);
+            } else {
+                const prof = communityProfiles.find(p => p.id === authorId);
+                sourceBet = (prof?.save_data?.bets || []).find(x => x.id === betId);
+            }
+            if (!sourceBet || !Array.isArray(sourceBet.legs)) {
+                return showToast("Nie znaleziono kuponu do skopiowania.", "err");
+            }
+            const nextSlip = [];
+            for (const leg of sourceBet.legs) {
+                const m = state.matches.find(x => x.id === leg.matchId && x.status === "SCHEDULED");
+                if (!m) continue;
+                let foundMkt = null, foundOdd = null;
+                for (const mk of m.markets) {
+                    if (mk.type === leg.marketType) {
+                        const o = mk.odds.find(x => x.selection === leg.selection);
+                        if (o) { foundMkt = mk; foundOdd = o; break; }
+                    }
+                }
+                if (!foundOdd) continue;
+                nextSlip.push({
+                    matchId: m.id,
+                    league: m.league,
+                    matchLabel: `${m.homeTeam} vs ${m.awayTeam}`,
+                    marketName: foundMkt.name,
+                    marketType: foundMkt.type,
+                    marketLine: foundMkt.line,
+                    oddId: foundOdd.id,
+                    selection: foundOdd.selection,
+                    selectionLabel: foundOdd.label,
+                    odds: foundOdd.value
+                });
+            }
+            if (!nextSlip.length) {
+                return showToast("Wszystkie mecze z tego kuponu już się rozpoczęły lub zakończyły.", "err");
+            }
+            betSlip = nextSlip.slice(0, 12);
+            if (!state.couponMeta) state.couponMeta = {};
+            const meta = state.couponMeta[betId] || (state.couponMeta[betId] = { copies: 0, copiers: [], reactions: {} });
+            if (!Array.isArray(meta.copiers)) meta.copiers = [];
+            if (currentUser && !meta.copiers.includes(currentUser.id)) {
+                meta.copiers.push(currentUser.id);
+                meta.copies = (meta.copies || 0) + 1;
+                saveWorldState(true);
+            }
+            navigate("sportsbook");
+            setSlipTab("builder");
+            showToast(`📋 Skopiowano ${betSlip.length} otwartych zdarzeń na Twój kupon!`, "ok");
+        }
+
+        function toggleCouponReaction(betId, emoji) {
+            if (!currentUser || !betId) return;
+            if (!state.couponMeta) state.couponMeta = {};
+            const meta = state.couponMeta[betId] || (state.couponMeta[betId] = { copies: 0, copiers: [], reactions: {} });
+            if (!meta.reactions) meta.reactions = {};
+            const arr = Array.isArray(meta.reactions[emoji]) ? meta.reactions[emoji] : [];
+            const idx = arr.indexOf(currentUser.id);
+            if (idx >= 0) arr.splice(idx, 1);
+            else arr.push(currentUser.id);
+            meta.reactions[emoji] = arr;
+            saveWorldState(true);
+            renderCommunityBets();
+        }
+
+        let chatOpen = false;
+        let chatSeenCount = 0;
+
+        function toggleLiveChat() {
+            chatOpen = !chatOpen;
+            const dr = document.getElementById("liveChatDrawer");
+            if (dr) dr.classList.toggle("open", chatOpen);
+            if (chatOpen) {
+                chatSeenCount = (state.chatMessages || []).length;
+                renderLiveChat();
+                setTimeout(() => document.getElementById("liveChatInput")?.focus(), 50);
+            }
+            updateChatUnreadBadge();
+        }
+
+        function updateChatUnreadBadge() {
+            const b = document.getElementById("chatUnreadBadge");
+            if (!b) return;
+            const total = (state.chatMessages || []).length;
+            const unread = chatOpen ? 0 : Math.max(0, total - chatSeenCount);
+            b.style.display = unread > 0 ? "inline-grid" : "none";
+            b.textContent = String(Math.min(99, unread));
+        }
+
+        function postSystemChatMessage(text) {
+            if (!text) return;
+            if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
+            state.chatMessages.push({
+                id: uid("msg"),
+                sys: true,
+                author: "AurumBot",
+                title: "",
+                text: String(text).slice(0, 220),
+                createdAt: new Date().toISOString()
+            });
+            if (state.chatMessages.length > 60) state.chatMessages.shift();
+            saveWorldState(true);
+            renderLiveChat();
+        }
+
+        function sendLiveChatMessage(e) {
+            if (e) e.preventDefault();
+            if (!currentUser) return;
+            const inp = document.getElementById("liveChatInput");
+            const txt = (inp?.value || "").trim();
+            if (!txt) return;
+            if (!Array.isArray(state.chatMessages)) state.chatMessages = [];
+            state.chatMessages.push({
+                id: uid("msg"),
+                sys: false,
+                userId: currentUser.id,
+                author: state.user.username,
+                title: state.shop?.activeTitle || "",
+                text: txt.slice(0, 200),
+                createdAt: new Date().toISOString()
+            });
+            if (state.chatMessages.length > 60) state.chatMessages.shift();
+            if (inp) inp.value = "";
+            chatSeenCount = state.chatMessages.length;
+            saveWorldState(true);
+            renderLiveChat();
+        }
+
+        function renderLiveChat() {
+            const box = document.getElementById("liveChatMessages");
+            if (!box) return;
+            const msgs = Array.isArray(state.chatMessages) ? state.chatMessages : [];
+            const sig = msgs.map(m => m.id).join("|");
+            if (box.dataset.sig !== sig) {
+                box.innerHTML = msgs.length
+                    ? msgs.map(m => m.sys
+                        ? `<div class="chat-msg is-sys">📢 ${esc(m.text)} <span class="muted" style="font-size:0.65rem; font-weight:400;">(${formatPolishTime(m.createdAt)})</span></div>`
+                        : `<div class="chat-msg">
+                             <div class="flex-between" style="font-size:0.7rem; margin-bottom:2px;">
+                               <span><strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${esc(m.author)}</strong>${m.title ? ` <span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>` : ""}</span>
+                               <span class="muted">${formatPolishTime(m.createdAt)}</span>
+                             </div>
+                             <div>${esc(m.text)}</div>
+                           </div>`).join("")
+                    : `<div class="muted" style="text-align:center; padding:24px 8px;">Czat jest pusty. Przywitaj się lub pochwal kuponem!</div>`;
+                box.dataset.sig = sig;
+                box.scrollTop = box.scrollHeight;
+            }
+            if (chatOpen) chatSeenCount = msgs.length;
+            updateChatUnreadBadge();
         }
 
         function computeProfileAnalytics(bets, transactions, currentBalance, statsCounters, slotSpins, casinoHistory) {
@@ -10887,6 +12643,25 @@
         }
 
         function renderTables() {
+            ["standings", "cup", "outrights"].forEach(v => {
+                const btn = document.getElementById("tblViewBtn-" + v);
+                const pane = document.getElementById("tablesPane-" + v);
+                if (btn) {
+                    btn.classList.toggle("btn-gold", activeTablesView === v);
+                    btn.classList.toggle("btn-secondary", activeTablesView !== v);
+                }
+                if (pane) pane.style.display = activeTablesView === v ? "block" : "none";
+            });
+
+            if (activeTablesView === "cup") {
+                renderAurumCupView();
+                return;
+            }
+            if (activeTablesView === "outrights") {
+                renderOutrightsView();
+                return;
+            }
+
             if (!LEAGUE_CONFIG[selectedTableLeague]) selectedTableLeague = LEAGUE_ORDER[0];
             const cfg = LEAGUE_CONFIG[selectedTableLeague];
             const lg = state.leagueSys?.leagues?.[selectedTableLeague];
@@ -10992,13 +12767,431 @@
             }
         }
 
+        function renderAurumCupView() {
+            const cup = state.aurumCup;
+            const headEl = document.getElementById("aurumCupHeader");
+            const brEl = document.getElementById("aurumCupBracket");
+            const histWrap = document.getElementById("aurumCupHistoryWrap");
+            const histEl = document.getElementById("aurumCupHistory");
+            if (!cup || !headEl || !brEl) return;
+
+            const stageCfg = CUP_STAGES[cup.stageIdx] || CUP_STAGES[0];
+            headEl.innerHTML = `
+              <div class="flex-between flex-wrap" style="gap:10px;">
+                <div>
+                  <h3>🏆 Puchar Aurum (Liga Mistrzów) <span class="badge badge-gold">Edycja #${cup.edition}</span></h3>
+                  <p class="muted mt-2" style="font-size:0.8rem;">16 najlepszych drużyn ze stref pucharowych 6 lig · Aktualna faza: <b style="color:var(--gold);">${stageCfg.label}</b> · Remis po 90' rozstrzyga dogrywka i rzuty karne · Kursy podbite o <b>+6%</b>!</p>
+                </div>
+                <button type="button" class="btn btn-gold btn-sm" onclick="selectedLeague='Puchar Aurum'; navigate('sportsbook');">⚽ Obstawiaj mecze Pucharu →</button>
+              </div>`;
+
+            brEl.innerHTML = CUP_STAGES.map((st, sIdx) => {
+                const ties = cup.rounds?.[sIdx] || [];
+                const slots = ties.length ? ties : Array.from({ length: st.ties }, () => ({ home: "TBD", away: "TBD", hs: null, as: null, winner: null, note: "" }));
+                return `<div class="cup-stage-col">
+                  <div class="cup-stage-title">${st.label}</div>
+                  ${slots.map(t => {
+                      const liveM = t.matchId ? state.matches.find(x => x.id === t.matchId) : null;
+                      const hScore = t.hs !== null ? t.hs : (liveM && liveM.homeScore !== null ? liveM.homeScore : "—");
+                      const aScore = t.as !== null ? t.as : (liveM && liveM.awayScore !== null ? liveM.awayScore : "—");
+                      const statusTag = t.winner
+                          ? `<span class="badge badge-green" style="font-size:0.62rem;">Awans: ${esc(t.winner)}${t.note ? ` (${esc(t.note)})` : ""}</span>`
+                          : liveM && liveM.status === "LIVE"
+                              ? `<span class="badge badge-live" style="font-size:0.62rem;">🔴 LIVE ${liveM.liveMinute}'</span>`
+                              : liveM
+                                  ? `<span class="muted" style="font-size:0.66rem;">Start ${formatPolishTime(liveM.startTime)}</span>`
+                                  : `<span class="muted" style="font-size:0.66rem;">Oczekuje</span>`;
+                      return `<div class="cup-tie-card ${sIdx === 3 ? "is-final" : ""}">
+                        <div class="cup-team-row ${t.winner && t.winner === t.home ? "winner" : ""}"><span>${esc(t.home)}</span><strong>${hScore}</strong></div>
+                        <div class="cup-team-row ${t.winner && t.winner === t.away ? "winner" : ""}"><span>${esc(t.away)}</span><strong>${aScore}</strong></div>
+                        <div class="mt-2" style="border-top:1px solid var(--border); padding-top:5px;">${statusTag}</div>
+                      </div>`;
+                  }).join("")}
+                </div>`;
+            }).join("");
+
+            if (cup.champions && cup.champions.length > 0) {
+                histWrap.style.display = "block";
+                histEl.innerHTML = cup.champions.map(c => `
+                  <div class="card" style="background:var(--bg-soft); box-shadow:none; padding:11px;">
+                    <div class="flex-between"><span class="badge badge-gold">Edycja #${c.ed}</span><span class="muted" style="font-size:0.74rem;">${esc(c.score)}</span></div>
+                    <div class="mt-2">🏆 <strong>${esc(c.champ)}</strong></div>
+                    <div class="muted" style="font-size:0.74rem;">Finalista: ${esc(c.runnerUp)}</div>
+                  </div>`).join("");
+            } else {
+                histWrap.style.display = "none";
+            }
+        }
+
+        function renderOutrightsView() {
+            const tabsEl = document.getElementById("outrightLeagueTabs");
+            if (tabsEl) {
+                tabsEl.innerHTML = LEAGUE_ORDER.map(name => {
+                    const c = LEAGUE_CONFIG[name];
+                    return `<button type="button" class="btn btn-sm ${selectedTableLeague === name ? "btn-gold" : "btn-secondary"}" onclick="selectedTableLeague='${esc(name)}'; renderTables();">${c.flag} ${esc(name)}</button>`;
+                }).join("");
+            }
+
+            const rows = computeLeagueOutrightOdds(selectedTableLeague);
+            const tbody = document.getElementById("outrightsTableBody");
+            if (tbody) {
+                tbody.innerHTML = rows.map(r => `
+                  <tr>
+                    <td><strong>#${r.pos}</strong></td>
+                    <td><strong>${esc(r.team)}</strong></td>
+                    <td class="muted">${r.pts} pkt (${r.p}M)</td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','CHAMPION',${r.champOdd})">🏆 @${r.champOdd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','TOP4',${r.top4Odd})">⭐ @${r.top4Odd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--red);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','RELEGATION',${r.relOdd})">🔻 @${r.relOdd.toFixed(2)}</button></td>
+                  </tr>`).join("");
+            }
+
+            const myOuts = Array.isArray(state.outrightBets) ? state.outrightBets : [];
+            const cntEl = document.getElementById("myOutrightsCount");
+            if (cntEl) cntEl.textContent = String(myOuts.length);
+            const listEl = document.getElementById("myOutrightBetsList");
+            if (listEl) {
+                listEl.innerHTML = myOuts.length
+                    ? myOuts.slice(0, 25).map(ob => {
+                        const [stLbl, stCls] = formatBetStatusLabel(ob.status);
+                        return `<div class="flex-between flex-wrap" style="padding:8px 10px; border-radius:9px; background:var(--bg-soft); margin-bottom:6px; font-size:0.8rem; gap:8px;">
+                          <div>
+                            <span class="badge">${esc(ob.league)} #${ob.edition}</span>
+                            <strong style="margin-left:5px;">${esc(ob.team)}</strong> · <span style="color:var(--gold);">${esc(ob.marketLabel)}</span>
+                            <span class="muted"> · Stawka ${formatPLN(ob.stake)} @${ob.odds.toFixed(2)}</span>
+                          </div>
+                          <div class="flex" style="gap:8px;">
+                            <strong style="color:${ob.status === "WON" ? "var(--green)" : "var(--gold)"};">${ob.status === "WON" ? formatPLN(ob.actualPayout) : formatPLN(ob.potentialPayout)}</strong>
+                            <span class="badge ${stCls}">${stLbl}</span>
+                          </div>
+                        </div>`;
+                    }).join("")
+                    : `<p class="muted" style="font-size:0.82rem;">Nie postawiłeś jeszcze żadnego zakładu długoterminowego. Kliknij kurs w tabeli powyżej!</p>`;
+            }
+        }
+
+        /* ---------- 11B. WYZWANIA PVP 1V1 BEZ MARŻY I POJEDYNEK 15-MINUTOWY ---------- */
+        function pvpSideLabel(code, matchLabel = "") {
+            if (code === "1") return "Gospodarz (1)";
+            if (code === "X2") return "Remis lub Gość (X2)";
+            if (code === "2") return "Gość (2)";
+            if (code === "1X") return "Gospodarz lub Remis (1X)";
+            if (code === "OVER25") return "Powyżej 2.5 goli";
+            if (code === "UNDER25") return "Poniżej 2.5 goli";
+            return code;
+        }
+
+        function evalPvpMatchSideWon(sideCode, hs, as) {
+            if (sideCode === "1") return hs > as;
+            if (sideCode === "X2") return as >= hs;
+            if (sideCode === "2") return as > hs;
+            if (sideCode === "1X") return hs >= as;
+            if (sideCode === "OVER25") return (hs + as) > 2.5;
+            if (sideCode === "UNDER25") return (hs + as) < 2.5;
+            return false;
+        }
+
+        function createPvpMatchChallenge() {
+            if (!currentUser) return;
+            const mId = document.getElementById("pvpMatchSelect")?.value;
+            const match = state.matches.find(m => m.id === mId && m.status === "SCHEDULED");
+            if (!match) return showToast("Wybierz aktualny nierozpoczęty mecz.", "err");
+
+            const [cSide, oSide] = (document.getElementById("pvpSideSelect")?.value || "1|X2").split("|");
+            const pln = parseFloat(document.getElementById("pvpMatchStake")?.value) || 0;
+            const stake = Math.round(pln * 100);
+            const vip = getVipConfig();
+            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka wyzwania to 1,00 zł.", "err");
+            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            if (stake > state.wallet.balance) return showToast("Niewystarczające środki w portfelu!", "err");
+
+            mutateWallet({
+                delta: -stake,
+                type: "PVP_CREATE",
+                desc: `Wyzwanie PvP 1v1: ${match.homeTeam} vs ${match.awayTeam} (${pvpSideLabel(cSide)})`,
+                wagered: stake
+            });
+
+            if (!Array.isArray(state.pvpChallenges)) state.pvpChallenges = [];
+            state.pvpChallenges.unshift({
+                id: uid("pvp"),
+                mode: "MATCH",
+                status: "OPEN", // OPEN | ACTIVE | SETTLED | CANCELLED
+                stake,
+                matchId: match.id,
+                matchLabel: `${match.homeTeam} vs ${match.awayTeam}`,
+                league: match.league,
+                startTime: match.startTime,
+                creatorId: currentUser.id,
+                creatorName: state.user.username,
+                creatorSide: cSide,
+                opponentId: null,
+                opponentName: null,
+                opponentSide: oSide,
+                winnerId: null,
+                winnerName: null,
+                scoreText: "",
+                paidUsers: [],
+                createdAt: new Date().toISOString()
+            });
+            if (state.pvpChallenges.length > 50) state.pvpChallenges.length = 50;
+            saveState(true);
+            saveWorldState(true);
+            showToast(`⚔️ Wyzwanie PvP (${formatPLN(stake)}) opublikowane! Pula: ${formatPLN(stake * 2)} (0% marży).`, "ok");
+            renderAll();
+        }
+
+        function createPvpProfitDuel() {
+            if (!currentUser) return;
+            const pln = parseFloat(document.getElementById("pvpDuelStake")?.value) || 0;
+            const stake = Math.round(pln * 100);
+            const vip = getVipConfig();
+            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka pojedynku to 1,00 zł.", "err");
+            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            if (stake > state.wallet.balance) return showToast("Niewystarczające środki w portfelu!", "err");
+
+            mutateWallet({
+                delta: -stake,
+                type: "PVP_CREATE",
+                desc: `Pojedynek 15-min (depozyt ${formatPLN(stake)})`,
+                wagered: stake
+            });
+
+            if (!Array.isArray(state.pvpChallenges)) state.pvpChallenges = [];
+            state.pvpChallenges.unshift({
+                id: uid("pvp"),
+                mode: "DUEL_15M",
+                status: "OPEN",
+                stake,
+                creatorId: currentUser.id,
+                creatorName: state.user.username,
+                creatorStartBal: state.wallet.balance,
+                creatorCurNet: 0,
+                opponentId: null,
+                opponentName: null,
+                opponentStartBal: 0,
+                opponentCurNet: 0,
+                startedAt: null,
+                endsAt: null,
+                winnerId: null,
+                winnerName: null,
+                paidUsers: [],
+                createdAt: new Date().toISOString()
+            });
+            if (state.pvpChallenges.length > 50) state.pvpChallenges.length = 50;
+            saveState(true);
+            saveWorldState(true);
+            showToast(`⏱️ Otwarto 15-minutowy Pojedynek Zysku (${formatPLN(stake)})! Czekaj na rywala.`, "ok");
+            renderAll();
+        }
+
+        function acceptPvpChallenge(chId) {
+            if (!currentUser) return;
+            const ch = (state.pvpChallenges || []).find(x => x.id === chId);
+            if (!ch || ch.status !== "OPEN") return showToast("To wyzwanie nie jest już otwarte.", "err");
+            if (ch.creatorId === currentUser.id) return showToast("Nie możesz przyjąć własnego wyzwania.", "err");
+            if (ch.mode === "MATCH") {
+                const m = state.matches.find(x => x.id === ch.matchId);
+                if (!m || m.status !== "SCHEDULED") return showToast("Mecz z tego wyzwania już się rozpoczął.", "err");
+            }
+            if (ch.stake > state.wallet.balance) return showToast("Za mało środków na przyjęcie wyzwania!", "err");
+
+            mutateWallet({
+                delta: -ch.stake,
+                type: "PVP_ACCEPT",
+                desc: ch.mode === "MATCH"
+                    ? `Przyjęcie PvP 1v1: ${ch.matchLabel} (${pvpSideLabel(ch.opponentSide)})`
+                    : `Przyjęcie Pojedynku 15-min vs ${ch.creatorName}`,
+                wagered: ch.stake
+            });
+
+            ch.opponentId = currentUser.id;
+            ch.opponentName = state.user.username;
+            ch.status = "ACTIVE";
+            if (ch.mode === "DUEL_15M") {
+                const now = Date.now();
+                ch.startedAt = new Date(now).toISOString();
+                ch.endsAt = new Date(now + 15 * 60_000).toISOString();
+                ch.opponentStartBal = state.wallet.balance;
+                ch.opponentCurNet = 0;
+            }
+            saveState(true);
+            saveWorldState(true);
+            if (typeof postSystemChatMessage === "function") {
+                postSystemChatMessage(`⚔️ ${state.user.username} przyjął wyzwanie PvP od ${ch.creatorName} o pulę ${formatPLN(ch.stake * 2)}!`);
+            }
+            showToast(`⚔️ Przyjęto wyzwanie! Pula: ${formatPLN(ch.stake * 2)} (0% marży).`, "ok");
+            renderAll();
+        }
+
+        function cancelPvpChallenge(chId) {
+            if (!currentUser) return;
+            const ch = (state.pvpChallenges || []).find(x => x.id === chId);
+            if (!ch || ch.status !== "OPEN" || ch.creatorId !== currentUser.id) return;
+            ch.status = "CANCELLED";
+            if (!Array.isArray(ch.paidUsers)) ch.paidUsers = [];
+            ch.paidUsers.push(currentUser.id);
+            mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Anulowano wyzwanie PvP — zwrot ${formatPLN(ch.stake)}` });
+            saveState(true);
+            saveWorldState(true);
+            showToast(`↩️ Anulowano wyzwanie i zwrócono ${formatPLN(ch.stake)}.`, "gold");
+            renderAll();
+        }
+
+        function settlePvpChallengesForMatch(match, hs, as) {
+            if (!Array.isArray(state.pvpChallenges)) return;
+            for (const ch of state.pvpChallenges) {
+                if (ch.mode !== "MATCH" || ch.matchId !== match.id) continue;
+                if (ch.status === "OPEN") {
+                    ch.status = "CANCELLED";
+                    ch.scoreText = `${hs}:${as}`;
+                } else if (ch.status === "ACTIVE") {
+                    const creatorWon = evalPvpMatchSideWon(ch.creatorSide, hs, as);
+                    ch.status = "SETTLED";
+                    ch.scoreText = `${hs}:${as}`;
+                    ch.winnerId = creatorWon ? ch.creatorId : ch.opponentId;
+                    ch.winnerName = creatorWon ? ch.creatorName : ch.opponentName;
+                }
+            }
+            reconcilePvpPayouts();
+        }
+
+        function reconcilePvpPayouts(now = Date.now()) {
+            if (!currentUser || !Array.isArray(state.pvpChallenges)) return false;
+            let worldDirty = false;
+            let playerDirty = false;
+
+            for (const ch of state.pvpChallenges) {
+                if (!ch) continue;
+                if (!Array.isArray(ch.paidUsers)) ch.paidUsers = [];
+
+                // Aktualizacja wyniku netto w aktywnym Pojedynku 15-min
+                if (ch.mode === "DUEL_15M" && ch.status === "ACTIVE") {
+                    if (ch.creatorId === currentUser.id) {
+                        const net = state.wallet.balance - (ch.creatorStartBal ?? state.wallet.balance);
+                        if (ch.creatorCurNet !== net) { ch.creatorCurNet = net; worldDirty = true; }
+                    } else if (ch.opponentId === currentUser.id) {
+                        const net = state.wallet.balance - (ch.opponentStartBal ?? state.wallet.balance);
+                        if (ch.opponentCurNet !== net) { ch.opponentCurNet = net; worldDirty = true; }
+                    }
+                    if (ch.endsAt && now >= new Date(ch.endsAt).getTime()) {
+                        ch.status = "SETTLED";
+                        if ((ch.creatorCurNet || 0) > (ch.opponentCurNet || 0)) {
+                            ch.winnerId = ch.creatorId;
+                            ch.winnerName = ch.creatorName;
+                        } else if ((ch.opponentCurNet || 0) > (ch.creatorCurNet || 0)) {
+                            ch.winnerId = ch.opponentId;
+                            ch.winnerName = ch.opponentName;
+                        } else {
+                            ch.winnerId = "TIE";
+                            ch.winnerName = "Remis";
+                        }
+                        worldDirty = true;
+                    }
+                }
+
+                // Auto-anulowanie nieprzyjętych wyzwań meczowych po starcie meczu
+                if (ch.mode === "MATCH" && ch.status === "OPEN") {
+                    const out = lookupFinishedMatchOutcome(ch.matchId);
+                    const liveM = state.matches.find(x => x.id === ch.matchId);
+                    if (out || (liveM && liveM.status !== "SCHEDULED")) {
+                        ch.status = "CANCELLED";
+                        worldDirty = true;
+                    }
+                }
+
+                // Wypłata zwrotu lub pełnej puli 2x (0% marży) zalogowanemu uczestnikowi
+                if (ch.status === "CANCELLED" && ch.creatorId === currentUser.id && !ch.paidUsers.includes(currentUser.id)) {
+                    ch.paidUsers.push(currentUser.id);
+                    mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Zwrot nieprzyjętego wyzwania PvP (${formatPLN(ch.stake)})` });
+                    playerDirty = true;
+                    worldDirty = true;
+                } else if (ch.status === "SETTLED" && !ch.paidUsers.includes(currentUser.id)) {
+                    if (ch.winnerId === currentUser.id) {
+                        const pot = ch.stake * 2;
+                        ch.paidUsers.push(currentUser.id);
+                        mutateWallet({
+                            delta: pot,
+                            type: "PVP_WIN",
+                            desc: `Wygrany pojedynek PvP 1v1 (0% marży) — pełna pula ${formatPLN(pot)}`,
+                            won: pot,
+                            singleWin: pot
+                        });
+                        pushNotification("⚔️ Wygrałeś pojedynek PvP!", `Zgarnąłeś pełną pulę ${formatPLN(pot)} bez marży!`);
+                        showToast(`⚔️ Wygrałeś pojedynek PvP! +${formatPLN(pot)}`, "ok");
+                        playerDirty = true;
+                        worldDirty = true;
+                    } else if (ch.winnerId === "TIE" && (ch.creatorId === currentUser.id || ch.opponentId === currentUser.id)) {
+                        ch.paidUsers.push(currentUser.id);
+                        mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Remis w pojedynku 15-min — zwrot ${formatPLN(ch.stake)}` });
+                        playerDirty = true;
+                        worldDirty = true;
+                    }
+                }
+            }
+            if (playerDirty) saveState(true);
+            return worldDirty;
+        }
+
+        function renderChallenges() {
+            const sel = document.getElementById("pvpMatchSelect");
+            if (sel && document.activeElement !== sel) {
+                const openM = state.matches.filter(m => m.status === "SCHEDULED").sort(sortActiveMatches).slice(0, 35);
+                const prev = sel.value;
+                sel.innerHTML = openM.length
+                    ? openM.map(m => `<option value="${esc(m.id)}">${esc(m.homeTeam)} vs ${esc(m.awayTeam)} (${esc(m.league)}, ${formatPolishTime(m.startTime)})</option>`).join("")
+                    : `<option value="">Brak otwartych meczów...</option>`;
+                if (openM.some(m => m.id === prev)) sel.value = prev;
+            }
+
+            const listEl = document.getElementById("pvpChallengesList");
+            if (!listEl) return;
+            const list = Array.isArray(state.pvpChallenges) ? state.pvpChallenges : [];
+            if (!list.length) {
+                listEl.innerHTML = `<p class="muted" style="text-align:center; padding:22px;">Brak aktywnych wyzwań PvP. Rzuć pierwsze wyzwanie powyżej!</p>`;
+                return;
+            }
+            listEl.innerHTML = `<div class="grid-2">` + list.slice(0, 30).map(ch => {
+                const isMine = currentUser && ch.creatorId === currentUser.id;
+                const pot = ch.stake * 2;
+                const badgeCls = ch.status === "OPEN" ? "badge-gold" : ch.status === "ACTIVE" ? "badge-live" : ch.status === "SETTLED" ? "badge-green" : "";
+                const statusTxt = ch.status === "OPEN" ? "🟡 OTWARTE" : ch.status === "ACTIVE" ? "⚔️ W TRAKCIE" : ch.status === "SETTLED" ? `🏆 Wygrał: ${esc(ch.winnerName)}` : "↩️ ANULOWANE";
+                const desc = ch.mode === "MATCH"
+                    ? `<div><strong>⚽ ${esc(ch.matchLabel)}</strong>${ch.scoreText ? ` <span class="badge">${esc(ch.scoreText)}</span>` : ""}</div>
+                       <div class="muted mt-2" style="font-size:0.76rem;">${esc(ch.creatorName)}: <b style="color:var(--gold);">${pvpSideLabel(ch.creatorSide)}</b> vs ${ch.opponentName ? `<b>${esc(ch.opponentName)}</b>` : "<i>Czeka na rywala</i>"}: <b>${pvpSideLabel(ch.opponentSide)}</b></div>`
+                    : `<div><strong>⏱️ Pojedynek Zysku 15 minut</strong>${ch.endsAt && ch.status === "ACTIVE" ? ` <span class="badge" data-countdown="${ch.endsAt}">${formatCountdown(ch.endsAt)}</span>` : ""}</div>
+                       <div class="muted mt-2" style="font-size:0.76rem;">${esc(ch.creatorName)} (${formatSignedPLN(ch.creatorCurNet || 0)}) vs ${ch.opponentName ? `${esc(ch.opponentName)} (${formatSignedPLN(ch.opponentCurNet || 0)})` : "<i>Czeka na rywala</i>"}</div>`;
+
+                let actionBtn = "";
+                if (ch.status === "OPEN") {
+                    actionBtn = isMine
+                        ? `<button type="button" class="btn btn-secondary btn-sm" onclick="cancelPvpChallenge('${esc(ch.id)}')">↩️ Anuluj wyzwanie</button>`
+                        : `<button type="button" class="btn btn-gold btn-sm" onclick="acceptPvpChallenge('${esc(ch.id)}')">⚔️ Przyjmij kontrę (${formatPLN(ch.stake)})</button>`;
+                }
+
+                return `<div class="card" style="background:var(--bg-soft); box-shadow:none; padding:12px;">
+                  <div class="flex-between mb-2">
+                    <span class="badge badge-gold">Pula: ${formatPLN(pot)} (0% marży)</span>
+                    <span class="badge ${badgeCls}">${statusTxt}</span>
+                  </div>
+                  ${desc}
+                  <div class="flex-between mt-3" style="font-size:0.75rem;">
+                    <span class="muted">Stawka: <b>${formatPLN(ch.stake)}</b> · ${formatPolishTime(ch.createdAt)}</span>
+                    ${actionBtn}
+                  </div>
+                </div>`;
+            }).join("") + `</div>`;
+        }
+
         function renderAll() {
             renderNavbar();
             updateMobileSlipFab();
+            if (typeof renderLiveChat === "function") renderLiveChat();
             if (currentTab === "home") renderHome();
             if (currentTab === "sportsbook") renderSportsbook();
             if (currentTab === "tables") renderTables();
             if (currentTab === "community-bets") renderCommunityBets();
+            if (currentTab === "challenges" && typeof renderChallenges === "function") renderChallenges();
             if (currentTab === "casino") renderCasino();
             if (currentTab === "rewards") renderRewards();
             if (currentTab === "leaderboard") renderLeaderboard();
