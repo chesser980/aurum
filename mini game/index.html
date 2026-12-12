@@ -5,6 +5,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AurumBet — Symulator Kasyna i Bukmachera</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
         :root {
             --bg: #f6f5f2;
@@ -82,14 +83,14 @@
         }
 
         .nav-inner {
-            max-width: 1280px;
+            max-width: 1460px;
             margin: 0 auto;
             padding: 0 16px;
             height: 66px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
         }
 
         .brand {
@@ -97,9 +98,10 @@
             align-items: center;
             gap: 10px;
             font-weight: 900;
-            font-size: 1.2rem;
+            font-size: 1.16rem;
             cursor: pointer;
             user-select: none;
+            flex-shrink: 0;
         }
 
         .brand-icon {
@@ -123,7 +125,7 @@
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
             overflow-x: auto;
         }
 
@@ -131,9 +133,9 @@
             background: transparent;
             border: none;
             color: var(--muted);
-            padding: 8px 12px;
+            padding: 7px 9px;
             border-radius: 10px;
-            font-size: 0.87rem;
+            font-size: 0.82rem;
             font-weight: 600;
             cursor: pointer;
             white-space: nowrap;
@@ -152,18 +154,52 @@
 
         .nav-btn.admin-tab {
             color: var(--red);
+            border: 1px solid rgba(244, 63, 94, 0.28);
         }
 
         .nav-btn.admin-tab.active {
             background: var(--red-bg);
             color: var(--red);
+            border-color: var(--red);
         }
 
         .nav-right {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 7px;
             position: relative;
+            flex-shrink: 0;
+        }
+
+        .admin-account-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            background: var(--red-bg);
+            color: var(--red);
+            font-weight: 800;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.15s;
+        }
+
+        .admin-account-pill:hover {
+            filter: brightness(1.1);
+            border-color: var(--red);
+        }
+
+        .admin-account-pill.unlocked {
+            border-color: rgba(34, 197, 94, 0.5);
+            background: var(--green-bg);
+            color: var(--green);
+        }
+
+        .admin-account-pill.active-view {
+            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.45);
         }
 
         .wallet-pill {
@@ -445,14 +481,7 @@
             }
         }
 
-        @media (max-width: 640px) {
-
-            .grid-2,
-            .grid-3,
-            .grid-4 {
-                grid-template-columns: 1fr;
-            }
-
+        @media (max-width: 1260px) {
             .nav-links {
                 display: none;
             }
@@ -462,11 +491,25 @@
             }
         }
 
+        @media (max-width: 640px) {
+
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .brand .badge {
+                display: none;
+            }
+        }
+
         .mobile-nav {
             display: none;
-            overflow-x: auto;
-            gap: 4px;
-            padding: 6px 12px 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 12px 10px;
             border-top: 1px solid var(--border);
         }
 
@@ -937,6 +980,7 @@
             border-left-color: #3b82f6;
             background: rgba(59, 130, 246, 0.07);
         }
+
         .standings-table tr.zone-ucl .pos-pill {
             background: rgba(59, 130, 246, 0.2);
             color: #60a5fa;
@@ -947,6 +991,7 @@
             border-left-color: #f97316;
             background: rgba(249, 115, 22, 0.07);
         }
+
         .standings-table tr.zone-uel .pos-pill {
             background: rgba(249, 115, 22, 0.2);
             color: #fb923c;
@@ -957,6 +1002,7 @@
             border-left-color: #06b6d4;
             background: rgba(6, 182, 212, 0.07);
         }
+
         .standings-table tr.zone-uecl .pos-pill {
             background: rgba(6, 182, 212, 0.2);
             color: #22d3ee;
@@ -967,6 +1013,7 @@
             border-left-color: #22c55e;
             background: rgba(34, 197, 94, 0.07);
         }
+
         .standings-table tr.zone-promo .pos-pill {
             background: rgba(34, 197, 94, 0.2);
             color: #4ade80;
@@ -977,6 +1024,7 @@
             border-left-color: #84cc16;
             background: rgba(132, 204, 22, 0.07);
         }
+
         .standings-table tr.zone-playoff .pos-pill {
             background: rgba(132, 204, 22, 0.2);
             color: #a3e635;
@@ -987,6 +1035,7 @@
             border-left-color: #f59e0b;
             background: rgba(245, 158, 11, 0.07);
         }
+
         .standings-table tr.zone-relpo .pos-pill {
             background: rgba(245, 158, 11, 0.2);
             color: #fbbf24;
@@ -997,6 +1046,7 @@
             border-left-color: #f43f5e;
             background: rgba(244, 63, 94, 0.07);
         }
+
         .standings-table tr.zone-rel .pos-pill {
             background: rgba(244, 63, 94, 0.2);
             color: #fb7185;
@@ -1010,10 +1060,126 @@
             display: inline-block;
             flex-shrink: 0;
         }
+
+        /* Auth Gate Overlay */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: radial-gradient(circle at top, rgba(36, 28, 12, 0.92), rgba(9, 12, 20, 0.98));
+            backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--bg-elev);
+            border: 1px solid rgba(234, 179, 8, 0.42);
+            border-radius: 18px;
+            padding: 28px 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+            animation: fadeIn 0.22s ease;
+        }
+
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            background: var(--bg-soft);
+            padding: 4px;
+            border-radius: 11px;
+            margin: 18px 0 16px;
+        }
+
+        .auth-tab-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .auth-tab-btn.active {
+            background: var(--bg-elev);
+            color: var(--gold);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            color: var(--text);
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .user-pill:hover {
+            border-color: var(--gold);
+        }
     </style>
 </head>
 
 <body>
+    <!-- EKRAN LOGOWANIA / REJESTRACJI (BLOKUJE GRĘ PRZED ZALOGOWANIEM) -->
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-card">
+            <div style="text-align:center;">
+                <div class="brand" style="justify-content:center; cursor:default;">
+                    <div class="brand-icon">A</div>
+                    <span class="gold-text" style="font-size:1.45rem;">AurumBet</span>
+                    <span class="badge badge-gold">ONLINE</span>
+                </div>
+                <p class="muted mt-2" style="font-size:0.82rem;">
+                    Zaloguj się lub utwórz konto gracza (100,00 zł na start · wspólny ranking i mecze na żywo).
+                </p>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab-btn active" id="authTabLogin" onclick="setAuthMode('login')">🔐 Logowanie</button>
+                <button type="button" class="auth-tab-btn" id="authTabRegister" onclick="setAuthMode('register')">✨ Rejestracja</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleAuthSubmit(event)">
+                <div class="mb-2">
+                    <label class="muted" style="font-size:0.76rem; font-weight:700;">Nick gracza (3–20 znaków: litery, cyfry, _)</label>
+                    <input type="text" id="authNickInput" class="mt-2" placeholder="np. ZlotyTyper_77"
+                        minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required />
+                </div>
+                <div class="mb-3">
+                    <label class="muted" style="font-size:0.76rem; font-weight:700;">Hasło (min. 6 znaków)</label>
+                    <div class="flex mt-2">
+                        <input type="password" id="authPassInput" placeholder="Wpisz hasło..."
+                            minlength="6" autocomplete="current-password" required />
+                        <button type="button" class="btn btn-secondary" id="authPassToggleBtn"
+                            onclick="toggleAuthPassVisibility()" title="Pokaż / ukryj hasło" style="padding:9px 12px;">👁️</button>
+                    </div>
+                </div>
+                <p id="authErrorMsg" class="mb-2" style="font-size:0.8rem; color:var(--red); min-height:1.1em;"></p>
+                <button type="submit" class="btn btn-gold btn-lg" id="authSubmitBtn" style="width:100%;">
+                    Zaloguj się do gry
+                </button>
+            </form>
+
+            <p id="authLoadingMsg" class="muted mt-3" style="text-align:center; font-size:0.76rem;">
+                100% wirtualna waluta · Twoje postępy i kupony zapisywane są w chmurze.
+            </p>
+        </div>
+    </div>
     <!-- NAVBAR -->
     <header class="navbar">
         <div class="nav-inner">
@@ -1031,7 +1197,6 @@
                 <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & VIP</button>
                 <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
                 <button class="nav-btn" data-tab="profile" onclick="navigate('profile')">👤 Profil</button>
-                <button class="nav-btn admin-tab" data-tab="admin" onclick="navigate('admin')">🔒 Admin</button>
             </nav>
 
             <div class="nav-right">
@@ -1040,12 +1205,27 @@
                     <span id="navBalance">100,00 zł</span>
                 </div>
 
+                <div class="user-pill" id="navUserPill" onclick="navigate('profile')" title="Twój profil gracza" style="display:none;">
+                    <span>👤</span>
+                    <span id="navUsername">Gracz</span>
+                </div>
+
+                <button class="admin-account-pill unlocked" id="navAdminBtn" onclick="navigate('admin')"
+                    title="Panel Administratora" style="display:none;">
+                    <span id="navAdminIcon">🛡️</span>
+                    <span id="navAdminLabel">Admin</span>
+                </button>
+
                 <button class="icon-btn" onclick="toggleNotifications()" title="Powiadomienia">
                     🔔
                     <span class="notif-dot" id="notifBadge" style="display:none">0</span>
                 </button>
 
                 <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Tryb ciemny / jasny">🌙</button>
+
+                <button class="btn btn-secondary btn-sm" id="navLogoutBtn" onclick="logoutUser()" title="Wyloguj się" style="display:none;">
+                    Wyloguj
+                </button>
 
                 <div class="notif-panel" id="notifPanel">
                     <div class="flex-between mb-2" style="border-bottom:1px solid var(--border); padding-bottom:8px;">
@@ -1066,7 +1246,6 @@
             <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody</button>
             <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
             <button class="nav-btn" data-tab="profile" onclick="navigate('profile')">👤 Profil</button>
-            <button class="nav-btn admin-tab" data-tab="admin" onclick="navigate('admin')">🔒 Admin</button>
         </div>
     </header>
 
@@ -1157,10 +1336,13 @@
             <div class="flex-between mb-3">
                 <div>
                     <h2>⚽ Zakłady Bukmacherskie — Sezon 2026/2027</h2>
-                    <p class="muted" style="font-size:0.85rem;">Pełne składy lig 2026/2027 · Wycena kursów uwzględnia siłę zespołu, formę z 5 meczów, miejsce w tabeli oraz historię wysymulowanych meczów H2H.</p>
+                    <p class="muted" style="font-size:0.85rem;">Pełne składy lig 2026/2027 · Wycena kursów uwzględnia
+                        siłę zespołu, formę z 5 meczów, miejsce w tabeli oraz historię wysymulowanych meczów H2H.</p>
                 </div>
                 <div class="flex flex-wrap">
-                    <button class="btn btn-secondary btn-sm" onclick="openLeagueTable(selectedLeague !== 'ALL' ? selectedLeague : 'PKO BP Ekstraklasa')">📊 Tabele ligowe</button>
+                    <button class="btn btn-secondary btn-sm"
+                        onclick="openLeagueTable(selectedLeague !== 'ALL' ? selectedLeague : 'PKO BP Ekstraklasa')">📊
+                        Tabele ligowe</button>
                     <div class="badge badge-gold" style="padding:7px 12px; font-size:0.82rem;">
                         🇵🇱 Czas polski: <span id="polishClock">--:--:--</span>
                     </div>
@@ -1250,10 +1432,13 @@
                 <div>
                     <h2>📊 Tabele Ligowe — Sezon <span class="gold-text">2026/2027</span></h2>
                     <p class="muted" style="font-size:0.85rem;">
-                        Aktualne tabele symulowanego sezonu (system każdy z każdym — mecz i rewanż). Po zakończeniu sezonu rozgrywki startują od nowa w tym samym składzie, a wyniki pozostają w bazie H2H i formie.
+                        Aktualne tabele symulowanego sezonu (system każdy z każdym — mecz i rewanż). Po zakończeniu
+                        sezonu rozgrywki startują od nowa w tym samym składzie, a wyniki pozostają w bazie H2H i formie.
                     </p>
                 </div>
-                <button class="btn btn-gold btn-sm" onclick="selectedLeague = selectedTableLeague; navigate('sportsbook');">⚽ Obstawiaj tę ligę →</button>
+                <button class="btn btn-gold btn-sm"
+                    onclick="selectedLeague = selectedTableLeague; navigate('sportsbook');">⚽ Obstawiaj tę ligę
+                    →</button>
             </div>
 
             <div id="tableLeagueTabs" class="flex flex-wrap mb-3"></div>
@@ -1279,7 +1464,8 @@
                         <tbody id="leagueTableBody"></tbody>
                     </table>
                 </div>
-                <div id="leagueTableLegend" class="flex flex-wrap mt-3" style="padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; gap:14px;"></div>
+                <div id="leagueTableLegend" class="flex flex-wrap mt-3"
+                    style="padding-top:12px; border-top:1px solid var(--border); font-size:0.78rem; gap:14px;"></div>
             </div>
 
             <div id="leagueChampionsHistoryWrap" class="card mt-3" style="display:none;">
@@ -1454,9 +1640,11 @@
                     <p class="muted" style="font-size:0.84rem;">Pełna historia kuponów, aktywne vouchery i księga
                         transakcji portfela.</p>
                 </div>
-                <div class="flex">
+                <div class="flex flex-wrap">
                     <input type="text" id="nicknameInput" placeholder="Zmień nick..." style="width:170px;" />
                     <button class="btn btn-secondary btn-sm" onclick="changeNickname()">Zapisz nick</button>
+                    <button class="btn btn-secondary btn-sm" id="profileAdminBtn" style="display:none; border-color:rgba(34,197,94,0.45); color:var(--green);"
+                        onclick="navigate('admin')">🛡️ Panel Admina</button>
                 </div>
             </div>
 
@@ -1491,68 +1679,75 @@
             </div>
         </section>
 
-        <!-- 7. PANEL ADMINA (CHRONIONY HASŁEM SHA-256) -->
+        <!-- 7. PANEL ADMINISTRATORA (UPRAWNIENIA Z BAZY SUPABASE: profiles.is_admin) -->
         <section id="tab-admin" class="page-section">
-            <!-- Ekran blokady hasłem -->
+            <!-- Ekran braku uprawnień (widoczny dla kont bez is_admin = true) -->
             <div id="adminLockScreen" class="card card-gold admin-lock-box">
-                <div style="font-size:2.4rem;">🔐</div>
-                <h2 class="mt-2">Strefa Administratora</h2>
+                <span class="badge badge-red">DOSTĘP OGRANICZONY</span>
+                <div style="font-size:2.5rem; margin-top:10px;">🔒</div>
+                <h2 class="mt-2">Brak uprawnień administratora</h2>
                 <p class="muted mt-2" style="font-size:0.85rem;">
-                    Wszystkie operacje administracyjne są chronione hasłem. Po 5 błędnych próbach dostęp zostaje
-                    tymczasowo zablokowany.
+                    Ten panel jest dostępny wyłącznie dla kont oznaczonych jako administrator (<code>is_admin = true</code>) w bazie danych.
                 </p>
-                <form onsubmit="unlockAdmin(event)" class="mt-4">
-                    <input type="password" id="adminPasswordInput" placeholder="Wpisz hasło administratora..."
-                        autocomplete="off" required />
-                    <button type="submit" class="btn btn-gold mt-3" style="width:100%" id="adminUnlockBtn">Odblokuj
-                        panel</button>
-                </form>
-                <p id="adminLockMsg" class="mt-2" style="font-size:0.8rem; color:var(--red);"></p>
+                <button class="btn btn-gold mt-4" onclick="navigate('home')" style="width:100%;">Wróć na Stronę Główną</button>
             </div>
 
-            <!-- Właściwy panel (widoczny dopiero po autoryzacji) -->
+            <!-- Właściwy panel konta Administratora (widoczny po weryfikacji is_admin === true) -->
             <div id="adminContent" style="display:none;">
-                <div class="flex-between mb-3">
-                    <div>
-                        <h2>🛡️ Panel Administratora</h2>
-                        <p class="muted" style="font-size:0.84rem;">Zarządzaj meczami, zadaniami, promocjami oraz saldem
-                            gracza.</p>
+                <div class="card card-gold mb-3"
+                    style="background:linear-gradient(135deg, var(--bg-elev), var(--bg-soft));">
+                    <div class="flex-between">
+                        <div>
+                            <div class="flex flex-wrap">
+                                <span class="badge badge-green">● UPRAWNIENIA Z BAZY (is_admin)</span>
+                                <span class="badge badge-gold">KONTO: ADMINISTRATOR</span>
+                            </div>
+                            <h2 class="mt-2">🛡️ Panel Konta Administratora</h2>
+                            <p class="muted" style="font-size:0.84rem;">Zarządzaj wspólnym światem gry (mecze 2026/2027,
+                                zadania, promocje) oraz dowolnym kontem gracza w bazie Supabase.</p>
+                        </div>
+                        <div class="flex flex-wrap">
+                            <button class="btn btn-secondary btn-sm" onclick="refreshAdminProfiles(true)">🔄 Odśwież graczy</button>
+                            <button class="btn btn-secondary btn-sm" onclick="adminResetCooldowns()">⏩ Resetuj timery wybranego</button>
+                            <button class="btn btn-red btn-sm" onclick="adminHardReset()">🗑️ Resetuj świat gry</button>
+                        </div>
                     </div>
-                    <div class="flex flex-wrap">
-                        <button class="btn btn-secondary btn-sm" onclick="adminResetCooldowns()">⏩ Resetuj timery
-                            bonusów</button>
-                        <button class="btn btn-red btn-sm" onclick="adminHardReset()">🗑️ Resetuj całą grę</button>
-                        <button class="btn btn-secondary btn-sm" onclick="lockAdmin()">🔒 Zablokuj panel</button>
-                    </div>
+                    <div class="grid-4 mt-3" id="adminAccountSummary"></div>
                 </div>
 
                 <div class="admin-subtabs">
                     <button class="btn btn-sm btn-gold" id="admSubBtn-matches" onclick="setAdminSubTab('matches')">⚽
-                        Mecze & Wyniki</button>
+                        Mecze & Sezon 2026/27</button>
                     <button class="btn btn-sm btn-secondary" id="admSubBtn-tasks" onclick="setAdminSubTab('tasks')">🏅
                         Zadania</button>
                     <button class="btn btn-sm btn-secondary" id="admSubBtn-promos" onclick="setAdminSubTab('promos')">✨
                         Promocje</button>
                     <button class="btn btn-sm btn-secondary" id="admSubBtn-wallet" onclick="setAdminSubTab('wallet')">💸
-                        Saldo & Vouchery</button>
+                        Konto Gracza, VIP & Vouchery</button>
                 </div>
 
                 <!-- Podzakładka 1: Mecze -->
                 <div id="admSub-matches">
+                    <datalist id="admLeagueList"></datalist>
+                    <datalist id="admTeamList"></datalist>
+
                     <div class="card mb-3">
-                        <h3 class="mb-3">➕ Dodaj nowy mecz (czas rozpoczęcia wg czasu polskiego)</h3>
+                        <h3 class="mb-3">➕ Dodaj własny mecz specjalny (czas rozpoczęcia wg czasu polskiego)</h3>
                         <div class="grid-3">
                             <div>
                                 <label class="muted" style="font-size:0.74rem;">Liga</label>
-                                <input type="text" id="admLeague" value="PKO BP Ekstraklasa" class="mt-2" />
+                                <input type="text" id="admLeague" list="admLeagueList" value="PKO BP Ekstraklasa"
+                                    class="mt-2" />
                             </div>
                             <div>
                                 <label class="muted" style="font-size:0.74rem;">Gospodarze</label>
-                                <input type="text" id="admHome" placeholder="np. Jagiellonia" class="mt-2" />
+                                <input type="text" id="admHome" list="admTeamList" placeholder="np. Lech Poznań"
+                                    class="mt-2" />
                             </div>
                             <div>
                                 <label class="muted" style="font-size:0.74rem;">Goście</label>
-                                <input type="text" id="admAway" placeholder="np. Raków" class="mt-2" />
+                                <input type="text" id="admAway" list="admTeamList" placeholder="np. Legia Warszawa"
+                                    class="mt-2" />
                             </div>
                             <div>
                                 <label class="muted" style="font-size:0.74rem;">Data i godzina startu (PL)</label>
@@ -1586,9 +1781,26 @@
 
                     <div class="card">
                         <div class="flex-between mb-3">
-                            <h3>⚽ Lista meczów i ręczne rozliczanie</h3>
-                            <button class="btn btn-gold btn-sm" onclick="adminSettleAllRandom()">🎲 Symuluj wszystkie
-                                otwarte mecze</button>
+                            <h3>⚽ Zarządzanie meczami i ręczne rozliczanie</h3>
+                            <div class="flex flex-wrap">
+                                <button class="btn btn-secondary btn-sm" onclick="adminSettleFilteredRandom()">🎲
+                                    Symuluj widoczne otwarte</button>
+                                <button class="btn btn-gold btn-sm" onclick="adminSettleAllRandom()">🎲 Symuluj
+                                    wszystkie otwarte mecze</button>
+                            </div>
+                        </div>
+                        <div class="grid-3 mb-3">
+                            <select id="admFilterLeague" onchange="renderAdmin(true)">
+                                <option value="ALL">Wszystkie ligi</option>
+                            </select>
+                            <select id="admFilterStatus" onchange="renderAdmin(true)">
+                                <option value="OPEN">Otwarte (LIVE + Zaplanowane)</option>
+                                <option value="LIVE">Tylko LIVE</option>
+                                <option value="FINISHED">Zakończone (ostatnie)</option>
+                                <option value="ALL">Wszystkie w pamięci</option>
+                            </select>
+                            <input type="text" id="admFilterQuery" placeholder="Szukaj drużyny w panelu..."
+                                oninput="renderAdmin(true)" />
                         </div>
                         <div id="adminMatchList"></div>
                     </div>
@@ -1702,16 +1914,34 @@
                     </div>
                 </div>
 
-                <!-- Podzakładka 4: Saldo & Vouchery -->
+                <!-- Podzakładka 4: Saldo, VIP & Vouchery -->
                 <div id="admSub-wallet" style="display:none;">
-                    <div class="grid-2">
+                    <div class="card card-gold mb-3">
+                        <div class="flex-between flex-wrap">
+                            <div style="flex:1; min-width:240px;">
+                                <label class="muted" style="font-size:0.76rem; font-weight:700;">👤 Wybierz zarejestrowanego gracza (z tabeli profiles):</label>
+                                <select id="admTargetPlayerSelect" class="mt-2" onchange="onAdminTargetPlayerChange()"></select>
+                            </div>
+                            <div id="admTargetPlayerInfo" class="flex flex-wrap" style="align-self:flex-end;"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
                         <div class="card">
-                            <h3 class="mb-3">💸 Korekta salda gracza</h3>
+                            <h3 class="mb-3">💸 Korekta salda (+/- PLN)</h3>
                             <div class="flex">
                                 <input type="number" id="admBalanceDelta"
                                     placeholder="Kwota +/- PLN (np. 100 lub -50)" />
                                 <button class="btn btn-green" onclick="adminAdjustBalance()"
                                     style="white-space:nowrap;">Zastosuj</button>
+                            </div>
+                            <div class="mt-3" style="border-top:1px solid var(--border); padding-top:12px;">
+                                <label class="muted" style="font-size:0.75rem;">Ustaw dokładne saldo (PLN):</label>
+                                <div class="flex mt-2">
+                                    <input type="number" id="admExactBalance" min="0" step="1" placeholder="np. 500" />
+                                    <button class="btn btn-secondary" onclick="adminSetExactBalance()"
+                                        style="white-space:nowrap;">Ustaw</button>
+                                </div>
                             </div>
                         </div>
 
@@ -1729,6 +1959,24 @@
                             <button class="btn btn-gold mt-3" style="width:100%" onclick="adminGrantVoucher()">Przyznaj
                                 voucher</button>
                         </div>
+
+                        <div class="card">
+                            <h3 class="mb-3">👑 Poziom VIP wybranego gracza</h3>
+                            <label class="muted" style="font-size:0.75rem;">Zmień poziom VIP gracza:</label>
+                            <div class="flex mt-2">
+                                <select id="admVipSelect">
+                                    <option value="BRONZE">Bronze</option>
+                                    <option value="SILVER">Silver</option>
+                                    <option value="GOLD">Gold</option>
+                                    <option value="PLATINUM">Platinum</option>
+                                    <option value="DIAMOND">Diamond</option>
+                                </select>
+                                <button class="btn btn-gold" onclick="adminSetVipTier()"
+                                    style="white-space:nowrap;">Zmień VIP</button>
+                            </div>
+                            <p class="muted mt-3" style="font-size:0.74rem;">Zmiana poziomu VIP natychmiast aktualizuje
+                                mnożnik bonusu dziennego oraz maksymalny limit stawki w bazie danych.</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1739,76 +1987,47 @@
         <strong>AurumBet — Realistyczny Symulator Kasyna i Bukmachera (100% Wirtualna Waluta)</strong><br />
         Aplikacja rozrywkowa · Brak możliwości wpłat i wypłat prawdziwych pieniędzy · Czas spotkań według strefy
         czasowej Polski (CET/CEST)
+        <span id="footerAdminLinkWrap" style="display:none;"> · <a href="javascript:void(0)" onclick="navigate('admin')"
+            style="color:var(--gold); text-decoration:none; font-weight:700;">🛡️ Panel Administratora</a></span>
     </footer>
 
     <div class="toast-box" id="toastBox"></div>
 
     <script>
         /* =========================================================================
-           1. ZABEZPIECZENIA (CZYSTY JS SHA-256) I KONFIGURACJA
+           1. KONFIGURACJA SUPABASE (AUTH + POSTGRESQL + REALTIME)
            ========================================================================= */
-        const STORAGE_KEY = "aurumbet_web_state_v2";
+        const SUPABASE_URL = "https://bnrvlfxaewvhnytnhquc.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_LQgVGy_kWT1C2-W5s6lY4g_il3Af72d";
+        const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
         const MIN_BET_GROSZE = 100;         // 1,00 zł
         const MAX_PAYOUT_CAP = 5_000_000;   // 50 000,00 zł
 
-        // Solony skrót SHA-256 hasła administratora (brak jawnego hasła w kodzie!)
-        const ADMIN_SALT = "AurumBet_v2_SecSalt_2026!#";
-        const ADMIN_PASS_HASH = "7f49501d7da2400578ee871f0bcb87d190248a98eebab5d5991d91934071be8f";
-        let adminUnlocked = false;
-        let adminFailedAttempts = 0;
-        let adminLockedUntil = 0;
+        let currentUser = null;
+        let isAdmin = false;
+        let appReady = false;
+        let authMode = "login";
         let currentAdminSubTab = "matches";
+        const adminDraftScores = {};
 
-        // Niezależny SHA-256 w czystym JS (działa zarówno na https://, jak i lokalnie z pliku file://)
-        function sha256(str) {
-            const bytes = new TextEncoder().encode(str);
-            const data = Array.from(bytes);
-            const K = [
-                0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-                0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-                0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-                0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-                0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-                0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-                0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-                0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-            ];
-            const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
-            const rotr = (n, x) => (x >>> n) | (x << (32 - n));
+        let leaderboardProfiles = [];
+        let adminProfilesList = [];
+        let adminSelectedPlayerId = "";
+        let worldUpdatedAt = null;
+        let worldSyncInFlight = false;
+        let playerSaveTimer = null;
+        let worldSaveTimer = null;
+        let mainTickInterval = null;
+        let worldPollInterval = null;
+        let leaderboardPollInterval = null;
+        let realtimeChannel = null;
 
-            const bitLen = data.length * 8;
-            data.push(0x80);
-            while ((data.length % 64) !== 56) data.push(0);
-            const highBits = Math.floor(bitLen / 0x100000000);
-            const lowBits = bitLen >>> 0;
-            data.push((highBits >>> 24) & 0xff, (highBits >>> 16) & 0xff, (highBits >>> 8) & 0xff, highBits & 0xff);
-            data.push((lowBits >>> 24) & 0xff, (lowBits >>> 16) & 0xff, (lowBits >>> 8) & 0xff, lowBits & 0xff);
-
-            const W = new Uint32Array(64);
-            for (let i = 0; i < data.length; i += 64) {
-                for (let t = 0; t < 16; t++) {
-                    W[t] = ((data[i + t * 4] << 24) | (data[i + t * 4 + 1] << 16) | (data[i + t * 4 + 2] << 8) | data[i + t * 4 + 3]) >>> 0;
-                }
-                for (let t = 16; t < 64; t++) {
-                    const s0 = (rotr(7, W[t - 15]) ^ rotr(18, W[t - 15]) ^ (W[t - 15] >>> 3)) >>> 0;
-                    const s1 = (rotr(17, W[t - 2]) ^ rotr(19, W[t - 2]) ^ (W[t - 2] >>> 10)) >>> 0;
-                    W[t] = (W[t - 16] + s0 + W[t - 7] + s1) >>> 0;
-                }
-                let [a, b, c, d, e, f, g, h] = H;
-                for (let t = 0; t < 64; t++) {
-                    const S1 = (rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)) >>> 0;
-                    const ch = ((e & f) ^ ((~e) & g)) >>> 0;
-                    const temp1 = (h + S1 + ch + K[t] + W[t]) >>> 0;
-                    const S0 = (rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)) >>> 0;
-                    const maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
-                    const temp2 = (S0 + maj) >>> 0;
-                    h = g; g = f; f = e; e = (d + temp1) >>> 0;
-                    d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
-                }
-                H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
-                H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
-            }
-            return H.map(x => x.toString(16).padStart(8, "0")).join("");
+        function nickToTechEmail(nick) {
+            return nick.trim().toLowerCase() + "@aurumbet.app";
+        }
+        function isValidNick(nick) {
+            return /^[A-Za-z0-9_]{3,20}$/.test(nick);
         }
 
         // Skomplikowane kody zaproszeniowe AB-XXXX-XXXX-CCCC z sumą kontrolną (1 na 1 048 576 szansy zgadnięcia)
@@ -1915,15 +2134,6 @@
             ["LEMON", "DIAMOND", "WILD", "CROWN", "LEMON", "LEMON", "DIAMOND", "SCATTER", "SCATTER", "WILD", "GRAPE", "GRAPE", "CHERRY", "LEMON", "BELL", "BAR", "GRAPE", "LEMON", "CHERRY", "BELL", "BAR", "BELL", "BELL", "GRAPE", "DIAMOND", "SEVEN", "CROWN", "LEMON", "SEVEN", "CHERRY", "CROWN", "BAR", "GRAPE", "CHERRY", "BAR", "CHERRY"],
             ["SCATTER", "CHERRY", "SEVEN", "BAR", "CHERRY", "LEMON", "SCATTER", "BELL", "DIAMOND", "CROWN", "BAR", "CHERRY", "WILD", "GRAPE", "LEMON", "BAR", "WILD", "LEMON", "GRAPE", "SEVEN", "CHERRY", "BAR", "BELL", "CHERRY", "GRAPE", "LEMON", "DIAMOND", "BELL", "BELL", "CROWN", "LEMON", "GRAPE", "GRAPE", "CROWN", "DIAMOND", "LEMON"],
             ["BELL", "CROWN", "DIAMOND", "CHERRY", "GRAPE", "GRAPE", "SEVEN", "LEMON", "WILD", "BAR", "LEMON", "LEMON", "BAR", "DIAMOND", "BAR", "LEMON", "LEMON", "GRAPE", "BELL", "SEVEN", "GRAPE", "SCATTER", "DIAMOND", "CHERRY", "BELL", "BELL", "CHERRY", "CROWN", "GRAPE", "CROWN", "CHERRY", "LEMON", "WILD", "CHERRY", "SCATTER", "BAR"]
-        ];
-
-        const BOT_LEADERBOARD = [
-            { username: "HighRoller_KRK", vip: "DIAMOND", balance: 485000, biggestWin: 142000, highestOdds: 18.40 },
-            { username: "KrolAKO_77", vip: "PLATINUM", balance: 215400, biggestWin: 89500, highestOdds: 24.15 },
-            { username: "ZlotySpin", vip: "GOLD", balance: 134200, biggestWin: 64000, highestOdds: 9.80 },
-            { username: "TyperEkstra", vip: "SILVER", balance: 68900, biggestWin: 31200, highestOdds: 11.20 },
-            { username: "SzachistaBet", vip: "SILVER", balance: 42500, biggestWin: 19800, highestOdds: 6.45 },
-            { username: "LuckyKrakus", vip: "BRONZE", balance: 18700, biggestWin: 9500, highestOdds: 4.30 }
         ];
 
         /* =========================================================================
@@ -2069,11 +2279,30 @@
             ];
         }
 
-        // Odczyt rzeczywistych szans bezpośrednio z kursów meczu (po zdjęciu marży) + model Poissona z czynnikiem wielkich niespodzianek
-        function poissonSample(lambda) {
+        // Deterministyczny PRNG (Mulberry32) z ziarna — identyczne bramki i minuty meczu LIVE dla wszystkich graczy
+        function hashStringToSeed32(str) {
+            let h = 2166136261 >>> 0;
+            for (let i = 0; i < str.length; i++) {
+                h ^= str.charCodeAt(i);
+                h = Math.imul(h, 16777619) >>> 0;
+            }
+            return h >>> 0;
+        }
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function () {
+                a = (a + 0x6D2B79F5) >>> 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        // Odczyt rzeczywistych szans bezpośrednio z kursów meczu (po zdjęciu marży) + deterministyczny model Poissona
+        function poissonSample(lambda, randFn = secureRandFloat) {
             const L = Math.exp(-lambda);
             let k = 0, p = 1;
-            do { k++; p *= secureRandFloat(); } while (p > L);
+            do { k++; p *= randFn(); } while (p > L);
             return k - 1;
         }
 
@@ -2097,43 +2326,44 @@
 
         function generateMatchSimulationPlan(match) {
             const { pH, pD, pA, over25 } = extractFairProbsFromMatch(match);
+            const rng = mulberry32(hashStringToSeed32(`${match.id}|${match.startTime}`));
+            const randInt = maxExclusive => Math.floor(rng() * maxExclusive);
 
             // 1. Rozstrzygnięcie 1X2 bezpośrednio według rzeczywistego prawdopodobieństwa z kursów
-            // (faworyt 1.35 wygrywa ~70% meczów, ale outsider 8.50 wciąż wygrywa ~11% — realne wielkie niespodzianki!)
-            const r = secureRandFloat();
+            const r = rng();
             let outcome = "A";
             if (r < pH) outcome = "H";
             else if (r < pH + pD) outcome = "D";
 
-            // 2. Czynnik szoku / szalonego meczu (~8% szans na czerwoną kartkę, thriller 3:2/4:2 lub sensacyjny pogrom outsidera)
-            const isShock = secureRandFloat() < 0.08;
+            // 2. Czynnik szoku / szalonego meczu (~8% szans na thriller lub sensacyjny pogrom outsidera)
+            const isShock = rng() < 0.08;
             const baseTotalLam = (1.65 + over25 * 1.45) * (isShock ? 1.45 : 1.0);
 
             let finalHome = 0, finalAway = 0;
             if (outcome === "D") {
-                const g = Math.min(poissonSample((baseTotalLam / 2) * 0.8), 5);
+                const g = Math.min(poissonSample((baseTotalLam / 2) * 0.8, rng), 5);
                 finalHome = g;
                 finalAway = g;
             } else {
                 const winProb = outcome === "H" ? pH : pA;
                 const isBigUpset = winProb < 0.28;
                 const loserLam = Math.max(0.32, baseTotalLam * (isBigUpset ? 0.30 : 0.27));
-                const loserGoals = Math.min(poissonSample(loserLam), 4);
+                const loserGoals = Math.min(poissonSample(loserLam, rng), 4);
 
                 const marginLam = isShock
                     ? (isBigUpset ? 1.55 : 1.95)
                     : (0.48 + winProb * 0.9);
-                const margin = 1 + Math.min(poissonSample(marginLam), 4);
+                const margin = 1 + Math.min(poissonSample(marginLam, rng), 4);
                 const winnerGoals = loserGoals + margin;
 
                 if (outcome === "H") { finalHome = winnerGoals; finalAway = loserGoals; }
                 else { finalHome = loserGoals; finalAway = winnerGoals; }
             }
 
-            // 3. Losowe minuty bramek (1'–90') do odtwarzania LIVE
+            // 3. Deterministyczne minuty bramek (2'–89') identyczne dla każdego gracza LIVE
             const goalEvents = [];
-            for (let i = 0; i < finalHome; i++) goalEvents.push({ team: "H", minute: 2 + secureRandInt(88) });
-            for (let i = 0; i < finalAway; i++) goalEvents.push({ team: "A", minute: 2 + secureRandInt(88) });
+            for (let i = 0; i < finalHome; i++) goalEvents.push({ team: "H", minute: 2 + randInt(88) });
+            for (let i = 0; i < finalAway; i++) goalEvents.push({ team: "A", minute: 2 + randInt(88) });
             goalEvents.sort((a, b) => a.minute - b.minute);
 
             return { finalHome, finalAway, goalEvents };
@@ -2491,11 +2721,11 @@
             return sys;
         }
 
-        function createInitialState() {
+        function createInitialPlayerState(username = "Gracz") {
             return {
                 theme: "dark",
                 user: {
-                    username: "GraczDemo",
+                    username,
                     vipTier: "BRONZE",
                     referralCode: generateSecureReferralCode(),
                     redeemedRef: false,
@@ -2519,12 +2749,8 @@
                 vouchers: [
                     { id: uid("vch"), type: "FREE_SPIN", value: 100, remainingUses: 3, source: "BONUS POWITALNY" }
                 ],
-                achievementsDef: JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS)),
                 achievementsProgress: {}, // id -> { progress, unlocked, claimed }
-                promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS)),
                 claimedPromos: [],
-                leagueSys: createLeagueSystem(),
-                matches: [],
                 bets: [],
                 slotSpins: [],
                 transactions: [
@@ -2536,10 +2762,26 @@
             };
         }
 
+        function createInitialWorldState() {
+            return {
+                leagueSys: createLeagueSystem(),
+                matches: [],
+                achievementsDef: JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS)),
+                promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS))
+            };
+        }
+
+        function createInitialState(username = "Gracz") {
+            return {
+                ...createInitialPlayerState(username),
+                ...createInitialWorldState()
+            };
+        }
+
         /* =========================================================================
-           4. STAN APLIKACJI I ZAPIS
+           4. STAN APLIKACJI, SUPABASE AUTH ORAZ SYNCHRONIZACJA GRACZA I ŚWIATA
            ========================================================================= */
-        let state = loadState();
+        let state = createInitialState("Gracz");
         let currentTab = "home";
         let slipTab = "builder"; // 'builder' | 'active'
         let selectedLeague = "ALL";
@@ -2561,26 +2803,501 @@
         let slotTurbo = false;
         let slotWinningCells = new Set();
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (!parsed.achievementsDef) parsed.achievementsDef = JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS));
-                    if (!parsed.achievementsProgress) parsed.achievementsProgress = {};
-                    if (!parsed.promotions) parsed.promotions = JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS));
-                    if (!parsed.claimedPromos) parsed.claimedPromos = [];
-                    if (!parsed.statsCounters) parsed.statsCounters = { spins: 0, betsPlaced: 0, betsWon: 0 };
-                    return parsed;
-                }
-            } catch (e) { }
-            const init = createInitialState();
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
-            return init;
+        function extractPlayerSaveData() {
+            return {
+                theme: state.theme,
+                user: state.user,
+                wallet: state.wallet,
+                statsCounters: state.statsCounters,
+                vouchers: state.vouchers,
+                achievementsProgress: state.achievementsProgress,
+                claimedPromos: state.claimedPromos,
+                bets: state.bets,
+                slotSpins: state.slotSpins,
+                transactions: state.transactions,
+                notifications: state.notifications
+            };
         }
 
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        function extractWorldData() {
+            return {
+                leagueSys: state.leagueSys,
+                matches: state.matches,
+                achievementsDef: state.achievementsDef,
+                promotions: state.promotions
+            };
+        }
+
+        function syncMyRowInLeaderboardCache() {
+            if (!currentUser) return;
+            const entry = {
+                id: currentUser.id,
+                username: state.user.username,
+                vip_tier: state.user.vipTier,
+                balance: state.wallet.balance,
+                biggest_single_win: state.wallet.biggestSingleWin,
+                highest_won_odds: state.wallet.highestWonOdds
+            };
+            const idx = leaderboardProfiles.findIndex(p => p.id === currentUser.id);
+            if (idx >= 0) leaderboardProfiles[idx] = entry;
+            else leaderboardProfiles.push(entry);
+        }
+
+        async function flushPlayerSave() {
+            if (!currentUser || !appReady) return;
+            syncMyRowInLeaderboardCache();
+            const payload = {
+                username: state.user.username,
+                vip_tier: state.user.vipTier,
+                balance: state.wallet.balance,
+                biggest_single_win: state.wallet.biggestSingleWin,
+                highest_won_odds: state.wallet.highestWonOdds,
+                save_data: extractPlayerSaveData(),
+                updated_at: new Date().toISOString()
+            };
+            try {
+                const { error } = await sb.from("profiles").update(payload).eq("id", currentUser.id);
+                if (error) console.error("Błąd zapisu profilu w Supabase:", error.message);
+            } catch (err) {
+                console.error("Wyjątek podczas zapisu profilu:", err);
+            }
+        }
+
+        function saveState(immediate = false) {
+            if (!currentUser || !appReady) return;
+            syncMyRowInLeaderboardCache();
+            if (playerSaveTimer) {
+                clearTimeout(playerSaveTimer);
+                playerSaveTimer = null;
+            }
+            if (immediate) {
+                flushPlayerSave();
+            } else {
+                playerSaveTimer = setTimeout(() => {
+                    playerSaveTimer = null;
+                    flushPlayerSave();
+                }, 500);
+            }
+        }
+
+        async function flushWorldSave() {
+            if (!currentUser || !appReady) return;
+            const nowIso = new Date().toISOString();
+            worldUpdatedAt = nowIso;
+            try {
+                const { error } = await sb
+                    .from("world_state")
+                    .upsert({ id: 1, data: extractWorldData(), updated_at: nowIso }, { onConflict: "id" });
+                if (error) console.error("Błąd zapisu world_state w Supabase:", error.message);
+            } catch (err) {
+                console.error("Wyjątek podczas zapisu world_state:", err);
+            }
+        }
+
+        function saveWorldState(immediate = false) {
+            if (!currentUser || !appReady) return;
+            if (worldSaveTimer) {
+                clearTimeout(worldSaveTimer);
+                worldSaveTimer = null;
+            }
+            if (immediate) {
+                flushWorldSave();
+            } else {
+                worldSaveTimer = setTimeout(() => {
+                    worldSaveTimer = null;
+                    flushWorldSave();
+                }, 400);
+            }
+        }
+
+        function mergePlayerDataIntoState(profileRow, fallbackNick = "Gracz") {
+            const base = createInitialPlayerState(profileRow?.username || fallbackNick);
+            const saved = profileRow?.save_data && typeof profileRow.save_data === "object" ? profileRow.save_data : {};
+            state.theme = saved.theme || base.theme;
+            state.user = { ...base.user, ...(saved.user || {}), username: profileRow?.username || saved.user?.username || fallbackNick, vipTier: profileRow?.vip_tier || saved.user?.vipTier || "BRONZE" };
+            state.wallet = {
+                ...base.wallet,
+                ...(saved.wallet || {}),
+                balance: typeof profileRow?.balance === "number" ? profileRow.balance : (saved.wallet?.balance ?? base.wallet.balance),
+                biggestSingleWin: typeof profileRow?.biggest_single_win === "number" ? profileRow.biggest_single_win : (saved.wallet?.biggestSingleWin ?? 0),
+                highestWonOdds: typeof profileRow?.highest_won_odds === "number" ? profileRow.highest_won_odds : (saved.wallet?.highestWonOdds ?? 0)
+            };
+            state.statsCounters = { ...base.statsCounters, ...(saved.statsCounters || {}) };
+            state.vouchers = Array.isArray(saved.vouchers) ? saved.vouchers : base.vouchers;
+            state.achievementsProgress = saved.achievementsProgress || {};
+            state.claimedPromos = Array.isArray(saved.claimedPromos) ? saved.claimedPromos : [];
+            state.bets = Array.isArray(saved.bets) ? saved.bets : [];
+            state.slotSpins = Array.isArray(saved.slotSpins) ? saved.slotSpins : [];
+            state.transactions = Array.isArray(saved.transactions) && saved.transactions.length ? saved.transactions : base.transactions;
+            state.notifications = Array.isArray(saved.notifications) ? saved.notifications : base.notifications;
+        }
+
+        function applyIncomingWorldData(data, updatedAt, skipRender = false) {
+            if (!data || typeof data !== "object") return false;
+            if (updatedAt && updatedAt === worldUpdatedAt) return false;
+            worldUpdatedAt = updatedAt || new Date().toISOString();
+
+            const prevSimPlans = new Map();
+            for (const m of state.matches || []) {
+                if (m.simPlan) prevSimPlans.set(m.id, m.simPlan);
+            }
+
+            if (data.leagueSys && data.leagueSys.v === LEAGUE_SYS_VERSION) {
+                state.leagueSys = data.leagueSys;
+            }
+            if (Array.isArray(data.matches)) {
+                state.matches = data.matches.map(m => {
+                    if (m.status === "LIVE" && !m.simPlan && prevSimPlans.has(m.id)) {
+                        return { ...m, simPlan: prevSimPlans.get(m.id) };
+                    }
+                    return m;
+                });
+            }
+            if (Array.isArray(data.achievementsDef)) {
+                state.achievementsDef = data.achievementsDef;
+            }
+            if (Array.isArray(data.promotions)) {
+                state.promotions = data.promotions;
+            }
+
+            leagueDataVersion++;
+            reconcilePendingBetsWithFinishedMatches();
+            evaluateAllAchievements();
+            if (!skipRender && appReady) renderAll();
+            return true;
+        }
+
+        function reconcilePendingBetsWithFinishedMatches() {
+            let betsChanged = false;
+            for (const m of state.matches) {
+                if (m.status !== "FINISHED" || m.homeScore === null || m.awayScore === null) continue;
+                const hasUnsettled = state.bets.some(b =>
+                    b.status === "PENDING" && b.legs.some(l => l.matchId === m.id && l.status === "PENDING")
+                );
+                if (hasUnsettled) {
+                    settleBetsForMatch(m, m.homeScore, m.awayScore, false);
+                    betsChanged = true;
+                }
+            }
+            if (betsChanged) saveState(true);
+        }
+
+        async function loadOrInitWorldState() {
+            const { data: row, error } = await sb
+                .from("world_state")
+                .select("id, data, updated_at")
+                .eq("id", 1)
+                .maybeSingle();
+
+            if (error) console.error("Błąd pobierania world_state:", error.message);
+
+            if (row && row.data && row.data.leagueSys && row.data.leagueSys.v === LEAGUE_SYS_VERSION) {
+                applyIncomingWorldData(row.data, row.updated_at, true);
+                normalizeLoadedMatchesAndSchedule(false);
+            } else {
+                const fresh = createInitialWorldState();
+                state.leagueSys = fresh.leagueSys;
+                state.matches = [];
+                state.achievementsDef = fresh.achievementsDef;
+                state.promotions = fresh.promotions;
+                leagueDataVersion++;
+                ensureLeagueRounds(Date.now());
+                const nowIso = new Date().toISOString();
+                worldUpdatedAt = nowIso;
+                await sb
+                    .from("world_state")
+                    .upsert({ id: 1, data: extractWorldData(), updated_at: nowIso }, { onConflict: "id" });
+            }
+        }
+
+        async function syncWorldStateFromDB() {
+            if (!currentUser || !appReady || worldSyncInFlight) return;
+            worldSyncInFlight = true;
+            try {
+                const { data: row, error } = await sb
+                    .from("world_state")
+                    .select("data, updated_at")
+                    .eq("id", 1)
+                    .maybeSingle();
+                if (!error && row && row.data) {
+                    applyIncomingWorldData(row.data, row.updated_at, false);
+                }
+            } catch (e) {
+                console.error("Błąd synchronizacji world_state:", e);
+            } finally {
+                worldSyncInFlight = false;
+            }
+        }
+
+        async function refreshLeaderboard(shouldRender = true) {
+            if (!currentUser) return;
+            try {
+                const { data, error } = await sb
+                    .from("profiles")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds")
+                    .order("balance", { ascending: false })
+                    .limit(100);
+                if (!error && Array.isArray(data)) {
+                    leaderboardProfiles = data;
+                    syncMyRowInLeaderboardCache();
+                    if (shouldRender && appReady && (currentTab === "leaderboard" || currentTab === "home")) {
+                        if (currentTab === "leaderboard") renderLeaderboard();
+                        if (currentTab === "home") renderHome();
+                    }
+                }
+            } catch (e) {
+                console.error("Błąd pobierania rankingu:", e);
+            }
+        }
+
+        async function refreshAdminProfiles(showFeedback = false) {
+            if (!isAdmin) return;
+            try {
+                const { data, error } = await sb
+                    .from("profiles")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data, updated_at")
+                    .order("username", { ascending: true });
+                if (!error && Array.isArray(data)) {
+                    adminProfilesList = data;
+                    if (!adminSelectedPlayerId || !data.some(p => p.id === adminSelectedPlayerId)) {
+                        adminSelectedPlayerId = currentUser?.id || data[0]?.id || "";
+                    }
+                    if (showFeedback) showToast(`🔄 Odświeżono listę graczy (${data.length}).`, "ok");
+                    if (currentTab === "admin") renderAdmin(true);
+                }
+            } catch (e) {
+                console.error("Błąd pobierania graczy w Panelu Admina:", e);
+            }
+        }
+
+        function setupRealtimeSubscriptions() {
+            if (realtimeChannel) {
+                sb.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            if (!currentUser) return;
+            realtimeChannel = sb
+                .channel("aurumbet-sync-" + currentUser.id.slice(0, 8))
+                .on("postgres_changes", { event: "*", schema: "public", table: "world_state", filter: "id=eq.1" }, payload => {
+                    if (payload.new && payload.new.data) {
+                        applyIncomingWorldData(payload.new.data, payload.new.updated_at, false);
+                    }
+                })
+                .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${currentUser.id}` }, payload => {
+                    // Odbierz zmiany wprowadzone np. przez Administratora z innej sesji (gdy brak lokalnego zapisu w kolejce)
+                    if (!playerSaveTimer && payload.new && payload.new.save_data) {
+                        isAdmin = payload.new.is_admin === true;
+                        mergePlayerDataIntoState(payload.new, state.user.username);
+                        applyTheme();
+                        renderAll();
+                    }
+                })
+                .subscribe();
+        }
+
+        function setAuthMode(mode) {
+            authMode = mode === "register" ? "register" : "login";
+            document.getElementById("authTabLogin").classList.toggle("active", authMode === "login");
+            document.getElementById("authTabRegister").classList.toggle("active", authMode === "register");
+            document.getElementById("authSubmitBtn").textContent = authMode === "login"
+                ? "Zaloguj się do gry"
+                : "Utwórz konto (100,00 zł na start)";
+            document.getElementById("authPassInput").autocomplete = authMode === "login" ? "current-password" : "new-password";
+            document.getElementById("authErrorMsg").textContent = "";
+        }
+
+        function toggleAuthPassVisibility() {
+            const inp = document.getElementById("authPassInput");
+            const btn = document.getElementById("authPassToggleBtn");
+            if (!inp || !btn) return;
+            const show = inp.type === "password";
+            inp.type = show ? "text" : "password";
+            btn.textContent = show ? "🙈" : "👁️";
+        }
+
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const errEl = document.getElementById("authErrorMsg");
+            const btn = document.getElementById("authSubmitBtn");
+            const nick = document.getElementById("authNickInput").value.trim();
+            const password = document.getElementById("authPassInput").value;
+            errEl.textContent = "";
+
+            if (!isValidNick(nick)) {
+                errEl.textContent = "Nick musi mieć 3–20 znaków (tylko litery, cyfry i podkreślnik _).";
+                return;
+            }
+            if (password.length < 6) {
+                errEl.textContent = "Hasło musi mieć co najmniej 6 znaków.";
+                return;
+            }
+
+            const techEmail = nickToTechEmail(nick);
+            btn.disabled = true;
+            btn.textContent = authMode === "login" ? "Logowanie..." : "Tworzenie konta...";
+
+            try {
+                if (authMode === "register") {
+                    // Sprawdź, czy nick jest wolny w tabeli profiles
+                    const { data: existing, error: checkErr } = await sb
+                        .from("profiles")
+                        .select("id")
+                        .ilike("username", nick)
+                        .limit(1);
+                    if (checkErr) throw checkErr;
+                    if (existing && existing.length > 0) {
+                        errEl.textContent = "Ten nick jest już zajęty. Wybierz inny.";
+                        return;
+                    }
+
+                    const { data: signUpData, error: signUpErr } = await sb.auth.signUp({
+                        email: techEmail,
+                        password,
+                        options: { data: { username: nick } }
+                    });
+                    if (signUpErr) {
+                        if (/already registered|exists/i.test(signUpErr.message)) {
+                            errEl.textContent = "Ten nick jest już zajęty. Zaloguj się lub wybierz inny.";
+                        } else {
+                            errEl.textContent = "Błąd rejestracji: " + signUpErr.message;
+                        }
+                        return;
+                    }
+
+                    let authUser = signUpData.user;
+                    if (!signUpData.session) {
+                        const { data: loginRes, error: loginErr } = await sb.auth.signInWithPassword({ email: techEmail, password });
+                        if (loginErr || !loginRes.user) {
+                            errEl.textContent = "Konto utworzone, ale wymaga wyłączenia potwierdzania e-mail w ustawieniach Supabase Auth.";
+                            return;
+                        }
+                        authUser = loginRes.user;
+                    }
+
+                    const initPlayer = createInitialPlayerState(nick);
+                    const { error: profErr } = await sb.from("profiles").upsert({
+                        id: authUser.id,
+                        username: nick,
+                        vip_tier: "BRONZE",
+                        balance: initPlayer.wallet.balance,
+                        biggest_single_win: 0,
+                        highest_won_odds: 0,
+                        is_admin: false,
+                        save_data: initPlayer,
+                        updated_at: new Date().toISOString()
+                    }, { onConflict: "id" });
+                    if (profErr) throw profErr;
+
+                    document.getElementById("authPassInput").value = "";
+                    showToast(`🎉 Witamy w AurumBet, ${nick}! Otrzymałeś 100,00 zł na start.`, "ok");
+                    await enterAuthenticatedApp(authUser, nick);
+                } else {
+                    const { data: loginData, error: loginErr } = await sb.auth.signInWithPassword({
+                        email: techEmail,
+                        password
+                    });
+                    if (loginErr || !loginData.user) {
+                        errEl.textContent = "Nieprawidłowy nick lub hasło.";
+                        return;
+                    }
+                    document.getElementById("authPassInput").value = "";
+                    showToast(`👋 Witaj ponownie, ${nick}!`, "ok");
+                    await enterAuthenticatedApp(loginData.user, nick);
+                }
+            } catch (err) {
+                console.error("Błąd autoryzacji:", err);
+                errEl.textContent = err?.message || "Wystąpił błąd połączenia z serwerem.";
+            } finally {
+                btn.disabled = false;
+                btn.textContent = authMode === "login" ? "Zaloguj się do gry" : "Utwórz konto (100,00 zł na start)";
+            }
+        }
+
+        async function enterAuthenticatedApp(user, fallbackNick = "Gracz") {
+            currentUser = user;
+            appReady = false;
+            betSlip = [];
+
+            const { data: profileRow, error } = await sb
+                .from("profiles")
+                .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (error) console.error("Błąd pobierania profilu:", error.message);
+
+            const resolvedNick = profileRow?.username || user.user_metadata?.username || fallbackNick || "Gracz";
+            isAdmin = profileRow?.is_admin === true;
+
+            if (!profileRow) {
+                const initPlayer = createInitialPlayerState(resolvedNick);
+                await sb.from("profiles").upsert({
+                    id: user.id,
+                    username: resolvedNick,
+                    vip_tier: "BRONZE",
+                    balance: initPlayer.wallet.balance,
+                    biggest_single_win: 0,
+                    highest_won_odds: 0,
+                    is_admin: false,
+                    save_data: initPlayer,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: "id" });
+                mergePlayerDataIntoState({ username: resolvedNick, vip_tier: "BRONZE", balance: initPlayer.wallet.balance, biggest_single_win: 0, highest_won_odds: 0, save_data: initPlayer }, resolvedNick);
+            } else {
+                mergePlayerDataIntoState(profileRow, resolvedNick);
+            }
+
+            await loadOrInitWorldState();
+            await refreshLeaderboard(false);
+            if (isAdmin) await refreshAdminProfiles(false);
+
+            appReady = true;
+            document.getElementById("authOverlay").style.display = "none";
+
+            applyTheme();
+            evaluateAllAchievements();
+            renderAll();
+            tickAutoMatches();
+            setupRealtimeSubscriptions();
+
+            if (mainTickInterval) clearInterval(mainTickInterval);
+            if (worldPollInterval) clearInterval(worldPollInterval);
+            if (leaderboardPollInterval) clearInterval(leaderboardPollInterval);
+            mainTickInterval = setInterval(tickAutoMatches, 1000);
+            worldPollInterval = setInterval(syncWorldStateFromDB, 12_000);
+            leaderboardPollInterval = setInterval(() => refreshLeaderboard(true), 20_000);
+        }
+
+        async function logoutUser() {
+            if (playerSaveTimer) {
+                clearTimeout(playerSaveTimer);
+                playerSaveTimer = null;
+                await flushPlayerSave();
+            }
+            if (worldSaveTimer) {
+                clearTimeout(worldSaveTimer);
+                worldSaveTimer = null;
+                await flushWorldSave();
+            }
+            if (mainTickInterval) clearInterval(mainTickInterval);
+            if (worldPollInterval) clearInterval(worldPollInterval);
+            if (leaderboardPollInterval) clearInterval(leaderboardPollInterval);
+            if (realtimeChannel) {
+                sb.removeChannel(realtimeChannel);
+                realtimeChannel = null;
+            }
+            await sb.auth.signOut();
+            currentUser = null;
+            isAdmin = false;
+            appReady = false;
+            betSlip = [];
+            leaderboardProfiles = [];
+            adminProfilesList = [];
+            state = createInitialState("Gracz");
+            navigate("home");
+            document.getElementById("authOverlay").style.display = "flex";
+            document.getElementById("authErrorMsg").textContent = "";
+            showToast("🚪 Wylogowano z konta.", "gold");
         }
 
         function getVipConfig(tierId = state.user.vipTier) {
@@ -2807,16 +3524,18 @@
             return ids;
         }
 
-        function normalizeLoadedMatchesAndSchedule() {
+        function normalizeLoadedMatchesAndSchedule(shouldPersistWorld = false) {
             const now = Date.now();
             delete state.teamSchedule;
             const pendingIds = getPendingBetMatchIds();
 
+            let worldDirty = false;
             if (!state.leagueSys || state.leagueSys.v !== LEAGUE_SYS_VERSION) {
                 state.leagueSys = createLeagueSystem(now);
                 state.matches = state.matches.filter(m =>
                     m.isManualAdmin || pendingIds.has(m.id) || m.status === "FINISHED"
                 );
+                worldDirty = true;
             }
 
             for (const m of state.matches) {
@@ -2828,9 +3547,9 @@
                 }
             }
             leagueDataVersion++;
-            pruneArchivedMatches(now);
-            ensureLeagueRounds(now);
-            saveState();
+            if (pruneArchivedMatches(now)) worldDirty = true;
+            if (ensureLeagueRounds(now)) worldDirty = true;
+            if (shouldPersistWorld && worldDirty) saveWorldState();
         }
 
         function hasPendingBetOnMatch(matchId) {
@@ -2840,9 +3559,12 @@
         function tickAutoMatches() {
             const clockEl = document.getElementById("polishClock");
             if (clockEl) clockEl.textContent = formatPolishClockNow();
+            if (!appReady) return;
 
             const now = Date.now();
-            let changed = false;
+            let uiChanged = false;
+            let worldChanged = false;
+            let playerChanged = false;
 
             for (const m of [...state.matches]) {
                 const startMs = new Date(m.startTime).getTime();
@@ -2850,11 +3572,13 @@
                 if (m.status === "SCHEDULED" && now >= startMs) {
                     if (now - startMs >= 60_000) {
                         const plan = generateMatchSimulationPlan(m);
-                        settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
-                        changed = true;
+                        const settledCount = settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
+                        uiChanged = true;
+                        worldChanged = true;
+                        if (settledCount > 0) playerChanged = true;
                     } else {
                         m.status = "LIVE";
-                        m.actualStartMs = now;
+                        m.actualStartMs = startMs;
                         m.liveMinute = 1;
                         m.homeScore = 0;
                         m.awayScore = 0;
@@ -2863,8 +3587,10 @@
                         if (hasPendingBetOnMatch(m.id)) {
                             pushNotification(`Rozpoczął się mecz z Twojego kuponu! ⚽`, `${m.homeTeam} vs ${m.awayTeam} właśnie wystartował LIVE.`);
                             showToast(`🔴 LIVE: Rozpoczął się mecz ${m.homeTeam} vs ${m.awayTeam}!`, "gold");
+                            playerChanged = true;
                         }
-                        changed = true;
+                        uiChanged = true;
+                        worldChanged = true;
                     }
                 } else if (m.status === "LIVE") {
                     if (!m.simPlan) m.simPlan = generateMatchSimulationPlan(m);
@@ -2878,24 +3604,28 @@
                     }
                     m.homeScore = h;
                     m.awayScore = a;
-                    changed = true;
+                    uiChanged = true;
 
                     if (m.liveMinute >= 90) {
-                        settleMatch(m.id, m.simPlan.finalHome, m.simPlan.finalAway, true, true);
+                        const settledCount = settleMatch(m.id, m.simPlan.finalHome, m.simPlan.finalAway, true, true);
+                        worldChanged = true;
+                        if (settledCount > 0) playerChanged = true;
                     }
                 } else if (m.status === "FINISHED" && !m.uiExpired && m.finishedAt) {
                     if (now - new Date(m.finishedAt).getTime() >= FINISHED_DISPLAY_MS) {
                         m.uiExpired = true;
-                        changed = true;
+                        uiChanged = true;
                     }
                 }
             }
 
-            if (ensureLeagueRounds(now)) changed = true;
-            if (pruneArchivedMatches(now)) changed = true;
+            if (ensureLeagueRounds(now)) { uiChanged = true; worldChanged = true; }
+            if (pruneArchivedMatches(now)) { uiChanged = true; worldChanged = true; }
 
-            if (changed) {
-                saveState();
+            if (worldChanged) saveWorldState();
+            if (playerChanged) saveState(true);
+
+            if (uiChanged) {
                 renderAll();
             } else if (currentTab === "sportsbook" || currentTab === "home") {
                 updateCountdownsOnly();
@@ -2931,6 +3661,14 @@
             document.getElementById("tab-" + tab).classList.add("active");
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
             document.getElementById("notifPanel").classList.remove("open");
+            if (tab === "admin" && isAdmin) {
+                const dtEl = document.getElementById("admStartTime");
+                if (dtEl && !dtEl.value) setAdminQuickTime(2);
+                refreshAdminProfiles(false);
+            }
+            if (tab === "leaderboard" || tab === "home") {
+                refreshLeaderboard(true);
+            }
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -3076,7 +3814,7 @@
             });
 
             betSlip = [];
-            saveState();
+            saveState(true);
             showToast(`✅ Kupon ${betType} przyjęty! Możesz go śledzić w zakładce „Aktywne”.`, "ok");
             setSlipTab("active");
             renderAll();
@@ -3120,34 +3858,14 @@
             }
         }
 
-        function settleMatch(matchId, homeScore, awayScore, silentIfNoBets = false, skipRender = false) {
-            const match = state.matches.find(m => m.id === matchId);
-            if (!match || match.status === "FINISHED") return;
-            const now = Date.now();
-            const startMs = new Date(match.startTime).getTime();
-            const isStaleCatchup = (now - startMs) > TEAM_MAX_INTERVAL_MS;
-
-            match.status = "FINISHED";
-            match.homeScore = homeScore;
-            match.awayScore = awayScore;
-            match.liveMinute = 90;
-            match.simPlan = null;
-            match.finishedAt = isStaleCatchup
-                ? new Date(startMs + 45_000).toISOString()
-                : new Date(now).toISOString();
-            match.uiExpired = isStaleCatchup;
-
-            recordFixtureResult(match, homeScore, awayScore);
-
-            betSlip = betSlip.filter(s => s.matchId !== matchId);
-
+        function settleBetsForMatch(match, homeScore, awayScore, silentIfNoBets = false, isStaleCatchup = false) {
             let settled = 0, wonCount = 0, totalPaid = 0;
 
             for (const bet of state.bets) {
                 if (bet.status !== "PENDING") continue;
                 let touched = false;
                 for (const leg of bet.legs) {
-                    if (leg.matchId === matchId && leg.status === "PENDING") {
+                    if (leg.matchId === match.id && leg.status === "PENDING") {
                         leg.status = evaluateLeg(leg, homeScore, awayScore);
                         leg.finalScore = `${homeScore}:${awayScore}`;
                         if (!leg.league) leg.league = match.league;
@@ -3197,10 +3915,6 @@
                 }
             }
 
-            if (!skipRender) {
-                ensureLeagueRounds(now);
-            }
-            saveState();
             if (!isStaleCatchup) {
                 if (!silentIfNoBets || settled > 0) {
                     showToast(`🏁 Koniec: ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam}${settled > 0 ? ` · Rozliczono kuponów: ${settled} (wypłata: ${formatPLN(totalPaid)})` : ""}`, wonCount > 0 ? "ok" : "gold");
@@ -3208,9 +3922,40 @@
             } else if (settled > 0) {
                 showToast(`🏁 Rozliczono zaległy mecz ${match.homeTeam} ${homeScore}:${awayScore} ${match.awayTeam} (kuponów: ${settled})`, wonCount > 0 ? "ok" : "gold");
             }
+            return settled;
+        }
+
+        function settleMatch(matchId, homeScore, awayScore, silentIfNoBets = false, skipRender = false) {
+            const match = state.matches.find(m => m.id === matchId);
+            if (!match || match.status === "FINISHED") return 0;
+            const now = Date.now();
+            const startMs = new Date(match.startTime).getTime();
+            const isStaleCatchup = (now - startMs) > TEAM_MAX_INTERVAL_MS;
+
+            match.status = "FINISHED";
+            match.homeScore = homeScore;
+            match.awayScore = awayScore;
+            match.liveMinute = 90;
+            match.simPlan = null;
+            match.finishedAt = isStaleCatchup
+                ? new Date(startMs + 45_000).toISOString()
+                : new Date(now).toISOString();
+            match.uiExpired = isStaleCatchup;
+
+            recordFixtureResult(match, homeScore, awayScore);
+            betSlip = betSlip.filter(s => s.matchId !== matchId);
+
+            const settled = settleBetsForMatch(match, homeScore, awayScore, silentIfNoBets, isStaleCatchup);
+
             if (!skipRender) {
+                ensureLeagueRounds(now);
+                saveWorldState(true);
+                if (settled > 0) saveState(true);
                 renderAll();
+            } else if (settled > 0) {
+                saveState(true);
             }
+            return settled;
         }
 
         /* =========================================================================
@@ -3381,7 +4126,7 @@
                 if (state.slotSpins.length > 60) state.slotSpins.pop();
 
                 slotSpinning = false;
-                saveState();
+                saveState(true);
                 renderAll();
 
                 if (outcome.totalPayout > 0) {
@@ -3542,64 +4287,34 @@
             renderAll();
         }
 
-        function changeNickname() {
+        async function changeNickname() {
             const v = document.getElementById("nicknameInput").value.trim();
-            if (v.length < 3 || v.length > 20) return showToast("Nick musi mieć od 3 do 20 znaków.", "err");
+            if (!isValidNick(v)) return showToast("Nick musi mieć 3–20 znaków (litery, cyfry, _).", "err");
+            if (currentUser && v.toLowerCase() !== state.user.username.toLowerCase()) {
+                const { data: taken } = await sb
+                    .from("profiles")
+                    .select("id")
+                    .ilike("username", v)
+                    .neq("id", currentUser.id)
+                    .limit(1);
+                if (taken && taken.length > 0) return showToast("Ten nick jest już zajęty przez innego gracza.", "err");
+            }
             state.user.username = v;
             document.getElementById("nicknameInput").value = "";
-            saveState();
+            saveState(true);
             showToast("Zaktualizowano nick na: " + v, "ok");
             renderAll();
         }
 
         /* =========================================================================
-           10. PANEL ADMINA (AUTORYZACJA + MECZE + ZADANIA + PROMOCJE + PORTFEL)
+           10. PANEL ADMINA (UPRAWNIENIA Z SUPABASE profiles.is_admin)
            ========================================================================= */
         function requireAdmin() {
-            if (!adminUnlocked) {
-                showToast("Brak autoryzacji administratora.", "err");
+            if (!isAdmin) {
+                showToast("Brak uprawnień administratora (is_admin).", "err");
                 return false;
             }
             return true;
-        }
-
-        function unlockAdmin(e) {
-            e.preventDefault();
-            const msg = document.getElementById("adminLockMsg");
-            const now = Date.now();
-            if (now < adminLockedUntil) {
-                const sec = Math.ceil((adminLockedUntil - now) / 1000);
-                msg.textContent = `Zbyt wiele błędnych prób. Odczekaj ${sec} s.`;
-                return;
-            }
-
-            const input = document.getElementById("adminPasswordInput");
-            const enteredHash = sha256(ADMIN_SALT + input.value);
-            input.value = "";
-
-            if (enteredHash === ADMIN_PASS_HASH) {
-                adminUnlocked = true;
-                adminFailedAttempts = 0;
-                msg.textContent = "";
-                setAdminQuickTime(2);
-                showToast("🔓 Odblokowano Panel Administratora.", "ok");
-                renderAdmin();
-            } else {
-                adminFailedAttempts += 1;
-                if (adminFailedAttempts >= 5) {
-                    adminLockedUntil = Date.now() + 60_000;
-                    adminFailedAttempts = 0;
-                    msg.textContent = "5 błędnych prób — panel zablokowany na 60 sekund.";
-                } else {
-                    msg.textContent = `Nieprawidłowe hasło (próba ${adminFailedAttempts}/5).`;
-                }
-            }
-        }
-
-        function lockAdmin() {
-            adminUnlocked = false;
-            showToast("🔒 Panel Administratora został zablokowany.", "gold");
-            renderAdmin();
         }
 
         function setAdminSubTab(sub) {
@@ -3611,7 +4326,110 @@
                 btn.classList.toggle("btn-gold", k === sub);
                 btn.classList.toggle("btn-secondary", k !== sub);
             });
-            renderAdmin();
+            if (sub === "wallet") refreshAdminProfiles(false);
+            renderAdmin(true);
+        }
+
+        function onAdminTargetPlayerChange() {
+            const sel = document.getElementById("admTargetPlayerSelect");
+            if (!sel) return;
+            adminSelectedPlayerId = sel.value;
+            renderAdminTargetPlayerInfo();
+        }
+
+        function renderAdminTargetPlayerInfo() {
+            const infoEl = document.getElementById("admTargetPlayerInfo");
+            const vipSel = document.getElementById("admVipSelect");
+            const target = adminProfilesList.find(p => p.id === adminSelectedPlayerId);
+            if (!target) {
+                if (infoEl) infoEl.innerHTML = `<span class="muted" style="font-size:0.8rem;">Brak wybranego gracza</span>`;
+                return;
+            }
+            const bal = target.id === currentUser?.id ? state.wallet.balance : (target.balance ?? 0);
+            const vip = target.id === currentUser?.id ? state.user.vipTier : (target.vip_tier || "BRONZE");
+            if (infoEl) {
+                infoEl.innerHTML = `
+                  <span class="badge badge-gold">VIP: ${esc(vip)}</span>
+                  <span class="badge badge-green">Saldo: ${formatPLN(bal)}</span>
+                  ${target.is_admin ? `<span class="badge badge-red">ADMIN</span>` : ""}
+                `;
+            }
+            if (vipSel && document.activeElement !== vipSel) {
+                vipSel.value = vip;
+            }
+        }
+
+        async function mutateTargetPlayerProfile(mutatorFn) {
+            const targetId = document.getElementById("admTargetPlayerSelect")?.value || adminSelectedPlayerId || currentUser?.id;
+            if (!targetId) {
+                showToast("Wybierz gracza z listy.", "err");
+                return null;
+            }
+
+            if (targetId === currentUser?.id) {
+                const msg = mutatorFn(state, true);
+                if (!msg) return null;
+                saveState(true);
+                await refreshAdminProfiles(false);
+                renderAll();
+                return msg;
+            }
+
+            const { data: row, error } = await sb
+                .from("profiles")
+                .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data")
+                .eq("id", targetId)
+                .maybeSingle();
+
+            if (error || !row) {
+                showToast("Nie udało się pobrać profilu wybranego gracza.", "err");
+                return null;
+            }
+
+            const base = createInitialPlayerState(row.username || "Gracz");
+            const saved = row.save_data && typeof row.save_data === "object" ? row.save_data : {};
+            const targetState = {
+                theme: saved.theme || base.theme,
+                user: { ...base.user, ...(saved.user || {}), username: row.username || base.user.username, vipTier: row.vip_tier || saved.user?.vipTier || "BRONZE" },
+                wallet: {
+                    ...base.wallet,
+                    ...(saved.wallet || {}),
+                    balance: typeof row.balance === "number" ? row.balance : (saved.wallet?.balance ?? base.wallet.balance),
+                    biggestSingleWin: typeof row.biggest_single_win === "number" ? row.biggest_single_win : (saved.wallet?.biggestSingleWin ?? 0),
+                    highestWonOdds: typeof row.highest_won_odds === "number" ? row.highest_won_odds : (saved.wallet?.highestWonOdds ?? 0)
+                },
+                statsCounters: { ...base.statsCounters, ...(saved.statsCounters || {}) },
+                vouchers: Array.isArray(saved.vouchers) ? saved.vouchers : base.vouchers,
+                achievementsProgress: saved.achievementsProgress || {},
+                claimedPromos: Array.isArray(saved.claimedPromos) ? saved.claimedPromos : [],
+                bets: Array.isArray(saved.bets) ? saved.bets : [],
+                slotSpins: Array.isArray(saved.slotSpins) ? saved.slotSpins : [],
+                transactions: Array.isArray(saved.transactions) ? saved.transactions : base.transactions,
+                notifications: Array.isArray(saved.notifications) ? saved.notifications : base.notifications
+            };
+
+            const msg = mutatorFn(targetState, false);
+            if (!msg) return null;
+
+            const { error: updErr } = await sb.from("profiles").update({
+                username: targetState.user.username,
+                vip_tier: targetState.user.vipTier,
+                balance: targetState.wallet.balance,
+                biggest_single_win: targetState.wallet.biggestSingleWin,
+                highest_won_odds: targetState.wallet.highestWonOdds,
+                save_data: targetState,
+                updated_at: new Date().toISOString()
+            }).eq("id", targetId);
+
+            if (updErr) {
+                showToast("Błąd zapisu profilu gracza: " + updErr.message, "err");
+                return null;
+            }
+
+            await refreshAdminProfiles(false);
+            await refreshLeaderboard(true);
+            renderAdmin(true);
+            return msg;
         }
 
         function setAdminQuickTime(offsetMinutes) {
@@ -3648,21 +4466,23 @@
                 liveMinute: null,
                 simPlan: null,
                 isFeatured: true,
-                stats: { hf: ["W", "D", "W", "L", "W"], af: ["D", "W", "L", "W", "D"], hg: 1.8, ag: 1.4, hp: 53, ap: 47, hxg: 1.65, axg: 1.32 },
+                stats: null,
                 markets: generateMarkets(home, away, p1, pX, p2)
             });
             document.getElementById("admHome").value = "";
             document.getElementById("admAway").value = "";
-            saveState();
+            saveWorldState(true);
             showToast(`✅ Dodano mecz ${home} vs ${away} (start: ${formatPolishTime(startIso)})!`, "ok");
             renderAll();
         }
 
         function adminSettleManual(matchId) {
             if (!requireAdmin()) return;
-            const h = parseInt(document.getElementById("sh_" + matchId).value, 10);
-            const a = parseInt(document.getElementById("sa_" + matchId).value, 10);
+            const h = parseInt(document.getElementById("sh_" + matchId)?.value ?? adminDraftScores["sh_" + matchId], 10);
+            const a = parseInt(document.getElementById("sa_" + matchId)?.value ?? adminDraftScores["sa_" + matchId], 10);
             if (isNaN(h) || isNaN(a) || h < 0 || a < 0) return showToast("Wpisz poprawne liczby bramek.", "err");
+            delete adminDraftScores["sh_" + matchId];
+            delete adminDraftScores["sa_" + matchId];
             settleMatch(matchId, h, a);
         }
 
@@ -3670,8 +4490,49 @@
             if (!requireAdmin()) return;
             const m = state.matches.find(x => x.id === matchId);
             if (!m) return;
+            delete adminDraftScores["sh_" + matchId];
+            delete adminDraftScores["sa_" + matchId];
             const plan = generateMatchSimulationPlan(m);
             settleMatch(matchId, plan.finalHome, plan.finalAway);
+        }
+
+        function getAdminFilteredMatches() {
+            const lgSel = document.getElementById("admFilterLeague")?.value || "ALL";
+            const stSel = document.getElementById("admFilterStatus")?.value || "OPEN";
+            const q = (document.getElementById("admFilterQuery")?.value || "").trim().toLowerCase();
+
+            return state.matches.filter(m => {
+                if (lgSel !== "ALL" && m.league !== lgSel) return false;
+                if (stSel === "OPEN" && m.status === "FINISHED") return false;
+                if (stSel === "LIVE" && m.status !== "LIVE") return false;
+                if (stSel === "FINISHED" && m.status !== "FINISHED") return false;
+                if (q && !(m.homeTeam.toLowerCase().includes(q) || m.awayTeam.toLowerCase().includes(q) || m.league.toLowerCase().includes(q))) return false;
+                return true;
+            }).sort((a, b) => {
+                if (a.status === "FINISHED" && b.status !== "FINISHED") return 1;
+                if (b.status === "FINISHED" && a.status !== "FINISHED") return -1;
+                if (a.status === "FINISHED" && b.status === "FINISHED") {
+                    return new Date(b.finishedAt || b.startTime).getTime() - new Date(a.finishedAt || a.startTime).getTime();
+                }
+                return sortActiveMatches(a, b);
+            });
+        }
+
+        function adminSettleFilteredRandom() {
+            if (!requireAdmin()) return;
+            const open = getAdminFilteredMatches().filter(m => m.status !== "FINISHED");
+            if (open.length === 0) return showToast("Brak otwartych meczów dla wybranego filtra.", "gold");
+            open.forEach(m => {
+                delete adminDraftScores["sh_" + m.id];
+                delete adminDraftScores["sa_" + m.id];
+                const plan = generateMatchSimulationPlan(m);
+                settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
+            });
+            ensureLeagueRounds(Date.now());
+            saveWorldState(true);
+            saveState(true);
+            showToast(`🎲 Zasymulowano i rozliczono ${open.length} meczów z filtra!`, "ok");
+            renderAll();
         }
 
         function adminSettleAllRandom() {
@@ -3683,7 +4544,8 @@
                 settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
             });
             ensureLeagueRounds(Date.now());
-            saveState();
+            saveWorldState(true);
+            saveState(true);
             showToast(`🎲 Zasymulowano i rozliczono ${open.length} otwartych meczów!`, "ok");
             renderAll();
         }
@@ -3720,7 +4582,7 @@
             document.getElementById("admTaskTitle").value = "";
             document.getElementById("admTaskDesc").value = "";
             evaluateAllAchievements();
-            saveState();
+            saveWorldState(true);
             showToast(`🏅 Dodano nowe zadanie: ${title}!`, "ok");
             renderAll();
         }
@@ -3729,6 +4591,7 @@
             if (!requireAdmin()) return;
             state.achievementsDef = state.achievementsDef.filter(a => a.id !== id);
             delete state.achievementsProgress[id];
+            saveWorldState(true);
             saveState();
             showToast("Usunięto zadanie.", "gold");
             renderAll();
@@ -3761,6 +4624,7 @@
             document.getElementById("admPromoTitle").value = "";
             document.getElementById("admPromoDesc").value = "";
             document.getElementById("admPromoExpires").value = "";
+            saveWorldState(true);
             saveState();
             showToast(`✨ Opublikowano promocję: ${title}!`, "ok");
             renderAll();
@@ -3769,57 +4633,140 @@
         function adminDeletePromo(id) {
             if (!requireAdmin()) return;
             state.promotions = state.promotions.filter(p => p.id !== id);
-            saveState();
+            saveWorldState(true);
             showToast("Usunięto promocję.", "gold");
             renderAll();
         }
 
-        function adminAdjustBalance() {
+        async function adminAdjustBalance() {
             if (!requireAdmin()) return;
             const pln = parseFloat(document.getElementById("admBalanceDelta").value);
             if (!pln || isNaN(pln)) return showToast("Podaj poprawną kwotę.", "err");
-            try {
-                mutateWallet({ delta: Math.round(pln * 100), type: "ADMIN_ADJUSTMENT", desc: "Korekta salda z Panelu Admina" });
+            const delta = Math.round(pln * 100);
+            const res = await mutateTargetPlayerProfile((tState, isSelf) => {
+                if (tState.wallet.balance + delta < 0) {
+                    showToast("Saldo gracza nie może być ujemne.", "err");
+                    return null;
+                }
+                if (isSelf) {
+                    mutateWallet({ delta, type: "ADMIN_ADJUSTMENT", desc: "Korekta salda przez Administratora", allowNegative: false });
+                } else {
+                    tState.wallet.balance += delta;
+                    tState.transactions.unshift({
+                        id: uid("tx"), type: "ADMIN_ADJUSTMENT", amount: delta, balanceAfter: tState.wallet.balance,
+                        desc: "Korekta salda przez Administratora", createdAt: new Date().toISOString()
+                    });
+                    if (tState.transactions.length > 100) tState.transactions.pop();
+                    tState.notifications.unshift({
+                        id: uid("ntf"), title: "Korekta salda 💸",
+                        message: `Administrator zmienił Twoje saldo o ${formatSignedPLN(delta)}.`,
+                        read: false, createdAt: new Date().toISOString()
+                    });
+                }
+                return `💸 Skorygowano saldo gracza ${tState.user.username} o ${formatSignedPLN(delta)}.`;
+            });
+            if (res) {
                 document.getElementById("admBalanceDelta").value = "";
-                saveState();
-                showToast(`💸 Skorygowano saldo o ${formatSignedPLN(Math.round(pln * 100))}.`, "ok");
-                renderAll();
-            } catch (e) {
-                showToast(e.message, "err");
+                showToast(res, "ok");
             }
         }
 
-        function adminGrantVoucher() {
+        async function adminSetExactBalance() {
+            if (!requireAdmin()) return;
+            const pln = parseFloat(document.getElementById("admExactBalance").value);
+            if (isNaN(pln) || pln < 0) return showToast("Podaj poprawną kwotę salda (>= 0 PLN).", "err");
+            const targetGrosze = Math.round(pln * 100);
+            const res = await mutateTargetPlayerProfile((tState, isSelf) => {
+                const delta = targetGrosze - tState.wallet.balance;
+                if (isSelf) {
+                    mutateWallet({ delta, type: "ADMIN_SET_BALANCE", desc: `Ustawienie salda przez Admina na ${formatPLN(targetGrosze)}` });
+                } else {
+                    tState.wallet.balance = targetGrosze;
+                    tState.transactions.unshift({
+                        id: uid("tx"), type: "ADMIN_SET_BALANCE", amount: delta, balanceAfter: targetGrosze,
+                        desc: `Ustawienie salda przez Admina na ${formatPLN(targetGrosze)}`, createdAt: new Date().toISOString()
+                    });
+                    if (tState.transactions.length > 100) tState.transactions.pop();
+                    tState.notifications.unshift({
+                        id: uid("ntf"), title: "Aktualizacja salda 💰",
+                        message: `Administrator ustawił Twoje saldo na ${formatPLN(targetGrosze)}.`,
+                        read: false, createdAt: new Date().toISOString()
+                    });
+                }
+                return `💰 Ustawiono saldo gracza ${tState.user.username} na ${formatPLN(targetGrosze)}.`;
+            });
+            if (res) {
+                document.getElementById("admExactBalance").value = "";
+                showToast(res, "ok");
+            }
+        }
+
+        async function adminSetVipTier() {
+            if (!requireAdmin()) return;
+            const tier = document.getElementById("admVipSelect").value;
+            if (!VIP_TIERS.some(t => t.id === tier)) return;
+            const res = await mutateTargetPlayerProfile((tState, isSelf) => {
+                tState.user.vipTier = tier;
+                if (isSelf) {
+                    pushNotification(`Zmiana poziomu VIP: ${tier} 👑`, `Administrator ustawił Twój poziom VIP na ${tier}.`);
+                } else {
+                    tState.notifications.unshift({
+                        id: uid("ntf"), title: `Zmiana poziomu VIP: ${tier} 👑`,
+                        message: `Administrator ustawił Twój poziom VIP na ${tier}.`,
+                        read: false, createdAt: new Date().toISOString()
+                    });
+                }
+                return `👑 Ustawiono poziom VIP gracza ${tState.user.username} na ${tier}!`;
+            });
+            if (res) showToast(res, "ok");
+        }
+
+        async function adminGrantVoucher() {
             if (!requireAdmin()) return;
             const type = document.getElementById("admVoucherType").value;
             const val = Math.round((parseFloat(document.getElementById("admVoucherVal").value) || 5) * 100);
             const uses = Math.max(1, parseInt(document.getElementById("admVoucherUses").value, 10) || 1);
-            state.vouchers.push({ id: uid("vch"), type, value: val, remainingUses: uses, source: "PANEL ADMINA" });
-            pushNotification("Bonus od Administratora! 🎁", `Otrzymałeś ${uses}× ${type === "FREE_BET" ? "Free Bet" : "Free Spin"} (${formatPLN(val)}).`);
-            saveState();
-            showToast("🎁 Przyznano voucher!", "ok");
-            renderAll();
+            const res = await mutateTargetPlayerProfile((tState, isSelf) => {
+                tState.vouchers.push({ id: uid("vch"), type, value: val, remainingUses: uses, source: "PANEL ADMINA" });
+                const label = `${uses}× ${type === "FREE_BET" ? "Free Bet" : "Free Spin"} (${formatPLN(val)})`;
+                if (isSelf) {
+                    pushNotification("Bonus od Administratora! 🎁", `Otrzymałeś ${label}.`);
+                } else {
+                    tState.notifications.unshift({
+                        id: uid("ntf"), title: "Bonus od Administratora! 🎁",
+                        message: `Otrzymałeś ${label}.`,
+                        read: false, createdAt: new Date().toISOString()
+                    });
+                }
+                return `🎁 Przyznano voucher (${label}) dla gracza ${tState.user.username}!`;
+            });
+            if (res) showToast(res, "ok");
         }
 
-        function adminResetCooldowns() {
+        async function adminResetCooldowns() {
             if (!requireAdmin()) return;
-            state.user.lastDailyAt = null;
-            state.user.lastWeeklyAt = null;
-            state.user.lastRescueAt = null;
-            saveState();
-            showToast("⏩ Zresetowano timery bonusów.", "ok");
-            renderAll();
+            const res = await mutateTargetPlayerProfile((tState) => {
+                tState.user.lastDailyAt = null;
+                tState.user.lastWeeklyAt = null;
+                tState.user.lastRescueAt = null;
+                return `⏩ Zresetowano timery bonusów dla gracza ${tState.user.username}.`;
+            });
+            if (res) showToast(res, "ok");
         }
 
-        function adminHardReset() {
+        async function adminHardReset() {
             if (!requireAdmin()) return;
-            if (!confirm("Czy na pewno chcesz zresetować cały symulator do stanu początkowego?")) return;
-            state = createInitialState();
+            if (!confirm("Czy na pewno chcesz zresetować wspólny świat gry (mecze, tabele 2026/27, promocje, zadania) w bazie danych?")) return;
+            const freshWorld = createInitialWorldState();
+            state.leagueSys = freshWorld.leagueSys;
+            state.matches = [];
+            state.achievementsDef = freshWorld.achievementsDef;
+            state.promotions = freshWorld.promotions;
             betSlip = [];
             leagueDataVersion++;
             ensureLeagueRounds(Date.now());
-            saveState();
-            showToast("🗑️ Zresetowano grę do stanu startowego.", "gold");
+            saveWorldState(true);
+            showToast("🗑️ Zresetowano wspólny świat gry do stanu początkowego.", "gold");
             renderAll();
         }
 
@@ -3828,6 +4775,27 @@
            ========================================================================= */
         function renderNavbar() {
             document.getElementById("navBalance").textContent = formatPLN(state.wallet.balance);
+
+            const userPill = document.getElementById("navUserPill");
+            const userLabel = document.getElementById("navUsername");
+            const logoutBtn = document.getElementById("navLogoutBtn");
+            if (userPill && userLabel) {
+                userPill.style.display = currentUser ? "inline-flex" : "none";
+                userLabel.textContent = state.user.username;
+            }
+            if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
+
+            const admBtn = document.getElementById("navAdminBtn");
+            if (admBtn) {
+                admBtn.style.display = isAdmin ? "inline-flex" : "none";
+                admBtn.classList.toggle("unlocked", isAdmin);
+                admBtn.classList.toggle("active-view", currentTab === "admin");
+            }
+            const profAdmBtn = document.getElementById("profileAdminBtn");
+            if (profAdmBtn) profAdmBtn.style.display = isAdmin ? "inline-flex" : "none";
+            const footAdmWrap = document.getElementById("footerAdminLinkWrap");
+            if (footAdmWrap) footAdmWrap.style.display = isAdmin ? "inline" : "none";
+
             const unread = state.notifications.filter(n => !n.read).length;
             const badge = document.getElementById("notifBadge");
             badge.style.display = unread > 0 ? "grid" : "none";
@@ -4427,42 +5395,60 @@
         }
 
         function buildCombinedLeaderboard() {
-            return [
-                ...BOT_LEADERBOARD.map(b => ({ ...b, isMe: false })),
-                {
+            const list = leaderboardProfiles.map(p => {
+                const isMe = !!(currentUser && p.id === currentUser.id);
+                return {
+                    id: p.id,
+                    username: isMe ? state.user.username : (p.username || "Gracz"),
+                    vip: isMe ? state.user.vipTier : (p.vip_tier || "BRONZE"),
+                    balance: isMe ? state.wallet.balance : Number(p.balance || 0),
+                    biggestWin: isMe ? state.wallet.biggestSingleWin : Number(p.biggest_single_win || 0),
+                    highestOdds: isMe ? state.wallet.highestWonOdds : Number(p.highest_won_odds || 0),
+                    isMe
+                };
+            });
+            if (currentUser && !list.some(u => u.isMe)) {
+                list.push({
+                    id: currentUser.id,
                     username: state.user.username,
                     vip: state.user.vipTier,
                     balance: state.wallet.balance,
                     biggestWin: state.wallet.biggestSingleWin,
                     highestOdds: state.wallet.highestWonOdds,
                     isMe: true
-                }
-            ];
+                });
+            }
+            return list;
         }
 
         function renderLeaderboard() {
             const all = buildCombinedLeaderboard();
             const row = (u, i, valHtml) => `
-        <div class="flex-between" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; font-size:0.84rem;">
+        <div class="flex-between" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border:${u.isMe ? "1px solid rgba(234,179,8,0.45)" : "1px solid transparent"}; font-size:0.84rem;">
           <div class="flex">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <strong>${esc(u.username)}${u.isMe ? " (Ty)" : ""}</strong>
-            <span class="badge" style="font-size:0.66rem;">${u.vip}</span>
+            <span class="badge" style="font-size:0.66rem;">${esc(u.vip)}</span>
           </div>
           ${valHtml}
         </div>`;
 
-            document.getElementById("lbBalance").innerHTML = [...all]
-                .sort((a, b) => b.balance - a.balance)
-                .map((u, i) => row(u, i, `<strong style="color:var(--green)">${formatPLN(u.balance)}</strong>`)).join("");
+            const empty = `<p class="muted" style="text-align:center; padding:16px; font-size:0.82rem;">Brak graczy w rankingu.</p>`;
 
-            document.getElementById("lbBiggestWin").innerHTML = [...all]
-                .sort((a, b) => b.biggestWin - a.biggestWin)
-                .map((u, i) => row(u, i, `<strong style="color:var(--gold)">${formatPLN(u.biggestWin)}</strong>`)).join("");
+            document.getElementById("lbBalance").innerHTML = all.length
+                ? [...all].sort((a, b) => b.balance - a.balance)
+                    .map((u, i) => row(u, i, `<strong style="color:var(--green)">${formatPLN(u.balance)}</strong>`)).join("")
+                : empty;
 
-            document.getElementById("lbHighestOdds").innerHTML = [...all]
-                .sort((a, b) => b.highestOdds - a.highestOdds)
-                .map((u, i) => row(u, i, `<span class="badge badge-green">@${u.highestOdds.toFixed(2)}</span>`)).join("");
+            document.getElementById("lbBiggestWin").innerHTML = all.length
+                ? [...all].sort((a, b) => b.biggestWin - a.biggestWin)
+                    .map((u, i) => row(u, i, `<strong style="color:var(--gold)">${formatPLN(u.biggestWin)}</strong>`)).join("")
+                : empty;
+
+            document.getElementById("lbHighestOdds").innerHTML = all.length
+                ? [...all].sort((a, b) => b.highestOdds - a.highestOdds)
+                    .map((u, i) => row(u, i, `<span class="badge badge-green">@${u.highestOdds.toFixed(2)}</span>`)).join("")
+                : empty;
         }
 
         function renderProfile() {
@@ -4518,10 +5504,12 @@
         </tr>`).join("");
         }
 
-        function renderAdmin() {
+        let adminDatalistsReady = false;
+
+        function renderAdmin(forceMatchList = false) {
             const lockScreen = document.getElementById("adminLockScreen");
             const content = document.getElementById("adminContent");
-            if (!adminUnlocked) {
+            if (!isAdmin) {
                 lockScreen.style.display = "block";
                 content.style.display = "none";
                 return;
@@ -4529,39 +5517,120 @@
             lockScreen.style.display = "none";
             content.style.display = "block";
 
-            // Lista meczów
-            document.getElementById("adminMatchList").innerHTML = state.matches.map(m => {
-                const m1x2 = m.markets.find(x => x.type === "MATCH_WINNER");
-                const oddsStr = m1x2 ? m1x2.odds.map(o => `${o.selection}: ${o.value.toFixed(2)}`).join(" | ") : "";
-                return `<div class="card mb-2" style="background:var(--bg-soft); box-shadow:none; padding:13px;">
-          <div class="flex-between">
-            <div>
-              <div class="flex" style="font-size:0.76rem;">
-                <span class="muted">${esc(m.league)}</span>
-                <span class="badge ${m.status === "FINISHED" ? "badge-green" : m.status === "LIVE" ? "badge-live" : "badge-gold"}">
-                  ${m.status === "LIVE" ? `LIVE ${m.liveMinute}'` : m.status}
-                </span>
-                <span class="muted">${formatPolishTime(m.startTime)} (PL)</span>
-              </div>
-              <div style="font-weight:800; font-size:0.98rem; margin-top:4px;">
-                ${esc(m.homeTeam)} vs ${esc(m.awayTeam)}
-                ${m.homeScore !== null ? ` (${m.homeScore}:${m.awayScore})` : ""}
-              </div>
-              <div class="muted" style="font-size:0.76rem; margin-top:2px;">1X2: ${oddsStr}</div>
-            </div>
+            // Jednorazowe wypełnienie podpowiedzi lig i 114 drużyn sezonu 2026/2027
+            if (!adminDatalistsReady) {
+                const lgDl = document.getElementById("admLeagueList");
+                const tmDl = document.getElementById("admTeamList");
+                if (lgDl && tmDl) {
+                    lgDl.innerHTML = LEAGUE_ORDER.map(l => `<option value="${esc(l)}"></option>`).join("");
+                    const allTeams = Object.values(LEAGUE_CONFIG).flatMap(c => c.teams.map(t => t[0])).sort((a, b) => a.localeCompare(b, "pl"));
+                    tmDl.innerHTML = allTeams.map(t => `<option value="${esc(t)}"></option>`).join("");
+                    adminDatalistsReady = true;
+                }
+            }
 
-            ${m.status !== "FINISHED" ? `
-              <div class="flex flex-wrap">
-                <input type="number" id="sh_${m.id}" min="0" placeholder="Gosp." style="width:68px;" />
-                <strong>:</strong>
-                <input type="number" id="sa_${m.id}" min="0" placeholder="Gość" style="width:68px;" />
-                <button class="btn btn-green btn-sm" onclick="adminSettleManual('${m.id}')">Rozlicz</button>
-                <button class="btn btn-secondary btn-sm" onclick="adminSettleRandomOne('${m.id}')">🎲 Symuluj</button>
+            // Karty podsumowania konta Administratora
+            const openMatchesCount = state.matches.filter(m => m.status !== "FINISHED").length;
+            const liveMatchesCount = state.matches.filter(m => m.status === "LIVE").length;
+            const pendingBetsCount = state.bets.filter(b => b.status === "PENDING").length;
+            const sumEl = document.getElementById("adminAccountSummary");
+            if (sumEl) {
+                sumEl.innerHTML = `
+                  <div class="card" style="padding:12px; box-shadow:none; background:var(--bg-elev);">
+                    <div class="muted" style="font-size:0.74rem;">Zalogowany Administrator</div>
+                    <div style="font-size:1.08rem; font-weight:900; margin-top:3px;">${esc(state.user.username)} · <span style="color:var(--gold)">${getVipConfig().label}</span></div>
+                  </div>
+                  <div class="card" style="padding:12px; box-shadow:none; background:var(--bg-elev);">
+                    <div class="muted" style="font-size:0.74rem;">Zarejestrowani gracze</div>
+                    <div style="font-size:1.08rem; font-weight:900; color:var(--green); margin-top:3px;">${adminProfilesList.length || leaderboardProfiles.length} kont w bazie</div>
+                  </div>
+                  <div class="card" style="padding:12px; box-shadow:none; background:var(--bg-elev);">
+                    <div class="muted" style="font-size:0.74rem;">Mecze w ofercie (LIVE)</div>
+                    <div style="font-size:1.08rem; font-weight:900; margin-top:3px;">${openMatchesCount} otwartych <span style="color:var(--red)">(${liveMatchesCount} LIVE)</span></div>
+                  </div>
+                  <div class="card" style="padding:12px; box-shadow:none; background:var(--bg-elev);">
+                    <div class="muted" style="font-size:0.74rem;">Twoje aktywne kupony</div>
+                    <div style="font-size:1.08rem; font-weight:900; margin-top:3px;">${pendingBetsCount} kuponów w grze</div>
+                  </div>
+                `;
+            }
+
+            // Dropdown wyboru dowolnego gracza z tabeli profiles
+            const targetSel = document.getElementById("admTargetPlayerSelect");
+            if (targetSel && document.activeElement !== targetSel) {
+                const list = adminProfilesList.length ? adminProfilesList : (currentUser ? [{
+                    id: currentUser.id, username: state.user.username, vip_tier: state.user.vipTier, balance: state.wallet.balance, is_admin: isAdmin
+                }] : []);
+                if (!adminSelectedPlayerId || !list.some(p => p.id === adminSelectedPlayerId)) {
+                    adminSelectedPlayerId = currentUser?.id || list[0]?.id || "";
+                }
+                const nextOpts = list.map(p => {
+                    const isSelf = currentUser && p.id === currentUser.id;
+                    const bal = isSelf ? state.wallet.balance : (p.balance ?? 0);
+                    const vip = isSelf ? state.user.vipTier : (p.vip_tier || "BRONZE");
+                    return `<option value="${esc(p.id)}">${esc(p.username || "Gracz")}${isSelf ? " (Ty)" : ""} · ${esc(vip)} · ${formatPLN(bal)}</option>`;
+                }).join("");
+                if (targetSel.innerHTML !== nextOpts) {
+                    targetSel.innerHTML = nextOpts;
+                }
+                if (adminSelectedPlayerId) targetSel.value = adminSelectedPlayerId;
+                renderAdminTargetPlayerInfo();
+            }
+
+            // Aktualizacja listy lig w filtrze bez resetowania wybranej pozycji
+            const filterLgEl = document.getElementById("admFilterLeague");
+            if (filterLgEl && document.activeElement !== filterLgEl) {
+                const prevLg = filterLgEl.value || "ALL";
+                const availLeagues = ["ALL", ...new Set([...LEAGUE_ORDER, ...state.matches.map(m => m.league)])];
+                const nextHtml = availLeagues.map(l => `<option value="${esc(l)}">${l === "ALL" ? "Wszystkie ligi" : esc(l)}</option>`).join("");
+                if (filterLgEl.innerHTML !== nextHtml) {
+                    filterLgEl.innerHTML = nextHtml;
+                    filterLgEl.value = availLeagues.includes(prevLg) ? prevLg : "ALL";
+                }
+            }
+
+            // Lista meczów — nie nadpisuj DOM w trakcie wpisywania bramek przez Admina (ochrona fokusu co 1s)
+            const matchListEl = document.getElementById("adminMatchList");
+            const activeEl = document.activeElement;
+            const typingScoreInList = !forceMatchList && activeEl && matchListEl && matchListEl.contains(activeEl) && activeEl.tagName === "INPUT";
+            if (!typingScoreInList && matchListEl) {
+                const filteredMatches = getAdminFilteredMatches();
+                matchListEl.innerHTML = filteredMatches.length ? filteredMatches.map(m => {
+                    const m1x2 = m.markets.find(x => x.type === "MATCH_WINNER");
+                    const oddsStr = m1x2 ? m1x2.odds.map(o => `${o.selection}: ${o.value.toFixed(2)}`).join(" | ") : "";
+                    const shVal = adminDraftScores["sh_" + m.id] ?? "";
+                    const saVal = adminDraftScores["sa_" + m.id] ?? "";
+                    const roundTag = m.round ? ` · Kol. ${m.round}` : (m.isManualAdmin ? " · Własny" : "");
+                    return `<div class="card mb-2" style="background:var(--bg-soft); box-shadow:none; padding:13px;">
+              <div class="flex-between">
+                <div>
+                  <div class="flex flex-wrap" style="font-size:0.76rem;">
+                    <span class="muted"><strong>${esc(m.league)}</strong>${roundTag}</span>
+                    <span class="badge ${m.status === "FINISHED" ? "badge-green" : m.status === "LIVE" ? "badge-live" : "badge-gold"}">
+                      ${m.status === "LIVE" ? `LIVE ${m.liveMinute}'` : m.status}
+                    </span>
+                    <span class="muted">${formatPolishTime(m.startTime)} (PL)</span>
+                  </div>
+                  <div style="font-weight:800; font-size:0.98rem; margin-top:4px;">
+                    ${esc(m.homeTeam)} vs ${esc(m.awayTeam)}
+                    ${m.homeScore !== null ? ` <span style="color:var(--gold)">(${m.homeScore}:${m.awayScore})</span>` : ""}
+                  </div>
+                  <div class="muted" style="font-size:0.76rem; margin-top:2px;">1X2: ${oddsStr}</div>
+                </div>
+
+                ${m.status !== "FINISHED" ? `
+                  <div class="flex flex-wrap">
+                    <input type="number" id="sh_${m.id}" min="0" value="${esc(shVal)}" placeholder="Gosp." style="width:68px;" oninput="adminDraftScores[this.id]=this.value" />
+                    <strong>:</strong>
+                    <input type="number" id="sa_${m.id}" min="0" value="${esc(saVal)}" placeholder="Gość" style="width:68px;" oninput="adminDraftScores[this.id]=this.value" />
+                    <button class="btn btn-green btn-sm" onclick="adminSettleManual('${m.id}')">Rozlicz</button>
+                    <button class="btn btn-secondary btn-sm" onclick="adminSettleRandomOne('${m.id}')">🎲 Symuluj</button>
+                  </div>
+                ` : `<span class="badge badge-green">Rozliczony (${m.homeScore}:${m.awayScore})</span>`}
               </div>
-            ` : `<span class="badge badge-green">Rozliczony</span>`}
-          </div>
-        </div>`;
-            }).join("");
+            </div>`;
+                }).join("") : `<p class="muted" style="text-align:center; padding:18px; font-size:0.84rem;">Brak meczów pasujących do wybranego filtra.</p>`;
+            }
 
             // Lista zadań
             document.getElementById("adminTasksList").innerHTML = state.achievementsDef.map(a => `
@@ -4698,13 +5767,23 @@
             if (currentTab === "admin") renderAdmin();
         }
 
-        // Start aplikacji + 1-sekundowa pętla czasu polskiego i automatycznej symulacji meczów
-        applyTheme();
-        normalizeLoadedMatchesAndSchedule();
-        evaluateAllAchievements();
-        renderAll();
-        tickAutoMatches();
-        setInterval(tickAutoMatches, 1000);
+        // Start aplikacji: sprawdzenie sesji Supabase Auth (przed zalogowaniem gra jest zablokowana ekranem logowania)
+        async function bootstrapApp() {
+            applyTheme();
+            try {
+                const { data: { session } } = await sb.auth.getSession();
+                if (session && session.user) {
+                    await enterAuthenticatedApp(session.user, session.user.user_metadata?.username || "Gracz");
+                } else {
+                    document.getElementById("authOverlay").style.display = "flex";
+                    setTimeout(() => document.getElementById("authNickInput")?.focus(), 80);
+                }
+            } catch (err) {
+                console.error("Błąd startu Supabase Auth:", err);
+                document.getElementById("authOverlay").style.display = "flex";
+            }
+        }
+        bootstrapApp();
     </script>
     <script>
         (function () {
@@ -4788,7 +5867,7 @@
                     desc: `Wykup kuponu #${b.id.slice(-5).toUpperCase()} (${b.type})`,
                     won: v
                 });
-                saveState();
+                saveState(true);
                 showToast(`💸 Wykupiono kupon za ${formatPLN(v)}`, "ok");
                 renderAll();
             };
@@ -4891,8 +5970,8 @@
     </div>`;
             document.querySelector("main").appendChild(crashSec);
 
-            document.querySelectorAll(".nav-btn.admin-tab").forEach(b =>
-                b.insertAdjacentHTML("beforebegin", `<button class="nav-btn" data-tab="crash" onclick="navigate('crash')">🚀 Crash</button>`)
+            document.querySelectorAll(".nav-links, .mobile-nav").forEach(nav =>
+                nav.insertAdjacentHTML("beforeend", `<button class="nav-btn" data-tab="crash" onclick="navigate('crash')">🚀 Crash</button>`)
             );
             crashEl("crashBtn").onclick = () => window.crashClick();
 
@@ -4933,7 +6012,7 @@
                 if (stake > vip.maxBet) return showToast(`Limit stawki dla poziomu ${vip.label} to ${formatPLN(vip.maxBet)}.`, "err");
                 if (stake > state.wallet.balance) return showToast("Za mało środków! Sprawdź Nagrody / Anty-Bankructwo.", "err");
                 mutateWallet({ delta: -stake, type: "CRASH_BET", desc: "Crash — stawka", wagered: stake });
-                saveState();
+                saveState(true);
                 crash.on = true;
                 crash.bet = stake;
                 crash.point = crashPoint();
@@ -4951,7 +6030,7 @@
                 cancelAnimationFrame(crash.raf);
                 const pay = Math.round(crash.bet * m);
                 mutateWallet({ delta: pay, type: "CRASH_WIN", desc: `Crash — wypłata @${m.toFixed(2)}`, won: pay, singleWin: pay });
-                saveState();
+                saveState(true);
                 crashEnd(true, m);
             }
             window.crashClick = function () {
