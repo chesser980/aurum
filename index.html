@@ -2466,10 +2466,10 @@
         /* Puchar Aurum Bracket & Outrights */
         .cup-bracket {
             display: grid;
-            grid-template-columns: repeat(4, minmax(210px, 1fr));
+            grid-template-columns: repeat(5, minmax(212px, 1fr));
             gap: 12px;
             overflow-x: auto;
-            padding-bottom: 6px;
+            padding-bottom: 8px;
         }
 
         .cup-stage-col {
@@ -2852,6 +2852,359 @@
             border-color: var(--gold);
             box-shadow: 0 0 14px rgba(234, 179, 8, 0.18);
         }
+
+        /* ---------- ODZNAKI POZIOMÓW VIP (RANKING + PROFIL + NAGRODY) ---------- */
+        .vip-tier-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.66rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            line-height: 1.35;
+        }
+
+        .vip-tier-badge.vip-lg {
+            font-size: 0.86rem;
+            padding: 5px 13px;
+        }
+
+        .vip-tier-BRONZE {
+            background: linear-gradient(135deg, rgba(180, 83, 9, 0.26), rgba(120, 53, 15, 0.22));
+            color: #fbbf24;
+            border: 1px solid rgba(217, 119, 6, 0.6);
+        }
+
+        html:not(.dark) .vip-tier-BRONZE {
+            color: #92400e;
+            background: rgba(217, 119, 6, 0.16);
+        }
+
+        .vip-tier-SILVER {
+            background: linear-gradient(135deg, rgba(203, 213, 225, 0.28), rgba(100, 116, 139, 0.24));
+            color: #f1f5f9;
+            border: 1px solid rgba(203, 213, 225, 0.72);
+            box-shadow: 0 0 10px rgba(203, 213, 225, 0.18);
+        }
+
+        html:not(.dark) .vip-tier-SILVER {
+            color: #334155;
+            background: linear-gradient(135deg, rgba(148, 163, 184, 0.28), rgba(203, 213, 225, 0.38));
+            border-color: #64748b;
+        }
+
+        .vip-tier-GOLD {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.30), rgba(161, 98, 7, 0.24));
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.78);
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.26);
+        }
+
+        html:not(.dark) .vip-tier-GOLD {
+            color: #854d0e;
+            background: rgba(250, 204, 21, 0.26);
+            border-color: #ca8a04;
+        }
+
+        .vip-tier-PLATINUM {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.30), rgba(14, 116, 144, 0.26));
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.78);
+            box-shadow: 0 0 13px rgba(56, 189, 248, 0.30);
+        }
+
+        html:not(.dark) .vip-tier-PLATINUM {
+            color: #0369a1;
+            background: rgba(56, 189, 248, 0.20);
+            border-color: #0284c7;
+        }
+
+        .vip-tier-DIAMOND {
+            background: linear-gradient(135deg, rgba(217, 70, 239, 0.34), rgba(99, 102, 241, 0.30));
+            color: #f0abfc;
+            border: 1px solid rgba(232, 121, 249, 0.85);
+            box-shadow: 0 0 15px rgba(217, 70, 239, 0.38);
+        }
+
+        html:not(.dark) .vip-tier-DIAMOND {
+            color: #86198f;
+            background: linear-gradient(135deg, rgba(217, 70, 239, 0.20), rgba(99, 102, 241, 0.18));
+            border-color: #c026d3;
+        }
+
+        /* ---------- PODŚWIETLENIE GOTOWEJ NAGRODY DZIENNEJ ---------- */
+        @keyframes rewardReadyPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.38), inset 0 0 12px rgba(250, 204, 21, 0.20);
+            }
+            50% {
+                box-shadow: 0 0 16px 2px rgba(34, 197, 94, 0.45), inset 0 0 18px rgba(250, 204, 21, 0.34);
+            }
+        }
+
+        .nav-btn.reward-ready {
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.25), rgba(234, 179, 8, 0.24)) !important;
+            color: #4ade80 !important;
+            border: 1px solid rgba(74, 222, 128, 0.72) !important;
+            animation: rewardReadyPulse 2s ease-in-out infinite;
+            position: relative;
+        }
+
+        html:not(.dark) .nav-btn.reward-ready {
+            color: #15803d !important;
+        }
+
+        .nav-btn.reward-ready::after {
+            content: "●";
+            color: #fde047;
+            font-size: 0.65rem;
+            margin-left: 5px;
+        }
+
+        .daily-ready-card {
+            border-color: #22c55e !important;
+            background: linear-gradient(165deg, rgba(34, 197, 94, 0.16), rgba(234, 179, 8, 0.10), var(--bg-elev)) !important;
+            animation: rewardReadyPulse 2.4s ease-in-out infinite;
+        }
+
+        .daily-countdown-box {
+            margin-top: 10px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .daily-countdown-box.is-ready {
+            background: rgba(34, 197, 94, 0.18);
+            border-color: rgba(74, 222, 128, 0.65);
+            color: #4ade80;
+            font-weight: 800;
+        }
+
+        html:not(.dark) .daily-countdown-box.is-ready {
+            color: #15803d;
+        }
+
+        /* ---------- TAPETY / WZORY TŁA PROFILU GRACZA ---------- */
+        .wallpaper-preview-swatch {
+            height: 74px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            margin-bottom: 8px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 7px 10px;
+            color: #f8fafc;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .profile-showcase-shell {
+            border-radius: 18px;
+            transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .profile-showcase-shell.has-wallpaper {
+            padding: 18px;
+            margin-bottom: 16px;
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+            position: relative;
+            overflow: hidden;
+            color: #f8fafc;
+        }
+
+        .profile-showcase-shell.has-wallpaper #profileSubtitle {
+            color: rgba(241, 245, 249, 0.84) !important;
+        }
+
+        .profile-showcase-shell.has-wallpaper #profileHeadingTitle {
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        .profile-showcase-shell.has-wallpaper .card {
+            background: rgba(11, 17, 29, 0.78);
+            backdrop-filter: blur(6px);
+            border-color: rgba(255, 255, 255, 0.16);
+            color: #f8fafc;
+        }
+
+        .profile-showcase-shell.has-wallpaper .card .muted {
+            color: #cbd5e1 !important;
+        }
+
+        /* 1. Królewski Złoty Damask */
+        .wp-royal_damask {
+            background-color: #120e07;
+            background-image:
+                radial-gradient(circle at 18% 15%, rgba(250, 204, 21, 0.24), transparent 52%),
+                radial-gradient(circle at 85% 80%, rgba(217, 119, 6, 0.22), transparent 55%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23facc15' stroke-opacity='0.22' stroke-width='1.2'%3E%3Cpath d='M32 4 L60 32 L32 60 L4 32 Z'/%3E%3Cpath d='M32 14 L50 32 L32 50 L14 32 Z'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23eab308' fill-opacity='0.18'/%3E%3Ccircle cx='4' cy='4' r='2.5'/%3E%3Ccircle cx='60' cy='4' r='2.5'/%3E%3Ccircle cx='4' cy='60' r='2.5'/%3E%3Ccircle cx='60' cy='60' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+            border-color: rgba(250, 204, 21, 0.65) !important;
+        }
+
+        /* 2. Stadion Champions Night */
+        .wp-champions_pitch {
+            background-color: #072316;
+            background-image:
+                radial-gradient(ellipse at 50% 0%, rgba(74, 222, 128, 0.30), transparent 58%),
+                repeating-linear-gradient(90deg, rgba(22, 163, 74, 0.14) 0px, rgba(22, 163, 74, 0.14) 36px, rgba(15, 118, 56, 0.04) 36px, rgba(15, 118, 56, 0.04) 72px),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80' viewBox='0 0 120 80'%3E%3Cg fill='none' stroke='%23bbf7d0' stroke-opacity='0.18' stroke-width='1.2'%3E%3Crect x='4' y='4' width='112' height='72' rx='3'/%3E%3Cline x1='60' y1='4' x2='60' y2='76'/%3E%3Ccircle cx='60' cy='40' r='15'/%3E%3Crect x='4' y='22' width='16' height='36'/%3E%3Crect x='100' y='22' width='16' height='36'/%3E%3C/g%3E%3C/svg%3E");
+            border-color: rgba(74, 222, 128, 0.62) !important;
+        }
+
+        /* 3. Cybernetyczna Siatka Neon */
+        .wp-cyber_hex {
+            background-color: #070b1e;
+            background-image:
+                radial-gradient(circle at 12% 20%, rgba(56, 189, 248, 0.32), transparent 50%),
+                radial-gradient(circle at 88% 82%, rgba(236, 72, 153, 0.28), transparent 52%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98' viewBox='0 0 56 98'%3E%3Cg fill='none' stroke='%2338bdf8' stroke-opacity='0.24' stroke-width='1.15'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 98'/%3E%3Cpath d='M0 50L28 34L56 50' stroke='%23ec4899' stroke-opacity='0.18'/%3E%3C/g%3E%3C/svg%3E");
+            border-color: rgba(56, 189, 248, 0.68) !important;
+        }
+
+        /* 4. Królewskie Kasyno Monte Carlo */
+        .wp-monte_carlo {
+            background-color: #1f070e;
+            background-image:
+                radial-gradient(circle at 22% 18%, rgba(244, 63, 94, 0.28), transparent 52%),
+                radial-gradient(circle at 82% 85%, rgba(250, 204, 21, 0.22), transparent 52%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23fde047' fill-opacity='0.16' font-family='serif' font-size='16'%3E%3Ctext x='10' y='24'%3E%E2%99%A0%3C/text%3E%3Ctext x='46' y='24' fill='%23fb7185' fill-opacity='0.24'%3E%E2%99%A6%3C/text%3E%3Ctext x='10' y='58' fill='%23fb7185' fill-opacity='0.24'%3E%E2%99%A5%3C/text%3E%3Ctext x='46' y='58'%3E%E2%99%A3%3C/text%3E%3C/g%3E%3Cpath d='M36 0v72M0 36h72' stroke='%23facc15' stroke-opacity='0.08'/%3E%3C/svg%3E");
+            border-color: rgba(251, 113, 133, 0.65) !important;
+        }
+
+        /* 5. Galaktyczna Mgławica Aurum */
+        .wp-nebula_cosmos {
+            background-color: #0b0720;
+            background-image:
+                radial-gradient(ellipse at 20% 25%, rgba(168, 85, 247, 0.36), transparent 55%),
+                radial-gradient(ellipse at 80% 70%, rgba(59, 130, 246, 0.30), transparent 55%),
+                radial-gradient(circle at 55% 40%, rgba(250, 204, 21, 0.16), transparent 45%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='14' cy='18' r='1.3' fill-opacity='0.7'/%3E%3Ccircle cx='68' cy='12' r='1.7' fill='%23fde047' fill-opacity='0.8'/%3E%3Ccircle cx='42' cy='46' r='1.1' fill-opacity='0.55'/%3E%3Ccircle cx='78' cy='62' r='1.5' fill='%23c084fc' fill-opacity='0.75'/%3E%3Ccircle cx='22' cy='74' r='1.4' fill-opacity='0.65'/%3E%3Cpath d='M14 18 L42 46 L68 12 M42 46 L78 62' stroke='%23c084fc' stroke-opacity='0.16' stroke-width='0.8' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+            border-color: rgba(192, 132, 252, 0.72) !important;
+        }
+
+        /* 6. Cesarski Karbon & Smocza Łuska */
+        .wp-imperial_dragon {
+            background-color: #0b1116;
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28), transparent 50%),
+                radial-gradient(circle at 85% 80%, rgba(250, 204, 21, 0.28), transparent 52%),
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23facc15' stroke-opacity='0.24' stroke-width='1.2'%3E%3Cpath d='M0 24 A24 24 0 0 1 48 24'/%3E%3Cpath d='M-24 48 A24 24 0 0 1 24 48'/%3E%3Cpath d='M24 48 A24 24 0 0 1 72 48'/%3E%3Ccircle cx='24' cy='24' r='3' stroke='%2310b981' stroke-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+            border-color: rgba(16, 185, 129, 0.68) !important;
+        }
+
+        /* ---------- ZIELONE PODŚWIETLENIE DRUŻYNY PO ZDOBYCIU GOLA ---------- */
+        @keyframes goalGreenFlashAnim {
+            0%, 100% {
+                background-color: rgba(34, 197, 94, 0.22);
+                box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.55), 0 0 14px rgba(34, 197, 94, 0.30);
+            }
+            50% {
+                background-color: rgba(34, 197, 94, 0.38);
+                box-shadow: 0 0 0 1.5px #4ade80, 0 0 22px rgba(34, 197, 94, 0.52);
+            }
+        }
+
+        .goal-scored-flash {
+            border-radius: 8px;
+            padding: 2px 7px !important;
+            margin-left: -7px;
+            margin-right: -7px;
+            color: #4ade80 !important;
+            animation: goalGreenFlashAnim 1.1s ease-in-out infinite;
+            transition: background-color 0.25s ease;
+        }
+
+        html:not(.dark) .goal-scored-flash {
+            color: #15803d !important;
+        }
+
+        .goal-scored-flash .match-score-num {
+            color: #4ade80 !important;
+            text-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
+        }
+
+        html:not(.dark) .goal-scored-flash .match-score-num {
+            color: #15803d !important;
+            text-shadow: none;
+        }
+
+        .goal-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            margin-left: 6px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: #22c55e;
+            color: #052e16;
+            font-size: 0.64rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+        }
+
+        tr.goal-scored-table-row td {
+            background: rgba(34, 197, 94, 0.22) !important;
+            transition: background 0.3s ease;
+        }
+
+        /* ---------- PŁYWAJĄCY ZEGAR BLACKJACKA NA TELEFONIE ---------- */
+        .bobj-floating-timer {
+            position: fixed;
+            top: 64px;
+            left: 10px;
+            right: 10px;
+            z-index: 86;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 13px;
+            background: rgba(7, 29, 20, 0.96);
+            border: 1.5px solid rgba(250, 204, 21, 0.72);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.62);
+            color: #f8fafc;
+            backdrop-filter: blur(8px);
+            font-size: 0.76rem;
+        }
+
+        .bobj-floating-timer.visible {
+            display: flex;
+        }
+
+        .bobj-floating-sec {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.96rem;
+            font-weight: 900;
+            background: rgba(34, 197, 94, 0.25);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+            font-variant-numeric: tabular-nums;
+        }
     </style>
 </head>
 
@@ -2921,7 +3274,8 @@
                     graczy</button>
                 <button class="nav-btn" data-tab="challenges" onclick="navigate('challenges')">⚔️ Wyzwania PvP</button>
                 <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Kasyno</button>
-                <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & Sklep</button>
+                <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & VIP</button>
+                <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
                 <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking &
                     Turniej</button>
                 <button class="nav-btn" data-tab="profile" onclick="openOwnProfile()">👤 Profil</button>
@@ -2974,8 +3328,10 @@
             <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele</button>
             <button class="nav-btn" data-tab="community-bets" onclick="navigate('community-bets')">🎫 Kupony
                 graczy</button>
+            <button class="nav-btn" data-tab="challenges" onclick="navigate('challenges')">⚔️ PvP</button>
             <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Kasyno</button>
             <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody</button>
+            <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
             <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
             <button class="nav-btn" data-tab="profile" onclick="openOwnProfile()">👤 Profil</button>
         </div>
@@ -3075,7 +3431,7 @@
                 </div>
                 <div class="flex flex-wrap">
                     <button class="btn btn-secondary btn-sm"
-                        onclick="openLeagueTable(selectedLeague !== 'ALL' ? selectedLeague : 'PKO BP Ekstraklasa')">📊
+                        onclick="openLeagueTable(selectedLeague !== 'ALL' && LEAGUE_CONFIG[selectedLeague] ? selectedLeague : LEAGUE_ORDER[0])">📊
                         Tabele ligowe</button>
                     <div class="badge badge-gold" style="padding:7px 12px; font-size:0.82rem;">
                         🇵🇱 Czas polski: <span id="polishClock">--:--:--</span>
@@ -3182,8 +3538,7 @@
                 <div>
                     <h2>📊 Tabele, <span class="gold-text">Puchar Aurum</span> & Outrights 2026/2027</h2>
                     <p class="muted" style="font-size:0.84rem;">
-                        Śledź tabele 6 lig, drabinkę pucharową 16 najlepszych drużyn (1/8 → Finał z dogrywkami i
-                        karnymi) oraz długoterminowe kursy na Mistrza, Top 4 i Spadek.
+                        Śledź tabele 8 lig krajowych (A–H), sezonową drabinkę Pucharu Aurum 32 najlepszych drużyn (1/16 → Finał co 6 kolejek, z dogrywkami i karnymi) oraz długoterminowe kursy na Mistrza, Top 4 i Spadek.
                     </p>
                 </div>
                 <div class="flex flex-wrap">
@@ -3815,7 +4170,7 @@
                                             stroke-dasharray="295.31" stroke-dashoffset="0"></circle>
                                     </svg>
                                     <div class="bobj-timer-inner">
-                                        <div class="bobj-timer-sec" id="bobjTimerSec">11s</div>
+                                        <div class="bobj-timer-sec" id="bobjTimerSec">20s</div>
                                         <div class="bobj-timer-phase" id="bobjTimerPhaseLbl">FAZA 1/2</div>
                                     </div>
                                 </div>
@@ -3863,6 +4218,18 @@
                             <button type="button" class="btn btn-secondary btn-sm" id="bobjRepeatBtn"
                                 onclick="repeatLastBobjBets()" disabled>🔁 Powtórz zakłady</button>
                         </div>
+                    </div>
+
+                    <!-- Pływający pasek odliczania dla telefonów po przewinięciu w dół do rynków -->
+                    <div id="bobjMobileFloatingTimer" class="bobj-floating-timer" aria-live="polite">
+                        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+                            <span class="bobj-floating-sec" id="bobjFloatSec">20s</span>
+                            <div style="min-width:0;">
+                                <div style="font-weight:900; color:#fde047; font-size:0.74rem; line-height:1.15;" id="bobjFloatPhase">FAZA 1/2 · POSTAW ZAKŁADY</div>
+                                <div style="font-size:0.68rem; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="bobjFloatHands">Stół LIVE Blackjack</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px; font-size:0.7rem; white-space:nowrap;" onclick="scrollToBobjFelt()">↑ Stół</button>
                     </div>
 
                     <!-- Rynki zakładów z dynamicznymi kursami -->
@@ -4040,7 +4407,10 @@
 
         <!-- 4. NAGRODY, PROMOCJE & VIP -->
         <section id="tab-rewards" class="page-section">
-            <h2 class="mb-3">🎁 Centrum Nagród, Promocji & VIP</h2>
+            <div class="flex-between flex-wrap mb-3" style="gap:10px;">
+                <h2>🎁 Centrum Nagród, Promocji & VIP</h2>
+                <button type="button" class="btn btn-gold btn-sm" onclick="navigate('shop')">🛍️ Przejdź do Sklepu Aurum →</button>
+            </div>
 
             <!-- Aktywne promocje -->
             <div id="rewardsPromosWrap" class="card card-gold mb-3" style="display:none;">
@@ -4049,11 +4419,18 @@
             </div>
 
             <div class="grid-3 mb-3">
-                <div class="card card-gold">
-                    <h3>📅 Bonus Dzienny</h3>
+                <div class="card card-gold" id="dailyBonusCard">
+                    <div class="flex-between">
+                        <h3>📅 Bonus Dzienny</h3>
+                        <span class="badge badge-gold" id="dailyStatusPill">Sprawdzanie...</span>
+                    </div>
                     <p class="muted mt-2" style="font-size:0.83rem;">Seria logowań: <strong id="dailyStreakText"
                             style="color:var(--gold)">0/7 dni</strong>. Codzienne monety × mnożnik VIP + szansa na Free
                         Bet / Free Spiny.</p>
+                    <div class="daily-countdown-box" id="dailyCountdownBox">
+                        <span class="muted">Pozostały czas:</span>
+                        <strong id="dailyCountdownVal">--:--:--</strong>
+                    </div>
                     <button class="btn btn-gold mt-3" style="width:100%" id="claimDailyBtn"
                         onclick="claimDaily()">Odbierz bonus dzienny</button>
                 </div>
@@ -4107,38 +4484,46 @@
                 </div>
             </div>
 
-            <!-- SKLEP Z KOSMETYKAMI I DOPALACZAMI -->
-            <div class="card card-gold mb-3" id="aurumShopCard">
-                <div class="flex-between flex-wrap mb-3" style="gap:10px;">
-                    <div>
-                        <h3>🛍️ Sklep Aurum — Kosmetyki & Karty Taktyczne</h3>
-                        <p class="muted mt-2" style="font-size:0.8rem;">
-                            Zdobywaj <b>1 pkt obrotu za każde 10,00 zł</b> postawione w Bukmacherze lub Kasynie, albo
-                            kupuj przedmioty bezpośrednio za saldo PLN.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap" style="gap:8px;">
-                        <span class="badge badge-gold" style="font-size:0.82rem; padding:6px 11px;">⭐ Punkty obrotu:
-                            <strong id="shopPointsVal">0 pkt</strong></span>
-                        <span class="badge badge-green" style="font-size:0.8rem; padding:6px 11px;"
-                            id="shopBoostersOwnedBadge">⚡ +20%: 0 · 🛡️ Ubezp.: 0</span>
-                    </div>
-                </div>
-
-                <h4 class="mb-2" style="font-size:0.9rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie BetSlip)
-                </h4>
-                <div class="grid-2 mb-3" id="shopBoostersGrid"></div>
-
-                <h4 class="mb-2" style="font-size:0.9rem;">👑 Tytuły przy nicku</h4>
-                <div class="grid-3 mb-3" id="shopTitlesGrid"></div>
-
-                <h4 class="mb-2" style="font-size:0.9rem;">🖼️ Ramki w Rankingu Graczy</h4>
-                <div class="grid-4" id="shopFramesGrid"></div>
-            </div>
-
             <div class="card">
                 <h3 class="mb-3">🏅 Zadania i Osiągnięcia</h3>
                 <div class="grid-2" id="achievementsGrid"></div>
+            </div>
+        </section>
+
+        <!-- 4B. DEDYKOWANA ZAKŁADKA SKLEPU Z KOSMETYKAMI, TAPETAMI PROFILU I KARTAMI TAKTYCZNYMI -->
+        <section id="tab-shop" class="page-section">
+            <div class="flex-between flex-wrap mb-3" style="gap:10px;">
+                <div>
+                    <h2>🛍️ Sklep Aurum <span class="badge badge-gold">KOSMETYKI · TAPETY PROFILU · BOOSTERY</span></h2>
+                    <p class="muted" style="font-size:0.84rem;">
+                        Zdobywaj <b>1 pkt obrotu za każde 10,00 zł</b> postawione w Bukmacherze lub Kasynie, albo
+                        odblokowuj ekskluzywne przedmioty bezpośrednio za saldo PLN.
+                    </p>
+                </div>
+                <div class="flex flex-wrap" style="gap:8px;">
+                    <span class="badge badge-gold" style="font-size:0.85rem; padding:7px 12px;">⭐ Punkty obrotu:
+                        <strong id="shopPointsVal">0 pkt</strong></span>
+                    <span class="badge badge-green" style="font-size:0.82rem; padding:7px 12px;"
+                        id="shopBoostersOwnedBadge">⚡ +20%: 0 · 🛡️ Ubezp.: 0</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openOwnProfile()">👤 Zobacz swój profil →</button>
+                </div>
+            </div>
+
+            <div class="card card-gold mb-3" id="aurumShopCard">
+                <div class="flex-between flex-wrap mb-2" style="gap:8px;">
+                    <h3 style="font-size:1rem;">🎨 Ekskluzywne Wzory i Tapety Tła Profilu</h3>
+                    <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i dla każdego gracza odwiedzającego Twój profil!</span>
+                </div>
+                <div class="grid-3 mb-3" id="shopWallpapersGrid"></div>
+
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">👑 Prestiżowe Tytuły przy nicku</h3>
+                <div class="grid-3 mb-3" id="shopTitlesGrid"></div>
+
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">🖼️ Ramki w Rankingu Graczy</h3>
+                <div class="grid-4 mb-3" id="shopFramesGrid"></div>
+
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie BetSlip)</h3>
+                <div class="grid-2" id="shopBoostersGrid"></div>
             </div>
         </section>
 
@@ -4204,24 +4589,30 @@
         <section id="tab-profile" class="page-section">
             <div id="viewedProfileBanner" class="viewed-profile-banner" style="display:none;"></div>
 
-            <div class="flex-between mb-3">
-                <div>
-                    <h2 id="profileHeadingTitle">👤 Profil gracza: <span id="profileName" class="gold-text"></span></h2>
-                    <p class="muted" id="profileSubtitle" style="font-size:0.84rem;">Pełna historia kuponów, aktywne
-                        vouchery i księga transakcji portfela.</p>
+            <div id="profileShowcaseShell" class="profile-showcase-shell">
+                <div class="flex-between mb-3 flex-wrap" style="gap:10px;">
+                    <div>
+                        <div class="flex flex-wrap" style="gap:8px; align-items:center;">
+                            <h2 id="profileHeadingTitle">👤 Profil gracza: <span id="profileName" class="gold-text"></span></h2>
+                            <span id="profileHeaderBadges" class="flex flex-wrap" style="gap:6px;"></span>
+                        </div>
+                        <p class="muted mt-2" id="profileSubtitle" style="font-size:0.84rem;">Pełna historia kuponów, aktywne
+                            vouchery i księga transakcji portfela.</p>
+                    </div>
+                    <div class="flex flex-wrap" id="profileOwnControls">
+                        <input type="text" id="nicknameInput" placeholder="Zmień nick..." style="width:170px;" />
+                        <button class="btn btn-secondary btn-sm" onclick="changeNickname()">Zapisz nick</button>
+                        <button class="btn btn-gold btn-sm" onclick="navigate('shop')">🎨 Tapety & Sklep</button>
+                        <button class="btn btn-secondary btn-sm" id="profileAdminBtn"
+                            style="display:none; border-color:rgba(34,197,94,0.45); color:var(--green);"
+                            onclick="navigate('admin')">🛡️ Panel Admina</button>
+                    </div>
                 </div>
-                <div class="flex flex-wrap" id="profileOwnControls">
-                    <input type="text" id="nicknameInput" placeholder="Zmień nick..." style="width:170px;" />
-                    <button class="btn btn-secondary btn-sm" onclick="changeNickname()">Zapisz nick</button>
-                    <button class="btn btn-secondary btn-sm" id="profileAdminBtn"
-                        style="display:none; border-color:rgba(34,197,94,0.45); color:var(--green);"
-                        onclick="navigate('admin')">🛡️ Panel Admina</button>
-                </div>
+
+                <div class="grid-4 mb-3" id="profileSummaryCards"></div>
+
+                <div class="card" id="statsExtra"></div>
             </div>
-
-            <div class="grid-4 mb-3" id="profileSummaryCards"></div>
-
-            <div class="card mb-3" id="statsExtra"></div>
 
             <div class="card mb-3" id="profileVouchersCard">
                 <h3 class="mb-2">🎟️ Twoje aktywne Free Bety i Free Spiny</h3>
@@ -4694,12 +5085,17 @@
            2. VIP, TRUDNIEJSZE ZADANIA (MNIEJSZE NAGRODY), SILNIK SLOTA (UKRYTE RTP)
            ========================================================================= */
         const VIP_TIERS = [
-            { id: "BRONZE", label: "Bronze", minWagered: 0, dailyMult: 1.0, weeklyBase: 1000, cashback: 0.008, maxBet: 50_000 },
-            { id: "SILVER", label: "Silver", minWagered: 300_000, dailyMult: 1.25, weeklyBase: 2000, cashback: 0.012, maxBet: 100_000 },
-            { id: "GOLD", label: "Gold", minWagered: 1_200_000, dailyMult: 1.5, weeklyBase: 4000, cashback: 0.016, maxBet: 250_000 },
-            { id: "PLATINUM", label: "Platinum", minWagered: 4_000_000, dailyMult: 1.85, weeklyBase: 8000, cashback: 0.02, maxBet: 500_000 },
-            { id: "DIAMOND", label: "Diamond", minWagered: 12_000_000, dailyMult: 2.3, weeklyBase: 15000, cashback: 0.025, maxBet: 1_000_000 }
+            { id: "BRONZE", icon: "🥉", label: "Bronze", minWagered: 0, dailyMult: 1.0, weeklyBase: 1000, cashback: 0.008, maxBet: 50_000 },
+            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 2_500_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
+            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 9_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
+            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 28_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
+            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 85_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
         ];
+
+        function renderVipBadgeHTML(tierId = "BRONZE", large = false) {
+            const cfg = VIP_TIERS.find(t => t.id === tierId) || VIP_TIERS[0];
+            return `<span class="vip-tier-badge vip-tier-${cfg.id}${large ? " vip-lg" : ""}">${cfg.icon} ${cfg.label}</span>`;
+        }
 
         const DAILY_BASE = [500, 750, 1000, 1250, 1600, 2000, 3500];
 
@@ -4981,25 +5377,44 @@
             if (r < pH) outcome = "H";
             else if (r < pH + pD) outcome = "D";
 
-            // 2. Czynnik szoku / szalonego meczu (~8% szans na thriller lub sensacyjny pogrom outsidera)
-            const isShock = rng() < 0.08;
-            const baseTotalLam = (1.65 + over25 * 1.45) * (isShock ? 1.45 : 1.0);
-
+            // 2. Zbalansowany, realistyczny piłkarski rozkład bramek (bez częstych wyników pokroju 7:1 czy 4:8)
             let finalHome = 0, finalAway = 0;
+            const goalTempoShift = clampNum((over25 - 0.52) * 0.55, -0.14, 0.18);
+
             if (outcome === "D") {
-                const g = Math.min(poissonSample((baseTotalLam / 2) * 0.8, rng), 5);
+                const u = rng() - goalTempoShift * 0.45;
+                let g = 1;
+                if (u < 0.28) g = 0;
+                else if (u < 0.78) g = 1;
+                else if (u < 0.968) g = 2;
+                else g = 3;
                 finalHome = g;
                 finalAway = g;
             } else {
                 const winProb = outcome === "H" ? pH : pA;
-                const isBigUpset = winProb < 0.28;
-                const loserLam = Math.max(0.32, baseTotalLam * (isBigUpset ? 0.30 : 0.27));
-                const loserGoals = Math.min(poissonSample(loserLam, rng), 4);
+                // Różnica klas: 0 dla wyrównanych zespołów / niespodzianki, ~1 dla ogromnego faworyta (np. >82%)
+                const strengthEdge = clampNum((winProb - 0.37) / 0.47, 0, 1);
 
-                const marginLam = isShock
-                    ? (isBigUpset ? 1.55 : 1.95)
-                    : (0.48 + winProb * 0.9);
-                const margin = 1 + Math.min(poissonSample(marginLam, rng), 4);
+                // Bramki drużyny przegrywającej: zwykle 0 lub 1, czasem 2, wyjątkowo rzadko 3
+                const loserLam = clampNum(0.54 - strengthEdge * 0.28 + goalTempoShift, 0.20, 0.76);
+                let loserGoals = poissonSample(loserLam, rng);
+                if (loserGoals >= 3) {
+                    loserGoals = (over25 > 0.54 && rng() < 0.22) ? 3 : 2;
+                }
+
+                // Przewaga bramkowa zwycięzcy: dla wyrównanych drużyn głównie +1/+2 (maks +3),
+                // przy dużej różnicy sił głównie +1..+3 (sporadycznie +4, ekstremalnie rzadko +5)
+                const marginExtraLam = clampNum(0.38 + strengthEdge * 0.88 + goalTempoShift * 0.4, 0.30, 1.32);
+                const rawExtra = poissonSample(marginExtraLam, rng);
+                let maxMargin = 3;
+                if (strengthEdge >= 0.68) {
+                    maxMargin = rng() < 0.08 ? 5 : 4;
+                } else if (strengthEdge >= 0.30) {
+                    maxMargin = rng() < 0.18 ? 4 : 3;
+                } else {
+                    maxMargin = rng() < 0.03 ? 4 : 3;
+                }
+                const margin = 1 + Math.min(rawExtra, maxMargin - 1);
                 const winnerGoals = loserGoals + margin;
 
                 if (outcome === "H") { finalHome = winnerGoals; finalAway = loserGoals; }
@@ -5129,22 +5544,78 @@
             return {
                 open,
                 nextLine,
+                lamH,
+                lamA,
                 o1, oX, o2,
                 oNextH, oNextN, oNextA,
                 oLiveOver, oLiveUnder
             };
         }
 
-        const TEAM_MAX_INTERVAL_MS = 10 * 60 * 1000;   // każdy zespół gra 1 mecz co najwyżej co 10 minut
+        function computeLiveOverUnderOddsForLine(match, line) {
+            const live = computeLiveMatchMarkets(match);
+            if (!live.open) {
+                return { open: false, reason: "Zakłady LIVE zamknięte w końcówce meczu (86'+)" };
+            }
+            const curGoals = (match.homeScore || 0) + (match.awayScore || 0);
+            const needed = Math.floor(Number(line)) + 1 - curGoals;
+            if (needed <= 0) {
+                return { open: false, reason: `Linia ${line} już rozstrzygnięta po golu (${match.homeScore || 0}:${match.awayScore || 0})` };
+            }
+            const lamTot = Math.max(0.02, (live.lamH || 0) + (live.lamA || 0));
+            let pUnderRaw = 0;
+            let term = Math.exp(-lamTot);
+            for (let k = 0; k < needed; k++) {
+                if (k > 0) term *= lamTot / k;
+                pUnderRaw += term;
+            }
+            const pOver = clampNum(1 - pUnderRaw, 0.02, 0.96);
+            const [oOver, oUnder] = probabilitiesToOdds([pOver, 1 - pOver], 0.068);
+            return { open: true, oOver, oUnder };
+        }
+
+        const MATCH_LIVE_DURATION_MS = 120 * 1000;     // pojedynczy mecz LIVE trwa pełne 2 minuty (120 s na 90' gry)
+        const TEAM_MAX_INTERVAL_MS = 11 * 60 * 1000;   // górny limit bezpieczeństwa cyklu kolejki
         const FINISHED_DISPLAY_MS = 3 * 60 * 1000;     // zakończone mecze widoczne przez 3 minuty
-        const ROUND_PERIOD_MS = 7 * 60 * 1000;         // odstęp między kolejnymi kolejkami danej ligi
-        const ROUND_STAGGER_MS = 150 * 1000;           // rozłożenie godzin startu meczów w kolejce (0–150 s)
-        const MIN_ROUND_LEAD_MS = 75 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
-        const LEAGUE_PHASE_MS = 65 * 1000;             // przesunięcie kolejek między ligami (płynny rytm meczów)
-        // Maks. odstęp między meczami jednego zespołu: 7 min + 150 s = 9,5 min (< 10 min)
+        const ROUND_PERIOD_MS = 8 * 60 * 1000;         // każda drużyna rozgrywa mecz ligowy średnio co ~8 minut
+        const ROUND_STAGGER_MS = 50 * 1000;            // płynne rozłożenie startów meczów wewnątrz kolejki (0–50 s)
+        const MIN_ROUND_LEAD_MS = 65 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
+        const LEAGUE_PHASE_MS = 60 * 1000;             // 8 lig × 60 s = 480 s (8 min) — każda liga startuje w osobnej minucie cyklu!
+        const GOAL_FLASH_DURATION_MS = 7500;           // czas zielonego podświetlenia drużyny po zdobyciu bramki (7.5 s)
         const SEASON_LABEL = "2026/2027";
         const LEAGUE_SYS_VERSION = 1;
         const HOME_ADVANTAGE = 3.5;
+
+        const teamGoalFlashMap = new Map(); // key ("match:${id}:H"|"match:${id}:A"|"team:${name}") -> expiresAtMs
+
+        function triggerTeamGoalFlash(match, side, now = Date.now()) {
+            if (!match) return;
+            const exp = now + GOAL_FLASH_DURATION_MS;
+            teamGoalFlashMap.set(`match:${match.id}:${side}`, exp);
+            const teamName = side === "H" ? match.homeTeam : match.awayTeam;
+            if (teamName) teamGoalFlashMap.set(`team:${teamName}`, exp);
+        }
+
+        function isGoalFlashActive(key, now = Date.now()) {
+            const exp = teamGoalFlashMap.get(key);
+            if (!exp) return false;
+            if (now >= exp) {
+                teamGoalFlashMap.delete(key);
+                return false;
+            }
+            return true;
+        }
+
+        function pruneExpiredGoalFlashes(now = Date.now()) {
+            let expiredAny = false;
+            for (const [k, exp] of teamGoalFlashMap.entries()) {
+                if (now >= exp) {
+                    teamGoalFlashMap.delete(k);
+                    expiredAny = true;
+                }
+            }
+            return expiredAny;
+        }
 
         const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -5158,26 +5629,10 @@
         const Z_REL = { cls: "zone-rel", color: "#f43f5e" };
         const zone = (from, to, base, label) => ({ from, to, cls: base.cls, color: base.color, label });
 
-        // Pełne składy lig na sezon 2026/2027 (112 drużyn w 6 ligach).
-        // UKRYTA baza ocen siły zespołów na wspólnej skali międzynarodowej (Opta/UEFA/ClubElo):
-        // Top 4 Europy: elita 90–94, czołówka 85–89, środek 78–84, beniaminkowie 73–77;
-        // Ukraińska Premier Liha: 61–76; PKO BP Ekstraklasa: 62–73.
+        // Pełne składy 8 lig krajowych na sezon 2026/2027 (148 drużyn) w dokładnej kolejności A–H:
+        // A. Angielska, B. Hiszpańska, C. Włoska, D. Niemiecka, E. Francuska (Ligue 1),
+        // F. Portugalska (Liga Portugal), G. Polska, H. Ukraińska (Premier Liha).
         const LEAGUE_CONFIG = {
-            "PKO BP Ekstraklasa": {
-                flag: "🇵🇱",
-                zones: [
-                    zone(1, 1, Z_UCL, "Liga Mistrzów (el.)"),
-                    zone(2, 3, Z_UECL, "Liga Konferencji (el.)"),
-                    zone(16, 18, Z_REL, "Strefa spadkowa")
-                ],
-                teams: [
-                    ["Lech Poznań", 73], ["Raków Częstochowa", 73], ["Jagiellonia Białystok", 72], ["Legia Warszawa", 72],
-                    ["Pogoń Szczecin", 69], ["Górnik Zabrze", 69], ["Cracovia", 67], ["Widzew Łódź", 67],
-                    ["Zagłębie Lubin", 66], ["GKS Katowice", 66], ["Korona Kielce", 65], ["Radomiak Radom", 65],
-                    ["Motor Lublin", 65], ["Piast Gliwice", 65], ["Wisła Kraków", 65], ["Wisła Płock", 64],
-                    ["Śląsk Wrocław", 64], ["Wieczysta Kraków", 62]
-                ]
-            },
             "Premier League": {
                 flag: "🇬🇧",
                 zones: [
@@ -5243,7 +5698,58 @@
                     ["SC Paderborn", 74], ["SV Elversberg", 73]
                 ]
             },
-            "Ukraińska Premier Liha": {
+            "Ligue 1": {
+                flag: "🇫🇷",
+                zones: [
+                    zone(1, 3, Z_UCL, "Liga Mistrzów"),
+                    zone(4, 4, Z_UCL, "Liga Mistrzów (el.)"),
+                    zone(5, 5, Z_UEL, "Liga Europy"),
+                    zone(6, 6, Z_UECL, "Liga Konferencji"),
+                    zone(16, 16, Z_RELPO, "Baraż o utrzymanie"),
+                    zone(17, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Paris Saint-Germain", 92], ["AS Monaco", 85], ["Olympique Marsylia", 85], ["OSC Lille", 84],
+                    ["Olympique Lyon", 83], ["OGC Nice", 82], ["RC Lens", 81], ["Stade Rennais", 80],
+                    ["Stade Brestois", 79], ["RC Strasbourg", 79], ["Toulouse FC", 78], ["AJ Auxerre", 76],
+                    ["Stade de Reims", 76], ["FC Nantes", 76], ["AS Saint-Étienne", 75], ["Paris FC", 74],
+                    ["Angers SCO", 74], ["Le Havre AC", 73]
+                ]
+            },
+            "Liga Portugal": {
+                flag: "🇵🇹",
+                zones: [
+                    zone(1, 1, Z_UCL, "Liga Mistrzów"),
+                    zone(2, 2, Z_UCL, "Liga Mistrzów (el.)"),
+                    zone(3, 3, Z_UEL, "Liga Europy"),
+                    zone(4, 4, Z_UECL, "Liga Konferencji"),
+                    zone(16, 16, Z_RELPO, "Baraż o utrzymanie"),
+                    zone(17, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Sporting CP", 86], ["SL Benfica", 86], ["FC Porto", 85], ["SC Braga", 81],
+                    ["Vitória Guimarães", 78], ["FC Famalicão", 75], ["Rio Ave", 74], ["Moreirense FC", 74],
+                    ["Santa Clara", 74], ["Gil Vicente", 73], ["Casa Pia AC", 73], ["Estoril Praia", 73],
+                    ["FC Arouca", 72], ["Boavista FC", 71], ["CD Nacional", 71], ["Estrela Amadora", 71],
+                    ["AVS Futebol", 70], ["CD Tondela", 70]
+                ]
+            },
+            "PKO BP Ekstraklasa": {
+                flag: "🇵🇱",
+                zones: [
+                    zone(1, 1, Z_UCL, "Liga Mistrzów (el.)"),
+                    zone(2, 3, Z_UECL, "Liga Konferencji (el.)"),
+                    zone(16, 18, Z_REL, "Strefa spadkowa")
+                ],
+                teams: [
+                    ["Lech Poznań", 73], ["Raków Częstochowa", 73], ["Jagiellonia Białystok", 72], ["Legia Warszawa", 72],
+                    ["Pogoń Szczecin", 69], ["Górnik Zabrze", 69], ["Cracovia", 67], ["Widzew Łódź", 67],
+                    ["Zagłębie Lubin", 66], ["GKS Katowice", 66], ["Korona Kielce", 65], ["Radomiak Radom", 65],
+                    ["Motor Lublin", 65], ["Piast Gliwice", 65], ["Wisła Kraków", 65], ["Wisła Płock", 64],
+                    ["Śląsk Wrocław", 64], ["Wieczysta Kraków", 62]
+                ]
+            },
+            "Premier Liha": {
                 flag: "🇺🇦",
                 zones: [
                     zone(1, 1, Z_UCL, "Liga Mistrzów (el.)"),
@@ -5261,6 +5767,83 @@
             }
         };
         const LEAGUE_ORDER = Object.keys(LEAGUE_CONFIG);
+
+        function getLeagueSortIndex(lgName) {
+            const idx = LEAGUE_ORDER.indexOf(lgName);
+            if (idx >= 0) return idx;
+            if (lgName === "Puchar Aurum") return LEAGUE_ORDER.length;
+            return LEAGUE_ORDER.length + 1;
+        }
+
+        function normalizeLeagueName(name) {
+            if (name === "Ukraińska Premier Liha") return "Premier Liha";
+            return name;
+        }
+
+        function migrateLegacyLeagueNamesInState() {
+            let changed = false;
+            const OLD_UA = "Ukraińska Premier Liha";
+            const NEW_UA = "Premier Liha";
+
+            if (state.leagueSys && state.leagueSys.leagues && state.leagueSys.leagues[OLD_UA]) {
+                if (!state.leagueSys.leagues[NEW_UA]) {
+                    state.leagueSys.leagues[NEW_UA] = state.leagueSys.leagues[OLD_UA];
+                }
+                delete state.leagueSys.leagues[OLD_UA];
+                changed = true;
+            }
+            if (state.leagueSys && state.leagueSys.history && state.leagueSys.history[OLD_UA]) {
+                const oldHist = state.leagueSys.history[OLD_UA];
+                if (!Array.isArray(state.leagueSys.history[NEW_UA]) || state.leagueSys.history[NEW_UA].length === 0) {
+                    state.leagueSys.history[NEW_UA] = oldHist;
+                }
+                delete state.leagueSys.history[OLD_UA];
+                changed = true;
+            }
+            if (Array.isArray(state.matches)) {
+                for (const m of state.matches) {
+                    if (m && m.league === OLD_UA) {
+                        m.league = NEW_UA;
+                        changed = true;
+                    }
+                }
+            }
+            if (state.settledMatches && typeof state.settledMatches === "object") {
+                for (const rec of Object.values(state.settledMatches)) {
+                    if (rec && rec.lg === OLD_UA) {
+                        rec.lg = NEW_UA;
+                        changed = true;
+                    }
+                }
+            }
+            if (Array.isArray(state.pvpChallenges)) {
+                for (const ch of state.pvpChallenges) {
+                    if (ch && ch.league === OLD_UA) {
+                        ch.league = NEW_UA;
+                        changed = true;
+                    }
+                }
+            }
+            if (Array.isArray(state.outrightBets)) {
+                for (const ob of state.outrightBets) {
+                    if (ob && ob.league === OLD_UA) {
+                        ob.league = NEW_UA;
+                    }
+                }
+            }
+            if (Array.isArray(state.bets)) {
+                for (const b of state.bets) {
+                    if (b && Array.isArray(b.legs)) {
+                        for (const leg of b.legs) {
+                            if (leg && leg.league === OLD_UA) leg.league = NEW_UA;
+                        }
+                    }
+                }
+            }
+            if (selectedLeague === OLD_UA) selectedLeague = NEW_UA;
+            if (selectedTableLeague === OLD_UA) selectedTableLeague = NEW_UA;
+            return changed;
+        }
 
         const TEAM_META_MAP = (() => {
             const map = {};
@@ -5284,7 +5867,11 @@
             ["Real Madryt", "FC Barcelona"], ["Real Madryt", "Atletico Madryt"], ["Sevilla", "Real Betis"],
             ["Athletic Bilbao", "Real Sociedad"], ["Inter Mediolan", "AC Milan"], ["AS Roma", "Lazio"],
             ["Juventus", "Torino"], ["Inter Mediolan", "Juventus"], ["Bayern Monachium", "Borussia Dortmund"],
-            ["Borussia Dortmund", "Schalke 04"], ["Hamburger SV", "Werder Brema"]
+            ["Borussia Dortmund", "Schalke 04"], ["Hamburger SV", "Werder Brema"],
+            ["Paris Saint-Germain", "Olympique Marsylia"], ["Olympique Lyon", "AS Saint-Étienne"],
+            ["Olympique Lyon", "Olympique Marsylia"], ["OGC Nice", "AS Monaco"], ["OSC Lille", "RC Lens"],
+            ["Paris Saint-Germain", "Paris FC"], ["SL Benfica", "FC Porto"], ["SL Benfica", "Sporting CP"],
+            ["FC Porto", "Sporting CP"], ["SC Braga", "Vitória Guimarães"], ["FC Porto", "Boavista FC"]
         ].map(([a, b]) => pairKey(a, b)));
 
         function getTeamRating(teamName) {
@@ -5646,7 +6233,13 @@
                 seenLeaderEventIds: [],
                 seenLeaderInitDone: false,
                 outrightBets: [],
-                shop: { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0 },
+                shop: {
+                    ownedTitles: [], activeTitle: "",
+                    ownedFrames: [], activeFrame: "",
+                    ownedWallpapers: [], activeWallpaper: "",
+                    boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
+                    pointsSpent: 0
+                },
                 claimedTourneys: []
             };
         }
@@ -5720,7 +6313,13 @@
                 seenLeaderEventIds: Array.isArray(state.seenLeaderEventIds) ? state.seenLeaderEventIds.slice(0, 60) : [],
                 seenLeaderInitDone: !!state.seenLeaderInitDone,
                 outrightBets: Array.isArray(state.outrightBets) ? state.outrightBets.slice(0, 60) : [],
-                shop: state.shop || { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0 },
+                shop: state.shop || {
+                    ownedTitles: [], activeTitle: "",
+                    ownedFrames: [], activeFrame: "",
+                    ownedWallpapers: [], activeWallpaper: "",
+                    boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
+                    pointsSpent: 0
+                },
                 claimedTourneys: Array.isArray(state.claimedTourneys) ? state.claimedTourneys.slice(0, 30) : []
             };
         }
@@ -6048,12 +6647,18 @@
             state.seenLeaderInitDone = saved.seenLeaderInitDone === true;
             state.outrightBets = Array.isArray(saved.outrightBets) ? saved.outrightBets : [];
             state.shop = {
-                ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "",
+                ownedTitles: [], activeTitle: "",
+                ownedFrames: [], activeFrame: "",
+                ownedWallpapers: [], activeWallpaper: "",
                 boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0,
                 ...(saved.shop || {}),
+                ownedTitles: Array.isArray(saved.shop?.ownedTitles) ? saved.shop.ownedTitles : [],
+                ownedFrames: Array.isArray(saved.shop?.ownedFrames) ? saved.shop.ownedFrames : [],
+                ownedWallpapers: Array.isArray(saved.shop?.ownedWallpapers) ? saved.shop.ownedWallpapers : [],
                 boosters: { BOOST_20: 0, AKO_INSURANCE: 0, ...(saved.shop?.boosters || {}) }
             };
             state.claimedTourneys = Array.isArray(saved.claimedTourneys) ? saved.claimedTourneys : [];
+            migrateLegacyLeagueNamesInState();
         }
 
         function applyIncomingWorldData(data, updatedAt, skipRender = false) {
@@ -6062,8 +6667,12 @@
             worldUpdatedAt = updatedAt || new Date().toISOString();
 
             const prevSimPlans = new Map();
+            const prevLiveScores = new Map();
             for (const m of state.matches || []) {
                 if (m.simPlan) prevSimPlans.set(m.id, m.simPlan);
+                if (m.status === "LIVE" && m.homeScore !== null && m.awayScore !== null) {
+                    prevLiveScores.set(m.id, { h: m.homeScore, a: m.awayScore });
+                }
             }
 
             if (data.leagueSys && data.leagueSys.v === LEAGUE_SYS_VERSION) {
@@ -6077,13 +6686,20 @@
                 state.settledMatches = {};
             }
             if (Array.isArray(data.matches)) {
+                const nowFlash = Date.now();
                 state.matches = data.matches.map(m => {
-                    if (m.status === "LIVE" && !m.simPlan && prevSimPlans.has(m.id)) {
-                        return { ...m, simPlan: prevSimPlans.get(m.id) };
+                    const nextM = (m.status === "LIVE" && !m.simPlan && prevSimPlans.has(m.id))
+                        ? { ...m, simPlan: prevSimPlans.get(m.id) }
+                        : m;
+                    const oldSc = prevLiveScores.get(nextM.id);
+                    if (oldSc && nextM.status === "LIVE") {
+                        if ((nextM.homeScore || 0) > oldSc.h) triggerTeamGoalFlash(nextM, "H", nowFlash);
+                        if ((nextM.awayScore || 0) > oldSc.a) triggerTeamGoalFlash(nextM, "A", nowFlash);
                     }
-                    return m;
+                    return nextM;
                 });
             }
+            migrateLegacyLeagueNamesInState();
             backfillSettledMatchesFromPool();
             backfillMissingFormDetails();
             if (Array.isArray(data.achievementsDef)) {
@@ -6808,7 +7424,9 @@
                 for (const t of VIP_TIERS) {
                     if (state.wallet.totalWagered >= t.minWagered) newTier = t.id;
                 }
-                if (newTier !== state.user.vipTier) {
+                const curIdx = VIP_TIERS.findIndex(t => t.id === state.user.vipTier);
+                const nextIdx = VIP_TIERS.findIndex(t => t.id === newTier);
+                if (nextIdx > curIdx) {
                     state.user.vipTier = newTier;
                     pushNotification(`Awans VIP: ${newTier}!`, `Osiągnąłeś poziom ${newTier}. Aktywowano wyższe bonusy i limity stawek.`);
                     showToast(`👑 Awans na poziom VIP: ${newTier}!`, "gold");
@@ -7000,12 +7618,34 @@
             leagueDataVersion++;
         }
 
-        // Publikacja kolejnej kolejki z terminarza (kursy wyliczane z aktualnej formy, tabeli i H2H; każdy zespół gra <= co 10 min)
+        // Publikacja kolejnej kolejki z terminarza (cykl ~8 min na drużynę + płynne rozłożenie 8 lig w osobnych minutach)
+        function computeStaggeredRoundBase(leagueName, rawTarget, now) {
+            const leagueIdx = Math.max(0, LEAGUE_ORDER.indexOf(leagueName));
+            const minLead = now + MIN_ROUND_LEAD_MS;
+            const maxHorizon = now + ROUND_PERIOD_MS + LEAGUE_PHASE_MS * LEAGUE_ORDER.length;
+
+            let candidate = rawTarget < minLead
+                ? (minLead + leagueIdx * LEAGUE_PHASE_MS)
+                : Math.min(rawTarget, maxHorizon);
+
+            // Zapobiegaj tłokowi wielu lig w tej samej chwili — zachowaj odstęp ~45–60s między startami kolejek różnych lig
+            const otherBases = [];
+            for (const [otherName, otherLg] of Object.entries(state.leagueSys?.leagues || {})) {
+                if (otherName === leagueName || !otherLg || typeof otherLg.roundBase !== "number") continue;
+                if (otherLg.roundBase >= now - 15_000) otherBases.push(otherLg.roundBase);
+            }
+            let guard = 0;
+            while (guard < 16 && otherBases.some(b => Math.abs(b - candidate) < 42_000)) {
+                candidate += Math.round(LEAGUE_PHASE_MS * 0.75);
+                guard++;
+            }
+            return clampNum(candidate, minLead, maxHorizon);
+        }
+
         function createLeagueRound(leagueName, now) {
             const lg = state.leagueSys.leagues[leagueName];
             const roundIdx = lg.nextRound;
-            const maxBase = now + TEAM_MAX_INTERVAL_MS - ROUND_STAGGER_MS - 15_000;
-            const base = clampNum(lg.roundBase + ROUND_PERIOD_MS, now + MIN_ROUND_LEAD_MS, maxBase);
+            const base = computeStaggeredRoundBase(leagueName, lg.roundBase + ROUND_PERIOD_MS, now);
             const pairs = shuffleArray(lg.fixtures[roundIdx]);
             const k = pairs.length;
             pairs.forEach(([hi, ai], i) => {
@@ -7052,11 +7692,7 @@
                     if (lg.teams[hi]) lastHomeSet.add(lg.teams[hi]);
                 }
             }
-            const nextFirstBase = clampNum(
-                lg.roundBase + ROUND_PERIOD_MS,
-                now + MIN_ROUND_LEAD_MS,
-                now + TEAM_MAX_INTERVAL_MS - ROUND_STAGGER_MS - 15_000
-            );
+            const nextFirstBase = computeStaggeredRoundBase(leagueName, lg.roundBase + ROUND_PERIOD_MS, now);
             sys.leagues[leagueName] = createLeagueSeasonState(leagueName, lg.edition + 1, nextFirstBase, lastHomeSet);
             leagueDataVersion++;
         }
@@ -7065,6 +7701,7 @@
             const sys = state.leagueSys;
             if (!sys) return false;
             let changed = false;
+            if (migrateLegacyLeagueNamesInState()) changed = true;
             // Automatyczne czyszczenie wycofanych lig po zmianie konfiguracji LEAGUE_CONFIG
             for (const oldName of Object.keys(sys.leagues || {})) {
                 if (!LEAGUE_CONFIG[oldName]) {
@@ -7098,13 +7735,16 @@
             return changed;
         }
 
-        /* ---------- 5B. PUCHAR AURUM (LIGA MISTRZÓW) & ZAKŁADY DŁUGOTERMINOWE (OUTRIGHTS) ---------- */
+        /* ---------- 5B. PUCHAR AURUM (SEZONOWY PUCHAR 32 DRUŻYN CO 6 KOLEJEK) & OUTRIGHTS ---------- */
         let activeTablesView = "standings"; // 'standings' | 'cup' | 'outrights'
+        const AURUM_CUP_VERSION = 2;
+        const CUP_ROUND_INTERVAL = 6; // 1 runda Pucharu Aurum co 6 kolejek ligowych
         const CUP_STAGES = [
-            { key: "R16", label: "1/8 Finału", ties: 8 },
-            { key: "QF", label: "Ćwierćfinał", ties: 4 },
-            { key: "SF", label: "Półfinał", ties: 2 },
-            { key: "FINAL", label: "WIELKI FINAŁ", ties: 1 }
+            { key: "R32", label: "1/16 Finału", ties: 16, milestoneRound: 6 },
+            { key: "R16", label: "1/8 Finału", ties: 8, milestoneRound: 12 },
+            { key: "QF", label: "Ćwierćfinał", ties: 4, milestoneRound: 18 },
+            { key: "SF", label: "Półfinał", ties: 2, milestoneRound: 24 },
+            { key: "FINAL", label: "WIELKI FINAŁ", ties: 1, milestoneRound: 30 }
         ];
 
         function setTablesView(view) {
@@ -7113,37 +7753,183 @@
             renderTables();
         }
 
-        function seedAurumCup16Teams() {
-            const quotas = [
-                ["Premier League", 4],
-                ["La Liga", 4],
-                ["Serie A", 3],
-                ["Bundesliga", 3],
-                ["PKO BP Ekstraklasa", 1],
-                ["Ukraińska Premier Liha", 1]
-            ];
-            const picked = [];
-            for (const [lgName, cnt] of quotas) {
-                const rows = getLeagueStandings(lgName);
-                const sorted = rows.length && rows[0].p > 0
-                    ? rows.map(r => r.name)
-                    : (LEAGUE_CONFIG[lgName]?.teams || []).map(t => t[0]);
-                for (let i = 0; i < cnt && i < sorted.length; i++) {
-                    if (!picked.includes(sorted[i])) picked.push(sorted[i]);
+        function getLeaguePlayedRoundsCount(leagueName) {
+            const lg = state.leagueSys?.leagues?.[leagueName];
+            if (!lg || !Array.isArray(lg.teams) || !lg.teams.length) return 0;
+            let sumP = 0;
+            for (const t of lg.teams) {
+                sumP += (lg.table?.[t]?.[0] || 0);
+            }
+            return Math.floor(sumP / lg.teams.length);
+        }
+
+        function getGlobalCumulativeRoundsAvg() {
+            const sys = state.leagueSys;
+            if (!sys || !sys.leagues) return 0;
+            let sum = 0, cnt = 0;
+            for (const name of LEAGUE_ORDER) {
+                const lg = sys.leagues[name];
+                if (!lg) continue;
+                const totR = Array.isArray(lg.fixtures) && lg.fixtures.length ? lg.fixtures.length : 34;
+                const played = getLeaguePlayedRoundsCount(name);
+                sum += ((Math.max(1, lg.edition || 1) - 1) * totR) + played;
+                cnt++;
+            }
+            return cnt > 0 ? (sum / cnt) : 0;
+        }
+
+        function getMedianSeasonPlayedRound(baselineEditions = null) {
+            const vals = [];
+            for (const name of LEAGUE_ORDER) {
+                const lg = state.leagueSys?.leagues?.[name];
+                if (!lg) continue;
+                const totR = Array.isArray(lg.fixtures) && lg.fixtures.length ? lg.fixtures.length : 34;
+                const baseEd = baselineEditions?.[name] ?? lg.edition;
+                if (lg.edition > baseEd) {
+                    vals.push(totR);
+                } else {
+                    vals.push(getLeaguePlayedRoundsCount(name));
                 }
             }
-            return shuffleArray(picked.slice(0, 16));
+            if (!vals.length) return 0;
+            vals.sort((a, b) => a - b);
+            const mid = Math.floor(vals.length / 2);
+            return vals.length % 2 === 1 ? vals[mid] : Math.floor((vals[mid - 1] + vals[mid]) / 2);
+        }
+
+        // Kwalifikacja po 4 najlepsze zespoły z każdej z 8 lig krajowych (łącznie 32 drużyny)
+        function qualifyAurumCup32ByLeague(preferFinishedSeasonHistory = true) {
+            const qualified = [];
+            const usedTeams = new Set();
+
+            for (const lgName of LEAGUE_ORDER) {
+                const histEntry = preferFinishedSeasonHistory ? state.leagueSys?.history?.[lgName]?.[0] : null;
+                const standingsRows = getLeagueStandings(lgName);
+                const cfgTeams = (LEAGUE_CONFIG[lgName]?.teams || []).map(t => t[0]);
+
+                let orderedCandidates = [];
+                if (histEntry && Array.isArray(histEntry.top4) && histEntry.top4.length >= 4) {
+                    orderedCandidates = [...histEntry.top4, ...cfgTeams];
+                } else if (standingsRows.length && standingsRows[0].p > 0) {
+                    orderedCandidates = [...standingsRows.map(r => r.name), ...cfgTeams];
+                } else {
+                    orderedCandidates = [...cfgTeams];
+                }
+
+                const picked = [];
+                for (const tName of orderedCandidates) {
+                    if (tName && !usedTeams.has(tName)) {
+                        usedTeams.add(tName);
+                        picked.push(tName);
+                        if (picked.length === 4) break;
+                    }
+                }
+                qualified.push({
+                    league: lgName,
+                    flag: LEAGUE_CONFIG[lgName]?.flag || "⚽",
+                    teams: picked.map((name, idx) => ({
+                        name,
+                        league: lgName,
+                        flag: LEAGUE_CONFIG[lgName]?.flag || "⚽",
+                        seedRank: idx + 1,
+                        isChamp: idx === 0
+                    }))
+                });
+            }
+            return qualified;
+        }
+
+        // Losowanie 1/16 finału i całej drabinki 32 drużyn z zachowaniem obu zasad:
+        // 1) Mistrzowie 8 lig trafiają do 8 osobnych gałęzi ćwierćfinałowych -> nie mogą spotkać się przed Ćwierćfinałem (QF).
+        // 2) 4 drużyny z tej samej ligi trafiają do 4 osobnych ćwiartek drabinki (Q0..Q3) -> nie mogą spotkać się przed Półfinałem (SF).
+        function drawAurumCup32Bracket(preferFinishedSeasonHistory = true) {
+            const shuffledLeagues = shuffleArray(qualifyAurumCup32ByLeague(preferFinishedSeasonHistory));
+            const branchChamps = new Array(8); // B0..B7 (Q0: B0,B1; Q1: B2,B3; Q2: B4,B5; Q3: B6,B7)
+            const quadNonChamps = [[], [], [], []]; // po 6 wicemistrzów/Top4 z pozostałych 6 lig na każdą ćwiartkę Q0..Q3
+
+            shuffledLeagues.forEach((lgObj, bIdx) => {
+                const champQ = Math.floor(bIdx / 2); // 0..3
+                branchChamps[bIdx] = lgObj.teams[0]; // mistrz ligi w gałęzi QF bIdx
+
+                const otherQuads = shuffleArray([0, 1, 2, 3].filter(q => q !== champQ));
+                for (let k = 0; k < 3; k++) {
+                    const teamObj = lgObj.teams[k + 1];
+                    if (teamObj) quadNonChamps[otherQuads[k]].push(teamObj);
+                }
+            });
+
+            const r32Ties = [];
+            for (let q = 0; q < 4; q++) {
+                const pool = shuffleArray(quadNonChamps[q]); // 6 zespołów z 6 różnych lig (innych niż 2 mistrzowie w ćwiartce q)
+                const branchPairs = [
+                    [branchChamps[2 * q], pool[0]],
+                    [pool[1], pool[2]],
+                    [branchChamps[2 * q + 1], pool[3]],
+                    [pool[4], pool[5]]
+                ];
+                for (const [tA, tB] of branchPairs) {
+                    const swap = secureRandInt(2) === 1;
+                    const homeObj = swap ? tB : tA;
+                    const awayObj = swap ? tA : tB;
+                    r32Ties.push({
+                        home: homeObj.name,
+                        away: awayObj.name,
+                        homeLeague: homeObj.league,
+                        awayLeague: awayObj.league,
+                        homeIsChamp: !!homeObj.isChamp,
+                        awayIsChamp: !!awayObj.isChamp,
+                        quadrant: q,
+                        hs: null,
+                        as: null,
+                        winner: null,
+                        winnerLeague: "",
+                        winnerIsChamp: false,
+                        note: "",
+                        matchId: null
+                    });
+                }
+            }
+            return r32Ties;
+        }
+
+        function buildNewAurumCupEdition(editionNum, prevChampions, now) {
+            const baselineEditions = {};
+            let anyHistory = false;
+            for (const name of LEAGUE_ORDER) {
+                baselineEditions[name] = state.leagueSys?.leagues?.[name]?.edition || 1;
+                if ((state.leagueSys?.history?.[name]?.length || 0) > 0) anyHistory = true;
+            }
+            const curCum = getGlobalCumulativeRoundsAvg();
+            const curMedianRound = getMedianSeasonPlayedRound(baselineEditions);
+            const deltaToFirstStage = curMedianRound < CUP_ROUND_INTERVAL
+                ? Math.max(1, CUP_ROUND_INTERVAL - curMedianRound)
+                : CUP_ROUND_INTERVAL;
+
+            const r32 = drawAurumCup32Bracket(anyHistory);
+            return {
+                v: AURUM_CUP_VERSION,
+                edition: editionNum,
+                stageIdx: 0,
+                completed: false,
+                baselineEditions,
+                nextStageUnlockCum: Math.round((curCum + deltaToFirstStage) * 10) / 10,
+                lastStageScheduledCum: null,
+                createdAt: new Date(now).toISOString(),
+                rounds: [r32, [], [], [], []],
+                champions: Array.isArray(prevChampions) ? prevChampions : []
+            };
         }
 
         function scheduleAurumCupStageMatches(cup, stageIdx, now) {
             const stCfg = CUP_STAGES[stageIdx];
             const ties = cup.rounds[stageIdx];
-            if (!stCfg || !Array.isArray(ties)) return false;
+            if (!stCfg || !Array.isArray(ties) || !ties.length) return false;
             let added = false;
-            const baseStart = now + 95_000;
+            const baseStart = now + 75_000;
+            const stepMs = ties.length > 1 ? Math.min(10_000, Math.round(90_000 / (ties.length - 1))) : 0;
             ties.forEach((tie, idx) => {
-                if (tie.matchId || !tie.home || !tie.away) return;
-                const m = createAutoMatchObject("Puchar Aurum", tie.home, tie.away, baseStart + idx * 14_000, null, cup.edition);
+                if (tie.matchId || tie.winner || !tie.home || !tie.away) return;
+                const m = createAutoMatchObject("Puchar Aurum", tie.home, tie.away, baseStart + idx * stepMs, null, cup.edition);
                 m.isFeatured = true;
                 m.isKnockout = true;
                 m.cupEdition = cup.edition;
@@ -7159,67 +7945,135 @@
                 tie.matchId = m.id;
                 added = true;
             });
+            if (added) {
+                cup.lastStageScheduledCum = getGlobalCumulativeRoundsAvg();
+            }
             return added;
+        }
+
+        function haveAllLeaguesCompletedSeasonForCup(cup) {
+            if (!cup || !cup.baselineEditions) return false;
+            return LEAGUE_ORDER.every(name => {
+                const curEd = state.leagueSys?.leagues?.[name]?.edition || 1;
+                const baseEd = cup.baselineEditions[name] || 1;
+                return curEd > baseEd;
+            });
         }
 
         function ensureAurumCup(now = Date.now()) {
             let changed = false;
-            if (!state.aurumCup || !Array.isArray(state.aurumCup.rounds) || state.aurumCup.rounds.length !== 4) {
-                const teams = seedAurumCup16Teams();
-                const r16 = [];
-                for (let i = 0; i < 8; i++) {
-                    r16.push({ home: teams[i * 2], away: teams[i * 2 + 1], hs: null, as: null, winner: null, note: "", matchId: null });
-                }
-                state.aurumCup = {
-                    edition: (state.aurumCup?.edition || 0) + 1,
-                    stageIdx: 0,
-                    rounds: [r16, [], [], []],
-                    champions: Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : []
-                };
-                scheduleAurumCupStageMatches(state.aurumCup, 0, now);
+            const pendingBetIds = getPendingBetMatchIds();
+
+            // Inicjalizacja lub migracja ze starego 16-drużynowego formatu do sezonowego formatu 32 drużyn (v2)
+            if (!state.aurumCup || state.aurumCup.v !== AURUM_CUP_VERSION || !Array.isArray(state.aurumCup.rounds) || state.aurumCup.rounds.length !== 5) {
+                const prevEd = state.aurumCup?.edition || 0;
+                const prevChamps = Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : [];
+                // Usuń nierozpoczęte mecze starego formatu bez aktywnych kuponów
+                state.matches = (state.matches || []).filter(m =>
+                    !(m.isKnockout && m.status === "SCHEDULED" && !pendingBetIds.has(m.id))
+                );
+                state.aurumCup = buildNewAurumCupEdition(prevEd + 1, prevChamps, now);
                 return true;
             }
+
             const cup = state.aurumCup;
+            const curCum = getGlobalCumulativeRoundsAvg();
+
+            // Jeśli finał tej edycji już się zakończył — czekamy cierpliwie na zakończenie sezonu we wszystkich 8 ligach!
+            if (cup.completed) {
+                if (haveAllLeaguesCompletedSeasonForCup(cup)) {
+                    state.aurumCup = buildNewAurumCupEdition(cup.edition + 1, cup.champions, now);
+                    pushNotification("🏆 Rozlosowano nowy sezon Pucharu Aurum!", `32 najlepsze drużyny (Top 4 z 8 lig) poznały drabinkę Edycji #${state.aurumCup.edition}. 1/16 Finału po 6. kolejce!`);
+                    return true;
+                }
+                return false;
+            }
+
             const curTies = cup.rounds[cup.stageIdx] || [];
-            if (curTies.length && curTies.some(t => !t.matchId && !t.winner)) {
+            if (!curTies.length) return false;
+
+            // Odzyskanie ewentualnie wyczyszczonego meczu, jeśli faza była już odblokowana, ale mecz zaginął
+            const anyScheduledOrDone = curTies.some(t => !!t.matchId || !!t.winner);
+            if (!anyScheduledOrDone) {
+                // Faza oczekuje na osiągnięcie progu co 6 kolejek ligowych
+                const unlockTarget = typeof cup.nextStageUnlockCum === "number" ? cup.nextStageUnlockCum : curCum;
+                if (curCum + 0.05 >= unlockTarget) {
+                    if (scheduleAurumCupStageMatches(cup, cup.stageIdx, now)) {
+                        changed = true;
+                    }
+                }
+                return changed;
+            }
+
+            // Jeśli część meczów otwartej fazy nie miała jeszcze przypisanego meczu, dopisz je
+            for (const t of curTies) {
+                if (!t.winner && t.matchId) {
+                    const exists = state.matches.some(m => m.id === t.matchId);
+                    const arch = lookupFinishedMatchOutcome(t.matchId);
+                    if (arch) {
+                        t.hs = arch.hs;
+                        t.as = arch.as;
+                        t.winner = arch.hs >= arch.as ? t.home : t.away;
+                        t.winnerLeague = t.winner === t.home ? (t.homeLeague || TEAM_META_MAP[t.home]?.league || "") : (t.awayLeague || TEAM_META_MAP[t.away]?.league || "");
+                        t.winnerIsChamp = t.winner === t.home ? !!t.homeIsChamp : !!t.awayIsChamp;
+                        changed = true;
+                    } else if (!exists) {
+                        t.matchId = null;
+                    }
+                }
+            }
+            if (curTies.some(t => !t.matchId && !t.winner)) {
                 if (scheduleAurumCupStageMatches(cup, cup.stageIdx, now)) changed = true;
             }
-            if (curTies.length && curTies.every(t => !!t.winner)) {
-                if (cup.stageIdx < 3) {
+
+            // Gdy wszystkie pary bieżącej rundy są rozstrzygnięte: przygotuj kolejną rundę na za +6 kolejek ligowych!
+            if (curTies.every(t => !!t.winner)) {
+                if (cup.stageIdx < CUP_STAGES.length - 1) {
                     const nextIdx = cup.stageIdx + 1;
                     const nextTies = [];
                     for (let i = 0; i < curTies.length; i += 2) {
+                        const left = curTies[i];
+                        const right = curTies[i + 1];
+                        const wHome = left.winner;
+                        const wAway = right.winner;
                         nextTies.push({
-                            home: curTies[i].winner,
-                            away: curTies[i + 1].winner,
-                            hs: null, as: null, winner: null, note: "", matchId: null
+                            home: wHome,
+                            away: wAway,
+                            homeLeague: left.winnerLeague || TEAM_META_MAP[wHome]?.league || "",
+                            awayLeague: right.winnerLeague || TEAM_META_MAP[wAway]?.league || "",
+                            homeIsChamp: !!left.winnerIsChamp,
+                            awayIsChamp: !!right.winnerIsChamp,
+                            quadrant: left.quadrant ?? Math.floor(i / 4),
+                            hs: null,
+                            as: null,
+                            winner: null,
+                            winnerLeague: "",
+                            winnerIsChamp: false,
+                            note: "",
+                            matchId: null
                         });
                     }
                     cup.rounds[nextIdx] = nextTies;
                     cup.stageIdx = nextIdx;
-                    scheduleAurumCupStageMatches(cup, nextIdx, now);
+                    const baseAnchor = typeof cup.lastStageScheduledCum === "number" ? cup.lastStageScheduledCum : curCum;
+                    cup.nextStageUnlockCum = Math.round(Math.max(curCum + 4.5, baseAnchor + CUP_ROUND_INTERVAL) * 10) / 10;
                     changed = true;
                 } else {
-                    const champ = curTies[0].winner;
-                    const runnerUp = curTies[0].home === champ ? curTies[0].away : curTies[0].home;
-                    cup.champions.unshift({ ed: cup.edition, champ, runnerUp, score: `${curTies[0].hs}:${curTies[0].as}${curTies[0].note ? ` (${curTies[0].note})` : ""}` });
-                    if (cup.champions.length > 10) cup.champions.length = 10;
-                    pushNotification("🏆 Zdobywca Pucharu Aurum!", `${champ} wygrał finał Pucharu Aurum (Edycja #${cup.edition}) pokonując ${runnerUp}!`);
+                    const finalTie = curTies[0];
+                    const champ = finalTie.winner;
+                    const runnerUp = finalTie.home === champ ? finalTie.away : finalTie.home;
+                    cup.champions.unshift({
+                        ed: cup.edition,
+                        champ,
+                        runnerUp,
+                        score: `${finalTie.hs}:${finalTie.as}${finalTie.note ? ` (${finalTie.note})` : ""}`
+                    });
+                    if (cup.champions.length > 12) cup.champions.length = 12;
+                    cup.completed = true;
+                    pushNotification("🏆 Zdobywca Pucharu Aurum!", `${champ} wygrał WIELKI FINAŁ Pucharu Aurum (Edycja #${cup.edition}) pokonując ${runnerUp}! Nowa edycja po zakończeniu sezonu 8 lig.`);
                     if (typeof postSystemChatMessage === "function") {
-                        postSystemChatMessage(`🏆 ${champ} zdobywa Puchar Aurum #${cup.edition} (finał vs ${runnerUp}: ${curTies[0].hs}:${curTies[0].as})!`);
+                        postSystemChatMessage(`🏆 ${champ} zdobywa Puchar Aurum #${cup.edition} (finał vs ${runnerUp}: ${finalTie.hs}:${finalTie.as})!`);
                     }
-                    const nextTeams = seedAurumCup16Teams();
-                    const r16 = [];
-                    for (let i = 0; i < 8; i++) {
-                        r16.push({ home: nextTeams[i * 2], away: nextTeams[i * 2 + 1], hs: null, as: null, winner: null, note: "", matchId: null });
-                    }
-                    state.aurumCup = {
-                        edition: cup.edition + 1,
-                        stageIdx: 0,
-                        rounds: [r16, [], [], []],
-                        champions: cup.champions
-                    };
-                    scheduleAurumCupStageMatches(state.aurumCup, 0, now);
                     changed = true;
                 }
             }
@@ -7239,6 +8093,10 @@
             if (hs > as) tie.winner = tie.home;
             else if (as > hs) tie.winner = tie.away;
             else tie.winner = match.knockoutWinner === "A" ? tie.away : tie.home;
+            tie.winnerLeague = tie.winner === tie.home
+                ? (tie.homeLeague || TEAM_META_MAP[tie.home]?.league || "")
+                : (tie.awayLeague || TEAM_META_MAP[tie.away]?.league || "");
+            tie.winnerIsChamp = tie.winner === tie.home ? !!tie.homeIsChamp : !!tie.awayIsChamp;
         }
 
         function computeLeagueOutrightOdds(leagueName) {
@@ -7405,6 +8263,7 @@
             const pendingIds = getPendingBetMatchIds();
 
             let worldDirty = false;
+            if (migrateLegacyLeagueNamesInState()) worldDirty = true;
             if (!state.leagueSys || state.leagueSys.v !== LEAGUE_SYS_VERSION) {
                 state.leagueSys = createLeagueSystem(now);
                 state.matches = state.matches.filter(m =>
@@ -7418,7 +8277,7 @@
             for (const m of state.matches) {
                 if (m.status === "FINISHED") {
                     if (!m.finishedAt) {
-                        m.finishedAt = new Date(new Date(m.startTime).getTime() + 45_000).toISOString();
+                        m.finishedAt = new Date(new Date(m.startTime).getTime() + MATCH_LIVE_DURATION_MS).toISOString();
                     }
                     m.uiExpired = (now - new Date(m.finishedAt).getTime()) >= FINISHED_DISPLAY_MS;
                 }
@@ -7450,7 +8309,7 @@
                 const startMs = new Date(m.startTime).getTime();
 
                 if (m.status === "SCHEDULED" && now >= startMs) {
-                    if (now - startMs >= 60_000) {
+                    if (now - startMs >= MATCH_LIVE_DURATION_MS + 15_000) {
                         const plan = generateMatchSimulationPlan(m);
                         const settledCount = settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
                         uiChanged = true;
@@ -7459,11 +8318,17 @@
                     } else {
                         m.status = "LIVE";
                         m.actualStartMs = startMs;
-                        m.liveMinute = 1;
-                        m.homeScore = 0;
-                        m.awayScore = 0;
                         m.simPlan = generateMatchSimulationPlan(m);
-                        betSlip = betSlip.filter(s => s.matchId !== m.id);
+                        const elapsed = Math.max(0, now - startMs);
+                        m.liveMinute = clampNum(1 + Math.floor((elapsed / MATCH_LIVE_DURATION_MS) * 89), 1, 89);
+                        let initH = 0, initA = 0;
+                        for (const ev of m.simPlan.goalEvents) {
+                            if (ev.minute <= m.liveMinute) {
+                                if (ev.team === "H") initH++; else initA++;
+                            }
+                        }
+                        m.homeScore = initH;
+                        m.awayScore = initA;
                         if (hasPendingBetOnMatch(m.id)) {
                             pushNotification(`Rozpoczął się mecz z Twojego kuponu! ⚽`, `${m.homeTeam} vs ${m.awayTeam} właśnie wystartował LIVE.`);
                             showToast(`🔴 LIVE: Rozpoczął się mecz ${m.homeTeam} vs ${m.awayTeam}!`, "gold");
@@ -7474,14 +8339,21 @@
                     }
                 } else if (m.status === "LIVE") {
                     if (!m.simPlan) m.simPlan = generateMatchSimulationPlan(m);
+                    const prevH = m.homeScore ?? 0;
+                    const prevA = m.awayScore ?? 0;
                     const t0 = m.actualStartMs || startMs;
-                    m.liveMinute = Math.min(90, 1 + 2 * Math.floor(Math.max(0, now - t0) / 1000));
+                    const elapsed = Math.max(0, now - t0);
+                    m.liveMinute = elapsed >= MATCH_LIVE_DURATION_MS
+                        ? 90
+                        : clampNum(1 + Math.floor((elapsed / MATCH_LIVE_DURATION_MS) * 89), 1, 89);
                     let h = 0, a = 0;
                     for (const ev of m.simPlan.goalEvents) {
                         if (ev.minute <= m.liveMinute) {
                             if (ev.team === "H") h++; else a++;
                         }
                     }
+                    if (h > prevH) triggerTeamGoalFlash(m, "H", now);
+                    if (a > prevA) triggerTeamGoalFlash(m, "A", now);
                     m.homeScore = h;
                     m.awayScore = a;
                     uiChanged = true;
@@ -7498,6 +8370,10 @@
                     }
                 }
             }
+
+            if (pruneExpiredGoalFlashes(now)) uiChanged = true;
+            if (typeof refreshBetSlipOdds === "function" && refreshBetSlipOdds()) uiChanged = true;
+            if (typeof updateDailyRewardIndicatorsDOM === "function") updateDailyRewardIndicatorsDOM();
 
             if (ensureLeagueRounds(now)) { uiChanged = true; worldChanged = true; }
             if (pruneArchivedMatches(now)) { uiChanged = true; worldChanged = true; }
@@ -7555,6 +8431,7 @@
                 refreshCommunityProfiles(false);
             }
             updateMobileSlipFab();
+            if (typeof updateBobjFloatingTimerDOM === "function") updateBobjFloatingTimerDOM();
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -7757,15 +8634,114 @@
             renderBetSlip();
         }
 
+        // Bieżąca synchronizacja kursów przedmeczowych i LIVE na roboczym kuponie (BetSlip)
+        function refreshBetSlipOdds() {
+            if (!Array.isArray(betSlip) || betSlip.length === 0) return false;
+            let changed = false;
+
+            for (const s of betSlip) {
+                const prevOdd = s.odds;
+                const prevUnavail = !!s.unavailable;
+                const prevReason = s.unavailableReason || "";
+                const prevLbl = s.selectionLabel;
+
+                const m = state.matches.find(x => x.id === s.matchId);
+                if (!m || m.status === "FINISHED") {
+                    s.unavailable = true;
+                    s.unavailableReason = "Mecz już się zakończył";
+                } else if (m.status === "SCHEDULED") {
+                    let foundOdd = null;
+                    for (const mk of m.markets || []) {
+                        if (mk.type === s.marketType) {
+                            const o = mk.odds.find(x => x.id === s.oddId || x.selection === s.selection);
+                            if (o) { foundOdd = o; break; }
+                        }
+                    }
+                    if (foundOdd) s.odds = Number(foundOdd.value);
+                    s.unavailable = false;
+                    s.unavailableReason = "";
+                } else if (m.status === "LIVE") {
+                    const live = computeLiveMatchMarkets(m);
+                    const curMin = m.liveMinute || 1;
+                    if (!live.open) {
+                        s.unavailable = true;
+                        s.unavailableReason = "Zakłady LIVE zamknięte (86'+)";
+                    } else if (!s.isLive) {
+                        // Typ kliknięty przed meczem, który właśnie przeszedł w stan LIVE przed zatwierdzeniem kuponu
+                        if (s.marketType === "MATCH_WINNER") {
+                            s.isLive = true;
+                            s.marketName = `🔴 LIVE Wynik meczu (1X2)`;
+                            s.odds = s.selection === "1" ? live.o1 : s.selection === "X" ? live.oX : live.o2;
+                            const baseLbl = s.selectionLabel.replace(/\s*\[LIVE.*?\]\s*$/, "");
+                            s.selectionLabel = `${baseLbl} [LIVE ${curMin}']`;
+                            s.placedAtGoals = (m.homeScore || 0) + (m.awayScore || 0);
+                            s.placedAtMin = curMin;
+                            s.unavailable = false;
+                            s.unavailableReason = "";
+                        } else {
+                            s.unavailable = true;
+                            s.unavailableReason = "Rynek przedmeczowy zamknięty po starcie meczu";
+                        }
+                    } else {
+                        // Zdarzenie LIVE — dynamiczna aktualizacja kursu na żywo co sekundę
+                        s.placedAtMin = curMin;
+                        if (s.marketType === "MATCH_WINNER") {
+                            s.odds = s.selection === "1" ? live.o1 : s.selection === "X" ? live.oX : live.o2;
+                            const baseLbl = s.selectionLabel.replace(/\s*\[LIVE.*?\]\s*$/, "");
+                            s.selectionLabel = `${baseLbl} [LIVE ${curMin}']`;
+                            s.placedAtGoals = (m.homeScore || 0) + (m.awayScore || 0);
+                            s.unavailable = false;
+                            s.unavailableReason = "";
+                        } else if (s.marketType === "LIVE_NEXT_GOAL") {
+                            s.placedAtGoals = (m.homeScore || 0) + (m.awayScore || 0);
+                            s.odds = s.selection === "HOME" ? live.oNextH : s.selection === "NONE" ? live.oNextN : live.oNextA;
+                            s.unavailable = false;
+                            s.unavailableReason = "";
+                        } else if (s.marketType === "OVER_UNDER") {
+                            const ou = computeLiveOverUnderOddsForLine(m, s.marketLine ?? 2.5);
+                            if (!ou.open) {
+                                s.unavailable = true;
+                                s.unavailableReason = ou.reason;
+                            } else {
+                                s.odds = s.selection === "OVER" ? ou.oOver : ou.oUnder;
+                                s.unavailable = false;
+                                s.unavailableReason = "";
+                            }
+                        } else {
+                            s.unavailable = true;
+                            s.unavailableReason = "Ten rynek LIVE jest już niedostępny";
+                        }
+                    }
+                }
+
+                if (
+                    Math.abs((s.odds || 0) - (prevOdd || 0)) > 0.001 ||
+                    !!s.unavailable !== prevUnavail ||
+                    (s.unavailableReason || "") !== prevReason ||
+                    s.selectionLabel !== prevLbl
+                ) {
+                    changed = true;
+                }
+            }
+            return changed;
+        }
+
         function placeBet() {
             if (betSlip.length === 0) return;
 
-            // Weryfikacja, czy mecze na kuponie nadal przyjmują zakłady (przedmeczowe lub LIVE < 86')
+            // Zawsze pobierz i wymuś aktualne kursy LIVE z bieżącej sekundy meczu w chwili zatwierdzenia kuponu!
+            refreshBetSlipOdds();
+
             for (const s of betSlip) {
                 const m = state.matches.find(x => x.id === s.matchId);
+                if (s.unavailable) {
+                    renderBetSlip();
+                    return showToast(`⚠️ ${s.matchLabel}: ${s.unavailableReason}. Usuń lub zaktualizuj zdarzenie na kuponie.`, "err");
+                }
                 const okPre = m && m.status === "SCHEDULED" && !s.isLive;
                 const okLive = m && m.status === "LIVE" && s.isLive && (m.liveMinute || 1) < 86;
                 if (!okPre && !okLive) {
+                    renderBetSlip();
                     return showToast(`Mecz ${s.matchLabel} nie przyjmuje już wybranego zakładu.`, "err");
                 }
             }
@@ -8024,7 +9000,7 @@
             match.knockoutNote = planForStats.knockoutNote || "";
             match.simPlan = null;
             match.finishedAt = isStaleCatchup
-                ? new Date(startMs + 45_000).toISOString()
+                ? new Date(startMs + MATCH_LIVE_DURATION_MS).toISOString()
                 : new Date(now).toISOString();
             match.uiExpired = isStaleCatchup;
 
@@ -8058,6 +9034,7 @@
             activeCasinoGame = game;
             if (game !== "slot") slotAutoLeft = 0;
             if (game === "blackjack") startBobjEngine();
+            if (typeof updateBobjFloatingTimerDOM === "function") setTimeout(updateBobjFloatingTimerDOM, 30);
             if (game === "roulette") startRouletteLoop();
             renderCasino();
         }
@@ -9082,9 +10059,9 @@
             { key: "PLAYER_BJ", group: "SPECIAL", label: "Gracz z Blackjackiem" }
         ];
 
-        const BOBJ_PRE_BET_MS = 11_000;
-        const BOBJ_LIVE_BET_MS = 9_000;
-        const BOBJ_SETTLE_MS = 4_800;
+        const BOBJ_PRE_BET_MS = 20_000;
+        const BOBJ_LIVE_BET_MS = 20_000;
+        const BOBJ_SETTLE_MS = 6_500;
         const BOBJ_HOUSE_RTP = 0.955;
 
         function buildSixDeckShoe() {
@@ -9841,7 +10818,87 @@
             if (subEl && subEl.textContent !== bjState.statusText) {
                 subEl.textContent = bjState.statusText;
             }
+            updateBobjFloatingTimerDOM();
         }
+
+        function scrollToBobjFelt() {
+            const felt = document.querySelector("#casinoPane-blackjack .bobj-felt");
+            if (felt) felt.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function updateBobjFloatingTimerDOM() {
+            const bar = document.getElementById("bobjMobileFloatingTimer");
+            if (!bar) return;
+            const isMobile = window.innerWidth <= 920;
+            const visibleInTab = typeof isBobjVisible === "function" && isBobjVisible();
+            if (!appReady || !isMobile || !visibleInTab) {
+                bar.classList.remove("visible");
+                return;
+            }
+            const hub = document.querySelector("#casinoPane-blackjack .bobj-center-hub");
+            if (!hub) {
+                bar.classList.remove("visible");
+                return;
+            }
+            const rect = hub.getBoundingClientRect();
+            const scrolledPastTable = rect.bottom < 74;
+            bar.classList.toggle("visible", scrolledPastTable);
+            if (!scrolledPastTable) return;
+
+            const fSec = document.getElementById("bobjFloatSec");
+            const fPh = document.getElementById("bobjFloatPhase");
+            const fHands = document.getElementById("bobjFloatHands");
+
+            const now = Date.now();
+            const remMs = Math.max(0, bjState.phaseDurationMs - (now - bjState.phaseStartMs));
+            const remSec = Math.ceil(remMs / 1000);
+
+            if (fSec && fPh) {
+                if (bjState.phase === "PRE_BET") {
+                    fSec.textContent = `${remSec}s`;
+                    fSec.style.borderColor = remSec <= 4 ? "#f43f5e" : remSec <= 8 ? "#facc15" : "#4ade80";
+                    fSec.style.color = remSec <= 4 ? "#fecdd3" : remSec <= 8 ? "#fef08a" : "#bbf7d0";
+                    fPh.textContent = `Runda #${bjState.roundNo} · FAZA 1/2 — POSTAW ZAKŁADY`;
+                } else if (bjState.phase === "LIVE_BET") {
+                    const anyOpen = BOBJ_MARKETS_DEF.some(d => !bjState.markets[d.key]?.locked);
+                    fSec.textContent = `${remSec}s`;
+                    fSec.style.borderColor = !anyOpen ? "#facc15" : remSec <= 4 ? "#f43f5e" : "#38bdf8";
+                    fSec.style.color = !anyOpen ? "#fef08a" : remSec <= 4 ? "#fecdd3" : "#bae6fd";
+                    fPh.textContent = anyOpen
+                        ? `Runda #${bjState.roundNo} · FAZA 2/2 LIVE — OBSTAWIAJ`
+                        : `Runda #${bjState.roundNo} · ROZSTRZYGNIĘTO`;
+                } else if (bjState.phase === "INITIAL_DEAL") {
+                    fSec.textContent = "🃏";
+                    fSec.style.borderColor = "#facc15";
+                    fSec.style.color = "#fef08a";
+                    fPh.textContent = `Runda #${bjState.roundNo} · PIERWSZE ROZDANIE KART`;
+                } else if (bjState.phase === "PLAYOUT") {
+                    fSec.textContent = "🔒";
+                    fSec.style.borderColor = "#f59e0b";
+                    fSec.style.color = "#fde68a";
+                    fPh.textContent = `Runda #${bjState.roundNo} · DOGRYWANIE KART`;
+                } else {
+                    fSec.textContent = `${remSec}s`;
+                    fSec.style.borderColor = "#facc15";
+                    fSec.style.color = "#fef08a";
+                    fPh.textContent = `Runda #${bjState.roundNo} · WYNIK (nowa za ${remSec}s)`;
+                }
+            }
+            if (fHands) {
+                const pTxt = formatBobjHandPointsBadge(bjState.playerCards).txt;
+                const dTxt = formatBobjHandPointsBadge(bjState.dealerCards).txt;
+                fHands.textContent = bjState.playerCards.length || bjState.dealerCards.length
+                    ? `👤 Gracz: ${pTxt}  ·  🎩 Krupier: ${dTxt}`
+                    : "Przed rozdaniem — pełna oferta kursów otwarta";
+            }
+        }
+
+        window.addEventListener("scroll", () => {
+            if (typeof updateBobjFloatingTimerDOM === "function") updateBobjFloatingTimerDOM();
+        }, { passive: true });
+        window.addEventListener("resize", () => {
+            if (typeof updateBobjFloatingTimerDOM === "function") updateBobjFloatingTimerDOM();
+        });
 
         function formatBobjHandPointsBadge(cards) {
             if (!cards.length) return { txt: "0", cls: "bobj-score-pill" };
@@ -10353,6 +11410,47 @@
         function canClaimDaily() {
             return !state.user.lastDailyAt || (Date.now() - new Date(state.user.lastDailyAt).getTime() >= H20);
         }
+        function getDailyRemainingMs() {
+            if (!state.user.lastDailyAt) return 0;
+            const target = new Date(state.user.lastDailyAt).getTime() + H20;
+            return Math.max(0, target - Date.now());
+        }
+        function formatHMSCountdown(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const hh = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+            const mm = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+            const ss = String(totalSec % 60).padStart(2, "0");
+            return `${hh}:${mm}:${ss}`;
+        }
+        function updateDailyRewardIndicatorsDOM() {
+            const ready = !!(appReady && currentUser && canClaimDaily());
+            document.querySelectorAll('.nav-btn[data-tab="rewards"]').forEach(btn => {
+                btn.classList.toggle("reward-ready", ready);
+            });
+            const cardEl = document.getElementById("dailyBonusCard");
+            const boxEl = document.getElementById("dailyCountdownBox");
+            const valEl = document.getElementById("dailyCountdownVal");
+            const pillEl = document.getElementById("dailyStatusPill");
+            const dBtn = document.getElementById("claimDailyBtn");
+            if (cardEl) cardEl.classList.toggle("daily-ready-card", ready);
+            if (boxEl && valEl) {
+                boxEl.classList.toggle("is-ready", ready);
+                if (ready) {
+                    boxEl.innerHTML = `<span>✨ Nagroda dzienna dostępna!</span><strong>GOTOWE TERAZ</strong>`;
+                } else {
+                    const hms = formatHMSCountdown(getDailyRemainingMs());
+                    boxEl.innerHTML = `<span class="muted">⏳ Kolejna nagroda za:</span><strong id="dailyCountdownVal" style="color:var(--gold); font-size:0.88rem;">${hms}</strong>`;
+                }
+            }
+            if (pillEl) {
+                pillEl.className = ready ? "badge badge-green" : "badge";
+                pillEl.textContent = ready ? "✨ DO ODBIORU" : "⏳ Cooldown";
+            }
+            if (dBtn) {
+                dBtn.disabled = !ready;
+                dBtn.textContent = ready ? "🎁 Odbierz bonus dzienny!" : `Dostępny za ${formatHMSCountdown(getDailyRemainingMs())}`;
+            }
+        }
         function canClaimWeekly() {
             return !state.user.lastWeeklyAt || (Date.now() - new Date(state.user.lastWeeklyAt).getTime() >= D7);
         }
@@ -10552,7 +11650,7 @@
             const vip = target.id === currentUser?.id ? state.user.vipTier : (target.vip_tier || "BRONZE");
             if (infoEl) {
                 infoEl.innerHTML = `
-                  <span class="badge badge-gold">VIP: ${esc(vip)}</span>
+                  ${renderVipBadgeHTML(vip)}
                   <span class="badge badge-green">Saldo: ${formatPLN(bal)}</span>
                   ${target.is_admin ? `<span class="badge badge-red">ADMIN</span>` : ""}
                   <button type="button" class="btn btn-secondary btn-sm" onclick="openUserProfile('${esc(target.id)}')">👁️ Podgląd profilu</button>
@@ -10593,6 +11691,7 @@
             const base = createInitialPlayerState(row.username || "Gracz");
             const saved = row.save_data && typeof row.save_data === "object" ? row.save_data : {};
             const targetState = {
+                ...saved,
                 theme: saved.theme || base.theme,
                 user: { ...base.user, ...(saved.user || {}), username: row.username || base.user.username, vipTier: row.vip_tier || saved.user?.vipTier || "BRONZE" },
                 wallet: {
@@ -10610,7 +11709,10 @@
                 slotSpins: Array.isArray(saved.slotSpins) ? saved.slotSpins : [],
                 casinoHistory: Array.isArray(saved.casinoHistory) ? saved.casinoHistory : [],
                 transactions: Array.isArray(saved.transactions) ? saved.transactions : base.transactions,
-                notifications: Array.isArray(saved.notifications) ? saved.notifications : base.notifications
+                notifications: Array.isArray(saved.notifications) ? saved.notifications : base.notifications,
+                outrightBets: Array.isArray(saved.outrightBets) ? saved.outrightBets : [],
+                shop: { ...base.shop, ...(saved.shop || {}) },
+                claimedTourneys: Array.isArray(saved.claimedTourneys) ? saved.claimedTourneys : []
             };
 
             const msg = mutatorFn(targetState, false);
@@ -11012,6 +12114,7 @@
             if (footAdmWrap) footAdmWrap.style.display = isAdmin ? "inline" : "none";
 
             const unread = state.notifications.filter(n => !n.read).length;
+            if (typeof updateDailyRewardIndicatorsDOM === "function") updateDailyRewardIndicatorsDOM();
             const badge = document.getElementById("notifBadge");
             badge.style.display = unread > 0 ? "grid" : "none";
             badge.textContent = unread;
@@ -11099,7 +12202,7 @@
                         data-tip-round="${d.round ? esc("Kolejka " + d.round) : ""}">${lbl}</span>`;
                 }
                 return `<span class="form-pill form-${ch}" tabindex="0"
-                    title="${esc(fallbackTitle)}"
+                    title="${esc(ttl)}"
                     data-tip-res="${esc(ttl)}"
                     data-tip-code="${esc(ch)}"
                     data-tip-opp=""
@@ -11352,6 +12455,9 @@
             const hScoreTxt = match.homeScore !== null && match.homeScore !== undefined ? String(match.homeScore) : "";
             const aScoreTxt = match.awayScore !== null && match.awayScore !== undefined ? String(match.awayScore) : "";
 
+            const hGoalFlash = match.status === "LIVE" && isGoalFlashActive(`match:${match.id}:H`);
+            const aGoalFlash = match.status === "LIVE" && isGoalFlashActive(`match:${match.id}:A`);
+
             return `<div class="card match-card ${match.isKnockout ? "card-gold" : ""}" data-match-id="${esc(match.id)}">
         <div class="match-head">
           <div class="flex flex-wrap">
@@ -11364,12 +12470,12 @@
 
         <div class="match-main">
           <div>
-            <div class="flex-between" style="font-size:1rem; font-weight:800; min-height:24px;">
-              <span>${esc(match.homeTeam)} <span class="muted" data-role="home-pos" style="font-size:0.74rem; font-weight:600;">${hPosTxt}</span></span>
+            <div class="flex-between ${hGoalFlash ? "goal-scored-flash" : ""}" data-role="home-row" style="font-size:1rem; font-weight:800; min-height:24px;">
+              <span>${esc(match.homeTeam)} <span class="muted" data-role="home-pos" style="font-size:0.74rem; font-weight:600;">${hPosTxt}</span><span class="goal-pill-tag" data-role="home-goal-pill" style="display:${hGoalFlash ? "inline-flex" : "none"};">⚽ GOL!</span></span>
               <span class="match-score-num" data-role="home-score">${hScoreTxt}</span>
             </div>
-            <div class="flex-between" style="font-size:1rem; font-weight:800; margin-top:4px; min-height:24px;">
-              <span>${esc(match.awayTeam)} <span class="muted" data-role="away-pos" style="font-size:0.74rem; font-weight:600;">${aPosTxt}</span></span>
+            <div class="flex-between ${aGoalFlash ? "goal-scored-flash" : ""}" data-role="away-row" style="font-size:1rem; font-weight:800; margin-top:4px; min-height:24px;">
+              <span>${esc(match.awayTeam)} <span class="muted" data-role="away-pos" style="font-size:0.74rem; font-weight:600;">${aPosTxt}</span><span class="goal-pill-tag" data-role="away-goal-pill" style="display:${aGoalFlash ? "inline-flex" : "none"};">⚽ GOL!</span></span>
               <span class="match-score-num" data-role="away-score">${aScoreTxt}</span>
             </div>
           </div>
@@ -11431,6 +12537,17 @@
             const aScoreEl = cardEl.querySelector('[data-role="away-score"]');
             if (hScoreEl && hScoreEl.textContent !== hScoreTxt) hScoreEl.textContent = hScoreTxt;
             if (aScoreEl && aScoreEl.textContent !== aScoreTxt) aScoreEl.textContent = aScoreTxt;
+
+            const hGoalFlash = match.status === "LIVE" && isGoalFlashActive(`match:${match.id}:H`);
+            const aGoalFlash = match.status === "LIVE" && isGoalFlashActive(`match:${match.id}:A`);
+            const hRowEl = cardEl.querySelector('[data-role="home-row"]');
+            const aRowEl = cardEl.querySelector('[data-role="away-row"]');
+            const hPillEl = cardEl.querySelector('[data-role="home-goal-pill"]');
+            const aPillEl = cardEl.querySelector('[data-role="away-goal-pill"]');
+            if (hRowEl) hRowEl.classList.toggle("goal-scored-flash", hGoalFlash);
+            if (aRowEl) aRowEl.classList.toggle("goal-scored-flash", aGoalFlash);
+            if (hPillEl) hPillEl.style.display = hGoalFlash ? "inline-flex" : "none";
+            if (aPillEl) aPillEl.style.display = aGoalFlash ? "inline-flex" : "none";
 
             // 3. Rozwijane panele statystyk i dodatkowych rynków (tylko gdy przełączono lub zmieniła się tabela)
             const btnStats = cardEl.querySelector('[data-role="btn-stats"]');
@@ -11591,9 +12708,10 @@
             const homeWon = m.homeScore > m.awayScore;
             const awayWon = m.awayScore > m.homeScore;
 
+            const lgFlag = m.isKnockout ? "🏆" : (LEAGUE_CONFIG[m.league]?.flag || "⚽");
             return `<div class="card" data-finished-id="${esc(m.id)}" style="padding:12px 14px; background:var(--bg-elev);">
         <div class="flex-between" style="font-size:0.73rem; margin-bottom:7px;">
-          <span class="muted"><strong>${esc(m.league)}</strong> · ${formatPolishTime(m.finishedAt)}</span>
+          <span class="muted"><strong>${lgFlag} ${esc(m.league)}</strong> · ${formatPolishTime(m.finishedAt)}</span>
           <div class="flex">
             ${winOdd ? `<span class="badge badge-gold">${winSel} @ ${winOdd.value.toFixed(2)}</span>` : ""}
             <span class="badge badge-green">Koniec</span>
@@ -11619,7 +12737,9 @@
         function sortActiveMatches(a, b) {
             if (a.status === "LIVE" && b.status !== "LIVE") return -1;
             if (b.status === "LIVE" && a.status !== "LIVE") return 1;
-            return new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+            const dt = new Date(a.startTime).getTime() - new Date(b.startTime).getTime();
+            if (dt !== 0) return dt;
+            return getLeagueSortIndex(a.league) - getLeagueSortIndex(b.league);
         }
 
         function renderHome() {
@@ -11635,7 +12755,10 @@
 
             const recentFinished = state.matches
                 .filter(m => isRecentlyFinishedMatch(m, now))
-                .sort((a, b) => new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime());
+                .sort((a, b) =>
+                    (getLeagueSortIndex(a.league) - getLeagueSortIndex(b.league)) ||
+                    (new Date(b.finishedAt).getTime() - new Date(a.finishedAt).getTime())
+                );
             const recentWrap = document.getElementById("homeRecentResultsWrap");
             const homeRecentEl = document.getElementById("homeRecentResults");
             if (recentFinished.length > 0) {
@@ -11672,6 +12795,7 @@
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <span class="player-link" title="Kliknij, aby zobaczyć profil gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>
             ${u.titleHtml || ""}
+            ${renderVipBadgeHTML(u.vip)}
           </div>
           <strong style="color:var(--green)">${formatPLN(u.balance)}</strong>
         </div>
@@ -11699,7 +12823,8 @@
             const lbl = document.getElementById("mobileSlipFabLabel");
             const rgt = document.getElementById("mobileSlipFabRight");
             if (betSlip.length > 0) {
-                const totalOdds = Math.round(betSlip.reduce((a, s) => a * s.odds, 1) * 100) / 100;
+                refreshBetSlipOdds();
+                const totalOdds = computeSlipPricing(betSlip).finalOdds;
                 lbl.textContent = `🎫 Kupon (${betSlip.length}) · @${totalOdds.toFixed(2)}`;
                 rgt.textContent = "Postaw ↓";
             } else {
@@ -11719,22 +12844,29 @@
             if (clockEl) clockEl.textContent = formatPolishClockNow();
 
             const visibleMatches = state.matches.filter(m => m.status !== "FINISHED" || isRecentlyFinishedMatch(m, now));
-            const orderedAvailLeagues = LEAGUE_ORDER.filter(l => visibleMatches.some(m => m.league === l));
-            const extraLeagues = [...new Set(visibleMatches.map(m => m.league).filter(l => !LEAGUE_ORDER.includes(l)))];
-            const leagues = ["ALL", ...orderedAvailLeagues, ...extraLeagues];
+            const extraLeagues = [...new Set(visibleMatches.map(m => m.league).filter(l => !LEAGUE_ORDER.includes(l)))]
+                .sort((a, b) => getLeagueSortIndex(a) - getLeagueSortIndex(b));
+            const leagues = ["ALL", ...LEAGUE_ORDER, ...extraLeagues];
             if (selectedLeague !== "ALL" && !leagues.includes(selectedLeague)) {
                 selectedLeague = "ALL";
             }
 
-            // Przyrostowa aktualizacja filtrów lig (bez przebudowy przycisków co sekundę)
+            // Przyrostowa aktualizacja filtrów lig w stałej kolejności A–H (bez przebudowy przycisków co sekundę)
             const lfContainer = document.getElementById("leagueFilters");
             const leaguesListSig = leagues.join("||");
             if (lfContainer.dataset.leaguesSig !== leaguesListSig) {
-                lfContainer.innerHTML = leagues.map(l => `
+                lfContainer.innerHTML = leagues.map(l => {
+                    const lbl = l === "ALL"
+                        ? "Wszystkie mecze"
+                        : l === "Puchar Aurum"
+                            ? "🏆 Puchar Aurum"
+                            : `${LEAGUE_CONFIG[l]?.flag ? LEAGUE_CONFIG[l].flag + " " : ""}${esc(l)}`;
+                    return `
         <button type="button" class="btn btn-sm ${selectedLeague === l ? "btn-gold" : "btn-secondary"}" data-lg-btn="${esc(l)}" onclick="selectSportsbookLeague('${esc(l)}')">
-          ${l === "ALL" ? "Wszystkie mecze" : esc(l)}
+          ${lbl}
         </button>
-      `).join("");
+      `;
+                }).join("");
                 lfContainer.dataset.leaguesSig = leaguesListSig;
             } else {
                 lfContainer.querySelectorAll("button[data-lg-btn]").forEach(btn => {
@@ -11815,6 +12947,7 @@
         }
 
         function renderBetSlip() {
+            refreshBetSlipOdds();
             const pendingCount = state.bets.filter(b => b.status === "PENDING").length;
             document.getElementById("slipCountTab").textContent = betSlip.length;
             document.getElementById("activeBetsCountTab").textContent = pendingCount;
@@ -11836,19 +12969,21 @@
             badge.textContent = betSlip.length === 1 ? "SOLO" : `AKO (${betSlip.length})`;
             ctrl.style.display = "block";
 
-            const slipSig = betSlip.map(s => `${s.oddId}:${s.odds.toFixed(2)}`).join("|");
+            const hasUnavailableLeg = betSlip.some(s => !!s.unavailable);
+            const slipSig = betSlip.map(s => `${s.oddId}:${s.odds.toFixed(2)}:${s.selectionLabel}:${s.unavailable ? s.unavailableReason : "ok"}`).join("|");
             if (itemsBox.dataset.slipSig !== slipSig) {
                 itemsBox.innerHTML = betSlip.map(s => `
-        <div class="slip-item">
+        <div class="slip-item" style="${s.unavailable ? "border-color:var(--red); background:rgba(244,63,94,0.10);" : ""}">
           <div class="flex-between">
             <strong>${esc(s.matchLabel)}</strong>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;" onclick="removeFromSlip('${s.oddId}')">✕</button>
           </div>
           <div class="muted" style="font-size:0.74rem;">${esc(s.marketName)}</div>
           <div class="flex-between" style="margin-top:5px;">
-            <strong style="color:var(--gold)">${esc(s.selectionLabel)}</strong>
-            <span class="badge badge-gold">@ ${s.odds.toFixed(2)}</span>
+            <strong style="color:${s.unavailable ? "var(--red)" : "var(--gold)"}">${esc(s.selectionLabel)}</strong>
+            <span class="badge ${s.unavailable ? "badge-red" : s.isLive ? "badge-live" : "badge-gold"}">${s.unavailable ? "ZAMKNIĘTE" : `${s.isLive ? "LIVE " : ""}@ ${s.odds.toFixed(2)}`}</span>
           </div>
+          ${s.unavailable ? `<div style="color:var(--red); font-size:0.71rem; font-weight:700; margin-top:4px;">⚠️ ${esc(s.unavailableReason)} — usuń z kuponu</div>` : ""}
         </div>
       `).join("");
                 itemsBox.dataset.slipSig = slipSig;
@@ -11935,9 +13070,13 @@
 
             document.getElementById("slipTotalOdds").textContent = totalOdds.toFixed(2);
             document.getElementById("slipPotentialWin").textContent = formatPLN(pot);
-            document.getElementById("placeBetBtn").textContent = activeFB
-                ? `Postaw Free Bet (${formatPLN(activeFB.value)})`
-                : `Postaw kupon (${formatPLN(stakeGrosze)})`;
+            const placeBtnEl = document.getElementById("placeBetBtn");
+            placeBtnEl.disabled = hasUnavailableLeg;
+            placeBtnEl.textContent = hasUnavailableLeg
+                ? "⚠️ Usuń zamknięte zdarzenie z kuponu"
+                : activeFB
+                    ? `Postaw Free Bet (${formatPLN(activeFB.value)})`
+                    : `Postaw kupon (${formatPLN(stakeGrosze)})`;
         }
 
         function buildActiveSidebarLegLiveHTML(l) {
@@ -12151,9 +13290,7 @@
             const pct = nextVip ? Math.min(100, Math.round((state.wallet.totalWagered / nextVip.minWagered) * 100)) : 100;
 
             document.getElementById("dailyStreakText").textContent = `${state.user.loginStreak}/7 dni`;
-            const dBtn = document.getElementById("claimDailyBtn");
-            dBtn.disabled = !canClaimDaily();
-            dBtn.textContent = canClaimDaily() ? "Odbierz bonus dzienny" : "Odebrano (wróć później)";
+            updateDailyRewardIndicatorsDOM();
 
             const wBtn = document.getElementById("claimWeeklyBtn");
             wBtn.disabled = !canClaimWeekly();
@@ -12165,14 +13302,18 @@
                 ? "Odbierz pakiet ratunkowy!"
                 : isBankrupt() ? "Cooldown (12h)" : "Masz jeszcze środki / kupony";
 
-            document.getElementById("vipCurrentBadge").textContent = vip.label;
+            const vipCurEl = document.getElementById("vipCurrentBadge");
+            if (vipCurEl) {
+                vipCurEl.className = `vip-tier-badge vip-tier-${vip.id} vip-lg`;
+                vipCurEl.textContent = `${vip.icon} ${vip.label}`;
+            }
             document.getElementById("vipStatsLine").innerHTML =
                 `Obrót: <b>${formatPLN(state.wallet.totalWagered)}</b> · Mnożnik dzienny: <b>x${vip.dailyMult}</b> · Maks. stawka: <b>${formatPLN(vip.maxBet)}</b>` +
-                (nextVip ? ` · Do ${nextVip.label}: ${pct}%` : " · Maksymalny poziom!");
+                (nextVip ? ` · Do <b>${nextVip.label}</b> (${formatPLN(nextVip.minWagered)}): <b>${pct}%</b>` : " · Maksymalny poziom!");
             document.getElementById("vipProgressBar").style.width = pct + "%";
 
             document.getElementById("vipTiersGrid").innerHTML = VIP_TIERS.map(t => `
-        <span class="badge ${t.id === vip.id ? "badge-gold" : ""}">${t.label} (x${t.dailyMult})</span>
+        <span class="vip-tier-badge vip-tier-${t.id}" style="opacity:${t.id === vip.id ? "1" : "0.72"}; ${t.id === vip.id ? "outline:2px solid var(--gold); outline-offset:1px;" : ""}" title="Wymagany obrót: ${formatPLN(t.minWagered)}">${t.icon} ${t.label} · ${t.minWagered > 0 ? formatPLN(t.minWagered) : "Start"} (x${t.dailyMult})</span>
       `).join("");
 
             document.getElementById("myRefCode").textContent = state.user.referralCode;
@@ -12208,27 +13349,36 @@
         }
 
         /* =========================================================================
-           11C. SKLEP Z KOSMETYKAMI I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
+           11C. SKLEP Z KOSMETYKAMI, TAPETAMI PROFILU I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
            ========================================================================= */
+        const SHOP_WALLPAPERS = [
+            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 450, pln: 115000 },
+            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 620, pln: 155000 },
+            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 780, pln: 195000 },
+            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 980, pln: 245000 },
+            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 1350, pln: 335000 },
+            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 1950, pln: 485000 }
+        ];
+
         const SHOP_TITLES = [
-            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 25, pln: 7500 },
-            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie i Ruletce.", pts: 35, pln: 10000 },
-            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 50, pln: 15000 },
-            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 45, pln: 12500 },
-            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 40, pln: 12000 },
-            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 120, pln: 35000 }
+            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 380, pln: 95000 },
+            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 520, pln: 130000 },
+            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 650, pln: 160000 },
+            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 820, pln: 205000 },
+            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 1100, pln: 275000 },
+            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 2200, pln: 550000 }
         ];
 
         const SHOP_FRAMES = [
-            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 30, pln: 9000 },
-            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 40, pln: 12000 },
-            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 45, pln: 13500 },
-            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 60, pln: 18000 }
+            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 480, pln: 120000 },
+            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 680, pln: 170000 },
+            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 920, pln: 230000 },
+            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 1400, pln: 350000 }
         ];
 
         const SHOP_BOOSTERS = [
-            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 20, pln: 6000 },
-            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 30, pln: 9000 }
+            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 220, pln: 55000 },
+            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 320, pln: 80000 }
         ];
 
         const SPRINT_PRIZES = [25000, 12500, 6000]; // 250 zł, 125 zł, 60 zł
@@ -12238,6 +13388,9 @@
         }
         function getShopFrameById(id) {
             return SHOP_FRAMES.find(f => f.id === id) || null;
+        }
+        function getShopWallpaperById(id) {
+            return SHOP_WALLPAPERS.find(w => w.id === id) || null;
         }
         function getAvailableShopPoints() {
             const earned = Math.floor((state.wallet?.totalWagered || 0) / 1000); // 1 pkt za każde 10 zł obrotu
@@ -12251,24 +13404,38 @@
                 shopObj = state.shop;
             } else {
                 const cp = communityProfiles.find(p => p.id === userId);
-                shopObj = cp?.save_data?.shop || null;
+                shopObj = cp?.save_data?.shop || (viewedProfileRow?.id === userId ? viewedProfileRow?.save_data?.shop : null);
             }
             const tDef = shopObj?.activeTitle ? getShopTitleById(shopObj.activeTitle) : null;
             const fDef = shopObj?.activeFrame ? getShopFrameById(shopObj.activeFrame) : null;
+            const wDef = shopObj?.activeWallpaper ? getShopWallpaperById(shopObj.activeWallpaper) : null;
             return {
                 titleHtml: tDef ? `<span class="player-title-pill">${tDef.icon} ${esc(tDef.label)}</span>` : "",
-                frameClass: fDef ? fDef.cls : ""
+                frameClass: fDef ? fDef.cls : "",
+                wallpaperDef: wDef
             };
         }
 
         function buyShopItem(kind, id, payWith) {
-            if (!state.shop) state.shop = { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0 };
-            const pool = kind === "TITLE" ? SHOP_TITLES : kind === "FRAME" ? SHOP_FRAMES : SHOP_BOOSTERS;
+            if (!state.shop) {
+                state.shop = {
+                    ownedTitles: [], activeTitle: "",
+                    ownedFrames: [], activeFrame: "",
+                    ownedWallpapers: [], activeWallpaper: "",
+                    boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0
+                };
+            }
+            if (!Array.isArray(state.shop.ownedTitles)) state.shop.ownedTitles = [];
+            if (!Array.isArray(state.shop.ownedFrames)) state.shop.ownedFrames = [];
+            if (!Array.isArray(state.shop.ownedWallpapers)) state.shop.ownedWallpapers = [];
+
+            const pool = kind === "TITLE" ? SHOP_TITLES : kind === "FRAME" ? SHOP_FRAMES : kind === "WALLPAPER" ? SHOP_WALLPAPERS : SHOP_BOOSTERS;
             const item = pool.find(x => x.id === id);
             if (!item) return;
 
             if (kind === "TITLE" && state.shop.ownedTitles.includes(id)) return showToast("Masz już ten tytuł!", "err");
             if (kind === "FRAME" && state.shop.ownedFrames.includes(id)) return showToast("Masz już tę ramkę!", "err");
+            if (kind === "WALLPAPER" && state.shop.ownedWallpapers.includes(id)) return showToast("Masz już tę tapetę profilu!", "err");
 
             if (payWith === "PTS") {
                 const avail = getAvailableShopPoints();
@@ -12285,6 +13452,9 @@
             } else if (kind === "FRAME") {
                 state.shop.ownedFrames.push(id);
                 state.shop.activeFrame = id;
+            } else if (kind === "WALLPAPER") {
+                state.shop.ownedWallpapers.push(id);
+                state.shop.activeWallpaper = id;
             } else {
                 if (!state.shop.boosters) state.shop.boosters = { BOOST_20: 0, AKO_INSURANCE: 0 };
                 state.shop.boosters[id] = (state.shop.boosters[id] || 0) + 1;
@@ -12301,25 +13471,59 @@
                 state.shop.activeTitle = (state.shop.activeTitle === id) ? "" : id;
             } else if (kind === "FRAME") {
                 state.shop.activeFrame = (state.shop.activeFrame === id) ? "" : id;
+            } else if (kind === "WALLPAPER") {
+                state.shop.activeWallpaper = (state.shop.activeWallpaper === id) ? "" : id;
             }
             saveState(true);
-            showToast(kind === "TITLE" ? "👑 Zaktualizowano aktywny tytuł przy nicku." : "🖼️ Zaktualizowano ramkę rankingową.", "gold");
+            const msg = kind === "TITLE"
+                ? "👑 Zaktualizowano aktywny tytuł przy nicku."
+                : kind === "FRAME"
+                    ? "🖼️ Zaktualizowano ramkę rankingową."
+                    : "🎨 Zaktualizowano tapetę tła Twojego profilu!";
+            showToast(msg, "gold");
             renderAll();
         }
 
         function renderShopSection() {
             const ptsEl = document.getElementById("shopPointsVal");
             const bBadge = document.getElementById("shopBoostersOwnedBadge");
+            const wGrid = document.getElementById("shopWallpapersGrid");
             const bGrid = document.getElementById("shopBoostersGrid");
             const tGrid = document.getElementById("shopTitlesGrid");
             const fGrid = document.getElementById("shopFramesGrid");
             if (!ptsEl || !bGrid || !tGrid || !fGrid) return;
 
             const availPts = getAvailableShopPoints();
-            const shop = state.shop || { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 } };
+            const shop = state.shop || { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", ownedWallpapers: [], activeWallpaper: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 } };
             ptsEl.textContent = `${availPts} pkt`;
             if (bBadge) {
                 bBadge.textContent = `⚡ +20%: ${shop.boosters?.BOOST_20 || 0} · 🛡️ Ubezp.: ${shop.boosters?.AKO_INSURANCE || 0}`;
+            }
+
+            if (wGrid) {
+                wGrid.innerHTML = SHOP_WALLPAPERS.map(w => {
+                    const owned = (shop.ownedWallpapers || []).includes(w.id);
+                    const eq = shop.activeWallpaper === w.id;
+                    return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}">
+                      <div>
+                        <div class="wallpaper-preview-swatch ${w.cls}">
+                          <span>👤 ${esc(state.user.username || "Gracz")}</span>
+                          <span class="badge badge-gold" style="font-size:0.62rem;">Podgląd tła</span>
+                        </div>
+                        <div class="flex-between">
+                          <strong>${w.icon} ${esc(w.label)}</strong>
+                          ${eq ? `<span class="badge badge-gold">Aktywna</span>` : owned ? `<span class="badge badge-green">Posiadana</span>` : ""}
+                        </div>
+                        <p class="muted mt-2" style="font-size:0.74rem;">${esc(w.desc)}</p>
+                      </div>
+                      ${owned
+                            ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('WALLPAPER','${w.id}')">${eq ? "Zdejmij tapetę" : "🎨 Ustaw w tle profilu"}</button>`
+                            : `<div class="flex flex-wrap" style="gap:6px;">
+                                 <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < w.pts ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PTS')">⭐ ${w.pts} pkt</button>
+                                 <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < w.pln ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PLN')">💰 ${formatPLN(w.pln)}</button>
+                               </div>`}
+                    </div>`;
+                }).join("");
             }
 
             bGrid.innerHTML = SHOP_BOOSTERS.map(b => {
@@ -12423,6 +13627,7 @@
                 standings.push({
                     id: p.id,
                     username: isMe ? state.user.username : (p.username || "Gracz"),
+                    vip: isMe ? state.user.vipTier : (p.vip_tier || p.save_data?.user?.vipTier || "BRONZE"),
                     isMe,
                     count,
                     staked,
@@ -12495,6 +13700,7 @@
                 <td>
                   <span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>
                   ${r.titleHtml}
+                  ${renderVipBadgeHTML(r.vip)}
                 </td>
                 <td>${r.count}</td>
                 <td class="muted">${formatPLN(r.staked)}</td>
@@ -12546,7 +13752,7 @@
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <span class="player-link" title="Zobacz profil i kupony gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>
             ${u.titleHtml || ""}
-            <span class="badge" style="font-size:0.66rem;">${esc(u.vip)}</span>
+            ${renderVipBadgeHTML(u.vip)}
           </div>
           ${valHtml}
         </div>`;
@@ -12726,7 +13932,7 @@
                             👤 <span style="color:var(--gold);">${esc(item.username)}${item.isMe ? " (Ty)" : ""}</span>
                           </span>
                           ${typeof getPlayerShopMeta === "function" ? getPlayerShopMeta(item.userId, item.isMe).titleHtml : ""}
-                          <span class="badge" style="font-size:0.66rem;">${esc(item.vip)}</span>
+                          ${renderVipBadgeHTML(item.vip)}
                           <span class="badge">${esc(b.type || (b.legs.length > 1 ? "AKO" : "SOLO"))} (${b.legs.length})</span>
                           ${b.isFreeBet ? `<span class="badge badge-gold">Free Bet</span>` : ""}
                         </div>
@@ -12748,10 +13954,7 @@
                       ${payoutHtml}
                     </div>
                     ${(() => {
-                        const openLegs = b.legs.filter(l => {
-                            const mm = state.matches.find(x => x.id === l.matchId);
-                            return mm && mm.status === "SCHEDULED";
-                        });
+                        const copyCheck = canCopyCoupon(b);
                         const meta = state.couponMeta?.[b.id] || {};
                         const copies = Number(meta.copies || 0);
                         const rx = meta.reactions || {};
@@ -12761,16 +13964,45 @@
                             const active = arr.includes(uidMe);
                             return `<button type="button" class="react-btn ${active ? "active-react" : ""}" onclick="toggleCouponReaction('${esc(b.id)}','${emoji}')">${emoji} <span>${arr.length}</span></button>`;
                         };
+                        let copyActionHtml = "";
+                        if (copyCheck.ok) {
+                            copyActionHtml = `<button type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:0.74rem;" onclick="copyCommunityCoupon('${esc(item.userId)}','${esc(b.id)}')">📋 Skopiuj kupon (${b.legs.length})</button>`;
+                        } else if (b.status === "PENDING") {
+                            copyActionHtml = `<button type="button" class="btn btn-secondary btn-sm" disabled title="${esc(copyCheck.reason)}" style="padding:4px 10px; font-size:0.72rem; opacity:0.58; cursor:not-allowed;">🔒 Mecz wystartował</button>`;
+                        }
                         return `<div class="coupon-react-bar">
                           <div class="flex" style="gap:5px;">
                             ${rxBtn("🔥")}${rxBtn("💀")}${rxBtn("🤡")}
                             ${copies > 0 ? `<span class="badge badge-gold" style="font-size:0.66rem;">🔥 Skopiowało: ${copies}</span>` : ""}
                           </div>
-                          ${openLegs.length > 0 ? `<button type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:0.74rem;" onclick="copyCommunityCoupon('${esc(item.userId)}','${esc(b.id)}')">📋 Skopiuj na kupon (${openLegs.length})</button>` : ""}
+                          ${copyActionHtml}
                         </div>`;
                     })()}
                   </div>`;
             }).join("") + `</div>`;
+        }
+
+        // Kopiowanie kuponu dozwolone WYŁĄCZNIE dopóki pierwszy (najwcześniejszy) mecz z kuponu jeszcze się nie rozpoczął
+        function canCopyCoupon(bet, now = Date.now()) {
+            if (!bet || !Array.isArray(bet.legs) || bet.legs.length === 0) {
+                return { ok: false, reason: "Kupon nie zawiera żadnych zdarzeń" };
+            }
+            if (bet.status && bet.status !== "PENDING") {
+                return { ok: false, reason: "Kupon został już rozliczony" };
+            }
+            for (const leg of bet.legs) {
+                if (leg.isLive) {
+                    return { ok: false, reason: "Kupon zawiera zakład LIVE — mecz już się rozpoczął" };
+                }
+                const m = state.matches.find(x => x.id === leg.matchId);
+                if (!m || m.status !== "SCHEDULED") {
+                    return { ok: false, reason: "Pierwszy mecz z tego kuponu już się rozpoczął" };
+                }
+                if (now >= new Date(m.startTime).getTime()) {
+                    return { ok: false, reason: "Pierwszy mecz z tego kuponu właśnie wystartował" };
+                }
+            }
+            return { ok: true, reason: "" };
         }
 
         function copyCommunityCoupon(authorId, betId) {
@@ -12778,16 +14010,23 @@
             if (currentUser && authorId === currentUser.id) {
                 sourceBet = state.bets.find(x => x.id === betId);
             } else {
-                const prof = communityProfiles.find(p => p.id === authorId);
+                const prof = communityProfiles.find(p => p.id === authorId) ||
+                    (viewedProfileRow && viewedProfileRow.id === authorId ? viewedProfileRow : null);
                 sourceBet = (prof?.save_data?.bets || []).find(x => x.id === betId);
             }
             if (!sourceBet || !Array.isArray(sourceBet.legs)) {
                 return showToast("Nie znaleziono kuponu do skopiowania.", "err");
             }
+            const check = canCopyCoupon(sourceBet);
+            if (!check.ok) {
+                return showToast(`🔒 Kopiowanie zablokowane: ${check.reason}.`, "err");
+            }
             const nextSlip = [];
             for (const leg of sourceBet.legs) {
                 const m = state.matches.find(x => x.id === leg.matchId && x.status === "SCHEDULED");
-                if (!m) continue;
+                if (!m) {
+                    return showToast("🔒 Pierwszy mecz z kuponu już wystartował — kopiowanie zablokowane.", "err");
+                }
                 let foundMkt = null, foundOdd = null;
                 for (const mk of m.markets) {
                     if (mk.type === leg.marketType) {
@@ -12795,7 +14034,9 @@
                         if (o) { foundMkt = mk; foundOdd = o; break; }
                     }
                 }
-                if (!foundOdd) continue;
+                if (!foundOdd) {
+                    return showToast("Wybrany rynek z tego kuponu nie jest już dostępny.", "err");
+                }
                 nextSlip.push({
                     matchId: m.id,
                     league: m.league,
@@ -12806,11 +14047,21 @@
                     oddId: foundOdd.id,
                     selection: foundOdd.selection,
                     selectionLabel: foundOdd.label,
-                    odds: foundOdd.value
+                    odds: foundOdd.value,
+                    isLive: false
                 });
             }
             if (!nextSlip.length) {
-                return showToast("Wszystkie mecze z tego kuponu już się rozpoczęły lub zakończyły.", "err");
+                return showToast("Brak dostępnych meczów do skopiowania.", "err");
+            }
+            const sameMatchMulti = new Set(nextSlip.map(s => s.matchId)).size < nextSlip.length;
+            if (sameMatchMulti && !betBuilderMode) {
+                betBuilderMode = true;
+                const bbBtn = document.getElementById("betBuilderToggleBtn");
+                if (bbBtn) {
+                    bbBtn.classList.add("active");
+                    bbBtn.textContent = "🧱 BetBuilder: ON";
+                }
             }
             betSlip = nextSlip.slice(0, 12);
             if (!state.couponMeta) state.couponMeta = {};
@@ -12823,7 +14074,7 @@
             }
             navigate("sportsbook");
             setSlipTab("builder");
-            showToast(`📋 Skopiowano ${betSlip.length} otwartych zdarzeń na Twój kupon!`, "ok");
+            showToast(`📋 Skopiowano kupon (${betSlip.length} zdarzeń) z aktualnymi kursami!`, "ok");
         }
 
         function toggleCouponReaction(betId, emoji) {
@@ -12988,6 +14239,25 @@
             };
         }
 
+        function applyProfileWallpaperShell(wallpaperId, vipId, titleDef) {
+            const shell = document.getElementById("profileShowcaseShell");
+            const badgesEl = document.getElementById("profileHeaderBadges");
+            const wpDef = wallpaperId ? getShopWallpaperById(wallpaperId) : null;
+            if (shell) {
+                shell.className = "profile-showcase-shell" + (wpDef ? ` has-wallpaper ${wpDef.cls}` : "");
+            }
+            if (badgesEl) {
+                const parts = [renderVipBadgeHTML(vipId, true)];
+                if (titleDef) {
+                    parts.push(`<span class="player-title-pill" style="font-size:0.74rem; padding:4px 10px;">${titleDef.icon} ${esc(titleDef.label)}</span>`);
+                }
+                if (wpDef) {
+                    parts.push(`<span class="badge badge-gold" style="font-size:0.7rem;">${wpDef.icon} Tapeta: ${esc(wpDef.label)}</span>`);
+                }
+                badgesEl.innerHTML = parts.join("");
+            }
+        }
+
         function renderProfile() {
             const isOther = !!(viewedProfileUserId && (!currentUser || viewedProfileUserId !== currentUser.id));
             const bannerEl = document.getElementById("viewedProfileBanner");
@@ -13027,7 +14297,8 @@
                 const saved = row.save_data && typeof row.save_data === "object" ? row.save_data : {};
                 const nick = row.username || saved.user?.username || "Gracz";
                 const vipId = row.vip_tier || saved.user?.vipTier || "BRONZE";
-                const vipLabel = getVipConfig(vipId).label;
+                const otherTitleDef = saved.shop?.activeTitle ? getShopTitleById(saved.shop.activeTitle) : null;
+                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef);
                 const bal = typeof row.balance === "number" ? row.balance : (saved.wallet?.balance ?? 10000);
                 const totalWagered = Number(saved.wallet?.totalWagered ?? 0);
                 const biggestWin = typeof row.biggest_single_win === "number" ? row.biggest_single_win : Number(saved.wallet?.biggestSingleWin ?? 0);
@@ -13068,8 +14339,8 @@
                   </div>
                   <div class="card">
                     <div class="muted" style="font-size:0.78rem;">Poziom VIP & Obrót</div>
-                    <div style="font-size:1.45rem; font-weight:900;">${esc(vipLabel)}</div>
-                    <div class="muted" style="font-size:0.76rem; margin-top:3px;">Obrót: <b>${formatPLN(totalWagered)}</b></div>
+                    <div style="margin-top:6px;">${renderVipBadgeHTML(vipId, true)}</div>
+                    <div class="muted" style="font-size:0.76rem; margin-top:6px;">Obrót: <b>${formatPLN(totalWagered)}</b></div>
                   </div>
                   <div class="card">
                     <div class="muted" style="font-size:0.78rem;">Rekordy gracza</div>
@@ -13084,7 +14355,7 @@
                 `;
 
                 renderProfileAnalyticsBox(an);
-                renderProfileBetsList(an.derivedBets, `Gracz ${nick} nie postawił jeszcze żadnego kuponu.`);
+                renderProfileBetsList(an.derivedBets, `Gracz ${nick} nie postawił jeszcze żadnego kuponu.`, row.id);
                 return;
             }
 
@@ -13093,6 +14364,9 @@
             ownControlsEl.style.display = "flex";
             vouchersCardEl.style.display = "block";
             txCardEl.style.display = "block";
+
+            const ownTitleDef = state.shop?.activeTitle ? getShopTitleById(state.shop.activeTitle) : null;
+            applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef);
 
             document.getElementById("profileName").textContent = state.user.username;
             subtitleEl.textContent = "Pełna historia kuponów, statystyki typera, aktywne vouchery i księga transakcji portfela.";
@@ -13109,7 +14383,7 @@
         </div>
         <div class="card"><div class="muted" style="font-size:0.78rem;">Łączny obrót</div><div style="font-size:1.5rem; font-weight:900;">${formatPLN(state.wallet.totalWagered)}</div><div class="muted" style="font-size:0.75rem; margin-top:2px;">Kuponów: <b>${state.bets.length}</b></div></div>
         <div class="card"><div class="muted" style="font-size:0.78rem;">Łączne wygrane</div><div style="font-size:1.5rem; font-weight:900; color:var(--green);">${formatPLN(state.wallet.totalWon)}</div><div class="muted" style="font-size:0.75rem; margin-top:2px;">Rekord: <b>${formatPLN(state.wallet.biggestSingleWin)}</b></div></div>
-        <div class="card"><div class="muted" style="font-size:0.78rem;">Poziom VIP</div><div style="font-size:1.5rem; font-weight:900;">${getVipConfig().label}</div><div class="muted" style="font-size:0.75rem; margin-top:2px;">Max kurs: <b style="color:var(--gold);">@${state.wallet.highestWonOdds.toFixed(2)}</b></div></div>
+        <div class="card"><div class="muted" style="font-size:0.78rem;">Poziom VIP</div><div style="margin-top:6px;">${renderVipBadgeHTML(state.user.vipTier, true)}</div><div class="muted" style="font-size:0.75rem; margin-top:6px;">Max kurs: <b style="color:var(--gold);">@${state.wallet.highestWonOdds.toFixed(2)}</b></div></div>
       `;
 
             const ownAn = computeProfileAnalytics(state.bets, state.transactions, state.wallet.balance, state.statsCounters, state.slotSpins, state.casinoHistory);
@@ -13164,9 +14438,10 @@
               </div>`;
         }
 
-        function renderProfileBetsList(derivedBets, emptyMsg) {
+        function renderProfileBetsList(derivedBets, emptyMsg, ownerUserId = null) {
             const container = document.getElementById("profileBets");
             if (!container) return;
+            const isOtherOwner = !!(ownerUserId && (!currentUser || ownerUserId !== currentUser.id));
             const filtered = derivedBets.filter(b => {
                 if (profileBetsFilter === "ALL") return true;
                 if (profileBetsFilter === "WON") return b.status === "WON" || b.status === "CASHED";
@@ -13186,15 +14461,27 @@
                         ? `Przegrany (potencjał: ${formatPLN(b.potentialPayout || 0)})`
                         : `Potencjalna: ${formatPLN(b.potentialPayout || 0)}`;
                 const payoutColor = (b.status === "WON" || b.status === "CASHED") ? "var(--green)" : b.status === "LOST" ? "var(--red)" : "var(--gold)";
+                let copyHtml = "";
+                if (isOtherOwner) {
+                    const copyCheck = canCopyCoupon(b);
+                    if (copyCheck.ok) {
+                        copyHtml = `<button type="button" class="btn btn-gold btn-sm" style="padding:3px 9px; font-size:0.73rem;" onclick="copyCommunityCoupon('${esc(ownerUserId)}','${esc(b.id)}')">📋 Skopiuj kupon</button>`;
+                    } else if (b.status === "PENDING") {
+                        copyHtml = `<span class="badge" style="font-size:0.68rem; opacity:0.65;" title="${esc(copyCheck.reason)}">🔒 Mecz już trwa</span>`;
+                    }
+                }
                 return `<div class="card mb-2" style="background:var(--bg-soft); box-shadow:none; padding:13px; font-size:0.82rem;">
-                  <div class="flex-between mb-2">
+                  <div class="flex-between mb-2 flex-wrap" style="gap:6px;">
                     <div class="flex flex-wrap">
                       <strong>#${esc(String(b.id || "").slice(-5).toUpperCase())}</strong>
                       <span class="badge">${esc(b.type || "SOLO")}</span>
                       ${b.isFreeBet ? `<span class="badge badge-gold">Free Bet</span>` : ""}
                       <span class="badge ${stCls}">${stLabel}</span>
                     </div>
-                    <span class="muted">${b.createdAt ? formatPolishTime(b.createdAt) : ""}</span>
+                    <div class="flex flex-wrap" style="gap:6px;">
+                      ${copyHtml}
+                      <span class="muted">${b.createdAt ? formatPolishTime(b.createdAt) : ""}</span>
+                    </div>
                   </div>
                   <div style="border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:8px 0; margin:6px 0;">
                     ${b.legs.map(renderCouponLegRowHTML).join("")}
@@ -13430,17 +14717,18 @@
                 const gdColor = gd > 0 ? "var(--green)" : gd < 0 ? "var(--red)" : "var(--muted)";
                 const gdStr = gd > 0 ? `+${gd}` : `${gd}`;
                 const lv = liveByTeam[r.name];
+                const teamJustScored = isGoalFlashActive(`team:${r.name}`);
                 let liveTag = "";
                 if (lv) {
                     const lvCls = lv.my > lv.opp ? "badge-live-win" : lv.my < lv.opp ? "badge-live-loss" : "badge-live-draw";
                     const lvState = lv.my > lv.opp ? "Wygrywa" : lv.my < lv.opp ? "Przegrywa" : "Remisuje";
                     const lvTitle = `LIVE ${lv.min}' (${lvState}) · ${r.name} ${lv.my}:${lv.opp} ${lv.oppName} (${lv.isHome ? "u siebie" : "na wyjeździe"})`;
-                    liveTag = `<span class="badge ${lvCls}" style="margin-left:6px; font-size:0.68rem;" title="${esc(lvTitle)}">● LIVE ${lv.my}:${lv.opp} (${lv.min}')</span>`;
+                    liveTag = `<span class="badge ${lvCls}" style="margin-left:6px; font-size:0.68rem;" title="${esc(lvTitle)}">${teamJustScored ? "⚽ GOL! " : "● LIVE "}${lv.my}:${lv.opp} (${lv.min}')</span>`;
                 }
 
-                return `<tr class="${z ? z.cls : ""}">
+                return `<tr class="${z ? z.cls : ""}${teamJustScored ? " goal-scored-table-row" : ""}">
                   <td><span class="pos-pill" title="${z ? esc(z.label) : ""}">${r.pos}</span></td>
-                  <td><strong>${esc(r.name)}</strong>${liveTag}</td>
+                  <td><strong style="${teamJustScored ? "color:#4ade80;" : ""}">${esc(r.name)}</strong>${liveTag}</td>
                   <td>${r.p}</td>
                   <td style="color:var(--green); font-weight:600;">${r.w}</td>
                   <td>${r.d}</td>
@@ -13494,11 +14782,34 @@
             if (!cup || !headEl || !brEl) return;
 
             const stageCfg = CUP_STAGES[cup.stageIdx] || CUP_STAGES[0];
+            const curCum = getGlobalCumulativeRoundsAvg();
+            const curTies = cup.rounds?.[cup.stageIdx] || [];
+            const stageIsLiveOrScheduled = curTies.some(t => !!t.matchId && !t.winner);
+            const remRounds = Math.max(0, Math.ceil((cup.nextStageUnlockCum || curCum) - curCum));
+
+            let scheduleInfoHtml = "";
+            if (cup.completed) {
+                const lastChamp = cup.champions?.[0]?.champ || "Mistrz";
+                const finishedLeaguesCnt = LEAGUE_ORDER.filter(n => (state.leagueSys?.leagues?.[n]?.edition || 1) > (cup.baselineEditions?.[n] || 1)).length;
+                scheduleInfoHtml = `<span class="badge badge-green">🏆 Zdobywca Edycji #${cup.edition}: ${esc(lastChamp)} · Oczekiwanie na koniec sezonu ligowego (${finishedLeaguesCnt}/${LEAGUE_ORDER.length} lig zakończonych)</span>`;
+            } else if (stageIsLiveOrScheduled) {
+                scheduleInfoHtml = `<span class="badge badge-live">🔴 Mecze fazy ${esc(stageCfg.label)} w ofercie / w trakcie gry!</span>`;
+            } else {
+                scheduleInfoHtml = `<span class="badge badge-gold">⏳ Start fazy ${esc(stageCfg.label)}: za ok. ${remRounds} ${remRounds === 1 ? "kolejkę ligową" : "kolejek ligowych"} (system: 1 runda co 6 kolejek)</span>`;
+            }
+
             headEl.innerHTML = `
               <div class="flex-between flex-wrap" style="gap:10px;">
                 <div>
-                  <h3>🏆 Puchar Aurum (Liga Mistrzów) <span class="badge badge-gold">Edycja #${cup.edition}</span></h3>
-                  <p class="muted mt-2" style="font-size:0.8rem;">16 najlepszych drużyn ze stref pucharowych 6 lig · Aktualna faza: <b style="color:var(--gold);">${stageCfg.label}</b> · Remis po 90' rozstrzyga dogrywka i rzuty karne · Kursy podbite o <b>+6%</b>!</p>
+                  <h3>🏆 Puchar Aurum — Sezonowa Liga Mistrzów (32 drużyny) <span class="badge badge-gold">Edycja #${cup.edition}</span></h3>
+                  <p class="muted mt-2" style="font-size:0.8rem;">
+                    Po <b>4 najlepsze zespoły z każdej z 8 lig krajowych</b> (32 uczestników) · 1 runda pucharu rozgrywana <b>co 6 kolejek ligowych</b> · Aktualna faza: <b style="color:var(--gold);">${esc(stageCfg.label)}</b> · Kursy podbite o <b>+6%</b>!
+                  </p>
+                  <div class="flex flex-wrap mt-2" style="gap:6px;">
+                    ${scheduleInfoHtml}
+                    <span class="badge" style="font-size:0.68rem;">👑 Mistrzowie lig nie grają ze sobą przed Ćwierćfinałem</span>
+                    <span class="badge" style="font-size:0.68rem;">🌍 Drużyny z tej samej ligi najwcześniej w Półfinale</span>
+                  </div>
                 </div>
                 <button type="button" class="btn btn-gold btn-sm" onclick="selectedLeague='Puchar Aurum'; navigate('sportsbook');">⚽ Obstawiaj mecze Pucharu →</button>
               </div>`;
@@ -13507,21 +14818,27 @@
                 const ties = cup.rounds?.[sIdx] || [];
                 const slots = ties.length ? ties : Array.from({ length: st.ties }, () => ({ home: "TBD", away: "TBD", hs: null, as: null, winner: null, note: "" }));
                 return `<div class="cup-stage-col">
-                  <div class="cup-stage-title">${st.label}</div>
+                  <div class="cup-stage-title">${st.label} <span class="muted" style="font-size:0.65rem; font-weight:700;">(${st.milestoneRound}. kol.)</span></div>
                   ${slots.map(t => {
                     const liveM = t.matchId ? state.matches.find(x => x.id === t.matchId) : null;
                     const hScore = t.hs !== null ? t.hs : (liveM && liveM.homeScore !== null ? liveM.homeScore : "—");
                     const aScore = t.as !== null ? t.as : (liveM && liveM.awayScore !== null ? liveM.awayScore : "—");
+                    const hFlag = t.home !== "TBD" ? (LEAGUE_CONFIG[t.homeLeague || TEAM_META_MAP[t.home]?.league]?.flag || "") : "";
+                    const aFlag = t.away !== "TBD" ? (LEAGUE_CONFIG[t.awayLeague || TEAM_META_MAP[t.away]?.league]?.flag || "") : "";
+                    const hCrown = t.homeIsChamp ? ` <span title="Mistrz ligi" style="font-size:0.68rem;">👑</span>` : "";
+                    const aCrown = t.awayIsChamp ? ` <span title="Mistrz ligi" style="font-size:0.68rem;">👑</span>` : "";
+                    const hGoal = liveM && liveM.status === "LIVE" && isGoalFlashActive(`match:${liveM.id}:H`);
+                    const aGoal = liveM && liveM.status === "LIVE" && isGoalFlashActive(`match:${liveM.id}:A`);
                     const statusTag = t.winner
                         ? `<span class="badge badge-green" style="font-size:0.62rem;">Awans: ${esc(t.winner)}${t.note ? ` (${esc(t.note)})` : ""}</span>`
                         : liveM && liveM.status === "LIVE"
                             ? `<span class="badge badge-live" style="font-size:0.62rem;">🔴 LIVE ${liveM.liveMinute}'</span>`
                             : liveM
                                 ? `<span class="muted" style="font-size:0.66rem;">Start ${formatPolishTime(liveM.startTime)}</span>`
-                                : `<span class="muted" style="font-size:0.66rem;">Oczekuje</span>`;
-                    return `<div class="cup-tie-card ${sIdx === 3 ? "is-final" : ""}">
-                        <div class="cup-team-row ${t.winner && t.winner === t.home ? "winner" : ""}"><span>${esc(t.home)}</span><strong>${hScore}</strong></div>
-                        <div class="cup-team-row ${t.winner && t.winner === t.away ? "winner" : ""}"><span>${esc(t.away)}</span><strong>${aScore}</strong></div>
+                                : `<span class="muted" style="font-size:0.66rem;">Co 6 kolejek (${st.milestoneRound}. kol.)</span>`;
+                    return `<div class="cup-tie-card ${sIdx === CUP_STAGES.length - 1 ? "is-final" : ""}">
+                        <div class="cup-team-row ${t.winner && t.winner === t.home ? "winner" : ""} ${hGoal ? "goal-scored-flash" : ""}"><span>${hFlag ? hFlag + " " : ""}${esc(t.home)}${hCrown}</span><strong>${hScore}</strong></div>
+                        <div class="cup-team-row ${t.winner && t.winner === t.away ? "winner" : ""} ${aGoal ? "goal-scored-flash" : ""}"><span>${aFlag ? aFlag + " " : ""}${esc(t.away)}${aCrown}</span><strong>${aScore}</strong></div>
                         <div class="mt-2" style="border-top:1px solid var(--border); padding-top:5px;">${statusTag}</div>
                       </div>`;
                 }).join("")}
@@ -13912,6 +15229,7 @@
             if (currentTab === "challenges" && typeof renderChallenges === "function") renderChallenges();
             if (currentTab === "casino") renderCasino();
             if (currentTab === "rewards") renderRewards();
+            if (currentTab === "shop" && typeof renderShopSection === "function") renderShopSection();
             if (currentTab === "leaderboard") renderLeaderboard();
             if (currentTab === "profile") renderProfile();
             if (currentTab === "admin") renderAdmin();
