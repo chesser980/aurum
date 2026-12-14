@@ -2801,7 +2801,8 @@
         }
 
         /* ---------- SKLEP KOSMETYCZNY, RAMKI RANKINGOWE & SPRINT 1H ---------- */
-        .player-title-pill {
+        .player-title-pill,
+        .player-title-tag {
             display: inline-flex;
             align-items: center;
             gap: 3px;
@@ -2815,28 +2816,38 @@
             white-space: nowrap;
         }
 
+        .frame-gold,
         .lb-frame-gold {
             border: 1.5px solid #facc15 !important;
-            box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.34);
             background: linear-gradient(90deg, rgba(234, 179, 8, 0.16), var(--bg-soft)) !important;
         }
 
+        .frame-cyber,
         .lb-frame-cyan {
             border: 1.5px solid #38bdf8 !important;
-            box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.34);
             background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), var(--bg-soft)) !important;
         }
 
+        .frame-emerald,
         .lb-frame-emerald {
             border: 1.5px solid #22c55e !important;
-            box-shadow: 0 0 12px rgba(34, 197, 94, 0.28);
+            box-shadow: 0 0 14px rgba(34, 197, 94, 0.34);
             background: linear-gradient(90deg, rgba(34, 197, 94, 0.15), var(--bg-soft)) !important;
         }
 
+        .frame-crimson,
         .lb-frame-ruby {
             border: 1.5px solid #f43f5e !important;
-            box-shadow: 0 0 12px rgba(244, 63, 94, 0.30);
+            box-shadow: 0 0 14px rgba(244, 63, 94, 0.34);
             background: linear-gradient(90deg, rgba(244, 63, 94, 0.16), var(--bg-soft)) !important;
+        }
+
+        .frame-diamond {
+            border: 1.5px solid #a855f7 !important;
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.38), 0 0 6px rgba(56, 189, 248, 0.25);
+            background: linear-gradient(90deg, rgba(168, 85, 247, 0.18), rgba(56, 189, 248, 0.10), var(--bg-soft)) !important;
         }
 
         .shop-item-card {
@@ -4431,10 +4442,14 @@
         <section id="tab-rewards" class="page-section">
             <div class="flex-between flex-wrap mb-3" style="gap:10px;">
                 <h2>🎁 Centrum Nagród, Promocji & VIP</h2>
-                <button type="button" class="btn btn-gold btn-sm" onclick="navigate('shop')">🛍️ Przejdź do Sklepu Aurum
-                    →</button>
+                <div class="flex flex-wrap" style="gap:6px; align-items:center;">
+                    <span class="badge badge-gold" style="font-size:0.8rem; padding:6px 10px;">⭐ <strong id="rewPaBadge">0 PA</strong></span>
+                    <button type="button" class="btn btn-gold btn-sm" id="rewViewBtnMain" onclick="setRewardsView('rewards')">🎁 Bonusy, VIP & Zadania</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="rewViewBtnShop" onclick="setRewardsView('shop')">🛒 Sklep & Dopalacze</button>
+                </div>
             </div>
 
+            <div id="rewardsMainPane">
             <!-- Aktywne promocje -->
             <div id="rewardsPromosWrap" class="card card-gold mb-3" style="display:none;">
                 <h3 class="mb-3">🔥 Aktywne Promocje</h3>
@@ -4511,21 +4526,23 @@
                 <h3 class="mb-3">🏅 Zadania i Osiągnięcia</h3>
                 <div class="grid-2" id="achievementsGrid"></div>
             </div>
+            </div>
+
+            <div id="rewardsShopPane" style="display:none;"></div>
         </section>
 
         <!-- 4B. DEDYKOWANA ZAKŁADKA SKLEPU Z KOSMETYKAMI, TAPETAMI PROFILU I KARTAMI TAKTYCZNYMI -->
         <section id="tab-shop" class="page-section">
             <div class="flex-between flex-wrap mb-3" style="gap:10px;">
                 <div>
-                    <h2>🛍️ Sklep Aurum <span class="badge badge-gold">KOSMETYKI · TAPETY PROFILU · BOOSTERY</span></h2>
+                    <h2>🛍️ Sklep Aurum <span class="badge badge-gold">PA · KOSMETYKI · TAPETY · BOOSTERY</span></h2>
                     <p class="muted" style="font-size:0.84rem;">
-                        Zdobywaj <b>1 pkt obrotu za każde 10,00 zł</b> postawione w Bukmacherze lub Kasynie, albo
-                        odblokowuj ekskluzywne przedmioty bezpośrednio za saldo PLN.
+                        System Punktów Aktywności: <b>1,00 zł obrotu = 1 PA</b>. Zakupy w sklepie nie pomniejszają Twojego salda PLN!
                     </p>
                 </div>
                 <div class="flex flex-wrap" style="gap:8px;">
-                    <span class="badge badge-gold" style="font-size:0.85rem; padding:7px 12px;">⭐ Punkty obrotu:
-                        <strong id="shopPointsVal">0 pkt</strong></span>
+                    <span class="badge badge-gold" style="font-size:0.85rem; padding:7px 12px;">⭐ Punkty Aktywności:
+                        <strong id="shopPointsVal">0 PA</strong></span>
                     <span class="badge badge-green" style="font-size:0.82rem; padding:7px 12px;"
                         id="shopBoostersOwnedBadge">⚡ +20%: 0 · 🛡️ Ubezp.: 0</span>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="openOwnProfile()">👤 Zobacz swój
@@ -4534,22 +4551,24 @@
             </div>
 
             <div class="card card-gold mb-3" id="aurumShopCard">
-                <div class="flex-between flex-wrap mb-2" style="gap:8px;">
-                    <h3 style="font-size:1rem;">🎨 Ekskluzywne Wzory i Tapety Tła Profilu</h3>
-                    <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i
-                        dla każdego gracza odwiedzającego Twój profil!</span>
-                </div>
-                <div class="grid-3 mb-3" id="shopWallpapersGrid"></div>
+                <h3 class="mb-2" style="font-size:1rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie BetSlip)</h3>
+                <div class="grid-2 mb-3" id="shopBoostersGrid"></div>
+
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">🎟️ Vouchery za PA (Free Bet & Free Spiny)</h3>
+                <div class="grid-2 mb-3" id="shopVouchersGrid"></div>
 
                 <h3 class="mb-2 mt-4" style="font-size:1rem;">👑 Prestiżowe Tytuły przy nicku</h3>
                 <div class="grid-3 mb-3" id="shopTitlesGrid"></div>
 
-                <h3 class="mb-2 mt-4" style="font-size:1rem;">🖼️ Ramki w Rankingu Graczy</h3>
-                <div class="grid-4 mb-3" id="shopFramesGrid"></div>
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">🖼️ Ramki w Rankingu i Profilu</h3>
+                <div class="grid-3 mb-3" id="shopFramesGrid"></div>
 
-                <h3 class="mb-2 mt-4" style="font-size:1rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie
-                    BetSlip)</h3>
-                <div class="grid-2" id="shopBoostersGrid"></div>
+                <div class="flex-between flex-wrap mb-2 mt-4" style="gap:8px;">
+                    <h3 style="font-size:1rem;">🎨 Ekskluzywne Wzory i Tapety Tła Profilu</h3>
+                    <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i
+                        dla każdego gracza odwiedzającego Twój profil!</span>
+                </div>
+                <div class="grid-3" id="shopWallpapersGrid"></div>
             </div>
         </section>
 
@@ -4577,8 +4596,7 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap" style="gap:8px; align-items:center;">
-                        <span class="badge badge-gold" style="font-size:0.78rem;">🥇 250 zł · 🥈 125 zł · 🥉 60
-                            zł</span>
+                        <span class="badge badge-gold" style="font-size:0.78rem;">🥇 100 zł + FB 10 zł · 🥈 50 zł + FB 5 zł · 🥉 25 zł + 5× FS</span>
                         <span class="badge" id="sprintCountdownBadge" style="font-size:0.8rem;">⏳ --:--</span>
                     </div>
                 </div>
@@ -13378,7 +13396,31 @@
             }
         }
 
+        let activeRewardsView = "rewards"; // 'rewards' | 'shop'
+
+        function setRewardsView(view) {
+            if (view !== "rewards" && view !== "shop") return;
+            activeRewardsView = view;
+            const mainPane = document.getElementById("rewardsMainPane");
+            const shopPane = document.getElementById("rewardsShopPane");
+            const bMain = document.getElementById("rewViewBtnMain");
+            const bShop = document.getElementById("rewViewBtnShop");
+            if (mainPane) mainPane.style.display = view === "rewards" ? "block" : "none";
+            if (shopPane) shopPane.style.display = view === "shop" ? "block" : "none";
+            if (bMain) { bMain.classList.toggle("btn-gold", view === "rewards"); bMain.classList.toggle("btn-secondary", view !== "rewards"); }
+            if (bShop) { bShop.classList.toggle("btn-gold", view === "shop"); bShop.classList.toggle("btn-secondary", view !== "shop"); }
+            if (typeof renderShopSection === "function") renderShopSection();
+        }
+
         function renderRewards() {
+            const paEl = document.getElementById("rewPaBadge");
+            if (paEl && typeof getAvailableShopPoints === "function") {
+                paEl.textContent = `${getAvailableShopPoints()} PA`;
+            }
+            const mainPane = document.getElementById("rewardsMainPane");
+            const shopPane = document.getElementById("rewardsShopPane");
+            if (mainPane) mainPane.style.display = activeRewardsView === "rewards" ? "block" : "none";
+            if (shopPane) shopPane.style.display = activeRewardsView === "shop" ? "block" : "none";
             const promos = getActivePromotions();
             const promoWrap = document.getElementById("rewardsPromosWrap");
             if (promos.length > 0) {
@@ -13456,48 +13498,73 @@
            11C. SKLEP Z KOSMETYKAMI, TAPETAMI PROFILU I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
            ========================================================================= */
         const SHOP_WALLPAPERS = [
-            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 450, pln: 115000 },
-            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 620, pln: 155000 },
-            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 780, pln: 195000 },
-            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 980, pln: 245000 },
-            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 1350, pln: 335000 },
-            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 1950, pln: 485000 }
+            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 450 },
+            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 620 },
+            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 780 },
+            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 980 },
+            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 1350 },
+            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 1950 }
         ];
 
         const SHOP_TITLES = [
-            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 380, pln: 95000 },
-            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 520, pln: 130000 },
-            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 650, pln: 160000 },
-            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 820, pln: 205000 },
-            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 1100, pln: 275000 },
-            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 2200, pln: 550000 }
+            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 80 },
+            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 150 },
+            { id: "lowca_ako", icon: "🎯", label: "Łowca AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 200 },
+            { id: "wilk_wall_bet", icon: "🐺", label: "Wilk z Wall Bet", desc: "Strateg bezlitosny dla marży bukmacherskiej.", pts: 350 },
+            { id: "zloty_typer", icon: "🥇", label: "Złoty Typer", desc: "Elitarna skuteczność na boiskach i w kasynie.", pts: 500 },
+            { id: "legenda_aurum", icon: "💎", label: "Legenda Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 1000 }
         ];
+        const LEGACY_TITLE_MAP = {
+            snajper_ako: { id: "snajper_ako", icon: "🎯", label: "Snajper AKO" },
+            gladiator_pvp: { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP" },
+            mistrz_live: { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE" },
+            wladca_aurum: { id: "wladca_aurum", icon: "💎", label: "Władca Aurum" }
+        };
 
         const SHOP_FRAMES = [
-            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 480, pln: 120000 },
-            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 680, pln: 170000 },
-            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 920, pln: 230000 },
-            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 1400, pln: 350000 }
+            { id: "frame-emerald", cls: "frame-emerald", icon: "💚", label: "Szmaragdowa", desc: "Szmaragdowa ramka w Rankingu i Profilu.", pts: 120 },
+            { id: "frame-cyber", cls: "frame-cyber", icon: "💠", label: "Cyber Neon", desc: "Futurystyczna błękitna ramka z poświatą.", pts: 180 },
+            { id: "frame-crimson", cls: "frame-crimson", icon: "🔥", label: "Karmazynowa", desc: "Ognista karmazynowa ramka rywala.", pts: 240 },
+            { id: "frame-gold", cls: "frame-gold", icon: "✨", label: "Złota Aura", desc: "Prestiżowa złota ramka mistrzów.", pts: 350 },
+            { id: "frame-diamond", cls: "frame-diamond", icon: "💎", label: "Diamentowa Elita", desc: "Fioletowo-diamentowa poświata elity.", pts: 600 }
         ];
+        const LEGACY_FRAME_MAP = {
+            gold: "frame-gold",
+            cyan: "frame-cyber",
+            emerald: "frame-emerald",
+            ruby: "frame-crimson"
+        };
 
         const SHOP_BOOSTERS = [
-            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 220, pln: 55000 },
-            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 320, pln: 80000 }
+            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 120 },
+            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 180 }
         ];
 
-        const SPRINT_PRIZES = [25000, 12500, 6000]; // 250 zł, 125 zł, 60 zł
+        const SHOP_VOUCHERS = [
+            { id: "FB_10", vType: "FREE_BET", vVal: 1000, vUses: 1, icon: "🎟️", label: "Free Bet 10,00 zł", desc: "Darmowy zakład 10,00 zł na dowolne zdarzenia w Bukmacherze.", pts: 250 },
+            { id: "FS_5X2", vType: "FREE_SPIN", vVal: 200, vUses: 5, icon: "🎰", label: "5× Free Spin po 2,00 zł", desc: "Pakiet 5 darmowych spinów po 2,00 zł w slocie Aurum 777.", pts: 200 }
+        ];
+
+        const SPRINT_PRIZES = [
+            { cash: 10000, vType: "FREE_BET", vVal: 1000, vUses: 1, label: "100 zł + FB 10 zł" },
+            { cash: 5000, vType: "FREE_BET", vVal: 500, vUses: 1, label: "50 zł + FB 5 zł" },
+            { cash: 2500, vType: "FREE_SPIN", vVal: 100, vUses: 5, label: "25 zł + 5× FS 1 zł" }
+        ];
 
         function getShopTitleById(id) {
-            return SHOP_TITLES.find(t => t.id === id) || null;
+            return SHOP_TITLES.find(t => t.id === id) || LEGACY_TITLE_MAP[id] || null;
         }
         function getShopFrameById(id) {
-            return SHOP_FRAMES.find(f => f.id === id) || null;
+            const direct = SHOP_FRAMES.find(f => f.id === id);
+            if (direct) return direct;
+            const mapped = LEGACY_FRAME_MAP[id];
+            return mapped ? SHOP_FRAMES.find(f => f.id === mapped) || { id, cls: mapped } : null;
         }
         function getShopWallpaperById(id) {
             return SHOP_WALLPAPERS.find(w => w.id === id) || null;
         }
         function getAvailableShopPoints() {
-            const earned = Math.floor((state.wallet?.totalWagered || 0) / 1000); // 1 pkt za każde 10 zł obrotu
+            const earned = Math.floor((state.wallet?.totalWagered || 0) / 100); // 1 zł obrotu = 1 PA
             const spent = Number(state.shop?.pointsSpent || 0);
             return Math.max(0, earned - spent);
         }
@@ -13514,13 +13581,13 @@
             const fDef = shopObj?.activeFrame ? getShopFrameById(shopObj.activeFrame) : null;
             const wDef = shopObj?.activeWallpaper ? getShopWallpaperById(shopObj.activeWallpaper) : null;
             return {
-                titleHtml: tDef ? `<span class="player-title-pill">${tDef.icon} ${esc(tDef.label)}</span>` : "",
+                titleHtml: tDef ? `<span class="player-title-tag">${tDef.icon} ${esc(tDef.label)}</span>` : "",
                 frameClass: fDef ? fDef.cls : "",
                 wallpaperDef: wDef
             };
         }
 
-        function buyShopItem(kind, id, payWith) {
+        function buyShopItem(kind, id) {
             if (!state.shop) {
                 state.shop = {
                     ownedTitles: [], activeTitle: "",
@@ -13533,7 +13600,7 @@
             if (!Array.isArray(state.shop.ownedFrames)) state.shop.ownedFrames = [];
             if (!Array.isArray(state.shop.ownedWallpapers)) state.shop.ownedWallpapers = [];
 
-            const pool = kind === "TITLE" ? SHOP_TITLES : kind === "FRAME" ? SHOP_FRAMES : kind === "WALLPAPER" ? SHOP_WALLPAPERS : SHOP_BOOSTERS;
+            const pool = kind === "TITLE" ? SHOP_TITLES : kind === "FRAME" ? SHOP_FRAMES : kind === "WALLPAPER" ? SHOP_WALLPAPERS : kind === "VOUCHER" ? SHOP_VOUCHERS : SHOP_BOOSTERS;
             const item = pool.find(x => x.id === id);
             if (!item) return;
 
@@ -13541,14 +13608,9 @@
             if (kind === "FRAME" && state.shop.ownedFrames.includes(id)) return showToast("Masz już tę ramkę!", "err");
             if (kind === "WALLPAPER" && state.shop.ownedWallpapers.includes(id)) return showToast("Masz już tę tapetę profilu!", "err");
 
-            if (payWith === "PTS") {
-                const avail = getAvailableShopPoints();
-                if (avail < item.pts) return showToast(`Za mało punktów obrotu (masz ${avail} pkt, potrzeba ${item.pts} pkt).`, "err");
-                state.shop.pointsSpent = (state.shop.pointsSpent || 0) + item.pts;
-            } else {
-                if (state.wallet.balance < item.pln) return showToast(`Niewystarczające saldo (potrzeba ${formatPLN(item.pln)}).`, "err");
-                mutateWallet({ delta: -item.pln, type: "SHOP_PURCHASE", desc: `Sklep Aurum: ${item.label}` });
-            }
+            const avail = getAvailableShopPoints();
+            if (avail < item.pts) return showToast(`Za mało Punktów Aktywności (masz ${avail} PA, potrzeba ${item.pts} PA).`, "err");
+            state.shop.pointsSpent = (state.shop.pointsSpent || 0) + item.pts;
 
             if (kind === "TITLE") {
                 state.shop.ownedTitles.push(id);
@@ -13559,13 +13621,21 @@
             } else if (kind === "WALLPAPER") {
                 state.shop.ownedWallpapers.push(id);
                 state.shop.activeWallpaper = id;
+            } else if (kind === "VOUCHER") {
+                state.vouchers.push({
+                    id: uid("vch"),
+                    type: item.vType,
+                    value: item.vVal,
+                    remainingUses: item.vUses,
+                    source: `SKLEP AURUM (${item.pts} PA)`
+                });
             } else {
                 if (!state.shop.boosters) state.shop.boosters = { BOOST_20: 0, AKO_INSURANCE: 0 };
                 state.shop.boosters[id] = (state.shop.boosters[id] || 0) + 1;
             }
 
             saveState(true);
-            showToast(`🛍️ Kupiono: ${item.icon} ${item.label}!`, "ok");
+            showToast(`🛒 Kupiono za ${item.pts} PA: ${item.icon} ${item.label}!`, "ok");
             renderAll();
         }
 
@@ -13589,9 +13659,22 @@
         }
 
         function renderShopSection() {
+            const shopCard = document.getElementById("aurumShopCard");
+            const rewHost = document.getElementById("rewardsShopPane");
+            const tabShopSec = document.getElementById("tab-shop");
+            if (shopCard) {
+                if (currentTab === "rewards" && activeRewardsView === "shop" && rewHost && shopCard.parentElement !== rewHost) {
+                    rewHost.appendChild(shopCard);
+                } else if (currentTab === "shop" && tabShopSec && shopCard.parentElement !== tabShopSec) {
+                    tabShopSec.appendChild(shopCard);
+                }
+            }
+
             const ptsEl = document.getElementById("shopPointsVal");
+            const paEl = document.getElementById("rewPaBadge");
             const bBadge = document.getElementById("shopBoostersOwnedBadge");
             const wGrid = document.getElementById("shopWallpapersGrid");
+            const vGrid = document.getElementById("shopVouchersGrid");
             const bGrid = document.getElementById("shopBoostersGrid");
             const tGrid = document.getElementById("shopTitlesGrid");
             const fGrid = document.getElementById("shopFramesGrid");
@@ -13599,7 +13682,8 @@
 
             const availPts = getAvailableShopPoints();
             const shop = state.shop || { ownedTitles: [], activeTitle: "", ownedFrames: [], activeFrame: "", ownedWallpapers: [], activeWallpaper: "", boosters: { BOOST_20: 0, AKO_INSURANCE: 0 } };
-            ptsEl.textContent = `${availPts} pkt`;
+            ptsEl.textContent = `${availPts} PA`;
+            if (paEl) paEl.textContent = `${availPts} PA`;
             if (bBadge) {
                 bBadge.textContent = `⚡ +20%: ${shop.boosters?.BOOST_20 || 0} · 🛡️ Ubezp.: ${shop.boosters?.AKO_INSURANCE || 0}`;
             }
@@ -13622,10 +13706,7 @@
                       </div>
                       ${owned
                             ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('WALLPAPER','${w.id}')">${eq ? "Zdejmij tapetę" : "🎨 Ustaw w tle profilu"}</button>`
-                            : `<div class="flex flex-wrap" style="gap:6px;">
-                                 <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < w.pts ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PTS')">⭐ ${w.pts} pkt</button>
-                                 <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < w.pln ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PLN')">💰 ${formatPLN(w.pln)}</button>
-                               </div>`}
+                            : `<button type="button" class="btn btn-gold btn-sm" ${availPts < w.pts ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}')">⭐ Odblokuj za ${w.pts} PA</button>`}
                     </div>`;
                 }).join("");
             }
@@ -13640,12 +13721,23 @@
                     </div>
                     <p class="muted mt-2" style="font-size:0.76rem;">${esc(b.desc)}</p>
                   </div>
-                  <div class="flex flex-wrap" style="gap:6px;">
-                    <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < b.pts ? "disabled" : ""} onclick="buyShopItem('BOOSTER','${b.id}','PTS')">⭐ ${b.pts} pkt</button>
-                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < b.pln ? "disabled" : ""} onclick="buyShopItem('BOOSTER','${b.id}','PLN')">💰 ${formatPLN(b.pln)}</button>
-                  </div>
+                  <button type="button" class="btn btn-gold btn-sm" ${availPts < b.pts ? "disabled" : ""} onclick="buyShopItem('BOOSTER','${b.id}')">⭐ Kup za ${b.pts} PA</button>
                 </div>`;
             }).join("");
+
+            if (vGrid) {
+                vGrid.innerHTML = SHOP_VOUCHERS.map(v => `
+                <div class="shop-item-card">
+                  <div>
+                    <div class="flex-between">
+                      <strong>${v.icon} ${esc(v.label)}</strong>
+                      <span class="badge badge-gold">${v.pts} PA</span>
+                    </div>
+                    <p class="muted mt-2" style="font-size:0.76rem;">${esc(v.desc)}</p>
+                  </div>
+                  <button type="button" class="btn btn-gold btn-sm" ${availPts < v.pts ? "disabled" : ""} onclick="buyShopItem('VOUCHER','${v.id}')">⭐ Kup za ${v.pts} PA</button>
+                </div>`).join("");
+            }
 
             tGrid.innerHTML = SHOP_TITLES.map(t => {
                 const owned = (shop.ownedTitles || []).includes(t.id);
@@ -13653,17 +13745,14 @@
                 return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}">
                   <div>
                     <div class="flex-between">
-                      <span class="player-title-pill">${t.icon} ${esc(t.label)}</span>
+                      <span class="player-title-tag">${t.icon} ${esc(t.label)}</span>
                       ${eq ? `<span class="badge badge-gold">Aktywny</span>` : owned ? `<span class="badge badge-green">Posiadany</span>` : ""}
                     </div>
                     <p class="muted mt-2" style="font-size:0.74rem;">${esc(t.desc)}</p>
                   </div>
                   ${owned
                         ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('TITLE','${t.id}')">${eq ? "Zdejmij tytuł" : "✨ Załóż tytuł"}</button>`
-                        : `<div class="flex flex-wrap" style="gap:6px;">
-                         <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < t.pts ? "disabled" : ""} onclick="buyShopItem('TITLE','${t.id}','PTS')">⭐ ${t.pts} pkt</button>
-                         <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < t.pln ? "disabled" : ""} onclick="buyShopItem('TITLE','${t.id}','PLN')">💰 ${formatPLN(t.pln)}</button>
-                       </div>`}
+                        : `<button type="button" class="btn btn-gold btn-sm" ${availPts < t.pts ? "disabled" : ""} onclick="buyShopItem('TITLE','${t.id}')">⭐ Kup za ${t.pts} PA</button>`}
                 </div>`;
             }).join("");
 
@@ -13680,10 +13769,7 @@
                   </div>
                   ${owned
                         ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('FRAME','${f.id}')">${eq ? "Zdejmij ramkę" : "✨ Aktywuj ramkę"}</button>`
-                        : `<div class="flex flex-wrap" style="gap:6px;">
-                         <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < f.pts ? "disabled" : ""} onclick="buyShopItem('FRAME','${f.id}','PTS')">⭐ ${f.pts} pkt</button>
-                         <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < f.pln ? "disabled" : ""} onclick="buyShopItem('FRAME','${f.id}','PLN')">💰 ${formatPLN(f.pln)}</button>
-                       </div>`}
+                        : `<button type="button" class="btn btn-gold btn-sm" ${availPts < f.pts ? "disabled" : ""} onclick="buyShopItem('FRAME','${f.id}')">⭐ Kup za ${f.pts} PA</button>`}
                 </div>`;
             }).join("");
         }
@@ -13713,20 +13799,22 @@
             for (const p of rowsById.values()) {
                 const isMe = !!(currentUser && p.id === currentUser.id);
                 const bets = isMe ? state.bets : (Array.isArray(p.save_data?.bets) ? p.save_data.bets : []);
-                let count = 0, staked = 0, returned = 0;
+                let count = 0, wonCount = 0, staked = 0, returned = 0;
                 for (const rb of bets) {
                     const t = new Date(rb.createdAt || 0).getTime();
                     if (t < startMs || t >= endMs) continue;
                     const b = deriveDisplayBet(rb);
-                    if (!b || b.status === "VOID") continue;
-                    const st = b.isFreeBet ? 0 : (b.stake || 0);
+                    if (!b || b.isFreeBet || b.status === "VOID") continue;
                     count++;
-                    staked += st;
-                    if (b.status === "WON" || b.status === "CASHED") returned += (b.actualPayout || 0);
+                    staked += (b.stake || 0);
+                    if (b.status === "WON" || b.status === "CASHED") {
+                        wonCount++;
+                        returned += (b.actualPayout || 0);
+                    }
                 }
                 if (count === 0) continue;
                 const net = returned - staked;
-                const yieldPct = staked > 0 ? (net / staked) * 100 : (returned > 0 ? 100 : 0);
+                const yieldPct = staked > 0 ? (net / staked) * 100 : 0;
                 const meta = getPlayerShopMeta(p.id, isMe);
                 standings.push({
                     id: p.id,
@@ -13734,6 +13822,7 @@
                     vip: isMe ? state.user.vipTier : (p.vip_tier || p.save_data?.user?.vipTier || "BRONZE"),
                     isMe,
                     count,
+                    wonCount,
                     staked,
                     net,
                     yieldPct,
@@ -13741,7 +13830,7 @@
                     frameClass: meta.frameClass
                 });
             }
-            standings.sort((a, b) => (b.net - a.net) || (b.yieldPct - a.yieldPct) || (b.count - a.count));
+            standings.sort((a, b) => (b.net - a.net) || (b.yieldPct - a.yieldPct) || (b.wonCount - a.wonCount));
             return standings;
         }
 
@@ -13752,10 +13841,17 @@
             const prize = SPRINT_PRIZES[rankIdx];
             if (!prize) return;
             state.claimedTourneys.push(sprintId);
-            mutateWallet({ delta: prize, type: "TOURNEY_PRIZE", desc: `Nagroda Turniej Sprint 1h (#${rankIdx + 1} miejsce)` });
+            mutateWallet({ delta: prize.cash, type: "TOURNEY_PRIZE", desc: `Nagroda Turniej Sprint 1h (#${rankIdx + 1} miejsce)` });
+            state.vouchers.push({
+                id: uid("vch"),
+                type: prize.vType,
+                value: prize.vVal,
+                remainingUses: prize.vUses,
+                source: `TURNIEJ SPRINT 1H (#${rankIdx + 1})`
+            });
             saveState(true);
-            postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w Turnieju Sprint 1h i zgarnął ${formatPLN(prize)}!`);
-            showToast(`🏆 Odebrano nagrodę za Sprint 1h (#${rankIdx + 1}): +${formatPLN(prize)}!`, "ok");
+            postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w Turnieju Sprint 1h i zgarnął ${prize.label}!`);
+            showToast(`🏆 Odebrano nagrodę za Sprint 1h (#${rankIdx + 1}): ${prize.label}!`, "ok");
             renderAll();
         }
 
@@ -13775,17 +13871,37 @@
                 cdEl.textContent = `⏳ Koniec za ${mm}:${ss}`;
             }
 
-            // Sprawdź nagrodę z poprzedniej godziny
-            if (prevWrap && currentUser) {
+            // Wyniki z poprzedniej godziny (hourId - 1) + odbiór nagrody Top 3
+            if (prevWrap) {
                 const prevRows = computeSprintStandings(win.prevStartMs, win.prevEndMs);
-                const myPrevIdx = prevRows.findIndex(r => r.isMe);
+                const medals = ["🥇", "🥈", "🥉"];
+                const pd = new Date(win.prevStartMs);
+                const prevLabel = `${String(pd.getHours()).padStart(2, "0")}:00–${String((pd.getHours() + 1) % 24).padStart(2, "0")}:00`;
+                const myPrevIdx = currentUser ? prevRows.findIndex(r => r.isMe) : -1;
                 const alreadyClaimed = Array.isArray(state.claimedTourneys) && state.claimedTourneys.includes(win.prevId);
-                if (myPrevIdx >= 0 && myPrevIdx < 3 && !alreadyClaimed) {
-                    const prize = SPRINT_PRIZES[myPrevIdx];
+                const claimBanner = (myPrevIdx >= 0 && myPrevIdx < 3 && !alreadyClaimed)
+                    ? `<div class="flex-between flex-wrap mt-2" style="padding:8px 12px; border-radius:9px; background:rgba(34,197,94,0.16); border:1px solid rgba(34,197,94,0.45); gap:8px;">
+                         <span>🎉 Zająłeś <b>#${myPrevIdx + 1} miejsce</b> w poprzedniej godzinie!</span>
+                         <button type="button" class="btn btn-green btn-sm" onclick="claimSprintPrize('${win.prevId}',${myPrevIdx})">🎁 Odbierz nagrodę (${SPRINT_PRIZES[myPrevIdx].label})</button>
+                       </div>`
+                    : (myPrevIdx >= 0 && myPrevIdx < 3 && alreadyClaimed)
+                        ? `<div class="muted mt-2" style="font-size:0.74rem;">✅ Twoja nagroda za Sprint ${prevLabel} została już odebrana.</div>`
+                        : "";
+
+                if (prevRows.length > 0 || claimBanner) {
                     prevWrap.style.display = "block";
-                    prevWrap.innerHTML = `<div class="flex-between flex-wrap" style="padding:10px 14px; border-radius:10px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); gap:8px;">
-                      <span>🎉 <strong>Gratulacje!</strong> W poprzednim Sprincie 1h zająłeś <b>#${myPrevIdx + 1} miejsce</b> (Zysk: ${formatSignedPLN(prevRows[myPrevIdx].net)})!</span>
-                      <button type="button" class="btn btn-green btn-sm" onclick="claimSprintPrize('${win.prevId}',${myPrevIdx})">🎁 Odbierz nagrodę ${formatPLN(prize)}</button>
+                    prevWrap.innerHTML = `<div class="card" style="background:var(--bg-soft); box-shadow:none; padding:11px 13px;">
+                      <div class="flex-between flex-wrap mb-2" style="gap:6px;">
+                        <strong style="font-size:0.84rem;">⏮️ Wyniki poprzedniej godziny (${prevLabel})</strong>
+                        <span class="muted" style="font-size:0.72rem;">Podium Top 3</span>
+                      </div>
+                      <div class="flex flex-wrap" style="gap:8px;">
+                        ${prevRows.slice(0, 3).map((r, i) => `
+                          <span class="badge ${r.isMe ? "badge-green" : "badge-gold"}" style="font-size:0.74rem; padding:4px 9px;">
+                            ${medals[i]} ${esc(r.username)} · ${formatSignedPLN(r.net)} (${r.yieldPct >= 0 ? "+" : ""}${r.yieldPct.toFixed(1)}%) → ${SPRINT_PRIZES[i].label}
+                          </span>`).join("")}
+                      </div>
+                      ${claimBanner}
                     </div>`;
                 } else {
                     prevWrap.style.display = "none";
@@ -13794,23 +13910,23 @@
 
             const rows = computeSprintStandings(win.startMs, win.endMs);
             if (!rows.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:18px;">Brak kuponów postawionych w bieżącym oknie (${win.label}). Postaw kupon w Bukmacherze, aby objąć prowadzenie!</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:18px;">Brak płatnych kuponów postawionych w bieżącym oknie (${win.label}). Postaw kupon w Bukmacherze, aby objąć prowadzenie!</td></tr>`;
                 return;
             }
             const medals = ["🥇", "🥈", "🥉"];
             tbody.innerHTML = rows.slice(0, 15).map((r, i) => `
-              <tr class="${r.isMe ? "lb-frame-gold" : ""}">
+              <tr class="${r.frameClass || (r.isMe ? "frame-gold" : "")}">
                 <td><strong>${medals[i] || ("#" + (i + 1))}</strong></td>
                 <td>
                   <span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>
                   ${r.titleHtml}
                   ${renderVipBadgeHTML(r.vip)}
                 </td>
-                <td>${r.count}</td>
+                <td>${r.count} (${r.wonCount} traf.)</td>
                 <td class="muted">${formatPLN(r.staked)}</td>
                 <td style="font-weight:800; color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td>
                 <td style="font-weight:700; color:${r.yieldPct >= 0 ? "var(--gold)" : "var(--muted)"};">${r.yieldPct >= 0 ? "+" : ""}${r.yieldPct.toFixed(1)}%</td>
-                <td>${i < 3 ? `<span class="badge badge-gold">${formatPLN(SPRINT_PRIZES[i])}</span>` : `<span class="muted">—</span>`}</td>
+                <td>${i < 3 ? `<span class="badge badge-gold">${SPRINT_PRIZES[i].label}</span>` : `<span class="muted">—</span>`}</td>
               </tr>`).join("");
         }
 
@@ -14363,17 +14479,19 @@
             };
         }
 
-        function applyProfileWallpaperShell(wallpaperId, vipId, titleDef) {
+        function applyProfileWallpaperShell(wallpaperId, vipId, titleDef, frameClass = "") {
             const shell = document.getElementById("profileShowcaseShell");
             const badgesEl = document.getElementById("profileHeaderBadges");
             const wpDef = wallpaperId ? getShopWallpaperById(wallpaperId) : null;
             if (shell) {
-                shell.className = "profile-showcase-shell" + (wpDef ? ` has-wallpaper ${wpDef.cls}` : "");
+                shell.className = "profile-showcase-shell"
+                    + (wpDef ? ` has-wallpaper ${wpDef.cls}` : "")
+                    + (frameClass ? ` ${frameClass}` : "");
             }
             if (badgesEl) {
                 const parts = [renderVipBadgeHTML(vipId, true)];
                 if (titleDef) {
-                    parts.push(`<span class="player-title-pill" style="font-size:0.74rem; padding:4px 10px;">${titleDef.icon} ${esc(titleDef.label)}</span>`);
+                    parts.push(`<span class="player-title-tag" style="font-size:0.74rem; padding:4px 10px;">${titleDef.icon} ${esc(titleDef.label)}</span>`);
                 }
                 if (wpDef) {
                     parts.push(`<span class="badge badge-gold" style="font-size:0.7rem;">${wpDef.icon} Tapeta: ${esc(wpDef.label)}</span>`);
@@ -14422,7 +14540,8 @@
                 const nick = row.username || saved.user?.username || "Gracz";
                 const vipId = row.vip_tier || saved.user?.vipTier || "BRONZE";
                 const otherTitleDef = saved.shop?.activeTitle ? getShopTitleById(saved.shop.activeTitle) : null;
-                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef);
+                const otherFrameDef = saved.shop?.activeFrame ? getShopFrameById(saved.shop.activeFrame) : null;
+                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef, otherFrameDef?.cls || "");
                 const bal = typeof row.balance === "number" ? row.balance : (saved.wallet?.balance ?? 10000);
                 const totalWagered = Number(saved.wallet?.totalWagered ?? 0);
                 const biggestWin = typeof row.biggest_single_win === "number" ? row.biggest_single_win : Number(saved.wallet?.biggestSingleWin ?? 0);
@@ -14490,7 +14609,8 @@
             txCardEl.style.display = "block";
 
             const ownTitleDef = state.shop?.activeTitle ? getShopTitleById(state.shop.activeTitle) : null;
-            applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef);
+            const ownFrameDef = state.shop?.activeFrame ? getShopFrameById(state.shop.activeFrame) : null;
+            applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef, ownFrameDef?.cls || "");
 
             document.getElementById("profileName").textContent = state.user.username;
             subtitleEl.textContent = "Pełna historia kuponów, statystyki typera, aktywne vouchery i księga transakcji portfela.";
