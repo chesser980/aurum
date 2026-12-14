@@ -1518,8 +1518,14 @@
             white-space: nowrap;
         }
 
-        .user-pill:hover {
+        .user-pill:hover,
+        .user-pill.active-own-profile {
             border-color: var(--gold);
+        }
+
+        .user-pill.active-own-profile {
+            background: var(--gold-bg);
+            box-shadow: 0 0 0 1px rgba(234, 179, 8, 0.35);
         }
 
         /* Interactive Player Links & Public Profile Banner */
@@ -2652,50 +2658,138 @@
             margin: 10px 0 14px;
         }
 
-        .roul-wheel-disk {
-            width: 146px;
-            height: 146px;
-            border-radius: 50%;
-            border: 6px solid #ca8a04;
-            background: conic-gradient(#16a34a 0deg 9.7deg,
-                    #dc2626 9.7deg 19.4deg, #0f172a 19.4deg 29.1deg,
-                    #dc2626 29.1deg 38.9deg, #0f172a 38.9deg 48.6deg,
-                    #dc2626 48.6deg 58.3deg, #0f172a 58.3deg 68.1deg,
-                    #dc2626 68.1deg 77.8deg, #0f172a 77.8deg 87.5deg,
-                    #dc2626 87.5deg 97.3deg, #0f172a 97.3deg 107deg,
-                    #dc2626 107deg 116.7deg, #0f172a 116.7deg 126.4deg,
-                    #dc2626 126.4deg 136.2deg, #0f172a 136.2deg 145.9deg,
-                    #dc2626 145.9deg 155.6deg, #0f172a 155.6deg 165.4deg,
-                    #dc2626 165.4deg 175.1deg, #0f172a 175.1deg 184.8deg,
-                    #dc2626 184.8deg 194.6deg, #0f172a 194.6deg 204.3deg,
-                    #dc2626 204.3deg 214deg, #0f172a 214deg 223.7deg,
-                    #dc2626 223.7deg 233.5deg, #0f172a 233.5deg 243.2deg,
-                    #dc2626 243.2deg 252.9deg, #0f172a 252.9deg 262.7deg,
-                    #dc2626 262.7deg 272.4deg, #0f172a 272.4deg 282.1deg,
-                    #dc2626 282.1deg 291.9deg, #0f172a 291.9deg 301.6deg,
-                    #dc2626 301.6deg 311.3deg, #0f172a 311.3deg 321deg,
-                    #dc2626 321deg 330.8deg, #0f172a 330.8deg 340.5deg,
-                    #dc2626 340.5deg 350.2deg, #0f172a 350.2deg 360deg);
-            box-shadow: 0 0 26px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 0, 0, 0.7);
+        .roul-wheel-stage {
             position: relative;
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1e1307 0%, #3b230c 72%, #1c1005 100%);
+            border: 4px solid #a16207;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), inset 0 0 16px rgba(0, 0, 0, 0.85);
             display: grid;
             place-items: center;
-            transition: transform 4.6s cubic-bezier(0.12, 0.82, 0.18, 1);
+            flex-shrink: 0;
+        }
+
+        .roul-wheel-disk {
+            width: 144px;
+            height: 144px;
+            border-radius: 50%;
+            border: 4px solid #ca8a04;
+            background: conic-gradient(#16a34a 0deg 9.73deg,
+                    #dc2626 9.73deg 19.46deg, #0f172a 19.46deg 29.19deg,
+                    #dc2626 29.19deg 38.92deg, #0f172a 38.92deg 48.65deg,
+                    #dc2626 48.65deg 58.38deg, #0f172a 58.38deg 68.11deg,
+                    #dc2626 68.11deg 77.84deg, #0f172a 77.84deg 87.57deg,
+                    #dc2626 87.57deg 97.30deg, #0f172a 97.30deg 107.03deg,
+                    #dc2626 107.03deg 116.76deg, #0f172a 116.76deg 126.49deg,
+                    #dc2626 126.49deg 136.22deg, #0f172a 136.22deg 145.95deg,
+                    #dc2626 145.95deg 155.68deg, #0f172a 155.68deg 165.41deg,
+                    #dc2626 165.41deg 175.14deg, #0f172a 175.14deg 184.86deg,
+                    #dc2626 184.86deg 194.59deg, #0f172a 194.59deg 204.32deg,
+                    #dc2626 204.32deg 214.05deg, #0f172a 214.05deg 223.78deg,
+                    #dc2626 223.78deg 233.51deg, #0f172a 233.51deg 243.24deg,
+                    #dc2626 243.24deg 252.97deg, #0f172a 252.97deg 262.70deg,
+                    #dc2626 262.70deg 272.43deg, #0f172a 272.43deg 282.16deg,
+                    #dc2626 282.16deg 291.89deg, #0f172a 291.89deg 301.62deg,
+                    #dc2626 301.62deg 311.35deg, #0f172a 311.35deg 321.08deg,
+                    #dc2626 321.08deg 330.81deg, #0f172a 330.81deg 340.54deg,
+                    #dc2626 340.54deg 350.27deg, #0f172a 350.27deg 360deg);
+            box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.72);
+            position: relative;
+            transition: transform 4.8s cubic-bezier(0.12, 0.82, 0.18, 1);
+        }
+
+        .roul-wheel-disk::after {
+            content: "";
+            position: absolute;
+            inset: 14px;
+            border-radius: 50%;
+            border: 1.5px dashed rgba(250, 204, 21, 0.42);
+            pointer-events: none;
+        }
+
+        .roul-ball-orbit {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 3;
+            transition: transform 4.95s cubic-bezier(0.10, 0.84, 0.16, 1);
+        }
+
+        .roul-ball {
+            position: absolute;
+            left: 50%;
+            top: 6px;
+            width: 12px;
+            height: 12px;
+            margin-left: -6px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 32% 30%, #ffffff 0%, #f8fafc 48%, #cbd5e1 78%, #64748b 100%);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 2px 5px rgba(0, 0, 0, 0.85);
+            transition: top 4.95s cubic-bezier(0.42, 0.04, 0.22, 1), box-shadow 0.3s ease;
+        }
+
+        .roul-ball.is-landed {
+            top: 21px;
+            box-shadow: 0 0 13px #ffffff, 0 0 20px rgba(250, 204, 21, 0.9), 0 2px 5px rgba(0, 0, 0, 0.9);
         }
 
         .roul-wheel-core {
-            width: 74px;
-            height: 74px;
+            position: absolute;
+            z-index: 4;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
             background: radial-gradient(circle, #1e293b, #090d16);
             border: 3px solid #facc15;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             font-weight: 900;
-            font-size: 1.45rem;
+            font-size: 1.38rem;
             color: #fde047;
+            pointer-events: none;
+        }
+
+        .pvp-champ-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.65rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.30), rgba(234, 88, 12, 0.25));
+            color: #fde047;
+            border: 1px solid rgba(250, 204, 21, 0.75);
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.25);
+            white-space: nowrap;
+        }
+
+        html:not(.dark) .pvp-champ-pill {
+            color: #9a3412;
+        }
+
+        .pvp-author-chip {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            padding: 4px 9px;
+            border-radius: 10px;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.15s;
+        }
+
+        .pvp-author-chip:hover {
+            border-color: var(--gold);
+            transform: translateY(-1px);
         }
 
         .roul-num-grid {
@@ -3278,7 +3372,6 @@
                 <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
                 <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking &
                     Turniej</button>
-                <button class="nav-btn" data-tab="profile" onclick="openOwnProfile()">👤 Profil</button>
             </nav>
 
             <div class="nav-right">
@@ -3300,7 +3393,7 @@
                     <span id="navAdminLabel">Admin</span>
                 </button>
 
-                <button class="icon-btn" onclick="toggleNotifications()" title="Powiadomienia">
+                <button class="icon-btn" id="notifBellBtn" onclick="toggleNotifications(event)" title="Powiadomienia">
                     🔔
                     <span class="notif-dot" id="notifBadge" style="display:none">0</span>
                 </button>
@@ -3333,7 +3426,6 @@
             <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody</button>
             <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
             <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
-            <button class="nav-btn" data-tab="profile" onclick="openOwnProfile()">👤 Profil</button>
         </div>
     </header>
 
@@ -3766,6 +3858,44 @@
                     <button type="button" class="btn btn-green mt-3" style="width:100%;"
                         onclick="createPvpProfitDuel()">⏱️ Otwórz Pojedynek 15-minutowy</button>
                 </div>
+            </div>
+
+            <div class="card card-gold mb-3" id="pvpWeeklyTournamentCard">
+                <div class="flex-between flex-wrap mb-2" style="gap:10px;">
+                    <div>
+                        <h3>🏆 Tygodniowy Ranking Pojedynków PvP <span class="badge badge-live" id="pvpWeeklyWindowBadge">Tydzień</span></h3>
+                        <p class="muted mt-2" style="font-size:0.8rem;">
+                            Wygrywaj pojedynki PvP 1v1 oraz Sprinty 15-min! Pula nagród dla <b>TOP 3</b> wypłacana jest po zakończeniu tygodnia pod warunkiem udziału <b>minimum 10 graczy</b>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap" style="gap:8px; align-items:center;">
+                        <span class="badge badge-gold" style="font-size:0.78rem;">🥇 600 zł · 🥈 300 zł · 🥉 150 zł</span>
+                        <span class="badge" id="pvpWeeklyParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10 graczy</span>
+                        <span class="badge" id="pvpWeeklyCountdownBadge" style="font-size:0.8rem;">⏳ --:--:--</span>
+                    </div>
+                </div>
+
+                <div id="pvpPrevWinnerBanner" style="display:none;" class="mb-2"></div>
+                <div id="pvpWeeklyPrevPrizeWrap" style="display:none;" class="mb-2"></div>
+                <div id="pvpWeeklyMinPlayersNotice" class="mb-2"></div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="width:48px;">#</th>
+                                <th>Gracz</th>
+                                <th>Wygrane PvP</th>
+                                <th>Rozegrane</th>
+                                <th>Skuteczność</th>
+                                <th>Bilans PvP</th>
+                                <th>Nagroda</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pvpWeeklyTableBody"></tbody>
+                    </table>
+                </div>
+                <div id="pvpWeeklyShowMoreWrap" class="mt-2" style="text-align:center;"></div>
             </div>
 
             <div class="card">
@@ -4339,7 +4469,11 @@
                         </div>
 
                         <div class="roul-wheel-wrap">
-                            <div class="roul-wheel-disk" id="roulWheelDisk">
+                            <div class="roul-wheel-stage" id="roulWheelStage">
+                                <div class="roul-wheel-disk" id="roulWheelDisk"></div>
+                                <div class="roul-ball-orbit" id="roulBallOrbit">
+                                    <div class="roul-ball" id="roulBall"></div>
+                                </div>
                                 <div class="roul-wheel-core" id="roulWheelCore">?</div>
                             </div>
                             <div style="min-width:220px; text-align:center;">
@@ -4435,18 +4569,32 @@
                         onclick="claimDaily()">Odbierz bonus dzienny</button>
                 </div>
 
-                <div class="card card-gold">
-                    <h3>🗓️ Bonus Tygodniowy</h3>
+                <div class="card card-gold" id="weeklyBonusCard">
+                    <div class="flex-between">
+                        <h3>🗓️ Bonus Tygodniowy</h3>
+                        <span class="badge" id="weeklyStatusPill">Sprawdzanie...</span>
+                    </div>
                     <p class="muted mt-2" style="font-size:0.83rem;">Baza VIP + zwrot za aktywność w ostatnich 7 dniach.
                         Dostępny raz na tydzień.</p>
+                    <div class="daily-countdown-box" id="weeklyCountdownBox">
+                        <span class="muted">Status:</span>
+                        <strong>--:--:--</strong>
+                    </div>
                     <button class="btn btn-green mt-3" style="width:100%" id="claimWeeklyBtn"
                         onclick="claimWeekly()">Odbierz bonus tygodniowy</button>
                 </div>
 
-                <div class="card" style="border-color:rgba(244,63,94,0.35)">
-                    <h3>🛟 Anty-Bankructwo</h3>
+                <div class="card" id="rescueBonusCard" style="border-color:rgba(244,63,94,0.35)">
+                    <div class="flex-between">
+                        <h3>🛟 Anty-Bankructwo</h3>
+                        <span class="badge" id="rescueStatusPill">Gotowe</span>
+                    </div>
                     <p class="muted mt-2" style="font-size:0.83rem;">Gdy saldo spadnie poniżej <b>1,00 zł</b> i nie masz
                         kuponów w grze ani voucherów, odbierz pakiet ratunkowy (Free Bet 10 zł + 5 Free Spinów).</p>
+                    <div class="daily-countdown-box" id="rescueCountdownBox">
+                        <span class="muted">Cooldown (12h):</span>
+                        <strong>Gotowe</strong>
+                    </div>
                     <button class="btn btn-secondary mt-3" style="width:100%" id="claimRescueBtn"
                         onclick="claimRescue()">Odbierz pakiet ratunkowy</button>
                 </div>
@@ -4545,11 +4693,13 @@
                     <div class="flex flex-wrap" style="gap:8px; align-items:center;">
                         <span class="badge badge-gold" style="font-size:0.78rem;">🥇 250 zł · 🥈 125 zł · 🥉 60
                             zł</span>
+                        <span class="badge" id="sprintParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10 graczy</span>
                         <span class="badge" id="sprintCountdownBadge" style="font-size:0.8rem;">⏳ --:--</span>
                     </div>
                 </div>
 
                 <div id="sprintPrevPrizeWrap" style="display:none;" class="mb-3"></div>
+                <div id="sprintMinPlayersNotice" class="mb-2"></div>
 
                 <div class="table-wrap">
                     <table>
@@ -4567,6 +4717,7 @@
                         <tbody id="sprintTableBody"></tbody>
                     </table>
                 </div>
+                <div id="sprintShowMoreWrap" class="mt-2" style="text-align:center;"></div>
             </div>
 
             <div class="grid-3">
@@ -8445,7 +8596,8 @@
             renderActiveBetsSidebar();
         }
 
-        function toggleNotifications() {
+        function toggleNotifications(ev) {
+            if (ev && ev.stopPropagation) ev.stopPropagation();
             const panel = document.getElementById("notifPanel");
             const willOpen = !panel.classList.contains("open");
             panel.classList.toggle("open");
@@ -8460,6 +8612,20 @@
             saveState();
             renderNavbar();
         }
+
+        document.addEventListener("click", e => {
+            const panel = document.getElementById("notifPanel");
+            if (!panel || !panel.classList.contains("open")) return;
+            if (!e.target.closest("#notifPanel") && !e.target.closest("#notifBellBtn")) {
+                panel.classList.remove("open");
+            }
+        });
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") {
+                const panel = document.getElementById("notifPanel");
+                if (panel && panel.classList.contains("open")) panel.classList.remove("open");
+            }
+        });
 
         /* =========================================================================
            7. BUKMACHERKA: KUPON, OBSTAWIANIE LIVE, BETBUILDER, AKO BOOST I ROZLICZANIE
@@ -10059,12 +10225,17 @@
             { key: "PLAYER_BJ", group: "SPECIAL", label: "Gracz z Blackjackiem" }
         ];
 
+        const BOBJ_EPOCH_MS = Date.UTC(2026, 0, 1, 0, 0, 0);
         const BOBJ_PRE_BET_MS = 20_000;
+        const BOBJ_DEAL_MS = 2_000;
         const BOBJ_LIVE_BET_MS = 20_000;
+        const BOBJ_PLAYOUT_MS = 5_500;
         const BOBJ_SETTLE_MS = 6_500;
+        const BOBJ_CYCLE_MS = BOBJ_PRE_BET_MS + BOBJ_DEAL_MS + BOBJ_LIVE_BET_MS + BOBJ_PLAYOUT_MS + BOBJ_SETTLE_MS; // 54s wspólny cykl UTC
         const BOBJ_HOUSE_RTP = 0.955;
 
-        function buildSixDeckShoe() {
+        function buildDeterministicSixDeckShoe(seedStr) {
+            const rng = mulberry32(hashStringToSeed32(seedStr));
             const deck = [];
             for (let d = 0; d < 6; d++) {
                 for (const su of BJ_SUITS) {
@@ -10074,15 +10245,17 @@
                 }
             }
             for (let i = deck.length - 1; i > 0; i--) {
-                const j = secureRandInt(i + 1);
+                const j = Math.floor(rng() * (i + 1));
                 [deck[i], deck[j]] = [deck[j], deck[i]];
             }
             return deck;
         }
 
+        const bobjSharedPlanCache = new Map(); // roundNo -> deterministic shared round plan
+
         const bjState = {
-            shoe: buildSixDeckShoe(),
-            active: false, // true gdy gracz posiada nierozliczone zakłady w aktualnej rundzie
+            shoeCount: 312,
+            active: false, // true gdy gracz posiada nierozliczone zakłady w bieżącej rundzie
             roundNo: 1001,
             phase: "PRE_BET", // 'PRE_BET' | 'INITIAL_DEAL' | 'LIVE_BET' | 'PLAYOUT' | 'SETTLEMENT'
             phaseStartMs: Date.now(),
@@ -10095,18 +10268,17 @@
             winnerSide: "", // 'PLAYER' | 'DEALER' | 'TIE' | ''
             statusText: "Pełna oferta kursów startowych przed rozdaniem",
             chipStakeGrosze: 1000,
-            bets: [], // { id, marketKey, marketLabel, phase, odds, stake, status, payout }
+            allBets: [], // wszystkie aktywne/bieżące zakłady gracza przypisane do roundNo
+            bets: [], // widok zakładów dla aktualnie wyświetlanej rundy roundNo
+            settledRounds: new Set(),
+            settledBannersByRound: new Map(),
             lastRoundTemplate: [], // [{ marketKey, stake }]
             recentRounds: [], // [{ roundNo, winner, pTot, dTot, pBJ, dBJ, winCards }]
             settledBannerHtml: "",
-            loopTimer: null,
-            stepTimers: []
+            lastAudioRoundNo: -1,
+            lastAudioCardsTotal: 0,
+            loopTimer: null
         };
-
-        function drawBjCard() {
-            if (bjState.shoe.length === 0) bjState.shoe = buildSixDeckShoe();
-            return bjState.shoe.pop();
-        }
 
         function evalBjHand(cards) {
             let total = 0, aces = 0;
@@ -10184,20 +10356,13 @@
             };
         }
 
-        // Szybki silnik wyceny 13 rynków na żywo z aktualnego buta 6 talii (Monte-Carlo + deterministyczne blokady)
-        function computeBobjLiveMarkets(shoe, initPlayerCards, initDealerCards, prevOdds = {}) {
-            const sims = initPlayerCards.length > 0 ? 4500 : 4200;
+        // Szybki, w 100% deterministyczny silnik wyceny 13 rynków na żywo ze wspólnego 6-taliowego buta
+        function computeBobjLiveMarkets(shoe, initPlayerCards, initDealerCards, prevOdds = {}, randFn = Math.random) {
+            const sims = initPlayerCards.length > 0 ? 4000 : 3800;
             const counts = {};
             for (const def of BOBJ_MARKETS_DEF) counts[def.key] = 0;
 
             const n = shoe.length;
-            const shoeVals = new Uint8Array(n);
-            const shoeIsAce = new Uint8Array(n);
-            for (let i = 0; i < n; i++) {
-                shoeVals[i] = shoe[i].bjVal;
-                shoeIsAce[i] = shoe[i].rank === "A" ? 1 : 0;
-            }
-
             const pBaseLen = initPlayerCards.length;
             const dBaseLen = initDealerCards.length;
             const pBuf = new Array(12);
@@ -10209,7 +10374,7 @@
                 const pickCard = () => {
                     let idx;
                     outer: while (true) {
-                        idx = (Math.random() * n) | 0;
+                        idx = (randFn() * n) | 0;
                         for (let k = 0; k < drawnLen; k++) {
                             if (drawnIdx[k] === idx) continue outer;
                         }
@@ -10306,26 +10471,396 @@
             return result;
         }
 
-        function clearBobjStepTimers() {
-            bjState.stepTimers.forEach(t => clearTimeout(t));
-            bjState.stepTimers = [];
+        // Deterministyczny generator wspólnej rundy UTC — identyczne karty, kursy, fazy i wyniki u wszystkich graczy online!
+        function getBobjSharedRoundNo(nowMs = Date.now()) {
+            return 1000 + Math.max(1, Math.floor((nowMs - BOBJ_EPOCH_MS) / BOBJ_CYCLE_MS));
         }
 
-        function scheduleBobjStep(fn, delayMs) {
-            const t = setTimeout(fn, delayMs);
-            bjState.stepTimers.push(t);
-            return t;
+        function getBobjSharedRoundPlan(roundNo) {
+            if (bobjSharedPlanCache.has(roundNo)) {
+                return bobjSharedPlanCache.get(roundNo);
+            }
+            // Wspólny 6-taliowy but (312 kart) przetasowywany deterministycznie co 6 rund
+            const shoeBlock = Math.floor(roundNo / 6);
+            const subIdx = ((roundNo % 6) + 6) % 6;
+            const shoe = buildDeterministicSixDeckShoe(`AURUM_BOBJ_SHARED_SHOE_V2|${shoeBlock}`);
+            const popCard = () => shoe.pop();
+
+            // Odtwórz wcześniejsze rozdania w tym samym 6-rundowym bucie, aby stan pozostałych kart był spójny
+            for (let k = 0; k < subIdx; k++) {
+                const p = [popCard()];
+                const d = [popCard()];
+                p.push(popCard());
+                const pInit = evalBjHand(p);
+                if (pInit.isNaturalBJ) {
+                    if (d[0].bjVal >= 10) d.push(popCard());
+                } else {
+                    while (!evalBjHand(p).isBust && shouldBobjPlayerHit(p, d[0])) p.push(popCard());
+                    if (!evalBjHand(p).isBust) {
+                        while (evalBjHand(d).total < 17) d.push(popCard());
+                    }
+                }
+            }
+
+            const shoeAtStart = shoe.slice();
+            const shoeStartCount = shoeAtStart.length;
+
+            const p1 = popCard();
+            const d1 = popCard();
+            const p2 = popCard();
+            const initPlayerCards = [p1, p2];
+            const initDealerCards = [d1];
+            const shoeAfterInit = shoe.slice();
+            const shoeAfterInitCount = shoeAfterInit.length;
+
+            const pWork = [p1, p2];
+            const dWork = [d1];
+            const playoutSteps = [];
+            let stepOffset = 420;
+            const STEP_GAP = 760;
+
+            const pInitEv = evalBjHand(pWork);
+            if (pInitEv.isNaturalBJ) {
+                if (dWork[0].bjVal >= 10) {
+                    dWork.push(popCard());
+                    playoutSteps.push({
+                        atMs: stepOffset,
+                        pCards: pWork.slice(),
+                        dCards: dWork.slice(),
+                        shoeLeft: shoe.length,
+                        statusText: evalBjHand(dWork).isNaturalBJ
+                            ? "Obustronny Blackjack! Rozliczanie remisu..."
+                            : "Krupier sprawdził 2. kartę — wygrywa Blackjack Gracza!"
+                    });
+                }
+            } else {
+                while (!evalBjHand(pWork).isBust && shouldBobjPlayerHit(pWork, dWork[0])) {
+                    const beforeTot = evalBjHand(pWork).total;
+                    pWork.push(popCard());
+                    const afterEv = evalBjHand(pWork);
+                    playoutSteps.push({
+                        atMs: stepOffset,
+                        pCards: pWork.slice(),
+                        dCards: dWork.slice(),
+                        shoeLeft: shoe.length,
+                        statusText: afterEv.isBust
+                            ? `Fura Gracza (${afterEv.total} pkt)! Krupier wygrywa 1 kartą.`
+                            : `Gracz dobrał kartę (${beforeTot} → ${afterEv.total} pkt)...`
+                    });
+                    stepOffset += STEP_GAP;
+                }
+                if (!evalBjHand(pWork).isBust) {
+                    while (evalBjHand(dWork).total < 17) {
+                        const isSecond = dWork.length === 1;
+                        dWork.push(popCard());
+                        const afterDEv = evalBjHand(dWork);
+                        playoutSteps.push({
+                            atMs: stepOffset,
+                            pCards: pWork.slice(),
+                            dCards: dWork.slice(),
+                            shoeLeft: shoe.length,
+                            statusText: afterDEv.isNaturalBJ
+                                ? "Blackjack Krupiera (21 w 2 kartach)!"
+                                : afterDEv.isBust
+                                    ? `Fura Krupiera (${afterDEv.total} pkt)! Wygrywa Gracz.`
+                                    : isSecond
+                                        ? `Krupier odkrył 2. kartę (ma ${afterDEv.total} pkt)...`
+                                        : `Krupier dobrał do 17+ (ma ${afterDEv.total} pkt)...`
+                        });
+                        stepOffset += STEP_GAP;
+                        if (afterDEv.isNaturalBJ) break;
+                    }
+                }
+            }
+
+            const finalPlayerCards = pWork.slice();
+            const finalDealerCards = dWork.slice();
+            const shoeEndCount = shoe.length;
+            const outcome = evaluateBobjRoundMarkets(finalPlayerCards, finalDealerCards);
+
+            const preRng = mulberry32(hashStringToSeed32(`AURUM_BOBJ_PRE_MKT_V2|${roundNo}`));
+            const preMarkets = computeBobjLiveMarkets(shoeAtStart, [], [], {}, preRng);
+            const preOddsSnapshot = {};
+            for (const def of BOBJ_MARKETS_DEF) {
+                preOddsSnapshot[def.key] = preMarkets[def.key]?.odd || null;
+            }
+            const liveRng = mulberry32(hashStringToSeed32(`AURUM_BOBJ_LIVE_MKT_V2|${roundNo}`));
+            const liveMarkets = computeBobjLiveMarkets(shoeAfterInit, initPlayerCards, initDealerCards, preOddsSnapshot, liveRng);
+
+            const headline = outcome.winner === "PLAYER"
+                ? (outcome.pEv.isNaturalBJ ? "👑 WYGRAŁ GRACZ — BLACKJACK!" : `✅ WYGRAŁ GRACZ (${outcome.pEv.total} : ${outcome.dEv.isBust ? "FURA " + outcome.dEv.total : outcome.dEv.total})`)
+                : outcome.winner === "DEALER"
+                    ? (outcome.dEv.isNaturalBJ ? "🎩 WYGRAŁ KRUPIER — BLACKJACK!" : outcome.pEv.isBust ? `🎩 WYGRAŁ KRUPIER 1 KARTĄ (FURA GRACZA ${outcome.pEv.total})` : `🎩 WYGRAŁ KRUPIER (${outcome.dEv.total} : ${outcome.pEv.total})`)
+                    : `🤝 REMIS (${outcome.pEv.total} : ${outcome.dEv.total})`;
+
+            const plan = {
+                roundNo,
+                shoeStartCount,
+                shoeAfterInitCount,
+                shoeEndCount,
+                p1, d1, p2,
+                initPlayerCards,
+                initDealerCards,
+                playoutSteps,
+                finalPlayerCards,
+                finalDealerCards,
+                preMarkets,
+                preOddsSnapshot,
+                liveMarkets,
+                outcome,
+                headline,
+                winningMarkets: new Set(BOBJ_MARKETS_DEF.filter(d => outcome.flags[d.key]).map(d => d.key)),
+                summaryEntry: {
+                    roundNo,
+                    winner: outcome.winner,
+                    pTot: outcome.pEv.total,
+                    dTot: outcome.dEv.total,
+                    pBJ: outcome.pEv.isNaturalBJ,
+                    dBJ: outcome.dEv.isNaturalBJ,
+                    winCards: outcome.winCards
+                }
+            };
+
+            bobjSharedPlanCache.set(roundNo, plan);
+            if (bobjSharedPlanCache.size > 18) {
+                const oldestKey = bobjSharedPlanCache.keys().next().value;
+                bobjSharedPlanCache.delete(oldestKey);
+            }
+            return plan;
+        }
+
+        function settleBobjRoundForPlayerIfNeeded(targetRoundNo) {
+            if (bjState.settledRounds.has(targetRoundNo)) return false;
+            const roundBets = bjState.allBets.filter(b => b.roundNo === targetRoundNo && b.status === "PENDING");
+            const plan = getBobjSharedRoundPlan(targetRoundNo);
+            const outcome = plan.outcome;
+            bjState.settledRounds.add(targetRoundNo);
+
+            if (!roundBets.length) {
+                bjState.settledBannersByRound.set(targetRoundNo, `
+                  <div style="display:inline-block; padding:7px 14px; border-radius:11px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.16); font-size:0.8rem;">
+                    <strong>${esc(plan.headline)}</strong>
+                  </div>`);
+                return false;
+            }
+
+            let totalStaked = 0;
+            let totalPayout = 0;
+            let bestWonOdds = 0;
+            let wonBetsCount = 0;
+
+            for (const b of roundBets) {
+                totalStaked += b.stake;
+                if (outcome.flags[b.marketKey]) {
+                    b.status = "WON";
+                    b.payout = Math.min(Math.round(b.stake * b.odds), MAX_PAYOUT_CAP);
+                    totalPayout += b.payout;
+                    wonBetsCount++;
+                    if (b.odds > bestWonOdds) bestWonOdds = b.odds;
+                } else {
+                    b.status = "LOST";
+                    b.payout = 0;
+                }
+            }
+
+            const cappedTotal = Math.min(totalPayout, MAX_PAYOUT_CAP);
+            if (cappedTotal > 0) {
+                mutateWallet({
+                    delta: cappedTotal,
+                    type: "BJ_WIN",
+                    desc: `Bet on Blackjack LIVE #${targetRoundNo} — trafiono ${wonBetsCount}/${roundBets.length} (${formatPLN(cappedTotal)})`,
+                    won: cappedTotal,
+                    singleWin: cappedTotal,
+                    wonOdds: bestWonOdds
+                });
+                if (isBobjVisible()) {
+                    showToast(`🃏 Bet on Blackjack #${targetRoundNo}: wygrana ${formatPLN(cappedTotal)}!`, "ok");
+                }
+            } else {
+                if (isBobjVisible()) window.AurumSFX?.boom();
+                evaluateAllAchievements();
+            }
+
+            const net = cappedTotal - totalStaked;
+            const netCol = net > 0 ? "#4ade80" : net < 0 ? "#fda4af" : "#fde047";
+            bjState.settledBannersByRound.set(targetRoundNo, `
+              <div style="display:inline-block; padding:8px 15px; border-radius:11px; background:rgba(0,0,0,0.55); border:1px solid rgba(250,204,21,0.42); font-size:0.82rem;">
+                <strong>${esc(plan.headline)}</strong> · Twoje zakłady: stawka <b>${formatPLN(totalStaked)}</b> → wypłata <b style="color:#fde047;">${formatPLN(cappedTotal)}</b>
+                (<strong style="color:${netCol};">${formatSignedPLN(net)}</strong>)
+              </div>`);
+
+            if (bjState.settledBannersByRound.size > 10) {
+                const firstK = bjState.settledBannersByRound.keys().next().value;
+                bjState.settledBannersByRound.delete(firstK);
+            }
+
+            const mult = totalStaked > 0 ? cappedTotal / totalStaked : 0;
+            recordCasinoRound(
+                "Bet on Blackjack",
+                `Wspólna runda #${targetRoundNo} (${roundBets.length} zakł.) · ${outcome.winner === "PLAYER" ? "Gracz" : outcome.winner === "DEALER" ? "Krupier" : "Remis"}`,
+                totalStaked,
+                cappedTotal,
+                mult
+            );
+            bjState.active = bjState.allBets.some(b => b.status === "PENDING");
+            saveState(true);
+            renderNavbar();
+            return true;
+        }
+
+        function syncBobjSharedStateToClock(nowMs = Date.now()) {
+            const elapsedEpoch = Math.max(0, nowMs - BOBJ_EPOCH_MS);
+            const cycleIdx = Math.floor(elapsedEpoch / BOBJ_CYCLE_MS);
+            const roundNo = 1000 + Math.max(1, cycleIdx);
+            const roundStartMs = BOBJ_EPOCH_MS + cycleIdx * BOBJ_CYCLE_MS;
+            const inCycle = nowMs - roundStartMs;
+
+            const tDealStart = BOBJ_PRE_BET_MS;
+            const tLiveStart = tDealStart + BOBJ_DEAL_MS;
+            const tPlayoutStart = tLiveStart + BOBJ_LIVE_BET_MS;
+            const tSettleStart = tPlayoutStart + BOBJ_PLAYOUT_MS;
+
+            // Rozlicz ewentualne zakłady z wcześniejszych zakończonych rund (nawet jeśli gracz był na innej zakładce)
+            const pendingRounds = [...new Set(bjState.allBets.filter(b => b.status === "PENDING").map(b => b.roundNo))];
+            for (const r of pendingRounds) {
+                if (r < roundNo || (r === roundNo && inCycle >= tSettleStart)) {
+                    settleBobjRoundForPlayerIfNeeded(r);
+                }
+            }
+            // Wyczyść stare zakłady ze starszych rund
+            bjState.allBets = bjState.allBets.filter(b => b.roundNo >= roundNo - 1);
+            bjState.active = bjState.allBets.some(b => b.status === "PENDING");
+
+            const plan = getBobjSharedRoundPlan(roundNo);
+            bjState.roundNo = roundNo;
+            bjState.bets = bjState.allBets.filter(b => b.roundNo === roundNo);
+            bjState.preOddsSnapshot = plan.preOddsSnapshot;
+
+            // Wspólna historia 6 ostatnich zakończonych rund stołu
+            const lastCompletedNo = inCycle >= tSettleStart ? roundNo : roundNo - 1;
+            if (!bjState.recentRounds.length || bjState.recentRounds[0]?.roundNo !== lastCompletedNo) {
+                const hist = [];
+                for (let i = 0; i < 6; i++) {
+                    if (lastCompletedNo - i >= 1001) {
+                        hist.push(getBobjSharedRoundPlan(lastCompletedNo - i).summaryEntry);
+                    }
+                }
+                bjState.recentRounds = hist;
+            }
+
+            if (inCycle < tDealStart) {
+                bjState.phase = "PRE_BET";
+                bjState.phaseStartMs = roundStartMs;
+                bjState.phaseDurationMs = BOBJ_PRE_BET_MS;
+                bjState.playerCards = [];
+                bjState.dealerCards = [];
+                bjState.shoeCount = plan.shoeStartCount;
+                bjState.markets = plan.preMarkets;
+                bjState.winnerSide = "";
+                bjState.winningMarkets = new Set();
+                bjState.settledBannerHtml = "";
+                bjState.statusText = "Wspólny stół 24/7 · Faza 1: pełna oferta kursów przed rozdaniem";
+            } else if (inCycle < tLiveStart) {
+                const dealOff = inCycle - tDealStart;
+                bjState.phase = "INITIAL_DEAL";
+                bjState.phaseStartMs = roundStartMs + tDealStart;
+                bjState.phaseDurationMs = BOBJ_DEAL_MS;
+                if (dealOff < 580) {
+                    bjState.playerCards = [plan.p1];
+                    bjState.dealerCards = [];
+                    bjState.shoeCount = plan.shoeStartCount - 1;
+                } else if (dealOff < 1180) {
+                    bjState.playerCards = [plan.p1];
+                    bjState.dealerCards = [plan.d1];
+                    bjState.shoeCount = plan.shoeStartCount - 2;
+                } else {
+                    bjState.playerCards = [plan.p1, plan.p2];
+                    bjState.dealerCards = [plan.d1];
+                    bjState.shoeCount = plan.shoeAfterInitCount;
+                }
+                bjState.markets = plan.liveMarkets;
+                bjState.winnerSide = "";
+                bjState.winningMarkets = new Set();
+                bjState.settledBannerHtml = "";
+                bjState.statusText = "Rozdawanie wspólnych kart dla stołu...";
+            } else if (inCycle < tPlayoutStart) {
+                bjState.phase = "LIVE_BET";
+                bjState.phaseStartMs = roundStartMs + tLiveStart;
+                bjState.phaseDurationMs = BOBJ_LIVE_BET_MS;
+                bjState.playerCards = plan.initPlayerCards;
+                bjState.dealerCards = plan.initDealerCards;
+                bjState.shoeCount = plan.shoeAfterInitCount;
+                bjState.markets = plan.liveMarkets;
+                bjState.winnerSide = "";
+                bjState.winningMarkets = new Set();
+                bjState.settledBannerHtml = "";
+                const anyOpen = BOBJ_MARKETS_DEF.some(d => !plan.liveMarkets[d.key]?.locked);
+                bjState.statusText = anyOpen
+                    ? "Wspólne karty odkryte — dynamiczne kursy LIVE otwarte dla wszystkich!"
+                    : "Naturalny Blackjack rozstrzygnął rynki — oczekiwanie na zakończenie fazy...";
+            } else if (inCycle < tSettleStart) {
+                const playOff = inCycle - tPlayoutStart;
+                bjState.phase = "PLAYOUT";
+                bjState.phaseStartMs = roundStartMs + tPlayoutStart;
+                bjState.phaseDurationMs = BOBJ_PLAYOUT_MS;
+                bjState.markets = plan.liveMarkets;
+                bjState.winnerSide = "";
+                bjState.winningMarkets = new Set();
+                bjState.settledBannerHtml = "";
+
+                let curP = plan.initPlayerCards;
+                let curD = plan.initDealerCards;
+                let curShoe = plan.shoeAfterInitCount;
+                let curTxt = "Zakłady zamknięte — automatyczne dogrywanie kart na stole...";
+                for (const st of plan.playoutSteps) {
+                    if (playOff >= st.atMs) {
+                        curP = st.pCards;
+                        curD = st.dCards;
+                        curShoe = st.shoeLeft;
+                        curTxt = st.statusText;
+                    }
+                }
+                bjState.playerCards = curP;
+                bjState.dealerCards = curD;
+                bjState.shoeCount = curShoe;
+                bjState.statusText = curTxt;
+            } else {
+                settleBobjRoundForPlayerIfNeeded(roundNo);
+                bjState.phase = "SETTLEMENT";
+                bjState.phaseStartMs = roundStartMs + tSettleStart;
+                bjState.phaseDurationMs = BOBJ_SETTLE_MS;
+                bjState.playerCards = plan.finalPlayerCards;
+                bjState.dealerCards = plan.finalDealerCards;
+                bjState.shoeCount = plan.shoeEndCount;
+                bjState.markets = plan.liveMarkets;
+                bjState.winnerSide = plan.outcome.winner;
+                bjState.winningMarkets = plan.winningMarkets;
+                bjState.statusText = plan.headline;
+                bjState.settledBannerHtml = bjState.settledBannersByRound.get(roundNo) || `
+                  <div style="display:inline-block; padding:7px 14px; border-radius:11px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.16); font-size:0.8rem;">
+                    <strong>${esc(plan.headline)}</strong>
+                  </div>`;
+            }
+
+            // Efekt dźwiękowy karty przy odkrywaniu kolejnej karty na widocznym stole
+            const totalVisCards = bjState.playerCards.length + bjState.dealerCards.length;
+            if (bjState.lastAudioRoundNo !== roundNo) {
+                bjState.lastAudioRoundNo = roundNo;
+                bjState.lastAudioCardsTotal = totalVisCards;
+            } else if (totalVisCards > bjState.lastAudioCardsTotal) {
+                bjState.lastAudioCardsTotal = totalVisCards;
+                if (isBobjVisible()) window.AurumSFX?.card();
+            }
         }
 
         function startBobjEngine() {
             ensureBobjMarketButtonsDOM();
+            syncBobjSharedStateToClock(Date.now());
             if (bjState.loopTimer) return;
-            bobjBeginPreBetRound(true);
             bjState.loopTimer = setInterval(tickBobjLoop, 220);
         }
 
         function stopBobjEngine() {
-            clearBobjStepTimers();
             if (bjState.loopTimer) {
                 clearInterval(bjState.loopTimer);
                 bjState.loopTimer = null;
@@ -10336,278 +10871,21 @@
             return appReady && currentTab === "casino" && activeCasinoGame === "blackjack";
         }
 
-        function bobjBeginPreBetRound(isFirst = false) {
-            clearBobjStepTimers();
-            if (!isFirst) bjState.roundNo += 1;
-            if (bjState.shoe.length < 65) {
-                bjState.shoe = buildSixDeckShoe();
-                if (isBobjVisible()) showToast("🔀 Przetasowano nowy 6-taliowy but kart Bet on Blackjack.", "gold");
-            }
-
-            bjState.phase = "PRE_BET";
-            bjState.phaseStartMs = Date.now();
-            bjState.phaseDurationMs = BOBJ_PRE_BET_MS;
-            bjState.playerCards = [];
-            bjState.dealerCards = [];
-            bjState.winningMarkets = new Set();
-            bjState.winnerSide = "";
-            bjState.settledBannerHtml = "";
-            bjState.bets = [];
-            bjState.active = false;
-            bjState.statusText = "Pełna oferta kursów startowych — wybierz zdarzenia";
-
-            bjState.markets = computeBobjLiveMarkets(bjState.shoe, [], [], {});
-            bjState.preOddsSnapshot = {};
-            for (const def of BOBJ_MARKETS_DEF) {
-                bjState.preOddsSnapshot[def.key] = bjState.markets[def.key]?.odd || null;
-            }
-
-            if (isBobjVisible()) renderBlackjack();
-        }
-
-        function bobjStartInitialDeal() {
-            clearBobjStepTimers();
-            bjState.phase = "INITIAL_DEAL";
-            bjState.phaseStartMs = Date.now();
-            bjState.phaseDurationMs = 1750;
-            bjState.statusText = "Rozdawanie pierwszych kart...";
-            if (isBobjVisible()) renderBlackjack();
-
-            // Karta 1 dla Gracza -> Karta 1 dla Krupiera -> Karta 2 dla Gracza
-            scheduleBobjStep(() => {
-                bjState.playerCards.push(drawBjCard());
-                if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-            }, 80);
-
-            scheduleBobjStep(() => {
-                bjState.dealerCards.push(drawBjCard());
-                if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-            }, 620);
-
-            scheduleBobjStep(() => {
-                bjState.playerCards.push(drawBjCard());
-                if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-            }, 1160);
-
-            scheduleBobjStep(() => {
-                bobjBeginLiveBetPhase();
-            }, 1720);
-        }
-
-        function bobjBeginLiveBetPhase() {
-            clearBobjStepTimers();
-            bjState.markets = computeBobjLiveMarkets(bjState.shoe, bjState.playerCards, bjState.dealerCards, bjState.preOddsSnapshot);
-            const anyOpenMarket = BOBJ_MARKETS_DEF.some(d => !bjState.markets[d.key]?.locked);
-
-            bjState.phase = "LIVE_BET";
-            bjState.phaseStartMs = Date.now();
-            // Jeśli po 1. rozdaniu wszystkie rynki są już matematycznie rozstrzygnięte (np. Blackjack Gracza vs niska karta Krupiera), skróć oczekiwanie
-            bjState.phaseDurationMs = anyOpenMarket ? BOBJ_LIVE_BET_MS : 2400;
-            bjState.statusText = anyOpenMarket
-                ? "Kursy zaktualizowane na żywo! Możesz dołożyć zakłady"
-                : "Naturalny Blackjack rozstrzygnął rynki — przejście do rozliczenia...";
-
-            if (isBobjVisible()) renderBlackjack();
-        }
-
-        function bobjStartPlayoutPhase() {
-            clearBobjStepTimers();
-            bjState.phase = "PLAYOUT";
-            bjState.phaseStartMs = Date.now();
-            bjState.phaseDurationMs = 4000;
-            bjState.statusText = "Zakłady zamknięte — automatyczne dogrywanie kart...";
-            if (isBobjVisible()) renderBlackjack();
-
-            const stepGap = 820;
-
-            const runNextCardAction = () => {
-                const pEv = evalBjHand(bjState.playerCards);
-                const dEv = evalBjHand(bjState.dealerCards);
-
-                // 1. Naturalny Blackjack Gracza z pierwszych 2 kart
-                if (pEv.isNaturalBJ) {
-                    if (bjState.dealerCards.length === 1 && bjState.dealerCards[0].bjVal >= 10) {
-                        bjState.statusText = "Krupier sprawdza 2. kartę na Blackjacka...";
-                        bjState.dealerCards.push(drawBjCard());
-                        if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-                        scheduleBobjStep(() => bobjSettleRound(), 720);
-                    } else {
-                        bjState.statusText = "Blackjack Gracza! Rozliczanie rundy...";
-                        if (isBobjVisible()) renderBlackjack();
-                        scheduleBobjStep(() => bobjSettleRound(), 550);
-                    }
-                    return;
-                }
-
-                // 2. Tura automatyczna Gracza wg strategii stołu
-                if (!pEv.isBust && shouldBobjPlayerHit(bjState.playerCards, bjState.dealerCards[0])) {
-                    bjState.statusText = `Gracz dobiera kartę (ma ${pEv.total} pkt)...`;
-                    bjState.playerCards.push(drawBjCard());
-                    if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-                    scheduleBobjStep(runNextCardAction, stepGap);
-                    return;
-                }
-
-                // 3. Jeśli Gracz przekroczył 21 pkt (Fura) — Krupier wygrywa natychmiast posiadaną 1 kartą
-                if (pEv.isBust) {
-                    bjState.statusText = `Fura Gracza (${pEv.total} pkt)! Krupier wygrywa 1 kartą.`;
-                    if (isBobjVisible()) renderBlackjack();
-                    scheduleBobjStep(() => bobjSettleRound(), 680);
-                    return;
-                }
-
-                // 4. Tura Krupiera — dobiera do 16, staje na 17+ (S17)
-                if (dEv.total < 17) {
-                    bjState.statusText = bjState.dealerCards.length === 1
-                        ? "Krupier dobiera 2. kartę..."
-                        : `Krupier dobiera do 17+ (ma ${dEv.total} pkt)...`;
-                    bjState.dealerCards.push(drawBjCard());
-                    if (isBobjVisible()) { window.AurumSFX?.card(); renderBlackjack(); }
-                    const afterDEv = evalBjHand(bjState.dealerCards);
-                    if (afterDEv.isNaturalBJ) {
-                        bjState.statusText = "Blackjack Krupiera!";
-                        if (isBobjVisible()) renderBlackjack();
-                        scheduleBobjStep(() => bobjSettleRound(), 700);
-                        return;
-                    }
-                    scheduleBobjStep(runNextCardAction, stepGap);
-                    return;
-                }
-
-                // Obie strony zakończyły dobieranie
-                bjState.statusText = `Koniec dobierania (${pEv.total} : ${dEv.total}) — rozliczenie...`;
-                if (isBobjVisible()) renderBlackjack();
-                scheduleBobjStep(() => bobjSettleRound(), 620);
-            };
-
-            scheduleBobjStep(runNextCardAction, 500);
-        }
-
-        function bobjSettleRound() {
-            clearBobjStepTimers();
-            const outcome = evaluateBobjRoundMarkets(bjState.playerCards, bjState.dealerCards);
-            bjState.phase = "SETTLEMENT";
-            bjState.phaseStartMs = Date.now();
-            bjState.phaseDurationMs = BOBJ_SETTLE_MS;
-            bjState.winnerSide = outcome.winner;
-            bjState.winningMarkets = new Set(
-                BOBJ_MARKETS_DEF.filter(d => outcome.flags[d.key]).map(d => d.key)
-            );
-
-            const headline = outcome.winner === "PLAYER"
-                ? (outcome.pEv.isNaturalBJ ? "👑 WYGRAŁ GRACZ — BLACKJACK!" : `✅ WYGRAŁ GRACZ (${outcome.pEv.total} : ${outcome.dEv.isBust ? "FURA " + outcome.dEv.total : outcome.dEv.total})`)
-                : outcome.winner === "DEALER"
-                    ? (outcome.dEv.isNaturalBJ ? "🎩 WYGRAŁ KRUPIER — BLACKJACK!" : outcome.pEv.isBust ? `🎩 WYGRAŁ KRUPIER 1 KARTĄ (FURA GRACZA ${outcome.pEv.total})` : `🎩 WYGRAŁ KRUPIER (${outcome.dEv.total} : ${outcome.pEv.total})`)
-                    : `🤝 REMIS (${outcome.pEv.total} : ${outcome.dEv.total})`;
-
-            bjState.statusText = headline;
-
-            bjState.recentRounds.unshift({
-                roundNo: bjState.roundNo,
-                winner: outcome.winner,
-                pTot: outcome.pEv.total,
-                dTot: outcome.dEv.total,
-                pBJ: outcome.pEv.isNaturalBJ,
-                dBJ: outcome.dEv.isNaturalBJ,
-                winCards: outcome.winCards
-            });
-            if (bjState.recentRounds.length > 9) bjState.recentRounds.length = 9;
-
-            // Rozliczenie zakładów postawionych przez gracza w tej rundzie
-            if (bjState.bets.length > 0) {
-                let totalStaked = 0;
-                let totalPayout = 0;
-                let bestWonOdds = 0;
-                let wonBetsCount = 0;
-
-                for (const b of bjState.bets) {
-                    totalStaked += b.stake;
-                    if (outcome.flags[b.marketKey]) {
-                        b.status = "WON";
-                        b.payout = Math.min(Math.round(b.stake * b.odds), MAX_PAYOUT_CAP);
-                        totalPayout += b.payout;
-                        wonBetsCount++;
-                        if (b.odds > bestWonOdds) bestWonOdds = b.odds;
-                    } else {
-                        b.status = "LOST";
-                        b.payout = 0;
-                    }
-                }
-
-                const cappedTotal = Math.min(totalPayout, MAX_PAYOUT_CAP);
-                if (cappedTotal > 0) {
-                    mutateWallet({
-                        delta: cappedTotal,
-                        type: "BJ_WIN",
-                        desc: `Bet on Blackjack #${bjState.roundNo} — trafiono ${wonBetsCount}/${bjState.bets.length} (${formatPLN(cappedTotal)})`,
-                        won: cappedTotal,
-                        singleWin: cappedTotal,
-                        wonOdds: bestWonOdds
-                    });
-                    if (isBobjVisible()) {
-                        showToast(`🃏 Bet on Blackjack #${bjState.roundNo}: wygrana ${formatPLN(cappedTotal)}!`, "ok");
-                    }
-                } else {
-                    if (isBobjVisible()) window.AurumSFX?.boom();
-                    evaluateAllAchievements();
-                }
-
-                const net = cappedTotal - totalStaked;
-                const netCol = net > 0 ? "#4ade80" : net < 0 ? "#fda4af" : "#fde047";
-                bjState.settledBannerHtml = `
-                  <div style="display:inline-block; padding:8px 15px; border-radius:11px; background:rgba(0,0,0,0.55); border:1px solid rgba(250,204,21,0.42); font-size:0.82rem;">
-                    <strong>${esc(headline)}</strong> · Twoje zakłady: stawka <b>${formatPLN(totalStaked)}</b> → wypłata <b style="color:#fde047;">${formatPLN(cappedTotal)}</b>
-                    (<strong style="color:${netCol};">${formatSignedPLN(net)}</strong>)
-                  </div>`;
-
-                const mult = totalStaked > 0 ? cappedTotal / totalStaked : 0;
-                recordCasinoRound(
-                    "Bet on Blackjack",
-                    `Runda #${bjState.roundNo} (${bjState.bets.length} zakł.) · ${outcome.winner === "PLAYER" ? "Gracz" : outcome.winner === "DEALER" ? "Krupier" : "Remis"}`,
-                    totalStaked,
-                    cappedTotal,
-                    mult
-                );
-                bjState.active = false;
-                saveState(true);
-                renderNavbar();
-            } else {
-                bjState.settledBannerHtml = `
-                  <div style="display:inline-block; padding:7px 14px; border-radius:11px; background:rgba(0,0,0,0.45); border:1px solid rgba(255,255,255,0.16); font-size:0.8rem;">
-                    <strong>${esc(headline)}</strong>
-                  </div>`;
-                bjState.active = false;
-            }
-
-            if (isBobjVisible()) renderCasino();
-        }
-
         function tickBobjLoop() {
             if (!appReady) return;
-            // Jeśli gracz jest na innej zakładce i nie ma postawionych zakładów w tej rundzie, wstrzymaj tło dla oszczędności CPU
-            if (!isBobjVisible() && bjState.bets.length === 0 && bjState.phase === "PRE_BET") {
-                bjState.phaseStartMs = Date.now();
-                return;
-            }
+            const prevPhase = bjState.phase;
+            const prevRound = bjState.roundNo;
+            const prevCardsSig = `${bjState.playerCards.length}:${bjState.dealerCards.length}`;
 
-            const now = Date.now();
-            const elapsed = now - bjState.phaseStartMs;
-
-            if (bjState.phase === "PRE_BET" && elapsed >= bjState.phaseDurationMs) {
-                bobjStartInitialDeal();
-                return;
-            }
-            if (bjState.phase === "LIVE_BET" && elapsed >= bjState.phaseDurationMs) {
-                bobjStartPlayoutPhase();
-                return;
-            }
-            if (bjState.phase === "SETTLEMENT" && elapsed >= bjState.phaseDurationMs) {
-                bobjBeginPreBetRound(false);
-                return;
-            }
+            syncBobjSharedStateToClock(Date.now());
 
             if (isBobjVisible()) {
-                updateBobjTimerAndClockDOM();
+                const nextCardsSig = `${bjState.playerCards.length}:${bjState.dealerCards.length}`;
+                if (bjState.phase !== prevPhase || bjState.roundNo !== prevRound || nextCardsSig !== prevCardsSig) {
+                    renderCasino();
+                } else {
+                    updateBobjTimerAndClockDOM();
+                }
             }
         }
 
@@ -10641,6 +10919,7 @@
         }
 
         function placeBobjMarketBet(marketKey, customStakeGrosze = null) {
+            syncBobjSharedStateToClock(Date.now());
             if (bjState.phase !== "PRE_BET" && bjState.phase !== "LIVE_BET") {
                 return showToast("Zakłady w tej rundzie są już zamknięte — poczekaj chwilę na następną rundę.", "err");
             }
@@ -10658,7 +10937,8 @@
             if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka zakładu to 1,00 zł.", "err");
 
             const vip = getVipConfig();
-            const alreadyStakedInRound = bjState.bets.reduce((s, b) => s + b.stake, 0);
+            const curRoundBets = bjState.allBets.filter(b => b.roundNo === bjState.roundNo);
+            const alreadyStakedInRound = curRoundBets.reduce((s, b) => s + b.stake, 0);
             if (alreadyStakedInRound + stake > vip.maxBet) {
                 return showToast(`Łączna stawka w jednej rundzie nie może przekroczyć limitu ${vip.label} (${formatPLN(vip.maxBet)}).`, "err");
             }
@@ -10670,12 +10950,13 @@
             mutateWallet({
                 delta: -stake,
                 type: "BJ_BET",
-                desc: `Bet on Blackjack #${bjState.roundNo} — ${def.label} @${mkt.odd.toFixed(2)} (${phaseTag})`,
+                desc: `Bet on Blackjack LIVE #${bjState.roundNo} — ${def.label} @${mkt.odd.toFixed(2)} (${phaseTag})`,
                 wagered: stake
             });
 
-            bjState.bets.push({
+            const betObj = {
                 id: uid("bjb"),
+                roundNo: bjState.roundNo,
                 marketKey: def.key,
                 marketLabel: def.label,
                 phase: phaseTag,
@@ -10683,7 +10964,9 @@
                 stake,
                 status: "PENDING",
                 payout: 0
-            });
+            };
+            bjState.allBets.push(betObj);
+            bjState.bets = bjState.allBets.filter(b => b.roundNo === bjState.roundNo);
             bjState.active = true;
 
             // Zapamiętaj szablon do przycisku "Powtórz zakłady"
@@ -10912,15 +11195,16 @@
         }
 
         function renderBlackjack() {
+            syncBobjSharedStateToClock(Date.now());
             ensureBobjMarketButtonsDOM();
             updateBobjChipButtonsDOM();
             updateBobjTimerAndClockDOM();
 
             const roundEl = document.getElementById("bobjRoundId");
-            if (roundEl) roundEl.textContent = `Runda #${bjState.roundNo}`;
+            if (roundEl) roundEl.textContent = `Wspólna Runda #${bjState.roundNo}`;
 
             const shoeBadge = document.getElementById("bjShoeBadge");
-            if (shoeBadge) shoeBadge.textContent = `But (6 talii): ${bjState.shoe.length} kart`;
+            if (shoeBadge) shoeBadge.textContent = `Wspólny But (6 talii): ${bjState.shoeCount} kart`;
 
             // Pasek ostatnich rund w prawym górnym rogu stołu
             const recEl = document.getElementById("bobjRecentPills");
@@ -11140,8 +11424,13 @@
             }
         }
 
-        /* ---------- 8E. WSPÓLNA RULETKA EUROPEJSKA LIVE (ZSYNCHRONIZOWANA UTC) ---------- */
+        /* ---------- 8E. WSPÓLNA RULETKA EUROPEJSKA LIVE (ZSYNCHRONIZOWANA UTC + ANIMOWANA KULKA) ---------- */
         const ROUL_RED_SET = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+        // Kanoniczna kolejność 37 kieszonek koła ruletki europejskiej (zgodnie z ruchem wskazówek zegara od zielonego 0)
+        const ROUL_WHEEL_ORDER = [
+            0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+            5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+        ];
         const ROUL_CYCLE_MS = 25_000;
         const ROUL_BET_END_MS = 15_000;
         const ROUL_SPIN_END_MS = 20_500;
@@ -11151,9 +11440,16 @@
             bets: [], // { id, roundId, type, val, label, mult, stake }
             settledRounds: new Set(),
             lastRenderedSpinRound: -1,
+            lastSyncedResultRound: -1,
             wheelDeg: 0,
+            ballDeg: 0,
             loopTimer: null
         };
+
+        function getRoulettePocketLocalDeg(num) {
+            const idx = Math.max(0, ROUL_WHEEL_ORDER.indexOf(Number(num)));
+            return (idx + 0.5) * (360 / 37);
+        }
 
         function getRouletteColor(num) {
             if (num === 0) return "green";
@@ -11336,7 +11632,30 @@
             const subEl = document.getElementById("roulStatusSub");
             const coreEl = document.getElementById("roulWheelCore");
             const diskEl = document.getElementById("roulWheelDisk");
+            const orbitEl = document.getElementById("roulBallOrbit");
+            const ballEl = document.getElementById("roulBall");
             const resEl = document.getElementById("roulResultBanner");
+
+            const syncRestingPocketIfUnset = (targetRoundId) => {
+                if (!diskEl || !orbitEl || !ballEl) return;
+                if (roulState.lastRenderedSpinRound === targetRoundId || roulState.lastSyncedResultRound === targetRoundId) return;
+                roulState.lastSyncedResultRound = targetRoundId;
+                const num = getRouletteOutcomeForRound(targetRoundId);
+                const restWheel = (targetRoundId * 73) % 360;
+                const pocketWorld = (restWheel + getRoulettePocketLocalDeg(num)) % 360;
+                roulState.wheelDeg = restWheel;
+                roulState.ballDeg = pocketWorld;
+                diskEl.style.transition = "none";
+                orbitEl.style.transition = "none";
+                ballEl.style.transition = "none";
+                diskEl.style.transform = `rotate(${roulState.wheelDeg.toFixed(2)}deg)`;
+                orbitEl.style.transform = `rotate(${roulState.ballDeg.toFixed(2)}deg)`;
+                ballEl.classList.add("is-landed");
+                void diskEl.offsetWidth;
+                diskEl.style.transition = "";
+                orbitEl.style.transition = "";
+                ballEl.style.transition = "";
+            };
 
             if (clk.phase === "BETTING") {
                 if (phEl) { phEl.className = "badge badge-green"; phEl.textContent = `🟢 OBSTAWIANIE · ${clk.remSec}s`; }
@@ -11344,29 +11663,50 @@
                 if (subEl) subEl.textContent = "Wszyscy gracze online grają wspólnie tę samą rundę UTC";
                 if (coreEl) { coreEl.textContent = `${clk.remSec}s`; coreEl.style.color = "#fde047"; }
                 if (resEl) resEl.innerHTML = "";
+                syncRestingPocketIfUnset(clk.roundId - 1);
             } else if (clk.phase === "SPINNING") {
                 if (phEl) { phEl.className = "badge badge-gold"; phEl.textContent = `🎡 KRĘCENIE KOŁEM · ${clk.remSec}s`; }
-                if (headEl) headEl.textContent = "KULKA W RUCHU — ZAKŁADY ZAMKNIĘTE";
-                if (subEl) subEl.textContent = "Losowanie zsynchronizowanego numeru rundy...";
+                if (headEl) headEl.textContent = "BIAŁA KULKA W RUCHU — ZAKŁADY ZAMKNIĘTE";
+                if (subEl) subEl.textContent = "Kulka toczy się po kole i wpada na wylosowane pole...";
                 if (coreEl) { coreEl.textContent = "🎡"; coreEl.style.color = "#fde047"; }
-                if (diskEl && roulState.lastRenderedSpinRound !== clk.roundId) {
+                if (diskEl && orbitEl && ballEl && roulState.lastRenderedSpinRound !== clk.roundId) {
                     roulState.lastRenderedSpinRound = clk.roundId;
-                    roulState.wheelDeg += 1080 + (winNum * 9.73);
-                    diskEl.style.transform = `rotate(${roulState.wheelDeg.toFixed(1)}deg)`;
+                    roulState.lastSyncedResultRound = clk.roundId;
+
+                    // 1. Wystrzel białą kulkę z zewnętrznej bieżni (top: 6px) w kierunku przeciwnym do obrotu tarczy koła
+                    ballEl.style.transition = "none";
+                    ballEl.classList.remove("is-landed");
+                    void ballEl.offsetWidth;
+                    ballEl.style.transition = "";
+
+                    // 2. Wylicz końcowy kąt koła (zgodnie z zegarem >= 3 obroty) oraz dokładny kąt kieszonki wylosowanego numeru
+                    const restWheelMod = (clk.roundId * 73) % 360;
+                    const curWheelMod = ((roulState.wheelDeg % 360) + 360) % 360;
+                    roulState.wheelDeg += 1080 + ((restWheelMod - curWheelMod + 360) % 360);
+
+                    const pocketWorldDeg = (roulState.wheelDeg + getRoulettePocketLocalDeg(winNum)) % 360;
+                    const curBallMod = ((roulState.ballDeg % 360) + 360) % 360;
+                    const ccwDeltaToPocket = (curBallMod - pocketWorldDeg + 360) % 360;
+                    roulState.ballDeg = roulState.ballDeg - 1800 - ccwDeltaToPocket;
+
+                    diskEl.style.transform = `rotate(${roulState.wheelDeg.toFixed(2)}deg)`;
+                    orbitEl.style.transform = `rotate(${roulState.ballDeg.toFixed(2)}deg)`;
+                    ballEl.classList.add("is-landed");
                     window.AurumSFX?.reels();
                 }
             } else {
                 settleRouletteRoundIfNeeded(clk.roundId);
+                syncRestingPocketIfUnset(clk.roundId);
                 if (phEl) { phEl.className = "badge badge-live"; phEl.textContent = `🏁 WYNIK: ${winNum} · Nowa za ${clk.remSec}s`; }
                 const colLabel = winCol === "green" ? "ZIELONE (ZERO)" : winCol === "red" ? "CZERWONE" : "CZARNE";
                 if (headEl) headEl.textContent = `WYPADŁ NUMER ${winNum} · ${colLabel}`;
-                if (subEl) subEl.textContent = `Kolejna wspólna runda za ${clk.remSec}s...`;
+                if (subEl) subEl.textContent = `Kulka zatrzymała się na polu #${winNum} · Kolejna wspólna runda za ${clk.remSec}s...`;
                 if (coreEl) {
                     coreEl.textContent = String(winNum);
                     coreEl.style.color = winCol === "green" ? "#4ade80" : winCol === "red" ? "#f87171" : "#e2e8f0";
                 }
                 if (resEl) {
-                    resEl.innerHTML = `<span class="badge ${winCol === "green" ? "badge-green" : "badge-gold"}" style="font-size:0.82rem; padding:5px 12px;">🎯 Numer #${winNum} (${colLabel})</span>`;
+                    resEl.innerHTML = `<span class="badge ${winCol === "green" ? "badge-green" : "badge-gold"}" style="font-size:0.82rem; padding:5px 12px;">⚪ Kulka na polu #${winNum} (${colLabel})</span>`;
                 }
             }
 
@@ -12090,6 +12430,7 @@
             if (userPill && userLabel) {
                 userPill.style.display = currentUser ? "inline-flex" : "none";
                 userLabel.textContent = state.user.username;
+                userPill.classList.toggle("active-own-profile", currentTab === "profile" && !viewedProfileUserId);
             }
             if (userTitleEl) {
                 const activeTitleDef = typeof getShopTitleById === "function" ? getShopTitleById(state.shop?.activeTitle) : null;
