@@ -3032,9 +3032,12 @@
 
         /* ---------- PODŚWIETLENIE GOTOWEJ NAGRODY DZIENNEJ ---------- */
         @keyframes rewardReadyPulse {
-            0%, 100% {
+
+            0%,
+            100% {
                 box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.38), inset 0 0 12px rgba(250, 204, 21, 0.20);
             }
+
             50% {
                 box-shadow: 0 0 16px 2px rgba(34, 197, 94, 0.45), inset 0 0 18px rgba(250, 204, 21, 0.34);
             }
@@ -3206,10 +3209,13 @@
 
         /* ---------- ZIELONE PODŚWIETLENIE DRUŻYNY PO ZDOBYCIU GOLA ---------- */
         @keyframes goalGreenFlashAnim {
-            0%, 100% {
+
+            0%,
+            100% {
                 background-color: rgba(34, 197, 94, 0.22);
                 box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.55), 0 0 14px rgba(34, 197, 94, 0.30);
             }
+
             50% {
                 background-color: rgba(34, 197, 94, 0.38);
                 box-shadow: 0 0 0 1.5px #4ade80, 0 0 22px rgba(34, 197, 94, 0.52);
@@ -3630,7 +3636,9 @@
                 <div>
                     <h2>📊 Tabele, <span class="gold-text">Puchar Aurum</span> & Outrights 2026/2027</h2>
                     <p class="muted" style="font-size:0.84rem;">
-                        Śledź tabele 8 lig krajowych (A–H), sezonową drabinkę Pucharu Aurum 32 najlepszych drużyn (1/16 → Finał co 6 kolejek, z dogrywkami i karnymi) oraz długoterminowe kursy na Mistrza, Top 4 i Spadek.
+                        Śledź tabele 8 lig krajowych (A–H), sezonową drabinkę Pucharu Aurum 32 najlepszych drużyn (1/16
+                        → Finał co 6 kolejek, z dogrywkami i karnymi) oraz długoterminowe kursy na Mistrza, Top 4 i
+                        Spadek.
                     </p>
                 </div>
                 <div class="flex flex-wrap">
@@ -3863,14 +3871,17 @@
             <div class="card card-gold mb-3" id="pvpWeeklyTournamentCard">
                 <div class="flex-between flex-wrap mb-2" style="gap:10px;">
                     <div>
-                        <h3>🏆 Tygodniowy Ranking Pojedynków PvP <span class="badge badge-live" id="pvpWeeklyWindowBadge">Tydzień</span></h3>
+                        <h3>🏆 Tygodniowy Ranking Pojedynków PvP <span class="badge badge-live"
+                                id="pvpWeeklyWindowBadge">Tydzień</span></h3>
                         <p class="muted mt-2" style="font-size:0.8rem;">
-                            Wygrywaj pojedynki PvP 1v1 oraz Sprinty 15-min! Pula nagród dla <b>TOP 3</b> wypłacana jest po zakończeniu tygodnia pod warunkiem udziału <b>minimum 10 graczy</b>.
+                            Wygrywaj pojedynki PvP 1v1 oraz Sprinty 15-min! Pula nagród dla <b>TOP 3</b> wypłacana jest
+                            po zakończeniu tygodnia pod warunkiem udziału <b>minimum 10 graczy</b>.
                         </p>
                     </div>
                     <div class="flex flex-wrap" style="gap:8px; align-items:center;">
-                        <span class="badge badge-gold" style="font-size:0.78rem;">🥇 600 zł · 🥈 300 zł · 🥉 150 zł</span>
-                        <span class="badge" id="pvpWeeklyParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10 graczy</span>
+                        <span class="badge badge-gold" style="font-size:0.78rem;">🥇 250 zł · 🥈 125 zł · 🥉 60 zł</span>
+                        <span class="badge" id="pvpWeeklyParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10
+                            graczy</span>
                         <span class="badge" id="pvpWeeklyCountdownBadge" style="font-size:0.8rem;">⏳ --:--:--</span>
                     </div>
                 </div>
@@ -4355,11 +4366,15 @@
                         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
                             <span class="bobj-floating-sec" id="bobjFloatSec">20s</span>
                             <div style="min-width:0;">
-                                <div style="font-weight:900; color:#fde047; font-size:0.74rem; line-height:1.15;" id="bobjFloatPhase">FAZA 1/2 · POSTAW ZAKŁADY</div>
-                                <div style="font-size:0.68rem; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="bobjFloatHands">Stół LIVE Blackjack</div>
+                                <div style="font-weight:900; color:#fde047; font-size:0.74rem; line-height:1.15;"
+                                    id="bobjFloatPhase">FAZA 1/2 · POSTAW ZAKŁADY</div>
+                                <div style="font-size:0.68rem; color:#cbd5e1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"
+                                    id="bobjFloatHands">Stół LIVE Blackjack</div>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-secondary btn-sm" style="padding:4px 9px; font-size:0.7rem; white-space:nowrap;" onclick="scrollToBobjFelt()">↑ Stół</button>
+                        <button type="button" class="btn btn-secondary btn-sm"
+                            style="padding:4px 9px; font-size:0.7rem; white-space:nowrap;"
+                            onclick="scrollToBobjFelt()">↑ Stół</button>
                     </div>
 
                     <!-- Rynki zakładów z dynamicznymi kursami -->
@@ -4543,7 +4558,8 @@
         <section id="tab-rewards" class="page-section">
             <div class="flex-between flex-wrap mb-3" style="gap:10px;">
                 <h2>🎁 Centrum Nagród, Promocji & VIP</h2>
-                <button type="button" class="btn btn-gold btn-sm" onclick="navigate('shop')">🛍️ Przejdź do Sklepu Aurum →</button>
+                <button type="button" class="btn btn-gold btn-sm" onclick="navigate('shop')">🛍️ Przejdź do Sklepu Aurum
+                    →</button>
             </div>
 
             <!-- Aktywne promocje -->
@@ -4653,14 +4669,16 @@
                         <strong id="shopPointsVal">0 pkt</strong></span>
                     <span class="badge badge-green" style="font-size:0.82rem; padding:7px 12px;"
                         id="shopBoostersOwnedBadge">⚡ +20%: 0 · 🛡️ Ubezp.: 0</span>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="openOwnProfile()">👤 Zobacz swój profil →</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="openOwnProfile()">👤 Zobacz swój
+                        profil →</button>
                 </div>
             </div>
 
             <div class="card card-gold mb-3" id="aurumShopCard">
                 <div class="flex-between flex-wrap mb-2" style="gap:8px;">
                     <h3 style="font-size:1rem;">🎨 Ekskluzywne Wzory i Tapety Tła Profilu</h3>
-                    <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i dla każdego gracza odwiedzającego Twój profil!</span>
+                    <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i
+                        dla każdego gracza odwiedzającego Twój profil!</span>
                 </div>
                 <div class="grid-3 mb-3" id="shopWallpapersGrid"></div>
 
@@ -4670,7 +4688,8 @@
                 <h3 class="mb-2 mt-4" style="font-size:1rem;">🖼️ Ramki w Rankingu Graczy</h3>
                 <div class="grid-4 mb-3" id="shopFramesGrid"></div>
 
-                <h3 class="mb-2 mt-4" style="font-size:1rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie BetSlip)</h3>
+                <h3 class="mb-2 mt-4" style="font-size:1rem;">⚡ Jednorazowe Karty Taktyczne (aktywowane w Kuponie
+                    BetSlip)</h3>
                 <div class="grid-2" id="shopBoostersGrid"></div>
             </div>
         </section>
@@ -4693,7 +4712,8 @@
                     <div class="flex flex-wrap" style="gap:8px; align-items:center;">
                         <span class="badge badge-gold" style="font-size:0.78rem;">🥇 250 zł · 🥈 125 zł · 🥉 60
                             zł</span>
-                        <span class="badge" id="sprintParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10 graczy</span>
+                        <span class="badge" id="sprintParticipantsBadge" style="font-size:0.78rem;">👥 0 / 10
+                            graczy</span>
                         <span class="badge" id="sprintCountdownBadge" style="font-size:0.8rem;">⏳ --:--</span>
                     </div>
                 </div>
@@ -4744,10 +4764,12 @@
                 <div class="flex-between mb-3 flex-wrap" style="gap:10px;">
                     <div>
                         <div class="flex flex-wrap" style="gap:8px; align-items:center;">
-                            <h2 id="profileHeadingTitle">👤 Profil gracza: <span id="profileName" class="gold-text"></span></h2>
+                            <h2 id="profileHeadingTitle">👤 Profil gracza: <span id="profileName"
+                                    class="gold-text"></span></h2>
                             <span id="profileHeaderBadges" class="flex flex-wrap" style="gap:6px;"></span>
                         </div>
-                        <p class="muted mt-2" id="profileSubtitle" style="font-size:0.84rem;">Pełna historia kuponów, aktywne
+                        <p class="muted mt-2" id="profileSubtitle" style="font-size:0.84rem;">Pełna historia kuponów,
+                            aktywne
                             vouchery i księga transakcji portfela.</p>
                     </div>
                     <div class="flex flex-wrap" id="profileOwnControls">
@@ -5191,6 +5213,19 @@
         let worldPollInterval = null;
         let leaderboardPollInterval = null;
         let realtimeChannel = null;
+        let playerSaveInFlight = null;
+        let playerSavePending = false;
+        let worldSaveInFlight = null;
+        let worldSavePending = false;
+        let lastSavedPlayerSignature = "";
+        let lastSavedWorldSignature = "";
+        let leaderboardRefreshInFlight = false;
+        let communityRefreshInFlight = false;
+        let lastLeaderboardRefreshAt = 0;
+        let lastCommunityRefreshAt = 0;
+        let worldResetReloadInFlight = false;
+        let worldResetMarkerInitialized = false;
+        const leaderboardVisibleCounts = { balance: 10, biggestWin: 10, highestOdds: 10, sprint: 10, pvpWeekly: 10 };
 
         function nickToTechEmail(nick) {
             return nick.trim().toLowerCase() + "@aurumbet.app";
@@ -5252,11 +5287,27 @@
 
         // Trudniejsze zadania z mniejszymi, realistycznymi nagrodami
         const DEFAULT_ACHIEVEMENTS = [
-            { id: "ach_spins_150", metric: "SPINS", title: "Maraton bębnów", desc: "Rozegraj łącznie 150 spinów na slocie Aurum 777.", target: 150, coins: 500 },
-            { id: "ach_bets_25", metric: "BETS_PLACED", title: "Weteran kuponów", desc: "Postaw łącznie 25 kuponów bukmacherskich.", target: 25, coins: 600 },
-            { id: "ach_wins_10", metric: "BETS_WON", title: "Seria trafień", desc: "Wygraj łącznie 10 kuponów bukmacherskich.", target: 10, coins: 800, vType: "FREE_BET", vVal: 500, vUses: 1 },
-            { id: "ach_odds_8", metric: "WIN_ODDS", title: "Łowca wysokich kursów", desc: "Wygraj kupon o kursie całkowitym co najmniej 8.00.", target: 800, coins: 1200, vType: "FREE_SPIN", vVal: 100, vUses: 3 },
-            { id: "ach_wager_1500", metric: "WAGERED_PLN", title: "Obrót 1 500 zł", desc: "Osiągnij łączny obrót 1 500,00 zł w kasynie i zakładach.", target: 150000, coins: 1000 }
+            // Każda linia jest osobnym łańcuchem. Kolejny poziom pojawia się dopiero po odebraniu poprzedniej nagrody.
+            { id: "ach_spins_150", chainId: "SPINS", level: 1, metric: "SPINS", title: "Maraton bębnów · I", desc: "Rozegraj łącznie 150 spinów na slocie Aurum 777.", target: 150, coins: 500 },
+            { id: "ach_spins_400", chainId: "SPINS", level: 2, metric: "SPINS", title: "Maraton bębnów · II", desc: "Rozegraj łącznie 400 spinów na slocie Aurum 777.", target: 400, coins: 900 },
+            { id: "ach_spins_900", chainId: "SPINS", level: 3, metric: "SPINS", title: "Maraton bębnów · III", desc: "Rozegraj łącznie 900 spinów na slocie Aurum 777.", target: 900, coins: 1500 },
+            { id: "ach_spins_1800", chainId: "SPINS", level: 4, metric: "SPINS", title: "Maraton bębnów · IV", desc: "Rozegraj łącznie 1 800 spinów na slocie Aurum 777.", target: 1800, coins: 2500 },
+            { id: "ach_bets_25", chainId: "BETS_PLACED", level: 1, metric: "BETS_PLACED", title: "Weteran kuponów · I", desc: "Postaw łącznie 25 kuponów bukmacherskich.", target: 25, coins: 600 },
+            { id: "ach_bets_75", chainId: "BETS_PLACED", level: 2, metric: "BETS_PLACED", title: "Weteran kuponów · II", desc: "Postaw łącznie 75 kuponów bukmacherskich.", target: 75, coins: 1000 },
+            { id: "ach_bets_200", chainId: "BETS_PLACED", level: 3, metric: "BETS_PLACED", title: "Weteran kuponów · III", desc: "Postaw łącznie 200 kuponów bukmacherskich.", target: 200, coins: 1800 },
+            { id: "ach_bets_500", chainId: "BETS_PLACED", level: 4, metric: "BETS_PLACED", title: "Weteran kuponów · IV", desc: "Postaw łącznie 500 kuponów bukmacherskich.", target: 500, coins: 3000 },
+            { id: "ach_wins_10", chainId: "BETS_WON", level: 1, metric: "BETS_WON", title: "Seria trafień · I", desc: "Wygraj łącznie 10 kuponów bukmacherskich.", target: 10, coins: 800, vType: "FREE_BET", vVal: 500, vUses: 1 },
+            { id: "ach_wins_25", chainId: "BETS_WON", level: 2, metric: "BETS_WON", title: "Seria trafień · II", desc: "Wygraj łącznie 25 kuponów bukmacherskich.", target: 25, coins: 1200, vType: "FREE_BET", vVal: 500, vUses: 2 },
+            { id: "ach_wins_60", chainId: "BETS_WON", level: 3, metric: "BETS_WON", title: "Seria trafień · III", desc: "Wygraj łącznie 60 kuponów bukmacherskich.", target: 60, coins: 2200, vType: "FREE_BET", vVal: 1000, vUses: 2 },
+            { id: "ach_wins_150", chainId: "BETS_WON", level: 4, metric: "BETS_WON", title: "Seria trafień · IV", desc: "Wygraj łącznie 150 kuponów bukmacherskich.", target: 150, coins: 4000, vType: "FREE_BET", vVal: 1000, vUses: 4 },
+            { id: "ach_odds_8", chainId: "WIN_ODDS", level: 1, metric: "WIN_ODDS", title: "Łowca wysokich kursów · I", desc: "Wygraj kupon o kursie całkowitym co najmniej 8.00.", target: 800, coins: 1200, vType: "FREE_SPIN", vVal: 100, vUses: 3 },
+            { id: "ach_odds_12", chainId: "WIN_ODDS", level: 2, metric: "WIN_ODDS", title: "Łowca wysokich kursów · II", desc: "Wygraj kupon o kursie całkowitym co najmniej 12.00.", target: 1200, coins: 1800, vType: "FREE_SPIN", vVal: 100, vUses: 5 },
+            { id: "ach_odds_20", chainId: "WIN_ODDS", level: 3, metric: "WIN_ODDS", title: "Łowca wysokich kursów · III", desc: "Wygraj kupon o kursie całkowitym co najmniej 20.00.", target: 2000, coins: 2800, vType: "FREE_SPIN", vVal: 200, vUses: 5 },
+            { id: "ach_odds_30", chainId: "WIN_ODDS", level: 4, metric: "WIN_ODDS", title: "Łowca wysokich kursów · IV", desc: "Wygraj kupon o kursie całkowitym co najmniej 30.00.", target: 3000, coins: 4500, vType: "FREE_SPIN", vVal: 200, vUses: 8 },
+            { id: "ach_wager_1500", chainId: "WAGERED_PLN", level: 1, metric: "WAGERED_PLN", title: "Obrót · I (1 500 zł)", desc: "Osiągnij łączny obrót 1 500,00 zł w kasynie i zakładach.", target: 150000, coins: 1000 },
+            { id: "ach_wager_5000", chainId: "WAGERED_PLN", level: 2, metric: "WAGERED_PLN", title: "Obrót · II (5 000 zł)", desc: "Osiągnij łączny obrót 5 000,00 zł w kasynie i zakładach.", target: 500000, coins: 1800 },
+            { id: "ach_wager_15000", chainId: "WAGERED_PLN", level: 3, metric: "WAGERED_PLN", title: "Obrót · III (15 000 zł)", desc: "Osiągnij łączny obrót 15 000,00 zł w kasynie i zakładach.", target: 1500000, coins: 3200 },
+            { id: "ach_wager_50000", chainId: "WAGERED_PLN", level: 4, metric: "WAGERED_PLN", title: "Obrót · IV (50 000 zł)", desc: "Osiągnij łączny obrót 50 000,00 zł w kasynie i zakładach.", target: 5000000, coins: 6000 }
         ];
 
         const DEFAULT_PROMOTIONS = [
@@ -6354,6 +6405,8 @@
                     lastWeeklyAt: null,
                     lastRescueAt: null
                 },
+                warmupClaimed: false,
+                worldResetAt: null,
                 wallet: {
                     balance: 10000, // 100,00 zł
                     totalWagered: 0,
@@ -6406,6 +6459,8 @@
                 couponMeta: {},
                 chatMessages: [],
                 pvpChallenges: [],
+                pvpResults: [],
+                resetAt: null,
                 achievementsDef: JSON.parse(JSON.stringify(DEFAULT_ACHIEVEMENTS)),
                 promotions: JSON.parse(JSON.stringify(DEFAULT_PROMOTIONS))
             };
@@ -6451,6 +6506,8 @@
             return {
                 theme: state.theme,
                 user: state.user,
+                warmupClaimed: !!state.warmupClaimed || (Array.isArray(state.claimedPromos) && state.claimedPromos.includes("promo_start_welcome")),
+                worldResetAt: state.worldResetAt || null,
                 wallet: state.wallet,
                 statsCounters: state.statsCounters,
                 vouchers: state.vouchers,
@@ -6486,6 +6543,8 @@
                 couponMeta: state.couponMeta || {},
                 chatMessages: Array.isArray(state.chatMessages) ? state.chatMessages.slice(0, 60) : [],
                 pvpChallenges: Array.isArray(state.pvpChallenges) ? state.pvpChallenges.slice(0, 50) : [],
+                pvpResults: Array.isArray(state.pvpResults) ? state.pvpResults.slice(0, 1000) : [],
+                resetAt: state.resetAt || null,
                 achievementsDef: state.achievementsDef,
                 promotions: state.promotions
             };
@@ -6707,76 +6766,131 @@
 
         async function flushPlayerSave() {
             if (!currentUser || !appReady) return;
-            syncMyRowInLeaderboardCache();
-            const payload = {
-                username: state.user.username,
-                vip_tier: state.user.vipTier,
-                balance: state.wallet.balance,
-                biggest_single_win: state.wallet.biggestSingleWin,
-                highest_won_odds: state.wallet.highestWonOdds,
-                save_data: extractPlayerSaveData(),
-                updated_at: new Date().toISOString()
-            };
+            if (playerSaveInFlight) {
+                playerSavePending = true;
+                return playerSaveInFlight;
+            }
+            const saveUserId = currentUser.id;
+            playerSaveInFlight = (async () => {
+                let cycles = 0;
+                do {
+                    playerSavePending = false;
+                    if (!currentUser || currentUser.id !== saveUserId || !appReady) return;
+                    syncMyRowInLeaderboardCache();
+                    const saveData = extractPlayerSaveData();
+                    const signature = JSON.stringify({
+                        username: state.user.username,
+                        vip_tier: state.user.vipTier,
+                        balance: state.wallet.balance,
+                        biggest_single_win: state.wallet.biggestSingleWin,
+                        highest_won_odds: state.wallet.highestWonOdds,
+                        save_data: saveData
+                    });
+                    if (signature !== lastSavedPlayerSignature) {
+                        const payload = {
+                            username: state.user.username,
+                            vip_tier: state.user.vipTier,
+                            balance: state.wallet.balance,
+                            biggest_single_win: state.wallet.biggestSingleWin,
+                            highest_won_odds: state.wallet.highestWonOdds,
+                            save_data: saveData,
+                            updated_at: new Date().toISOString()
+                        };
+                        const { error } = await sb.from("profiles").update(payload).eq("id", saveUserId);
+                        if (error) {
+                            console.error("Błąd zapisu profilu w Supabase:", error.message);
+                            return;
+                        }
+                        lastSavedPlayerSignature = signature;
+                        if (leaderboardLoadedOnce) evaluateLeaderboardLeaders(true);
+                    }
+                    cycles++;
+                } while (playerSavePending && cycles < 4);
+            })();
             try {
-                const { error } = await sb.from("profiles").update(payload).eq("id", currentUser.id);
-                if (error) console.error("Błąd zapisu profilu w Supabase:", error.message);
-                else if (leaderboardLoadedOnce) evaluateLeaderboardLeaders(true);
+                await playerSaveInFlight;
             } catch (err) {
                 console.error("Wyjątek podczas zapisu profilu:", err);
+            } finally {
+                playerSaveInFlight = null;
+                if (playerSavePending && currentUser && appReady) setTimeout(() => flushPlayerSave(), 0);
             }
         }
 
         function saveState(immediate = false) {
-            if (!currentUser || !appReady) return;
+            if (!currentUser || !appReady) return Promise.resolve();
             syncMyRowInLeaderboardCache();
             if (playerSaveTimer) {
                 clearTimeout(playerSaveTimer);
                 playerSaveTimer = null;
             }
-            if (immediate) {
+            if (immediate) return flushPlayerSave();
+            playerSaveTimer = setTimeout(() => {
+                playerSaveTimer = null;
                 flushPlayerSave();
-            } else {
-                playerSaveTimer = setTimeout(() => {
-                    playerSaveTimer = null;
-                    flushPlayerSave();
-                }, 500);
-            }
+            }, 650);
+            return Promise.resolve();
         }
 
         async function flushWorldSave() {
             if (!currentUser || !appReady) return;
-            const nowIso = new Date().toISOString();
-            worldUpdatedAt = nowIso;
+            if (worldSaveInFlight) {
+                worldSavePending = true;
+                return worldSaveInFlight;
+            }
+            const saveUserId = currentUser.id;
+            worldSaveInFlight = (async () => {
+                let cycles = 0;
+                do {
+                    worldSavePending = false;
+                    if (!currentUser || currentUser.id !== saveUserId || !appReady) return;
+                    const worldData = extractWorldData();
+                    const signature = JSON.stringify(worldData);
+                    if (signature !== lastSavedWorldSignature) {
+                        const nowIso = new Date().toISOString();
+                        const { error } = await sb
+                            .from("world_state")
+                            .upsert({ id: 1, data: worldData, updated_at: nowIso }, { onConflict: "id" });
+                        if (error) {
+                            console.error("Błąd zapisu world_state w Supabase:", error.message);
+                            return;
+                        }
+                        worldUpdatedAt = nowIso;
+                        lastSavedWorldSignature = signature;
+                    }
+                    cycles++;
+                } while (worldSavePending && cycles < 4);
+            })();
             try {
-                const { error } = await sb
-                    .from("world_state")
-                    .upsert({ id: 1, data: extractWorldData(), updated_at: nowIso }, { onConflict: "id" });
-                if (error) console.error("Błąd zapisu world_state w Supabase:", error.message);
+                await worldSaveInFlight;
             } catch (err) {
                 console.error("Wyjątek podczas zapisu world_state:", err);
+            } finally {
+                worldSaveInFlight = null;
+                if (worldSavePending && currentUser && appReady) setTimeout(() => flushWorldSave(), 0);
             }
         }
 
         function saveWorldState(immediate = false) {
-            if (!currentUser || !appReady) return;
+            if (!currentUser || !appReady) return Promise.resolve();
             if (worldSaveTimer) {
                 clearTimeout(worldSaveTimer);
                 worldSaveTimer = null;
             }
-            if (immediate) {
+            if (immediate) return flushWorldSave();
+            worldSaveTimer = setTimeout(() => {
+                worldSaveTimer = null;
                 flushWorldSave();
-            } else {
-                worldSaveTimer = setTimeout(() => {
-                    worldSaveTimer = null;
-                    flushWorldSave();
-                }, 400);
-            }
+            }, 1600);
+            return Promise.resolve();
         }
 
         function mergePlayerDataIntoState(profileRow, fallbackNick = "Gracz") {
             const base = createInitialPlayerState(profileRow?.username || fallbackNick);
             const saved = profileRow?.save_data && typeof profileRow.save_data === "object" ? profileRow.save_data : {};
             state.theme = saved.theme || base.theme;
+            state.warmupClaimed = !!saved.warmupClaimed || (Array.isArray(saved.claimedPromos) && saved.claimedPromos.includes("promo_start_welcome"));
+            state.worldResetAt = saved.worldResetAt || null;
             state.user = { ...base.user, ...(saved.user || {}), username: profileRow?.username || saved.user?.username || fallbackNick, vipTier: profileRow?.vip_tier || saved.user?.vipTier || "BRONZE" };
             state.wallet = {
                 ...base.wallet,
@@ -6812,6 +6926,117 @@
             migrateLegacyLeagueNamesInState();
         }
 
+        function migrateLeagueSystemSnapshot(saved, now = Date.now()) {
+            // Zmiana wersji kodu nie jest powodem do wyzerowania sezonów. Zachowujemy każdą istniejącą ligę,
+            // a odtwarzamy wyłącznie brakujące lub strukturalnie niekompletne ligi.
+            if (!saved || typeof saved !== "object" || !saved.leagues || typeof saved.leagues !== "object") {
+                return createLeagueSystem(now);
+            }
+            const next = {
+                ...saved,
+                v: LEAGUE_SYS_VERSION,
+                leagues: { ...(saved.leagues || {}) },
+                form: saved.form && typeof saved.form === "object" ? saved.form : {},
+                formDetails: saved.formDetails && typeof saved.formDetails === "object" ? saved.formDetails : {},
+                h2h: saved.h2h && typeof saved.h2h === "object" ? saved.h2h : {},
+                history: saved.history && typeof saved.history === "object" ? saved.history : {}
+            };
+            for (const name of Object.keys(next.leagues)) {
+                if (!LEAGUE_CONFIG[name]) {
+                    delete next.leagues[name];
+                    delete next.history[name];
+                }
+            }
+            LEAGUE_ORDER.forEach((name, idx) => {
+                const lg = next.leagues[name];
+                const valid = lg && Array.isArray(lg.teams) && lg.teams.length === LEAGUE_CONFIG[name].teams.length &&
+                    Array.isArray(lg.fixtures) && lg.fixtures.length > 0 && lg.table && typeof lg.table === "object";
+                if (!valid) {
+                    const edition = Math.max(1, Number(lg?.edition) || 1);
+                    const firstBase = Number(lg?.roundBase) > 0 ? Number(lg.roundBase) + ROUND_PERIOD_MS : now + MIN_ROUND_LEAD_MS + idx * LEAGUE_PHASE_MS;
+                    next.leagues[name] = createLeagueSeasonState(name, edition, firstBase);
+                }
+                if (!Array.isArray(next.history[name])) next.history[name] = [];
+            });
+            return next;
+        }
+
+        function mergeAchievementDefinitions(existing) {
+            const current = Array.isArray(existing) ? existing : [];
+            const byId = new Map(current.filter(a => a && a.id).map(a => [a.id, a]));
+            // Uzupełnij metadane łańcuchów dla pięciu historycznych zadań i dopisz nowe poziomy tylko raz.
+            for (const def of DEFAULT_ACHIEVEMENTS) {
+                if (!byId.has(def.id)) byId.set(def.id, { ...def });
+                else {
+                    const old = byId.get(def.id);
+                    byId.set(def.id, { ...def, ...old, chainId: old.chainId || def.chainId, level: old.level || def.level });
+                }
+            }
+            return [...byId.values()];
+        }
+
+        function getVisibleAchievementDefinitions() {
+            const defs = Array.isArray(state.achievementsDef) ? state.achievementsDef : [];
+            const visible = [];
+            const chains = new Map();
+            for (const def of defs) {
+                if (!def.chainId) { visible.push(def); continue; }
+                if (!chains.has(def.chainId)) chains.set(def.chainId, []);
+                chains.get(def.chainId).push(def);
+            }
+            for (const chainDefs of chains.values()) {
+                chainDefs.sort((a, b) => (Number(a.level) || 1) - (Number(b.level) || 1));
+                const next = chainDefs.find(def => !(state.achievementsProgress?.[def.id]?.claimed));
+                if (next) visible.push(next);
+            }
+            return visible.sort((a, b) => String(a.chainId || a.id).localeCompare(String(b.chainId || b.id)) || (a.level || 1) - (b.level || 1));
+        }
+
+        function getSavedBetsFromProfile(profile) {
+            const bets = profile?.bets ?? profile?.save_data?.bets;
+            return Array.isArray(bets) ? bets : [];
+        }
+
+        function getSavedShopFromProfile(profile) {
+            return profile?.shop || profile?.save_data?.shop || null;
+        }
+
+        function reloadCurrentPlayerAfterWorldReset() {
+            if (!currentUser || worldResetReloadInFlight) return;
+            worldResetReloadInFlight = true;
+            if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; }
+            playerSavePending = false;
+            (async () => {
+                try {
+                    if (playerSaveInFlight) await playerSaveInFlight;
+                    const fresh = createInitialPlayerState(state.user?.username || "Gracz");
+                    fresh.worldResetAt = state.resetAt || new Date().toISOString();
+                    const payload = {
+                        username: fresh.user.username,
+                        vip_tier: "BRONZE",
+                        balance: fresh.wallet.balance,
+                        biggest_single_win: 0,
+                        highest_won_odds: 0,
+                        save_data: fresh,
+                        updated_at: new Date().toISOString()
+                    };
+                    const { error } = await sb.from("profiles").update(payload).eq("id", currentUser.id);
+                    if (error) throw error;
+                    mergePlayerDataIntoState({ ...payload, id: currentUser.id, is_admin: isAdmin }, fresh.user.username);
+                    lastSavedPlayerSignature = "";
+                    resetCasinoVolatileStates();
+                    startBobjEngine();
+                    startRouletteLoop();
+                    renderAll();
+                } catch (e) {
+                    console.error("Nie udało się odświeżyć profilu po resecie świata:", e);
+                    showToast("Świat został zresetowany. Odświeżono stronę profilu ponownie przy najbliższym logowaniu.", "err");
+                } finally {
+                    worldResetReloadInFlight = false;
+                }
+            })();
+        }
+
         function applyIncomingWorldData(data, updatedAt, skipRender = false) {
             if (!data || typeof data !== "object") return false;
             if (updatedAt && updatedAt === worldUpdatedAt) return false;
@@ -6826,13 +7051,51 @@
                 }
             }
 
-            if (data.leagueSys && data.leagueSys.v === LEAGUE_SYS_VERSION) {
-                state.leagueSys = data.leagueSys;
-                if (!state.leagueSys.formDetails) state.leagueSys.formDetails = {};
+            const priorLeagueVersion = Number(data.leagueSys?.v) || 0;
+            if (data.leagueSys) {
+                state.leagueSys = migrateLeagueSystemSnapshot(data.leagueSys);
                 ensureBalancedLeagueFixtures(state.leagueSys);
             }
+            const incomingResetAt = data.resetAt || null;
+            // Pierwsze pobranie świata po otwarciu strony ustala punkt odniesienia. Nie wolno
+            // wtedy resetować profilu, który został już zresetowany przez administratora.
+            // worldResetAt w profilu pozwala też wykryć logowanie w trakcie samej operacji resetu.
+            const worldResetDetected = worldResetMarkerInitialized
+                ? (!!incomingResetAt && incomingResetAt !== state.resetAt)
+                : (!!incomingResetAt && state.worldResetAt !== incomingResetAt);
+            const playerNeedsReset = !!incomingResetAt && state.worldResetAt !== incomingResetAt;
+            state.resetAt = incomingResetAt;
+            worldResetMarkerInitialized = true;
+            if (worldResetDetected) {
+                resetCasinoVolatileStates();
+                betSlip = [];
+            }
+            if (playerNeedsReset) reloadCurrentPlayerAfterWorldReset();
+            if (Array.isArray(data.pvpResults)) {
+                const resultMap = new Map();
+                const resultSource = worldResetDetected ? data.pvpResults : [...(state.pvpResults || []), ...data.pvpResults];
+                for (const item of resultSource) {
+                    if (item?.id && !resultMap.has(item.id)) resultMap.set(item.id, item);
+                }
+                state.pvpResults = [...resultMap.values()]
+                    .sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime())
+                    .slice(0, 1000);
+            } else if (!Array.isArray(state.pvpResults)) {
+                state.pvpResults = [];
+            }
+            if (Array.isArray(data.achievementsDef)) {
+                state.achievementsDef = mergeAchievementDefinitions(data.achievementsDef);
+            } else {
+                state.achievementsDef = mergeAchievementDefinitions(state.achievementsDef);
+            }
+            if (priorLeagueVersion !== LEAGUE_SYS_VERSION && data.leagueSys) {
+                // Zapisz migrację wersji razem z zachowanymi kolejkami; bez generowania ligi od zera.
+                state.leagueSys.v = LEAGUE_SYS_VERSION;
+            }
             if (data.settledMatches && typeof data.settledMatches === "object") {
-                state.settledMatches = { ...(state.settledMatches || {}), ...data.settledMatches };
+                state.settledMatches = worldResetDetected
+                    ? { ...data.settledMatches }
+                    : { ...(state.settledMatches || {}), ...data.settledMatches };
             } else if (!state.settledMatches) {
                 state.settledMatches = {};
             }
@@ -6853,9 +7116,6 @@
             migrateLegacyLeagueNamesInState();
             backfillSettledMatchesFromPool();
             backfillMissingFormDetails();
-            if (Array.isArray(data.achievementsDef)) {
-                state.achievementsDef = data.achievementsDef;
-            }
             if (Array.isArray(data.promotions)) {
                 state.promotions = data.promotions;
             }
@@ -6866,7 +7126,8 @@
             }
             if (Array.isArray(data.leaderChangeEvents)) {
                 const byId = new Map();
-                for (const ev of [...data.leaderChangeEvents, ...(state.leaderChangeEvents || [])]) {
+                const eventSource = worldResetDetected ? data.leaderChangeEvents : [...data.leaderChangeEvents, ...(state.leaderChangeEvents || [])];
+                for (const ev of eventSource) {
                     if (ev && ev.id && !byId.has(ev.id)) byId.set(ev.id, ev);
                 }
                 state.leaderChangeEvents = [...byId.values()]
@@ -6901,6 +7162,7 @@
             if (typeof reconcilePvpPayouts === "function") reconcilePvpPayouts();
             evaluateAllAchievements();
             consumeUnseenLeaderEvents(!skipRender);
+            lastSavedWorldSignature = JSON.stringify(extractWorldData());
             if (!skipRender && appReady) renderAll();
             return true;
         }
@@ -6972,25 +7234,47 @@
                 .eq("id", 1)
                 .maybeSingle();
 
-            if (error) console.error("Błąd pobierania world_state:", error.message);
-
-            if (row && row.data && row.data.leagueSys && row.data.leagueSys.v === LEAGUE_SYS_VERSION) {
-                applyIncomingWorldData(row.data, row.updated_at, true);
-                normalizeLoadedMatchesAndSchedule(false);
-            } else {
-                const fresh = createInitialWorldState();
-                state.leagueSys = fresh.leagueSys;
-                state.matches = [];
-                state.achievementsDef = fresh.achievementsDef;
-                state.promotions = fresh.promotions;
-                leagueDataVersion++;
-                ensureLeagueRounds(Date.now());
-                const nowIso = new Date().toISOString();
-                worldUpdatedAt = nowIso;
-                await sb
-                    .from("world_state")
-                    .upsert({ id: 1, data: extractWorldData(), updated_at: nowIso }, { onConflict: "id" });
+            // Błąd PostgREST nie może być interpretowany jako brak świata — to powodowało ryzyko wyzerowania lig.
+            if (error) {
+                console.error("Błąd pobierania world_state:", error.message);
+                throw new Error("Nie udało się pobrać zapisanego świata gry. Spróbuj zalogować się ponownie; dane nie zostały zresetowane.");
             }
+
+            if (row && row.data && typeof row.data === "object") {
+                applyIncomingWorldData(row.data, row.updated_at, true);
+                const beforeNormalization = JSON.stringify(extractWorldData());
+                // Migracje/uzupełnienia harmonogramu nie mogą być odrzucane przez ustawienie
+                // sygnatury już po normalizacji. Zapis wykonamy po appReady=true.
+                normalizeLoadedMatchesAndSchedule(false);
+                const normalizedSignature = JSON.stringify(extractWorldData());
+                lastSavedWorldSignature = normalizedSignature === beforeNormalization ? normalizedSignature : "";
+                return;
+            }
+
+            // Nowy świat tworzymy wyłącznie wtedy, gdy zapytanie zakończyło się poprawnie i rekord faktycznie nie istnieje.
+            const fresh = createInitialWorldState();
+            state.leagueSys = fresh.leagueSys;
+            state.matches = fresh.matches;
+            state.settledMatches = fresh.settledMatches;
+            state.leaderboardLeaders = fresh.leaderboardLeaders;
+            state.leaderChangeEvents = fresh.leaderChangeEvents;
+            state.aurumCup = fresh.aurumCup;
+            state.couponMeta = fresh.couponMeta;
+            state.chatMessages = fresh.chatMessages;
+            state.pvpChallenges = fresh.pvpChallenges;
+            state.pvpResults = fresh.pvpResults;
+            state.resetAt = fresh.resetAt;
+            state.achievementsDef = fresh.achievementsDef;
+            state.promotions = fresh.promotions;
+            leagueDataVersion++;
+            ensureLeagueRounds(Date.now());
+            const nowIso = new Date().toISOString();
+            const { error: writeError } = await sb
+                .from("world_state")
+                .upsert({ id: 1, data: extractWorldData(), updated_at: nowIso }, { onConflict: "id" });
+            if (writeError) throw writeError;
+            worldUpdatedAt = nowIso;
+            lastSavedWorldSignature = JSON.stringify(extractWorldData());
         }
 
         async function syncWorldStateFromDB() {
@@ -7012,8 +7296,11 @@
             }
         }
 
-        async function refreshLeaderboard(shouldRender = true) {
+        async function refreshLeaderboard(shouldRender = true, force = false) {
             if (!currentUser) return;
+            if (leaderboardRefreshInFlight) return;
+            if (!force && Date.now() - lastLeaderboardRefreshAt < 45_000) return;
+            leaderboardRefreshInFlight = true;
             try {
                 const { data, error } = await sb
                     .from("profiles")
@@ -7023,34 +7310,44 @@
                 if (!error && Array.isArray(data)) {
                     leaderboardProfiles = data;
                     leaderboardLoadedOnce = true;
+                    lastLeaderboardRefreshAt = Date.now();
                     syncMyRowInLeaderboardCache();
                     evaluateLeaderboardLeaders(appReady);
                     if (shouldRender && appReady && (currentTab === "leaderboard" || currentTab === "home")) {
                         if (currentTab === "leaderboard") renderLeaderboard();
                         if (currentTab === "home") renderHome();
                     }
+                } else if (error) {
+                    console.error("Błąd pobierania rankingu:", error.message);
                 }
             } catch (e) {
                 console.error("Błąd pobierania rankingu:", e);
+            } finally {
+                leaderboardRefreshInFlight = false;
             }
         }
 
-        async function refreshCommunityProfiles(showFeedback = false) {
-            if (!currentUser) return;
+        async function refreshCommunityProfiles(showFeedback = false, force = false) {
+            if (!currentUser || communityRefreshInFlight) return;
+            if (!force && !showFeedback && Date.now() - lastCommunityRefreshAt < 60_000) return;
+            communityRefreshInFlight = true;
             communityLoading = true;
             const btn = document.getElementById("communityRefreshBtn");
             if (btn) btn.disabled = true;
             try {
                 const { data, error } = await sb
                     .from("profiles")
-                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, save_data, updated_at")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds,bets:save_data->bets,shop:save_data->shop,updated_at")
                     .order("updated_at", { ascending: false })
                     .limit(150);
                 if (!error && Array.isArray(data)) {
                     communityProfiles = data;
+                    lastCommunityRefreshAt = Date.now();
                     if (viewedProfileUserId) {
                         const found = data.find(p => p.id === viewedProfileUserId);
-                        if (found) viewedProfileRow = found;
+                        if (found && (!viewedProfileRow || viewedProfileRow.id !== found.id || !viewedProfileRow.save_data)) {
+                            viewedProfileRow = found;
+                        }
                     }
                     if (showFeedback) showToast("🔄 Zaktualizowano kupony i profile graczy.", "ok");
                 } else if (error && showFeedback) {
@@ -7060,9 +7357,12 @@
                 console.error("Błąd pobierania profili społeczności:", e);
             } finally {
                 communityLoading = false;
+                communityRefreshInFlight = false;
                 if (btn) btn.disabled = false;
                 if (appReady) {
                     if (currentTab === "community-bets") renderCommunityBets();
+                    if (currentTab === "challenges") renderChallenges();
+                    if (currentTab === "leaderboard") renderLeaderboard();
                     if (currentTab === "profile" && viewedProfileUserId) renderProfile();
                 }
             }
@@ -7099,8 +7399,9 @@
                 if (!error && data) {
                     viewedProfileRow = data;
                     const idx = communityProfiles.findIndex(p => p.id === data.id);
-                    if (idx >= 0) communityProfiles[idx] = data;
-                    else communityProfiles.push(data);
+                    const slim = { ...data, bets: data.save_data?.bets || [], shop: data.save_data?.shop || null };
+                    if (idx >= 0) communityProfiles[idx] = slim;
+                    else communityProfiles.push(slim);
                 }
             } catch (e) {
                 console.error("Błąd pobierania profilu gracza:", e);
@@ -7254,7 +7555,7 @@
             try {
                 const { data, error } = await sb
                     .from("profiles")
-                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data, updated_at")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, updated_at")
                     .order("username", { ascending: true });
                 if (!error && Array.isArray(data)) {
                     adminProfilesList = data;
@@ -7283,20 +7584,14 @@
                     }
                 })
                 .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${currentUser.id}` }, payload => {
-                    // Odbierz zmiany wprowadzone np. przez Administratora z innej sesji (gdy brak lokalnego zapisu w kolejce)
-                    if (!playerSaveTimer && payload.new && payload.new.save_data) {
+                    // Odbieraj zmiany wyłącznie własnego profilu (np. korekty administratora).
+                    if (!playerSaveTimer && !playerSaveInFlight && payload.new && payload.new.save_data) {
                         isAdmin = payload.new.is_admin === true;
                         mergePlayerDataIntoState(payload.new, state.user.username);
+                        lastSavedPlayerSignature = "";
                         applyTheme();
                         renderAll();
                     }
-                })
-                .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => {
-                    if (profilesRealtimeDebounceTimer) clearTimeout(profilesRealtimeDebounceTimer);
-                    profilesRealtimeDebounceTimer = setTimeout(() => {
-                        profilesRealtimeDebounceTimer = null;
-                        if (appReady && currentUser) refreshLeaderboard(true);
-                    }, 1200);
                 })
                 .subscribe();
         }
@@ -7423,6 +7718,9 @@
             currentUser = user;
             appReady = false;
             betSlip = [];
+            state.resetAt = null;
+            worldUpdatedAt = null;
+            worldResetMarkerInitialized = false;
 
             const { data: profileRow, error } = await sb
                 .from("profiles")
@@ -7434,6 +7732,7 @@
 
             const resolvedNick = profileRow?.username || user.user_metadata?.username || fallbackNick || "Gracz";
             isAdmin = profileRow?.is_admin === true;
+            lastSavedPlayerSignature = "";
 
             if (!profileRow) {
                 const initPlayer = createInitialPlayerState(resolvedNick);
@@ -7454,11 +7753,13 @@
             }
 
             await loadOrInitWorldState();
-            await refreshLeaderboard(false);
-            refreshCommunityProfiles(false);
+            await refreshLeaderboard(false, true);
+            refreshCommunityProfiles(false, true);
             if (isAdmin) await refreshAdminProfiles(false);
 
             appReady = true;
+            // Utrwal jednorazowo zmiany wykonane przez migrację stanu lig/harmonogramów.
+            if (!lastSavedWorldSignature) await flushWorldSave();
             document.getElementById("authOverlay").style.display = "none";
 
             applyTheme();
@@ -7473,13 +7774,14 @@
             if (worldPollInterval) clearInterval(worldPollInterval);
             if (leaderboardPollInterval) clearInterval(leaderboardPollInterval);
             mainTickInterval = setInterval(tickAutoMatches, 1000);
-            worldPollInterval = setInterval(syncWorldStateFromDB, 12_000);
+            // Realtime jest kanałem podstawowym; wolniejszy polling stanowi wyłącznie mechanizm awaryjny.
+            worldPollInterval = setInterval(syncWorldStateFromDB, 60_000);
             leaderboardPollInterval = setInterval(() => {
                 refreshLeaderboard(true);
-                if (currentTab === "community-bets" || (currentTab === "profile" && viewedProfileUserId)) {
+                if (["community-bets", "challenges", "leaderboard"].includes(currentTab) || (currentTab === "profile" && viewedProfileUserId)) {
                     refreshCommunityProfiles(false);
                 }
-            }, 20_000);
+            }, 60_000);
         }
 
         async function logoutUser() {
@@ -7535,11 +7837,13 @@
         }
 
         function evaluateAllAchievements() {
-            for (const def of state.achievementsDef) {
+            if (!Array.isArray(state.achievementsDef)) state.achievementsDef = mergeAchievementDefinitions(DEFAULT_ACHIEVEMENTS);
+            if (!state.achievementsProgress || typeof state.achievementsProgress !== "object") state.achievementsProgress = {};
+            for (const def of getVisibleAchievementDefinitions()) {
                 const cur = state.achievementsProgress[def.id] || { progress: 0, unlocked: false, claimed: false };
-                if (cur.unlocked) continue;
+                if (cur.unlocked || cur.claimed) continue;
 
-                let val = cur.progress;
+                let val = Number(cur.progress || 0);
                 if (def.metric === "SPINS") val = state.statsCounters.spins;
                 else if (def.metric === "BETS_PLACED") val = state.statsCounters.betsPlaced;
                 else if (def.metric === "BETS_WON") val = state.statsCounters.betsWon;
@@ -8415,14 +8719,14 @@
 
             let worldDirty = false;
             if (migrateLegacyLeagueNamesInState()) worldDirty = true;
-            if (!state.leagueSys || state.leagueSys.v !== LEAGUE_SYS_VERSION) {
+            if (!state.leagueSys || !state.leagueSys.leagues) {
                 state.leagueSys = createLeagueSystem(now);
-                state.matches = state.matches.filter(m =>
-                    m.isManualAdmin || pendingIds.has(m.id) || m.status === "FINISHED"
-                );
                 worldDirty = true;
-            } else if (ensureBalancedLeagueFixtures(state.leagueSys)) {
-                worldDirty = true;
+            } else {
+                const previousVersion = Number(state.leagueSys.v) || 0;
+                state.leagueSys = migrateLeagueSystemSnapshot(state.leagueSys, now);
+                if (previousVersion !== LEAGUE_SYS_VERSION) worldDirty = true;
+                if (ensureBalancedLeagueFixtures(state.leagueSys)) worldDirty = true;
             }
 
             for (const m of state.matches) {
@@ -8567,6 +8871,7 @@
             currentTab = tab;
             document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
             document.getElementById("tab-" + tab).classList.add("active");
+            document.querySelectorAll('.nav-btn[data-tab="profile"]').forEach(b => b.remove());
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
             document.getElementById("notifPanel").classList.remove("open");
             if (tab === "admin" && isAdmin) {
@@ -8578,7 +8883,7 @@
                 refreshLeaderboard(true);
                 refreshCommunityProfiles(false);
             }
-            if (tab === "community-bets") {
+            if (tab === "community-bets" || tab === "challenges") {
                 refreshCommunityProfiles(false);
             }
             updateMobileSlipFab();
@@ -9246,9 +9551,20 @@
             chestsState.result = null;
             stopBobjEngine();
             bjState.active = false;
+            bjState.allBets = [];
             bjState.bets = [];
+            bjState.settledRounds = new Set();
+            bjState.settledBannersByRound = new Map();
+            bjState.recentRounds = [];
             stopRouletteLoop();
-            if (roulState) roulState.bets = [];
+            if (roulState) {
+                roulState.bets = [];
+                roulState.settledRounds = new Set();
+                roulState.lastRenderedSpinRound = -1;
+                roulState.lastSyncedResultRound = -1;
+                roulState.wheelDeg = 0;
+                roulState.ballDeg = 0;
+            }
         }
 
         /* ---------- 8A. SLOT 777 (WEWNĘTRZNE RTP ~94.95%) ---------- */
@@ -10517,7 +10833,7 @@
             const dWork = [d1];
             const playoutSteps = [];
             let stepOffset = 420;
-            const STEP_GAP = 760;
+            const STEP_GAP = 900; // nieco wolniejsze odsłanianie kolejnych kart; granice wspólnego cyklu pozostają bez zmian
 
             const pInitEv = evalBjHand(pWork);
             if (pInitEv.isNaturalBJ) {
@@ -10569,6 +10885,20 @@
                         });
                         stepOffset += STEP_GAP;
                         if (afterDEv.isNaturalBJ) break;
+                    }
+                }
+            }
+
+            // Zachowaj wolniejsze odsłanianie kart, ale nie pozwól, by wyjątkowo długie
+            // rozdanie wyszło poza wspólną fazę PLAYOUT i zostało ucięte przy rozliczeniu.
+            if (playoutSteps.length > 1) {
+                const firstAt = playoutSteps[0].atMs;
+                const lastAt = playoutSteps[playoutSteps.length - 1].atMs;
+                const latestAllowedAt = BOBJ_PLAYOUT_MS - 250;
+                if (lastAt > latestAllowedAt) {
+                    const scale = (latestAllowedAt - firstAt) / (lastAt - firstAt);
+                    for (const step of playoutSteps) {
+                        step.atMs = Math.round(firstAt + (step.atMs - firstAt) * scale);
                     }
                 }
             }
@@ -11763,32 +12093,61 @@
             return `${hh}:${mm}:${ss}`;
         }
         function updateDailyRewardIndicatorsDOM() {
-            const ready = !!(appReady && currentUser && canClaimDaily());
-            document.querySelectorAll('.nav-btn[data-tab="rewards"]').forEach(btn => {
-                btn.classList.toggle("reward-ready", ready);
+            if (!state?.user) return;
+            const dailyReady = !!(appReady && currentUser && canClaimDaily());
+            const weeklyReady = !!(appReady && currentUser && canClaimWeekly());
+            const rescueReady = !!(appReady && currentUser && canClaimRescue());
+            const taskReady = (getVisibleAchievementDefinitions?.() || []).some(a => {
+                const st = state.achievementsProgress?.[a.id];
+                return !!(st?.unlocked && !st.claimed);
             });
+            const promoReady = (getActivePromotions?.() || []).some(p =>
+                !(state.claimedPromos || []).includes(p.id) && !(p.id === "promo_start_welcome" && state.warmupClaimed)
+            );
+            const anyReady = !!(appReady && currentUser && (dailyReady || weeklyReady || rescueReady || taskReady || promoReady));
+            document.querySelectorAll('.nav-btn[data-tab="rewards"]').forEach(btn => btn.classList.toggle("reward-ready", anyReady));
+
             const cardEl = document.getElementById("dailyBonusCard");
             const boxEl = document.getElementById("dailyCountdownBox");
-            const valEl = document.getElementById("dailyCountdownVal");
             const pillEl = document.getElementById("dailyStatusPill");
             const dBtn = document.getElementById("claimDailyBtn");
-            if (cardEl) cardEl.classList.toggle("daily-ready-card", ready);
-            if (boxEl && valEl) {
-                boxEl.classList.toggle("is-ready", ready);
-                if (ready) {
-                    boxEl.innerHTML = `<span>✨ Nagroda dzienna dostępna!</span><strong>GOTOWE TERAZ</strong>`;
-                } else {
-                    const hms = formatHMSCountdown(getDailyRemainingMs());
-                    boxEl.innerHTML = `<span class="muted">⏳ Kolejna nagroda za:</span><strong id="dailyCountdownVal" style="color:var(--gold); font-size:0.88rem;">${hms}</strong>`;
-                }
+            if (cardEl) cardEl.classList.toggle("daily-ready-card", dailyReady);
+            if (boxEl) {
+                boxEl.classList.toggle("is-ready", dailyReady);
+                boxEl.innerHTML = dailyReady
+                    ? `<span>✨ Nagroda dzienna dostępna!</span><strong>GOTOWE TERAZ</strong>`
+                    : `<span class="muted">⏳ Kolejna nagroda za:</span><strong style="color:var(--gold); font-size:0.88rem;">${formatHMSCountdown(getDailyRemainingMs())}</strong>`;
             }
             if (pillEl) {
-                pillEl.className = ready ? "badge badge-green" : "badge";
-                pillEl.textContent = ready ? "✨ DO ODBIORU" : "⏳ Cooldown";
+                pillEl.className = dailyReady ? "badge badge-green" : "badge";
+                pillEl.textContent = dailyReady ? "✨ DO ODBIORU" : "⏳ Cooldown";
             }
             if (dBtn) {
-                dBtn.disabled = !ready;
-                dBtn.textContent = ready ? "🎁 Odbierz bonus dzienny!" : `Dostępny za ${formatHMSCountdown(getDailyRemainingMs())}`;
+                dBtn.disabled = !dailyReady;
+                dBtn.textContent = dailyReady ? "🎁 Odbierz bonus dzienny!" : `Dostępny za ${formatHMSCountdown(getDailyRemainingMs())}`;
+            }
+
+            const weeklyMs = state.user.lastWeeklyAt ? Math.max(0, new Date(state.user.lastWeeklyAt).getTime() + D7 - Date.now()) : 0;
+            const weeklyBox = document.getElementById("weeklyCountdownBox");
+            const weeklyPill = document.getElementById("weeklyStatusPill");
+            const weeklyBtn = document.getElementById("claimWeeklyBtn");
+            if (weeklyBox) weeklyBox.innerHTML = `<span class="muted">${weeklyReady ? "✨ Bonus tygodniowy:" : "⏳ Następny bonus za:"}</span><strong>${weeklyReady ? "GOTOWE" : formatHMSCountdown(weeklyMs)}</strong>`;
+            if (weeklyPill) { weeklyPill.className = weeklyReady ? "badge badge-green" : "badge"; weeklyPill.textContent = weeklyReady ? "✨ DO ODBIORU" : "⏳ Cooldown"; }
+            if (weeklyBtn) { weeklyBtn.disabled = !weeklyReady; weeklyBtn.textContent = weeklyReady ? "Odbierz bonus tygodniowy" : `Dostępny za ${formatHMSCountdown(weeklyMs)}`; }
+
+            const rescueMs = state.user.lastRescueAt ? Math.max(0, new Date(state.user.lastRescueAt).getTime() + H12 - Date.now()) : 0;
+            const rescueBox = document.getElementById("rescueCountdownBox");
+            const rescuePill = document.getElementById("rescueStatusPill");
+            const rescueBtn = document.getElementById("claimRescueBtn");
+            if (rescueBox) {
+                const label = rescueReady ? "Pakiet ratunkowy:" : rescueMs > 0 ? "Cooldown (12h):" : "Warunek salda:";
+                const value = rescueReady ? "GOTOWE" : rescueMs > 0 ? formatHMSCountdown(rescueMs) : "Wymagane saldo poniżej 1,00 zł";
+                rescueBox.innerHTML = `<span class="muted">${label}</span><strong>${value}</strong>`;
+            }
+            if (rescuePill) { rescuePill.className = rescueReady ? "badge badge-green" : "badge"; rescuePill.textContent = rescueReady ? "✨ GOTOWE" : rescueMs > 0 ? "⏳ Cooldown" : "Brak kwalifikacji"; }
+            if (rescueBtn) {
+                rescueBtn.disabled = !rescueReady;
+                rescueBtn.textContent = rescueReady ? "Odbierz pakiet ratunkowy!" : rescueMs > 0 ? `Dostępny za ${formatHMSCountdown(rescueMs)}` : "Saldo musi spaść poniżej 1,00 zł";
             }
         }
         function canClaimWeekly() {
@@ -11829,7 +12188,7 @@
                 extra = isFB ? " + WYLOSOWANO FREE BET 5 ZŁ!" : " + WYLOSOWANO 5 FREE SPINÓW!";
             }
 
-            saveState();
+            saveState(true);
             showToast(`🎁 Odebrano bonus dzienny: +${formatPLN(coins)}${extra}`, "ok");
             renderAll();
         }
@@ -11842,7 +12201,7 @@
             state.user.lastWeeklyAt = new Date().toISOString();
 
             mutateWallet({ delta: total, type: "WEEKLY_BONUS", desc: `Tygodniowy bonus VIP (${vip.label}) + zwrot za aktywność` });
-            saveState();
+            saveState(true);
             showToast(`🗓️ Odebrano bonus tygodniowy: +${formatPLN(total)}!`, "ok");
             renderAll();
         }
@@ -11858,50 +12217,42 @@
                 id: uid("tx"), type: "RESCUE_BONUS", amount: 0, balanceAfter: state.wallet.balance,
                 desc: "Pakiet ratunkowy: Free Bet 10,00 zł + 5 Free Spinów", createdAt: new Date().toISOString()
             });
-            saveState();
+            saveState(true);
             showToast("🛟 Przyznano pakiet ratunkowy: Free Bet 10 zł + 5 Free Spinów!", "ok");
             renderAll();
         }
 
-        function claimAchievement(id) {
+        async function claimAchievement(id) {
             const def = state.achievementsDef.find(a => a.id === id);
             const st = state.achievementsProgress[id];
-            if (!def || !st || !st.unlocked || st.claimed) return;
+            if (!def || !st || !st.unlocked || st.claimed || !getVisibleAchievementDefinitions().some(a => a.id === id)) return;
             st.claimed = true;
-            if (def.coins > 0) {
-                mutateWallet({ delta: def.coins, type: "ACHIEVEMENT", desc: `Nagroda za zadanie: ${def.title}` });
-            }
+            if (def.coins > 0) mutateWallet({ delta: def.coins, type: "ACHIEVEMENT", desc: `Nagroda za zadanie: ${def.title}` });
             if (def.vType) {
-                state.vouchers.push({
-                    id: uid("vch"), type: def.vType, value: def.vVal, remainingUses: def.vUses, source: "ZADANIE: " + def.title
-                });
+                state.vouchers.push({ id: uid("vch"), type: def.vType, value: def.vVal, remainingUses: def.vUses, source: "ZADANIE: " + def.title });
             }
-            saveState();
+            evaluateAllAchievements(); // odblokuj następny poziom tego samego łańcucha
+            await saveState(true);
             showToast(`🏅 Odebrano nagrodę za zadanie: ${def.title}!`, "ok");
             renderAll();
         }
 
-        function claimPromotion(promoId) {
-            if (state.claimedPromos.includes(promoId)) return showToast("Ta promocja została już odebrana.", "err");
+        async function claimPromotion(promoId) {
+            if (!Array.isArray(state.claimedPromos)) state.claimedPromos = [];
+            const alreadyClaimed = state.claimedPromos.includes(promoId) || (promoId === "promo_start_welcome" && state.warmupClaimed);
+            if (alreadyClaimed) return showToast("Ta promocja została już odebrana.", "err");
             const promo = state.promotions.find(p => p.id === promoId);
             if (!promo) return;
-            if (promo.expiresAt && Date.now() > new Date(promo.expiresAt).getTime()) {
-                return showToast("Ta promocja niestety wygasła.", "err");
-            }
+            if (promo.expiresAt && Date.now() > new Date(promo.expiresAt).getTime()) return showToast("Ta promocja niestety wygasła.", "err");
 
             state.claimedPromos.push(promoId);
+            if (promoId === "promo_start_welcome") state.warmupClaimed = true;
             if (promo.rewardType === "COINS") {
                 mutateWallet({ delta: promo.rewardValue, type: "PROMOTION", desc: `Promocja: ${promo.title}` });
             } else {
-                state.vouchers.push({
-                    id: uid("vch"),
-                    type: promo.rewardType,
-                    value: promo.rewardValue,
-                    remainingUses: promo.uses || 1,
-                    source: "PROMOCJA: " + promo.title
-                });
+                state.vouchers.push({ id: uid("vch"), type: promo.rewardType, value: promo.rewardValue, remainingUses: promo.uses || 1, source: "PROMOCJA: " + promo.title });
             }
-            saveState();
+            await saveState(true);
             showToast(`✨ Odebrano promocję: ${promo.title}!`, "ok");
             renderAll();
         }
@@ -12403,18 +12754,100 @@
 
         async function adminHardReset() {
             if (!requireAdmin()) return;
-            if (!confirm("Czy na pewno chcesz zresetować wspólny świat gry (mecze, tabele 2026/27, promocje, zadania) w bazie danych?")) return;
-            const freshWorld = createInitialWorldState();
-            state.leagueSys = freshWorld.leagueSys;
-            state.matches = [];
-            state.achievementsDef = freshWorld.achievementsDef;
-            state.promotions = freshWorld.promotions;
-            betSlip = [];
-            leagueDataVersion++;
-            ensureLeagueRounds(Date.now());
-            saveWorldState(true);
-            showToast("🗑️ Zresetowano wspólny świat gry do stanu początkowego.", "gold");
-            renderAll();
+            if (!confirm("UWAGA: zostaną wyczyszczone mecze, kolejki, wyniki, rankingi, sprinty, PvP, kupony, historia zakładów, statystyki, powiadomienia i salda wszystkich kont. Konta oraz uprawnienia administratorów pozostaną. Każdy gracz otrzyma równe 100,00 zł. Kontynuować?")) return;
+            const second = prompt("Aby potwierdzić pełny reset świata, wpisz dokładnie: RESET ŚWIATA");
+            if (second !== "RESET ŚWIATA") return showToast("Anulowano reset — nie wpisano poprawnego potwierdzenia.", "gold");
+
+            try {
+                if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; }
+                if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; }
+                playerSavePending = false;
+                worldSavePending = false;
+                if (playerSaveInFlight) await playerSaveInFlight;
+                if (worldSaveInFlight) await worldSaveInFlight;
+
+                const { data: accounts, error: listError } = await sb
+                    .from("profiles")
+                    .select("id, username, is_admin")
+                    .order("id", { ascending: true });
+                if (listError) throw listError;
+                if (!Array.isArray(accounts) || accounts.length === 0) throw new Error("Nie znaleziono kont w tabeli profiles.");
+
+                const nowIso = new Date().toISOString();
+                const resetRows = accounts.map(account => {
+                    const nick = account.username || "Gracz";
+                    const player = createInitialPlayerState(nick);
+                    player.worldResetAt = nowIso;
+                    return {
+                        id: account.id,
+                        username: nick,
+                        vip_tier: "BRONZE",
+                        balance: 10000,
+                        biggest_single_win: 0,
+                        highest_won_odds: 0,
+                        is_admin: account.is_admin === true,
+                        save_data: player,
+                        updated_at: nowIso
+                    };
+                });
+
+                // Masowe upserty są porcjowane, by nie przeciążać PostgREST jednym ogromnym payloadem.
+                const batchSize = 50;
+                for (let i = 0; i < resetRows.length; i += batchSize) {
+                    const batch = resetRows.slice(i, i + batchSize);
+                    const { error: resetError } = await sb.from("profiles").upsert(batch, { onConflict: "id" });
+                    if (resetError) throw resetError;
+                }
+
+                const freshWorld = createInitialWorldState();
+                state.leagueSys = freshWorld.leagueSys;
+                state.matches = freshWorld.matches;
+                state.settledMatches = freshWorld.settledMatches;
+                state.leaderboardLeaders = freshWorld.leaderboardLeaders;
+                state.leaderChangeEvents = freshWorld.leaderChangeEvents;
+                state.aurumCup = freshWorld.aurumCup;
+                state.couponMeta = freshWorld.couponMeta;
+                state.chatMessages = freshWorld.chatMessages;
+                state.pvpChallenges = freshWorld.pvpChallenges;
+                state.pvpResults = freshWorld.pvpResults;
+                state.achievementsDef = freshWorld.achievementsDef;
+                state.promotions = freshWorld.promotions;
+                state.resetAt = nowIso;
+                betSlip = [];
+                adminDraftScores && Object.keys(adminDraftScores).forEach(k => delete adminDraftScores[k]);
+                resetCasinoVolatileStates();
+                bjState.allBets = [];
+                bjState.settledRounds = new Set();
+                bjState.settledBannersByRound = new Map();
+                roulState.bets = [];
+                roulState.settledRounds = new Set();
+                roulState.lastRenderedSpinRound = -1;
+                roulState.lastSyncedResultRound = -1;
+                leagueDataVersion++;
+                ensureLeagueRounds(Date.now());
+
+                const ownReset = resetRows.find(row => row.id === currentUser.id);
+                if (ownReset) mergePlayerDataIntoState({ ...ownReset }, ownReset.username);
+                leaderboardProfiles = resetRows.map(row => ({
+                    id: row.id, username: row.username, vip_tier: row.vip_tier, balance: row.balance,
+                    biggest_single_win: 0, highest_won_odds: 0
+                }));
+                adminProfilesList = leaderboardProfiles.map(row => ({ ...row, is_admin: accounts.find(a => a.id === row.id)?.is_admin === true }));
+                communityProfiles = [];
+                lastSavedPlayerSignature = "";
+                lastSavedWorldSignature = "";
+                lastLeaderboardRefreshAt = 0;
+                lastCommunityRefreshAt = 0;
+                await saveWorldState(true);
+                startBobjEngine();
+                startRouletteLoop();
+                await refreshLeaderboard(false, true);
+                showToast(`🗑️ Pełny reset zakończony: ${accounts.length} kont, każde z saldem 100,00 zł. Konta i role administratorów zachowano.`, "ok");
+                renderAll();
+            } catch (err) {
+                console.error("Pełny reset świata nie powiódł się:", err);
+                showToast(`Błąd pełnego resetu: ${err?.message || "nieznany błąd"}. Sprawdź uprawnienia RLS tabeli profiles i world_state.`, "err");
+            }
         }
 
         /* =========================================================================
@@ -12480,7 +12913,7 @@
         }
 
         function renderPromoCardHTML(p) {
-            const claimed = state.claimedPromos.includes(p.id);
+            const claimed = (state.claimedPromos || []).includes(p.id) || (p.id === "promo_start_welcome" && state.warmupClaimed);
             const rewardLabel = p.rewardType === "COINS"
                 ? formatPLN(p.rewardValue)
                 : `${p.uses}× ${p.rewardType === "FREE_BET" ? "Free Bet" : "Free Spin"} (${formatPLN(p.rewardValue)})`;
@@ -13659,7 +14092,7 @@
 
             document.getElementById("myRefCode").textContent = state.user.referralCode;
 
-            document.getElementById("achievementsGrid").innerHTML = state.achievementsDef.map(a => {
+            document.getElementById("achievementsGrid").innerHTML = getVisibleAchievementDefinitions().map(a => {
                 const st = state.achievementsProgress[a.id] || { progress: 0, unlocked: false, claimed: false };
                 const apct = Math.min(100, Math.round((st.progress / a.target) * 100));
                 let progText = `${st.progress} / ${a.target}`;
@@ -13687,6 +14120,7 @@
             }).join("");
 
             if (typeof renderShopSection === "function") renderShopSection();
+            updateDailyRewardIndicatorsDOM();
         }
 
         /* =========================================================================
@@ -13745,7 +14179,7 @@
                 shopObj = state.shop;
             } else {
                 const cp = communityProfiles.find(p => p.id === userId);
-                shopObj = cp?.save_data?.shop || (viewedProfileRow?.id === userId ? viewedProfileRow?.save_data?.shop : null);
+                shopObj = getSavedShopFromProfile(cp) || (viewedProfileRow?.id === userId ? getSavedShopFromProfile(viewedProfileRow) : null);
             }
             const tDef = shopObj?.activeTitle ? getShopTitleById(shopObj.activeTitle) : null;
             const fDef = shopObj?.activeFrame ? getShopFrameById(shopObj.activeFrame) : null;
@@ -13753,6 +14187,8 @@
             return {
                 titleHtml: tDef ? `<span class="player-title-pill">${tDef.icon} ${esc(tDef.label)}</span>` : "",
                 frameClass: fDef ? fDef.cls : "",
+                frameHtml: fDef ? `<span class="badge badge-gold" title="Aktywna ramka">🖼️ ${esc(fDef.label)}</span>` : "",
+                wallpaperHtml: wDef ? `<span class="badge" title="Aktywna tapeta profilu">🎨 ${esc(wDef.label)}</span>` : "",
                 wallpaperDef: wDef
             };
         }
@@ -13942,14 +14378,14 @@
                     id: currentUser.id,
                     username: state.user.username,
                     vip_tier: state.user.vipTier,
-                    save_data: { bets: state.bets, shop: state.shop }
+                    bets: state.bets, shop: state.shop
                 });
             }
 
             const standings = [];
             for (const p of rowsById.values()) {
                 const isMe = !!(currentUser && p.id === currentUser.id);
-                const bets = isMe ? state.bets : (Array.isArray(p.save_data?.bets) ? p.save_data.bets : []);
+                const bets = isMe ? state.bets : getSavedBetsFromProfile(p);
                 let count = 0, staked = 0, returned = 0;
                 for (const rb of bets) {
                     const t = new Date(rb.createdAt || 0).getTime();
@@ -13961,14 +14397,16 @@
                     staked += st;
                     if (b.status === "WON" || b.status === "CASHED") returned += (b.actualPayout || 0);
                 }
-                if (count === 0) continue;
+                // Do progu 10 uczestników liczą się gracze z rzeczywistym obrotem;
+                // sam darmowy kupon bez stawki nie może sztucznie zapełniać frekwencji.
+                if (count === 0 || staked <= 0) continue;
                 const net = returned - staked;
                 const yieldPct = staked > 0 ? (net / staked) * 100 : (returned > 0 ? 100 : 0);
                 const meta = getPlayerShopMeta(p.id, isMe);
                 standings.push({
                     id: p.id,
                     username: isMe ? state.user.username : (p.username || "Gracz"),
-                    vip: isMe ? state.user.vipTier : (p.vip_tier || p.save_data?.user?.vipTier || "BRONZE"),
+                    vip: isMe ? state.user.vipTier : (p.vip_tier || "BRONZE"),
                     isMe,
                     count,
                     staked,
@@ -13982,15 +14420,31 @@
             return standings;
         }
 
-        function claimSprintPrize(sprintId, rankIdx) {
+        function getSprintWindowFromId(sprintId) {
+            const match = /^sprint_(\d+)$/.exec(String(sprintId || ""));
+            if (!match) return null;
+            const hourIdx = Number(match[1]);
+            const startMs = hourIdx * 3600000;
+            return { id: sprintId, hourIdx, startMs, endMs: startMs + 3600000 };
+        }
+
+        async function claimSprintPrize(sprintId, rankIdx) {
             if (!currentUser) return;
+            const win = getSprintWindowFromId(sprintId);
+            if (!win || Date.now() < win.endMs) return showToast("Nagroda jest dostępna dopiero po zakończeniu sprintu.", "err");
             if (!Array.isArray(state.claimedTourneys)) state.claimedTourneys = [];
             if (state.claimedTourneys.includes(sprintId)) return showToast("Nagroda za ten Sprint została już odebrana.", "err");
+            await refreshCommunityProfiles(false, true);
+            // Re-check po await, by dwa szybkie kliknięcia nie wypłaciły tej samej nagrody.
+            if (state.claimedTourneys.includes(sprintId)) return showToast("Nagroda za ten Sprint została już odebrana.", "err");
+            const rows = computeSprintStandings(win.startMs, win.endMs);
+            if (rows.length < 10) return showToast("Nagrody Sprintu nie są przyznawane — udział wzięło mniej niż 10 graczy.", "err");
+            if (![0, 1, 2].includes(rankIdx) || rows[rankIdx]?.id !== currentUser.id) return showToast("Nie zajmujesz wskazanego miejsca w zakończonym sprincie.", "err");
             const prize = SPRINT_PRIZES[rankIdx];
             if (!prize) return;
             state.claimedTourneys.push(sprintId);
             mutateWallet({ delta: prize, type: "TOURNEY_PRIZE", desc: `Nagroda Turniej Sprint 1h (#${rankIdx + 1} miejsce)` });
-            saveState(true);
+            await saveState(true);
             postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w Turnieju Sprint 1h i zgarnął ${formatPLN(prize)}!`);
             showToast(`🏆 Odebrano nagrodę za Sprint 1h (#${rankIdx + 1}): +${formatPLN(prize)}!`, "ok");
             renderAll();
@@ -14002,6 +14456,9 @@
             const cdEl = document.getElementById("sprintCountdownBadge");
             const tbody = document.getElementById("sprintTableBody");
             const prevWrap = document.getElementById("sprintPrevPrizeWrap");
+            const participantsBadge = document.getElementById("sprintParticipantsBadge");
+            const minNotice = document.getElementById("sprintMinPlayersNotice");
+            const moreWrap = document.getElementById("sprintShowMoreWrap");
             if (!tbody) return;
 
             if (badge) badge.textContent = `Okno ${win.label}`;
@@ -14017,25 +14474,35 @@
                 const prevRows = computeSprintStandings(win.prevStartMs, win.prevEndMs);
                 const myPrevIdx = prevRows.findIndex(r => r.isMe);
                 const alreadyClaimed = Array.isArray(state.claimedTourneys) && state.claimedTourneys.includes(win.prevId);
-                if (myPrevIdx >= 0 && myPrevIdx < 3 && !alreadyClaimed) {
+                const prevHasMinPlayers = prevRows.length >= 10;
+                if (prevHasMinPlayers && myPrevIdx >= 0 && myPrevIdx < 3 && !alreadyClaimed) {
                     const prize = SPRINT_PRIZES[myPrevIdx];
                     prevWrap.style.display = "block";
                     prevWrap.innerHTML = `<div class="flex-between flex-wrap" style="padding:10px 14px; border-radius:10px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.45); gap:8px;">
                       <span>🎉 <strong>Gratulacje!</strong> W poprzednim Sprincie 1h zająłeś <b>#${myPrevIdx + 1} miejsce</b> (Zysk: ${formatSignedPLN(prevRows[myPrevIdx].net)})!</span>
                       <button type="button" class="btn btn-green btn-sm" onclick="claimSprintPrize('${win.prevId}',${myPrevIdx})">🎁 Odbierz nagrodę ${formatPLN(prize)}</button>
                     </div>`;
+                } else if (prevRows.length > 0 && !prevHasMinPlayers) {
+                    prevWrap.style.display = "block";
+                    prevWrap.innerHTML = `<div class="badge badge-red">⛔ Poprzedni Sprint: ${prevRows.length}/10 graczy — nagrody nie zostały przyznane.</div>`;
                 } else {
                     prevWrap.style.display = "none";
                 }
             }
 
             const rows = computeSprintStandings(win.startMs, win.endMs);
+            if (participantsBadge) participantsBadge.textContent = `👥 ${rows.length} / 10 graczy`;
+            if (minNotice) minNotice.innerHTML = rows.length >= 10
+                ? `<span class="badge badge-green">✅ Próg nagród spełniony: co najmniej 10 uczestników.</span>`
+                : `<span class="badge badge-red">⛔ Nagrody Sprintu zostaną przyznane tylko przy minimum 10 uczestnikach. Aktualnie: ${rows.length}/10.</span>`;
             if (!rows.length) {
                 tbody.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:18px;">Brak kuponów postawionych w bieżącym oknie (${win.label}). Postaw kupon w Bukmacherze, aby objąć prowadzenie!</td></tr>`;
+                if (moreWrap) moreWrap.innerHTML = "";
                 return;
             }
             const medals = ["🥇", "🥈", "🥉"];
-            tbody.innerHTML = rows.slice(0, 15).map((r, i) => `
+            const visible = rows.slice(0, leaderboardVisibleCounts.sprint);
+            tbody.innerHTML = visible.map((r, i) => `
               <tr class="${r.isMe ? "lb-frame-gold" : ""}">
                 <td><strong>${medals[i] || ("#" + (i + 1))}</strong></td>
                 <td>
@@ -14047,8 +14514,10 @@
                 <td class="muted">${formatPLN(r.staked)}</td>
                 <td style="font-weight:800; color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td>
                 <td style="font-weight:700; color:${r.yieldPct >= 0 ? "var(--gold)" : "var(--muted)"};">${r.yieldPct >= 0 ? "+" : ""}${r.yieldPct.toFixed(1)}%</td>
-                <td>${i < 3 ? `<span class="badge badge-gold">${formatPLN(SPRINT_PRIZES[i])}</span>` : `<span class="muted">—</span>`}</td>
+                <td>${i < 3 && rows.length >= 10 ? `<span class="badge badge-gold">${formatPLN(SPRINT_PRIZES[i])}</span>` : i < 3 ? `<span class="muted">Min. 10 graczy</span>` : `<span class="muted">—</span>`}</td>
               </tr>`).join("");
+            if (moreWrap) moreWrap.innerHTML = rows.length > visible.length
+                ? `<button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('sprint')">Pokaż więcej (${visible.length}/${rows.length})</button>` : "";
         }
 
         function buildCombinedLeaderboard() {
@@ -14084,6 +14553,14 @@
             return list;
         }
 
+        function showMoreLeaderboard(key) {
+            if (!Object.prototype.hasOwnProperty.call(leaderboardVisibleCounts, key)) return;
+            leaderboardVisibleCounts[key] += 10;
+            if (key === "sprint") renderSprintTournament();
+            else if (key === "pvpWeekly") renderPvpWeeklyTournament();
+            else renderLeaderboard();
+        }
+
         function renderLeaderboard() {
             if (typeof renderSprintTournament === "function") renderSprintTournament();
             const all = buildCombinedLeaderboard();
@@ -14100,20 +14577,19 @@
 
             const empty = `<p class="muted" style="text-align:center; padding:16px; font-size:0.82rem;">Brak graczy w rankingu.</p>`;
 
-            document.getElementById("lbBalance").innerHTML = all.length
-                ? [...all].sort((a, b) => b.balance - a.balance)
-                    .map((u, i) => row(u, i, `<strong style="color:var(--green)">${formatPLN(u.balance)}</strong>`)).join("")
-                : empty;
-
-            document.getElementById("lbBiggestWin").innerHTML = all.length
-                ? [...all].sort((a, b) => b.biggestWin - a.biggestWin)
-                    .map((u, i) => row(u, i, `<strong style="color:var(--gold)">${formatPLN(u.biggestWin)}</strong>`)).join("")
-                : empty;
-
-            document.getElementById("lbHighestOdds").innerHTML = all.length
-                ? [...all].sort((a, b) => b.highestOdds - a.highestOdds)
-                    .map((u, i) => row(u, i, `<span class="badge badge-green">@${u.highestOdds.toFixed(2)}</span>`)).join("")
-                : empty;
+            const renderBoard = (key, selector, field, fmt) => {
+                const sorted = [...all].sort((a, b) => Number(b[field] || 0) - Number(a[field] || 0));
+                const count = leaderboardVisibleCounts[key];
+                const visible = sorted.slice(0, count);
+                const html = visible.map((u, i) => row(u, i, fmt(u))).join("");
+                const more = sorted.length > visible.length
+                    ? `<div style="text-align:center; padding-top:6px;"><button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('${key}')">Pokaż więcej (${visible.length}/${sorted.length})</button></div>`
+                    : "";
+                document.getElementById(selector).innerHTML = sorted.length ? html + more : empty;
+            };
+            renderBoard("balance", "lbBalance", "balance", u => `<strong style="color:var(--green)">${formatPLN(u.balance)}</strong>`);
+            renderBoard("biggestWin", "lbBiggestWin", "biggestWin", u => `<strong style="color:var(--gold)">${formatPLN(u.biggestWin)}</strong>`);
+            renderBoard("highestOdds", "lbHighestOdds", "highestOdds", u => `<span class="badge badge-green">@${u.highestOdds.toFixed(2)}</span>`);
         }
 
         function renderCommunityBets() {
@@ -14141,7 +14617,8 @@
                     username: state.user.username,
                     vip_tier: state.user.vipTier,
                     balance: state.wallet.balance,
-                    save_data: extractPlayerSaveData(),
+                    bets: state.bets,
+                    shop: state.shop,
                     updated_at: new Date().toISOString()
                 });
             }
@@ -14153,8 +14630,8 @@
                 const isMe = !!(currentUser && p.id === currentUser.id);
                 if (communityScope === "OTHERS" && isMe) continue;
                 const username = isMe ? state.user.username : (p.username || "Gracz");
-                const vip = isMe ? state.user.vipTier : (p.vip_tier || p.save_data?.user?.vipTier || "BRONZE");
-                const rawBets = isMe ? state.bets : (Array.isArray(p.save_data?.bets) ? p.save_data.bets : []);
+                const vip = isMe ? state.user.vipTier : (p.vip_tier || "BRONZE");
+                const rawBets = isMe ? state.bets : getSavedBetsFromProfile(p);
                 if (rawBets.length > 0) authorsMap.set(p.id, { id: p.id, username, isMe, count: rawBets.length });
 
                 for (const rb of rawBets) {
@@ -14353,7 +14830,7 @@
             } else {
                 const prof = communityProfiles.find(p => p.id === authorId) ||
                     (viewedProfileRow && viewedProfileRow.id === authorId ? viewedProfileRow : null);
-                sourceBet = (prof?.save_data?.bets || []).find(x => x.id === betId);
+                sourceBet = getSavedBetsFromProfile(prof).find(x => x.id === betId);
             }
             if (!sourceBet || !Array.isArray(sourceBet.legs)) {
                 return showToast("Nie znaleziono kuponu do skopiowania.", "err");
@@ -15414,6 +15891,182 @@
             renderAll();
         }
 
+        const PVP_WEEKLY_PRIZES = SPRINT_PRIZES; // takie same nagrody TOP 3 jak w Sprincie 1h: 250 / 125 / 60 zł
+        const PVP_RESULTS_RETENTION_MS = 90 * 24 * 3600 * 1000;
+
+        function getPvpWeekInfo(nowMs = Date.now()) {
+            const d = new Date(nowMs);
+            const day = (d.getUTCDay() + 6) % 7;
+            const startMs = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - day * D7;
+            const endMs = startMs + D7;
+            const dateKey = new Date(startMs).toISOString().slice(0, 10);
+            return { id: `pvpweek_${dateKey}`, startMs, endMs, dateKey };
+        }
+
+        function getPvpWeekInfoFromId(weekId) {
+            const m = /^pvpweek_(\d{4}-\d{2}-\d{2})$/.exec(String(weekId || ""));
+            if (!m) return null;
+            const startMs = Date.parse(`${m[1]}T00:00:00.000Z`);
+            if (!Number.isFinite(startMs)) return null;
+            return { id: weekId, startMs, endMs: startMs + D7, dateKey: m[1] };
+        }
+
+        function recordPvpResult(ch, completedAt = new Date().toISOString()) {
+            if (!ch || ch.status !== "SETTLED" || !ch.creatorId || !ch.opponentId) return false;
+            if (!Array.isArray(state.pvpResults)) state.pvpResults = [];
+            const id = `pvp_result_${ch.id}`;
+            if (state.pvpResults.some(x => x.id === id)) return false;
+            const completedMs = new Date(completedAt || ch.completedAt || Date.now()).getTime();
+            if (!Number.isFinite(completedMs)) return false;
+            state.pvpResults.unshift({
+                id,
+                challengeId: ch.id,
+                mode: ch.mode || "MATCH",
+                creatorId: ch.creatorId,
+                creatorName: ch.creatorName || "Gracz",
+                opponentId: ch.opponentId,
+                opponentName: ch.opponentName || "Gracz",
+                winnerId: ch.winnerId || "TIE",
+                winnerName: ch.winnerName || "Remis",
+                stake: Number(ch.stake || 0),
+                completedAt: new Date(completedMs).toISOString()
+            });
+            const cutoff = Date.now() - PVP_RESULTS_RETENTION_MS;
+            state.pvpResults = state.pvpResults
+                .filter(x => new Date(x.completedAt || 0).getTime() >= cutoff)
+                .slice(0, 1000);
+            return true;
+        }
+
+        function backfillPvpResultsFromChallenges() {
+            let changed = false;
+            for (const ch of (state.pvpChallenges || [])) {
+                if (ch?.status === "SETTLED" && ch.opponentId && ch.creatorId) {
+                    if (!ch.completedAt) ch.completedAt = ch.endsAt || ch.settledAt || new Date().toISOString();
+                    if (recordPvpResult(ch, ch.completedAt)) changed = true;
+                }
+            }
+            return changed;
+        }
+
+        function computePvpWeeklyStandings(startMs, endMs) {
+            const byId = new Map();
+            const results = (state.pvpResults || []).filter(r => {
+                const t = new Date(r.completedAt || 0).getTime();
+                return t >= startMs && t < endMs && r.creatorId && r.opponentId;
+            });
+            const ensure = (id, username) => {
+                if (!byId.has(id)) byId.set(id, { id, username: username || "Gracz", played: 0, wins: 0, losses: 0, net: 0 });
+                const row = byId.get(id);
+                if (username && (!row.username || row.username === "Gracz")) row.username = username;
+                return row;
+            };
+            for (const r of results) {
+                const a = ensure(r.creatorId, r.creatorName);
+                const b = ensure(r.opponentId, r.opponentName);
+                a.played++; b.played++;
+                const stake = Math.max(0, Number(r.stake || 0));
+                if (r.winnerId === r.creatorId) { a.wins++; b.losses++; a.net += stake; b.net -= stake; }
+                else if (r.winnerId === r.opponentId) { b.wins++; a.losses++; b.net += stake; a.net -= stake; }
+            }
+            const rows = [...byId.values()].map(row => {
+                const isMe = !!(currentUser && row.id === currentUser.id);
+                const meta = getPlayerShopMeta(row.id, isMe);
+                return {
+                    ...row,
+                    username: isMe ? state.user.username : row.username,
+                    winRate: row.played ? (row.wins / row.played) * 100 : 0,
+                    isMe,
+                    vip: isMe ? state.user.vipTier : (communityProfiles.find(p => p.id === row.id)?.vip_tier || "BRONZE"),
+                    titleHtml: meta.titleHtml,
+                    frameClass: meta.frameClass,
+                    frameHtml: meta.frameHtml,
+                    wallpaperHtml: meta.wallpaperHtml
+                };
+            });
+            rows.sort((a, b) => (b.wins - a.wins) || (b.winRate - a.winRate) || (b.net - a.net) || a.username.localeCompare(b.username, "pl"));
+            return { rows, participants: byId.size, matches: results.length };
+        }
+
+        async function claimPvpWeeklyPrize(weekId, rankIdx) {
+            if (!currentUser) return;
+            const win = getPvpWeekInfoFromId(weekId);
+            if (!win || Date.now() < win.endMs) return showToast("Nagrody tygodniowe można odebrać dopiero po zakończeniu tygodnia.", "err");
+            if (!Array.isArray(state.claimedTourneys)) state.claimedTourneys = [];
+            const claimKey = `pvp_week_prize_${weekId}`;
+            if (state.claimedTourneys.includes(claimKey)) return showToast("Nagroda PvP za ten tydzień została już odebrana.", "err");
+            const standings = computePvpWeeklyStandings(win.startMs, win.endMs);
+            if (standings.participants < 10) return showToast("Nagrody PvP nie zostały przyznane — w tygodniu uczestniczyło mniej niż 10 graczy.", "err");
+            if (![0, 1, 2].includes(rankIdx) || standings.rows[rankIdx]?.id !== currentUser.id) return showToast("Nie zajmujesz wskazanego miejsca w rankingu PvP.", "err");
+            const prize = PVP_WEEKLY_PRIZES[rankIdx];
+            state.claimedTourneys.push(claimKey);
+            mutateWallet({ delta: prize, type: "PVP_WEEKLY_PRIZE", desc: `Nagroda tygodniowego rankingu PvP (#${rankIdx + 1})` });
+            await saveState(true);
+            postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w tygodniowym rankingu PvP i zdobył ${formatPLN(prize)}!`);
+            showToast(`🏆 Odebrano nagrodę tygodniową PvP: +${formatPLN(prize)}!`, "ok");
+            renderChallenges();
+        }
+
+        function renderPvpWeeklyTournament() {
+            const body = document.getElementById("pvpWeeklyTableBody");
+            if (!body) return;
+            const currentWeek = getPvpWeekInfo(Date.now());
+            const prevWeek = getPvpWeekInfo(currentWeek.startMs - 1);
+            const current = computePvpWeeklyStandings(currentWeek.startMs, currentWeek.endMs);
+            const prev = computePvpWeeklyStandings(prevWeek.startMs, prevWeek.endMs);
+            const badge = document.getElementById("pvpWeeklyWindowBadge");
+            const participants = document.getElementById("pvpWeeklyParticipantsBadge");
+            const countdown = document.getElementById("pvpWeeklyCountdownBadge");
+            const notice = document.getElementById("pvpWeeklyMinPlayersNotice");
+            const prevBanner = document.getElementById("pvpPrevWinnerBanner");
+            const prevPrize = document.getElementById("pvpWeeklyPrevPrizeWrap");
+            const moreWrap = document.getElementById("pvpWeeklyShowMoreWrap");
+            if (badge) badge.textContent = `Tydzień ${currentWeek.dateKey}`;
+            if (participants) participants.textContent = `👥 ${current.participants} / 10 graczy`;
+            if (countdown) {
+                const left = Math.max(0, Math.ceil((currentWeek.endMs - Date.now()) / 1000));
+                countdown.textContent = `⏳ Koniec za ${formatHMSCountdown(left * 1000)}`;
+            }
+            if (notice) notice.innerHTML = current.participants >= 10
+                ? `<span class="badge badge-green">✅ Próg 10 uczestników jest obecnie spełniony.</span>`
+                : `<span class="badge badge-red">⛔ TOP 3 otrzyma nagrody tylko wtedy, gdy w tygodniu weźmie udział minimum 10 różnych graczy. Aktualnie: ${current.participants}/10.</span>`;
+
+            if (prevBanner) {
+                prevBanner.style.display = "block";
+                if (prev.participants >= 10 && prev.rows.length) {
+                    const winner = prev.rows[0];
+                    prevBanner.innerHTML = `<div class="flex flex-wrap" style="gap:8px; align-items:center; padding:9px 12px; border-radius:10px; background:var(--gold-bg); border:1px solid rgba(234,179,8,.45);"><span class="badge badge-gold">👑 ZWYCIĘZCA POPRZEDNIEGO TYGODNIA</span><span class="player-link" onclick="openUserProfile('${esc(winner.id)}')">${esc(winner.username)}</span>${winner.titleHtml || ""}<strong>${winner.wins} wygranych</strong></div>`;
+                } else {
+                    prevBanner.innerHTML = `<span class="badge">Poprzedni tydzień: brak oficjalnego zwycięzcy (mniej niż 10 uczestników lub brak pojedynków).</span>`;
+                }
+            }
+
+            if (prevPrize && currentUser) {
+                const myRank = prev.rows.findIndex(r => r.id === currentUser.id);
+                const already = (state.claimedTourneys || []).includes(`pvp_week_prize_${prevWeek.id}`);
+                if (prev.participants >= 10 && myRank >= 0 && myRank < 3 && !already) {
+                    prevPrize.style.display = "block";
+                    prevPrize.innerHTML = `<div class="flex-between flex-wrap" style="padding:10px 14px; border-radius:10px; background:var(--green-bg); border:1px solid rgba(34,197,94,.45); gap:8px;"><span>🎉 Poprzedni tydzień: miejsce <b>#${myRank + 1}</b>, ${prev.rows[myRank].wins} wygranych PvP.</span><button type="button" class="btn btn-green btn-sm" onclick="claimPvpWeeklyPrize('${prevWeek.id}',${myRank})">Odbierz ${formatPLN(PVP_WEEKLY_PRIZES[myRank])}</button></div>`;
+                } else {
+                    prevPrize.style.display = "none";
+                }
+            }
+
+            if (!current.rows.length) {
+                body.innerHTML = `<tr><td colspan="7" class="muted" style="text-align:center; padding:18px;">Brak zakończonych pojedynków PvP w tym tygodniu.</td></tr>`;
+                if (moreWrap) moreWrap.innerHTML = "";
+                return;
+            }
+            const visible = current.rows.slice(0, leaderboardVisibleCounts.pvpWeekly);
+            body.innerHTML = visible.map((r, i) => {
+                const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
+                const prizeText = i < 3 ? (current.participants >= 10 ? `<span class="badge badge-gold">${formatPLN(PVP_WEEKLY_PRIZES[i])}</span>` : `<span class="muted">Min. 10 graczy</span>`) : "—";
+                return `<tr class="${r.isMe ? "lb-frame-gold" : ""}"><td><strong>${medal}</strong></td><td><span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span> ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
+            }).join("");
+            if (moreWrap) moreWrap.innerHTML = current.rows.length > visible.length
+                ? `<button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('pvpWeekly')">Pokaż więcej (${visible.length}/${current.rows.length})</button>` : "";
+        }
+
         function settlePvpChallengesForMatch(match, hs, as) {
             if (!Array.isArray(state.pvpChallenges)) return;
             for (const ch of state.pvpChallenges) {
@@ -15427,6 +16080,8 @@
                     ch.scoreText = `${hs}:${as}`;
                     ch.winnerId = creatorWon ? ch.creatorId : ch.opponentId;
                     ch.winnerName = creatorWon ? ch.creatorName : ch.opponentName;
+                    ch.completedAt = new Date().toISOString();
+                    recordPvpResult(ch, ch.completedAt);
                 }
             }
             reconcilePvpPayouts();
@@ -15434,7 +16089,7 @@
 
         function reconcilePvpPayouts(now = Date.now()) {
             if (!currentUser || !Array.isArray(state.pvpChallenges)) return false;
-            let worldDirty = false;
+            let worldDirty = backfillPvpResultsFromChallenges();
             let playerDirty = false;
 
             for (const ch of state.pvpChallenges) {
@@ -15462,6 +16117,8 @@
                             ch.winnerId = "TIE";
                             ch.winnerName = "Remis";
                         }
+                        ch.completedAt = new Date(now).toISOString();
+                        if (recordPvpResult(ch, ch.completedAt)) worldDirty = true;
                         worldDirty = true;
                     }
                 }
@@ -15523,6 +16180,8 @@
             const listEl = document.getElementById("pvpChallengesList");
             if (!listEl) return;
             const list = Array.isArray(state.pvpChallenges) ? state.pvpChallenges : [];
+            if (backfillPvpResultsFromChallenges()) saveWorldState();
+            renderPvpWeeklyTournament();
             if (!list.length) {
                 listEl.innerHTML = `<p class="muted" style="text-align:center; padding:22px;">Brak aktywnych wyzwań PvP. Rzuć pierwsze wyzwanie powyżej!</p>`;
                 return;
@@ -15530,13 +16189,19 @@
             listEl.innerHTML = `<div class="grid-2">` + list.slice(0, 30).map(ch => {
                 const isMine = currentUser && ch.creatorId === currentUser.id;
                 const pot = ch.stake * 2;
+                const creatorMeta = getPlayerShopMeta(ch.creatorId, !!(currentUser && ch.creatorId === currentUser.id));
+                const creatorLink = `<span class="player-link" onclick="openUserProfile('${esc(ch.creatorId)}')">${esc(ch.creatorName || "Gracz")}</span> ${creatorMeta.titleHtml || ""} ${creatorMeta.frameHtml || ""} ${creatorMeta.wallpaperHtml || ""}`;
+                const opponentMeta = ch.opponentId ? getPlayerShopMeta(ch.opponentId, !!(currentUser && ch.opponentId === currentUser.id)) : null;
+                const opponentLink = ch.opponentId
+                    ? `<span class="player-link" onclick="openUserProfile('${esc(ch.opponentId)}')">${esc(ch.opponentName || "Gracz")}</span> ${opponentMeta?.titleHtml || ""} ${opponentMeta?.frameHtml || ""}`
+                    : "<i>Czeka na rywala</i>";
                 const badgeCls = ch.status === "OPEN" ? "badge-gold" : ch.status === "ACTIVE" ? "badge-live" : ch.status === "SETTLED" ? "badge-green" : "";
                 const statusTxt = ch.status === "OPEN" ? "🟡 OTWARTE" : ch.status === "ACTIVE" ? "⚔️ W TRAKCIE" : ch.status === "SETTLED" ? `🏆 Wygrał: ${esc(ch.winnerName)}` : "↩️ ANULOWANE";
                 const desc = ch.mode === "MATCH"
                     ? `<div><strong>⚽ ${esc(ch.matchLabel)}</strong>${ch.scoreText ? ` <span class="badge">${esc(ch.scoreText)}</span>` : ""}</div>
-                       <div class="muted mt-2" style="font-size:0.76rem;">${esc(ch.creatorName)}: <b style="color:var(--gold);">${pvpSideLabel(ch.creatorSide)}</b> vs ${ch.opponentName ? `<b>${esc(ch.opponentName)}</b>` : "<i>Czeka na rywala</i>"}: <b>${pvpSideLabel(ch.opponentSide)}</b></div>`
+                       <div class="muted mt-2" style="font-size:0.76rem;">${creatorLink}: <b style="color:var(--gold);">${pvpSideLabel(ch.creatorSide)}</b> vs ${opponentLink}: <b>${pvpSideLabel(ch.opponentSide)}</b></div>`
                     : `<div><strong>⏱️ Pojedynek Zysku 15 minut</strong>${ch.endsAt && ch.status === "ACTIVE" ? ` <span class="badge" data-countdown="${ch.endsAt}">${formatCountdown(ch.endsAt)}</span>` : ""}</div>
-                       <div class="muted mt-2" style="font-size:0.76rem;">${esc(ch.creatorName)} (${formatSignedPLN(ch.creatorCurNet || 0)}) vs ${ch.opponentName ? `${esc(ch.opponentName)} (${formatSignedPLN(ch.opponentCurNet || 0)})` : "<i>Czeka na rywala</i>"}</div>`;
+                       <div class="muted mt-2" style="font-size:0.76rem;">${creatorLink} (${formatSignedPLN(ch.creatorCurNet || 0)}) vs ${opponentLink} (${formatSignedPLN(ch.opponentCurNet || 0)})</div>`;
 
                 let actionBtn = "";
                 if (ch.status === "OPEN") {
