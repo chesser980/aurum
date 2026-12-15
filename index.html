@@ -3207,6 +3207,26 @@
             border-color: rgba(16, 185, 129, 0.68) !important;
         }
 
+        /* Profilowe tła i kontrast w rankingach / kartach graczy */
+        .lb-profile-wallpaper {
+            background-size: cover !important;
+            background-position: center !important;
+            background-blend-mode: soft-light;
+            color: #f8fafc;
+        }
+        .lb-profile-wallpaper > * { position: relative; z-index: 1; }
+        .lb-profile-wallpaper td {
+            background-color: rgba(5, 9, 18, 0.68);
+            color: #f8fafc;
+            text-shadow: 0 1px 2px rgba(0,0,0,.8);
+        }
+        .player-mini-profile {
+            background-size: cover !important;
+            background-position: center !important;
+            box-shadow: inset 0 0 0 999px rgba(4, 8, 18, .58);
+            color: #fff;
+        }
+        .player-mini-profile .player-title-pill { color: #fff; }
         /* ---------- ZIELONE PODŚWIETLENIE DRUŻYNY PO ZDOBYCIU GOLA ---------- */
         @keyframes goalGreenFlashAnim {
 
@@ -3721,6 +3741,7 @@
                         </div>
                     </div>
                     <div id="outrightLeagueTabs" class="flex flex-wrap mt-3"></div>
+                    <div id="aurumCupOutrightBox" class="mt-3"></div>
                 </div>
                 <div class="card mb-3">
                     <div class="table-wrap">
@@ -5272,10 +5293,10 @@
            ========================================================================= */
         const VIP_TIERS = [
             { id: "BRONZE", icon: "🥉", label: "Bronze", minWagered: 0, dailyMult: 1.0, weeklyBase: 1000, cashback: 0.008, maxBet: 50_000 },
-            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 2_500_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
-            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 9_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
-            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 28_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
-            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 85_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
+            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 10_000_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
+            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 36_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
+            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 112_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
+            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 340_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
         ];
 
         function renderVipBadgeHTML(tierId = "BRONZE", large = false) {
@@ -5349,6 +5370,13 @@
             CHERRY: { 3: 7, 4: 20, 5: 55 }
         };
         const SCATTER_PAYTABLE = { 3: 2, 4: 8, 5: 35 };
+        // Nowe wagi losowania symboli slota; suma = 53.
+        // Wagi: WILD 1, SEVEN 1, DIAMOND 2, CROWN 3, BAR 5,
+        // BELL 7, GRAPE 9, LEMON 11, CHERRY 13, SCATTER 1.
+        const SLOT_SYMBOL_WEIGHTS = {
+            WILD: 1, SEVEN: 1, DIAMOND: 2, CROWN: 3, BAR: 5,
+            BELL: 7, GRAPE: 9, LEMON: 11, CHERRY: 13, SCATTER: 1
+        };
         const SLOT_PAYLINES = [
             [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
             [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 0, 1, 0]
@@ -6899,6 +6927,7 @@
                 biggestSingleWin: typeof profileRow?.biggest_single_win === "number" ? profileRow.biggest_single_win : (saved.wallet?.biggestSingleWin ?? 0),
                 highestWonOdds: typeof profileRow?.highest_won_odds === "number" ? profileRow.highest_won_odds : (saved.wallet?.highestWonOdds ?? 0)
             };
+            state.user.vipTier = getVipTierIdForWagered(state.wallet.totalWagered);
             state.statsCounters = { ...base.statsCounters, ...(saved.statsCounters || {}) };
             state.vouchers = Array.isArray(saved.vouchers) ? saved.vouchers : base.vouchers;
             state.achievementsProgress = saved.achievementsProgress || {};
@@ -7758,6 +7787,9 @@
             if (isAdmin) await refreshAdminProfiles(false);
 
             appReady = true;
+            // Zapisz przeliczoną rangę VIP, jeśli stary rekord Supabase zawierał poziom
+            // uzyskany według poprzednich, niższych progów.
+            if (profileRow && profileRow.vip_tier !== state.user.vipTier) await saveState(true);
             // Utrwal jednorazowo zmiany wykonane przez migrację stanu lig/harmonogramów.
             if (!lastSavedWorldSignature) await flushWorldSave();
             document.getElementById("authOverlay").style.display = "none";
@@ -7825,6 +7857,14 @@
             showToast("🚪 Wylogowano z konta.", "gold");
         }
 
+        function getVipTierIdForWagered(totalWagered = 0) {
+            let tierId = "BRONZE";
+            for (const tier of VIP_TIERS) {
+                if (Number(totalWagered || 0) >= tier.minWagered) tierId = tier.id;
+            }
+            return tierId;
+        }
+
         function getVipConfig(tierId = state.user.vipTier) {
             return VIP_TIERS.find(t => t.id === tierId) || VIP_TIERS[0];
         }
@@ -7875,16 +7915,15 @@
             if (state.transactions.length > 100) state.transactions.pop();
 
             if (wagered > 0) {
-                let newTier = "BRONZE";
-                for (const t of VIP_TIERS) {
-                    if (state.wallet.totalWagered >= t.minWagered) newTier = t.id;
-                }
-                const curIdx = VIP_TIERS.findIndex(t => t.id === state.user.vipTier);
-                const nextIdx = VIP_TIERS.findIndex(t => t.id === newTier);
-                if (nextIdx > curIdx) {
+                const previousTier = state.user.vipTier || "BRONZE";
+                const newTier = getVipTierIdForWagered(state.wallet.totalWagered);
+                if (newTier !== previousTier) {
                     state.user.vipTier = newTier;
-                    pushNotification(`Awans VIP: ${newTier}!`, `Osiągnąłeś poziom ${newTier}. Aktywowano wyższe bonusy i limity stawek.`);
-                    showToast(`👑 Awans na poziom VIP: ${newTier}!`, "gold");
+                    const isPromotion = VIP_TIERS.findIndex(t => t.id === newTier) > VIP_TIERS.findIndex(t => t.id === previousTier);
+                    pushNotification(isPromotion ? `Awans VIP: ${newTier}!` : `Aktualizacja poziomu VIP: ${newTier}`, isPromotion
+                        ? `Osiągnąłeś poziom ${newTier}. Aktywowano wyższe bonusy i limity stawek.`
+                        : `Twój poziom VIP został dostosowany do nowych progów obrotu (${formatPLN(state.wallet.totalWagered)}).`);
+                    if (isPromotion) showToast(`👑 Awans na poziom VIP: ${newTier}!`, "gold");
                 }
             }
             evaluateAllAchievements();
@@ -8532,6 +8571,7 @@
                     changed = true;
                 }
             }
+            if (changed && typeof reconcileOutrightBets === "function") reconcileOutrightBets();
             return changed;
         }
 
@@ -8668,7 +8708,25 @@
         }
 
         function reconcileOutrightBets() {
-            if (!Array.isArray(state.outrightBets) || !state.leagueSys?.history) return;
+            if (!Array.isArray(state.outrightBets)) return;
+            const cupChampions = Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : [];
+            for (const ob of state.outrightBets) {
+                if (ob.status === "PENDING" && ob.league === "Puchar Aurum" && ob.marketType === "CUP_WINNER") {
+                    const result = cupChampions.find(c => Number(c.ed) === Number(ob.edition));
+                    if (result?.champ) {
+                        const won = result.champ === ob.team;
+                        ob.status = won ? "WON" : "LOST";
+                        ob.actualPayout = won ? ob.potentialPayout : 0;
+                        if (won) mutateWallet({
+                            delta: ob.actualPayout, type: "OUTRIGHT_WIN",
+                            desc: `Wygrany Outright: ${ob.team} (Zwycięzca Pucharu Aurum #${ob.edition})`,
+                            won: ob.actualPayout, singleWin: ob.actualPayout, wonOdds: ob.odds
+                        });
+                        saveState(true);
+                    }
+                }
+            }
+            if (!state.leagueSys?.history) return;
             for (const ob of state.outrightBets) {
                 if (ob.status !== "PENDING") continue;
                 const hist = (state.leagueSys.history[ob.league] || []).find(h => h.ed === ob.edition);
@@ -9590,7 +9648,19 @@
             const stopIndices = [];
             for (let r = 0; r < 5; r++) {
                 const strip = REEL_STRIPS[r];
-                const pos = secureRandInt(strip.length);
+                // Nowe wagi symboli (suma 53): rzadkie symbole premium/scatter
+                // są wyraźnie rzadsze; wybór pozycji danego symbolu zachowuje sąsiedztwo bębna.
+                const weightedSymbols = Object.entries(SLOT_SYMBOL_WEIGHTS);
+                const weightTotal = weightedSymbols.reduce((sum, entry) => sum + entry[1], 0);
+                let roll = secureRandFloat() * weightTotal;
+                let chosen = weightedSymbols[weightedSymbols.length - 1][0];
+                for (const [symbol, weight] of weightedSymbols) {
+                    roll -= weight;
+                    if (roll < 0) { chosen = symbol; break; }
+                }
+                const positions = [];
+                for (let i = 0; i < strip.length; i++) if (strip[i] === chosen) positions.push(i);
+                const pos = positions[secureRandInt(positions.length)];
                 stopIndices.push(pos);
                 grid.push([strip[pos], strip[(pos + 1) % strip.length], strip[(pos + 2) % strip.length]]);
             }
@@ -9894,31 +9964,31 @@
             slotActiveTimers.push(endTimer);
         }
 
-        /* ---------- 8B. CHICKEN ROAD (ZASTĘPUJE CRASH · RTP ~97%) ---------- */
+        /* ---------- 8B. CHICKEN ROAD (RTP 92%) ---------- */
         const CHICKEN_DIFFICULTIES = {
             EASY: {
                 id: "EASY",
                 label: "🟢 Łatwy",
-                rtp: 0.97,
-                stepProbs: [0.86, 0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68]
+                rtp: 0.92,
+                stepProbs: [0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44]
             },
             MEDIUM: {
                 id: "MEDIUM",
                 label: "🟡 Średni",
-                rtp: 0.97,
-                stepProbs: [0.76, 0.74, 0.72, 0.70, 0.68, 0.66, 0.64, 0.62, 0.60, 0.58]
+                rtp: 0.92,
+                stepProbs: [0.68, 0.62, 0.56, 0.50, 0.44, 0.38, 0.32, 0.26, 0.20, 0.14]
             },
             HARD: {
                 id: "HARD",
                 label: "🟠 Trudny",
-                rtp: 0.97,
-                stepProbs: [0.64, 0.62, 0.60, 0.58, 0.56, 0.54, 0.52, 0.50, 0.48, 0.46]
+                rtp: 0.92,
+                stepProbs: [0.55, 0.48, 0.41, 0.34, 0.27, 0.20, 0.15, 0.11, 0.08, 0.05]
             },
             HARDCORE: {
                 id: "HARDCORE",
                 label: "🔴 Hardcore",
-                rtp: 0.97,
-                stepProbs: [0.50, 0.48, 0.45, 0.42, 0.40, 0.38, 0.35, 0.32]
+                rtp: 0.92,
+                stepProbs: [0.40, 0.32, 0.24, 0.17, 0.12, 0.08, 0.05, 0.03]
             }
         };
 
@@ -10134,7 +10204,7 @@
                 stBadge.textContent = `✅ Wypłacono ${formatPLN(chickenState.lastWin)} (${chickenState.lastMult.toFixed(2)}x)`;
             } else {
                 stBadge.className = "badge badge-gold";
-                stBadge.textContent = `Gotowe · RTP 97% · ${stages.length} etapów`;
+                stBadge.textContent = `Gotowe · RTP 92% · ${stages.length} etapów`;
             }
 
             // Renderowanie toru drogi
@@ -10242,8 +10312,8 @@
                 : "";
         }
 
-        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 98%) ---------- */
-        const CHESTS_RTP = 0.98;
+        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 90%) ---------- */
+        const CHESTS_RTP = 0.90;
         // Mnożniki wyliczane bezpośrednio z prawdopodobieństwa przeżycia (9-k)/9 z uwzględnieniem RTP 98%:
         const CHEST_MULTIPLIERS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k =>
             k === 0 ? 1.00 : Math.round((CHESTS_RTP / ((9 - k) / 9)) * 100) / 100
@@ -11280,7 +11350,7 @@
             mutateWallet({
                 delta: -stake,
                 type: "BJ_BET",
-                desc: `Bet on Blackjack LIVE #${bjState.roundNo} — ${def.label} @${mkt.odd.toFixed(2)} (${phaseTag})`,
+                desc: `Bet on Blackjack LIVE #${bjState.roundNo} — ${def.label} @${(Math.max(1.01, Math.round(mkt.odd * 0.92 * 100) / 100)).toFixed(2)} (${phaseTag})`,
                 wagered: stake
             });
 
@@ -11290,7 +11360,7 @@
                 marketKey: def.key,
                 marketLabel: def.label,
                 phase: phaseTag,
-                odds: mkt.odd,
+                odds: Math.max(1.01, Math.round(mkt.odd * 0.92 * 100) / 100),
                 stake,
                 status: "PENDING",
                 payout: 0
@@ -11832,7 +11902,8 @@
                 desc: `Ruletka LIVE #${clk.roundId} — ${label} (×${mult})`,
                 wagered: stake
             });
-            roulState.bets.push({ id: uid("rb"), roundId: clk.roundId, type, val, label, mult, stake });
+            const adjustedMult = Math.max(1.01, Math.round(mult * 0.92 * 100) / 100);
+            roulState.bets.push({ id: uid("rb"), roundId: clk.roundId, type, val, label, mult: adjustedMult, stake });
             window.AurumSFX?.step();
             saveState(true);
             renderNavbar();
@@ -14127,33 +14198,33 @@
            11C. SKLEP Z KOSMETYKAMI, TAPETAMI PROFILU I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
            ========================================================================= */
         const SHOP_WALLPAPERS = [
-            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 450, pln: 115000 },
-            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 620, pln: 155000 },
-            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 780, pln: 195000 },
-            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 980, pln: 245000 },
-            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 1350, pln: 335000 },
-            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 1950, pln: 485000 }
+            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 1_800, pln: 460_000 },
+            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 2_480, pln: 620_000 },
+            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 3_120, pln: 780_000 },
+            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 3_920, pln: 980_000 },
+            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 5_400, pln: 1_340_000 },
+            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 7_800, pln: 1_940_000 }
         ];
 
         const SHOP_TITLES = [
-            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 380, pln: 95000 },
-            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 520, pln: 130000 },
-            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 650, pln: 160000 },
-            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 820, pln: 205000 },
-            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 1100, pln: 275000 },
-            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 2200, pln: 550000 }
+            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 1_520, pln: 380_000 },
+            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 2_080, pln: 520_000 },
+            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 2_600, pln: 640_000 },
+            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 3_280, pln: 820_000 },
+            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 4_400, pln: 1_100_000 },
+            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 8_800, pln: 2_200_000 }
         ];
 
         const SHOP_FRAMES = [
-            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 480, pln: 120000 },
-            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 680, pln: 170000 },
-            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 920, pln: 230000 },
-            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 1400, pln: 350000 }
+            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 1_920, pln: 480_000 },
+            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 2_720, pln: 680_000 },
+            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 3_680, pln: 920_000 },
+            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 5_600, pln: 1_400_000 }
         ];
 
         const SHOP_BOOSTERS = [
-            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 220, pln: 55000 },
-            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 320, pln: 80000 }
+            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 880, pln: 220_000 },
+            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 1_280, pln: 320_000 }
         ];
 
         const SPRINT_PRIZES = [25000, 12500, 6000]; // 250 zł, 125 zł, 60 zł
@@ -14189,8 +14260,18 @@
                 frameClass: fDef ? fDef.cls : "",
                 frameHtml: fDef ? `<span class="badge badge-gold" title="Aktywna ramka">🖼️ ${esc(fDef.label)}</span>` : "",
                 wallpaperHtml: wDef ? `<span class="badge" title="Aktywna tapeta profilu">🎨 ${esc(wDef.label)}</span>` : "",
+                wallpaperClass: wDef ? wDef.cls : "",
                 wallpaperDef: wDef
             };
+        }
+
+        function renderPlayerIdentityCard(userId, username, isMe = false) {
+            const meta = getPlayerShopMeta(userId, isMe);
+            const classes = ["player-mini-profile", meta.wallpaperClass || "", meta.frameClass || ""].filter(Boolean).join(" ");
+            return `<div class="${classes}" style="display:inline-flex; flex-direction:column; gap:4px; padding:7px 10px; border-radius:11px; border:1px solid var(--border); max-width:100%; background-color:var(--bg-soft);">
+                <strong class="player-link" style="color:var(--text); border:0;" onclick="openUserProfile('${esc(userId)}')">${esc(username || "Gracz")}</strong>
+                ${meta.titleHtml ? `<span>${meta.titleHtml}</span>` : ""}
+            </div>`;
         }
 
         function buyShopItem(kind, id, payWith) {
@@ -14503,7 +14584,7 @@
             const medals = ["🥇", "🥈", "🥉"];
             const visible = rows.slice(0, leaderboardVisibleCounts.sprint);
             tbody.innerHTML = visible.map((r, i) => `
-              <tr class="${r.isMe ? "lb-frame-gold" : ""}">
+              <tr class="lb-profile-wallpaper ${r.wallpaperClass || ""} ${r.frameClass || ""}">
                 <td><strong>${medals[i] || ("#" + (i + 1))}</strong></td>
                 <td>
                   <span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>
@@ -14533,6 +14614,7 @@
                     highestOdds: isMe ? state.wallet.highestWonOdds : Number(p.highest_won_odds || 0),
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass,
+                    wallpaperClass: meta.wallpaperClass,
                     isMe
                 };
             });
@@ -14547,6 +14629,7 @@
                     highestOdds: state.wallet.highestWonOdds,
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass,
+                    wallpaperClass: meta.wallpaperClass,
                     isMe: true
                 });
             }
@@ -14565,7 +14648,7 @@
             if (typeof renderSprintTournament === "function") renderSprintTournament();
             const all = buildCombinedLeaderboard();
             const row = (u, i, valHtml) => `
-        <div class="flex-between ${u.frameClass || ""}" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border:${u.isMe ? "1px solid rgba(234,179,8,0.45)" : "1px solid transparent"}; font-size:0.84rem;">
+        <div class="flex-between lb-profile-wallpaper ${u.wallpaperClass || ""} ${u.frameClass || ""}" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background-color:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border:${u.isMe ? "1px solid rgba(234,179,8,0.45)" : "1px solid transparent"}; font-size:0.84rem;">
           <div class="flex flex-wrap" style="gap:5px;">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <span class="player-link" title="Zobacz profil i kupony gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>
@@ -14919,7 +15002,12 @@
             if (chatOpen) {
                 chatSeenCount = (state.chatMessages || []).length;
                 renderLiveChat();
-                setTimeout(() => document.getElementById("liveChatInput")?.focus(), 50);
+                scrollLiveChatToBottom();
+                requestAnimationFrame(() => scrollLiveChatToBottom());
+                setTimeout(() => {
+                    scrollLiveChatToBottom();
+                    document.getElementById("liveChatInput")?.focus();
+                }, 50);
             }
             updateChatUnreadBadge();
         }
@@ -14972,6 +15060,12 @@
             renderLiveChat();
         }
 
+        function scrollLiveChatToBottom() {
+            const box = document.getElementById("liveChatMessages");
+            if (!box || !chatOpen) return;
+            box.scrollTop = box.scrollHeight;
+        }
+
         function renderLiveChat() {
             const box = document.getElementById("liveChatMessages");
             if (!box) return;
@@ -14990,7 +15084,13 @@
                            </div>`).join("")
                     : `<div class="muted" style="text-align:center; padding:24px 8px;">Czat jest pusty. Przywitaj się lub pochwal kuponem!</div>`;
                 box.dataset.sig = sig;
-                box.scrollTop = box.scrollHeight;
+                if (chatOpen) {
+                    box.scrollTop = box.scrollHeight;
+                    requestAnimationFrame(scrollLiveChatToBottom);
+                    setTimeout(scrollLiveChatToBottom, 0);
+                }
+            } else if (chatOpen) {
+                requestAnimationFrame(scrollLiveChatToBottom);
             }
             if (chatOpen) chatSeenCount = msgs.length;
             updateChatUnreadBadge();
@@ -15676,7 +15776,58 @@
             }
         }
 
+        function placeAurumCupOutrightBet(teamName, oddsVal) {
+            const cup = state.aurumCup;
+            if (!cup || cup.completed || !Number.isFinite(Number(oddsVal))) return showToast("Rynek Pucharu Aurum jest obecnie zamknięty.", "err");
+            const stake = Math.round((parseFloat(document.getElementById("outrightStakeInput")?.value) || 0) * 100);
+            const vip = getVipConfig();
+            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka zakładu długoterminowego to 1,00 zł.", "err");
+            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            if (stake > state.wallet.balance) return showToast("Za mało środków w portfelu!", "err");
+            const odds = Math.max(1.05, Number(oddsVal));
+            const payout = Math.min(Math.round(stake * odds), MAX_PAYOUT_CAP);
+            mutateWallet({ delta: -stake, type: "OUTRIGHT_BET", desc: `Puchar Aurum #${cup.edition}: ${teamName} (Zwycięzca) @${odds.toFixed(2)}`, wagered: stake });
+            if (!Array.isArray(state.outrightBets)) state.outrightBets = [];
+            state.outrightBets.unshift({
+                id: uid("out"), league: "Puchar Aurum", edition: cup.edition, team: teamName,
+                marketType: "CUP_WINNER", marketLabel: "Zwycięzca Pucharu Aurum",
+                odds, stake, potentialPayout: payout, actualPayout: 0, status: "PENDING",
+                createdAt: new Date().toISOString()
+            });
+            saveState(true);
+            showToast(`🏆 Postawiono długoterminowy typ na Puchar Aurum: ${teamName} @${odds.toFixed(2)}!`, "ok");
+            renderAll();
+        }
+
+        function renderAurumCupOutrightMarket() {
+            const el = document.getElementById("aurumCupOutrightBox");
+            if (!el) return;
+            const cup = state.aurumCup;
+            if (!cup || cup.completed) {
+                el.innerHTML = `<p class="muted" style="font-size:.8rem;">Rynek zwycięzcy Pucharu Aurum otworzy się po losowaniu kolejnej edycji.</p>`;
+                return;
+            }
+            const teams = [...new Set((cup.rounds?.[0] || []).flatMap(t => [t.home, t.away]).filter(n => n && n !== "TBD"))];
+            const rated = teams.map(team => {
+                const rating = Number(TEAM_META_MAP[team]?.rating || 65);
+                const raw = Math.exp((rating - 70) / 12);
+                return { team, raw };
+            });
+            const total = rated.reduce((a, x) => a + x.raw, 0) || 1;
+            const rows = rated.map(x => {
+                const probability = x.raw / total;
+                const odds = Math.max(1.08, Math.round((0.88 / probability) * 100) / 100);
+                return { team: x.team, odds };
+            }).sort((a,b) => a.odds-b.odds);
+            el.innerHTML = `<div class="card" style="background:var(--bg-soft); box-shadow:none;">
+                <div class="flex-between"><strong>🏆 Puchar Aurum — zwycięzca edycji #${cup.edition}</strong><span class="badge badge-gold">Rynek długoterminowy</span></div>
+                <p class="muted mt-2" style="font-size:.76rem;">Typuj zdobywcę trofeum spośród 32 uczestników. Rozliczenie nastąpi po zakończeniu finału.</p>
+                <div class="grid-3 mt-2">${rows.map(r => `<div class="flex-between" style="gap:6px; padding:6px 8px; border:1px solid var(--border); border-radius:8px;"><span style="font-size:.76rem;">${esc(r.team)}</span><button class="btn btn-secondary btn-sm" onclick="placeAurumCupOutrightBet('${esc(r.team)}',${r.odds})">🏆 @${r.odds.toFixed(2)}</button></div>`).join("")}</div>
+            </div>`;
+        }
+
         function renderOutrightsView() {
+            renderAurumCupOutrightMarket();
             const tabsEl = document.getElementById("outrightLeagueTabs");
             if (tabsEl) {
                 tabsEl.innerHTML = LEAGUE_ORDER.map(name => {
@@ -15980,6 +16131,7 @@
                     vip: isMe ? state.user.vipTier : (communityProfiles.find(p => p.id === row.id)?.vip_tier || "BRONZE"),
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass,
+                    wallpaperClass: meta.wallpaperClass,
                     frameHtml: meta.frameHtml,
                     wallpaperHtml: meta.wallpaperHtml
                 };
@@ -16061,7 +16213,7 @@
             body.innerHTML = visible.map((r, i) => {
                 const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
                 const prizeText = i < 3 ? (current.participants >= 10 ? `<span class="badge badge-gold">${formatPLN(PVP_WEEKLY_PRIZES[i])}</span>` : `<span class="muted">Min. 10 graczy</span>`) : "—";
-                return `<tr class="${r.isMe ? "lb-frame-gold" : ""}"><td><strong>${medal}</strong></td><td><span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span> ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
+                return `<tr class="lb-profile-wallpaper ${r.wallpaperClass || ""} ${r.frameClass || ""}"><td><strong>${medal}</strong></td><td><span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span> ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
             }).join("");
             if (moreWrap) moreWrap.innerHTML = current.rows.length > visible.length
                 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('pvpWeekly')">Pokaż więcej (${visible.length}/${current.rows.length})</button>` : "";
@@ -16189,11 +16341,9 @@
             listEl.innerHTML = `<div class="grid-2">` + list.slice(0, 30).map(ch => {
                 const isMine = currentUser && ch.creatorId === currentUser.id;
                 const pot = ch.stake * 2;
-                const creatorMeta = getPlayerShopMeta(ch.creatorId, !!(currentUser && ch.creatorId === currentUser.id));
-                const creatorLink = `<span class="player-link" onclick="openUserProfile('${esc(ch.creatorId)}')">${esc(ch.creatorName || "Gracz")}</span> ${creatorMeta.titleHtml || ""} ${creatorMeta.frameHtml || ""} ${creatorMeta.wallpaperHtml || ""}`;
-                const opponentMeta = ch.opponentId ? getPlayerShopMeta(ch.opponentId, !!(currentUser && ch.opponentId === currentUser.id)) : null;
+                const creatorLink = renderPlayerIdentityCard(ch.creatorId, ch.creatorName || "Gracz", !!(currentUser && ch.creatorId === currentUser.id));
                 const opponentLink = ch.opponentId
-                    ? `<span class="player-link" onclick="openUserProfile('${esc(ch.opponentId)}')">${esc(ch.opponentName || "Gracz")}</span> ${opponentMeta?.titleHtml || ""} ${opponentMeta?.frameHtml || ""}`
+                    ? renderPlayerIdentityCard(ch.opponentId, ch.opponentName || "Gracz", !!(currentUser && ch.opponentId === currentUser.id))
                     : "<i>Czeka na rywala</i>";
                 const badgeCls = ch.status === "OPEN" ? "badge-gold" : ch.status === "ACTIVE" ? "badge-live" : ch.status === "SETTLED" ? "badge-green" : "";
                 const statusTxt = ch.status === "OPEN" ? "🟡 OTWARTE" : ch.status === "ACTIVE" ? "⚔️ W TRAKCIE" : ch.status === "SETTLED" ? `🏆 Wygrał: ${esc(ch.winnerName)}` : "↩️ ANULOWANE";
