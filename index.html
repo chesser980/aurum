@@ -2609,6 +2609,44 @@
             font-size: 0.79rem;
         }
 
+        .chat-messages-wrap {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages-wrap .chat-messages-box {
+            min-height: 0;
+        }
+
+        .chat-new-pill {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            transform: translate(-50%, 8px);
+            opacity: 0;
+            pointer-events: none;
+            padding: 6px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(234, 179, 8, 0.6);
+            background: linear-gradient(135deg, #facc15, #ca8a04);
+            color: #0b0f1a;
+            font-weight: 800;
+            font-size: 0.72rem;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+            cursor: pointer;
+            transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 2;
+        }
+
+        .chat-new-pill.show {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translate(-50%, 0);
+        }
+
         .chat-msg {
             padding: 7px 9px;
             border-radius: 10px;
@@ -3207,26 +3245,6 @@
             border-color: rgba(16, 185, 129, 0.68) !important;
         }
 
-        /* Profilowe tła i kontrast w rankingach / kartach graczy */
-        .lb-profile-wallpaper {
-            background-size: cover !important;
-            background-position: center !important;
-            background-blend-mode: soft-light;
-            color: #f8fafc;
-        }
-        .lb-profile-wallpaper > * { position: relative; z-index: 1; }
-        .lb-profile-wallpaper td {
-            background-color: rgba(5, 9, 18, 0.68);
-            color: #f8fafc;
-            text-shadow: 0 1px 2px rgba(0,0,0,.8);
-        }
-        .player-mini-profile {
-            background-size: cover !important;
-            background-position: center !important;
-            box-shadow: inset 0 0 0 999px rgba(4, 8, 18, .58);
-            color: #fff;
-        }
-        .player-mini-profile .player-title-pill { color: #fff; }
         /* ---------- ZIELONE PODŚWIETLENIE DRUŻYNY PO ZDOBYCIU GOLA ---------- */
         @keyframes goalGreenFlashAnim {
 
@@ -3325,6 +3343,817 @@
             color: #bbf7d0;
             font-variant-numeric: tabular-nums;
         }
+
+        /* =====================================================================
+           WZÓR TAPETY PROFILU ZA GRACZEM (rankingi, turnieje, karty PvP)
+           ===================================================================== */
+        .has-row-wp {
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            color: #f8fafc;
+        }
+
+        .has-row-wp>*:not(.row-wp-layer) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .row-wp-layer {
+            position: absolute !important;
+            inset: 0;
+            z-index: 0 !important;
+            pointer-events: none;
+            background-size: auto;
+            border: none !important;
+        }
+
+        /* przyciemnienie dla czytelności nicku i statystyk */
+        .row-wp-layer::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(6, 10, 20, 0.80) 0%, rgba(6, 10, 20, 0.52) 55%, rgba(6, 10, 20, 0.72) 100%);
+        }
+
+        .has-row-wp .player-link {
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+        }
+
+        .has-row-wp .muted {
+            color: #d5dbe6 !important;
+        }
+
+        .has-row-wp .badge:not(.badge-gold):not(.badge-green):not(.badge-red):not(.badge-live) {
+            background: rgba(15, 23, 42, 0.7);
+            color: #f1f5f9;
+            border-color: rgba(255, 255, 255, 0.22);
+        }
+
+        .has-row-wp strong[style*="--green"] {
+            color: #4ade80 !important;
+        }
+
+        .has-row-wp strong[style*="--gold"] {
+            color: #fde047 !important;
+        }
+
+        .lb-row.has-row-wp {
+            border-color: rgba(255, 255, 255, 0.18) !important;
+        }
+
+        .lb-row.has-row-wp.is-me {
+            box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.75);
+        }
+
+        .player-wp-chip {
+            display: inline-flex;
+            align-items: center;
+            max-width: 100%;
+            padding: 4px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            vertical-align: middle;
+        }
+
+        .player-wp-chip-inner {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        /* ---------- Karty wyzwań PvP ---------- */
+        .pvp-card {
+            background: var(--bg-soft) !important;
+            box-shadow: none !important;
+            padding: 12px !important;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .pvp-card.is-open-for-me {
+            border-color: rgba(234, 179, 8, 0.45);
+        }
+
+        .pvp-card:hover {
+            border-color: rgba(234, 179, 8, 0.6);
+        }
+
+        .pvp-strips {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 6px;
+            align-items: stretch;
+        }
+
+        .pvp-vs {
+            align-self: center;
+            font-size: 0.68rem;
+            font-weight: 900;
+            color: var(--muted);
+            letter-spacing: 0.06em;
+        }
+
+        .pvp-player-strip {
+            border-radius: 10px;
+            padding: 8px 10px;
+            background: var(--bg-elev);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            font-size: 0.78rem;
+        }
+
+        .pvp-strip-who {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .pvp-strip-role {
+            width: 100%;
+            font-size: 0.62rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            font-weight: 800;
+            opacity: 0.75;
+        }
+
+        .pvp-strip-side {
+            font-size: 0.76rem;
+        }
+
+        .has-row-wp .pvp-strip-side b {
+            color: #fde047 !important;
+        }
+
+        .pvp-card-foot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.75rem;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 520px) {
+            .pvp-strips {
+                grid-template-columns: 1fr;
+            }
+
+            .pvp-vs {
+                justify-self: center;
+            }
+
+            .pvp-card-foot .btn {
+                flex: 1;
+            }
+        }
+
+        /* ---------- Modal (podgląd meczu PvP) ---------- */
+        .app-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(3, 6, 14, 0.62);
+            backdrop-filter: blur(4px);
+        }
+
+        .app-modal.open {
+            display: flex;
+            animation: fadeIn 0.18s ease;
+        }
+
+        body.modal-open {
+            overflow: hidden;
+        }
+
+        .app-modal-card {
+            width: min(720px, 100%);
+            max-height: min(88vh, 900px);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-elev);
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .app-modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-soft);
+        }
+
+        .app-modal-body {
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .pvp-preview-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .pvp-preview-section {
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+        }
+
+        .pvp-prob-row {
+            padding: 7px 0;
+        }
+
+        .pvp-prob-row.is-me b {
+            color: var(--gold);
+        }
+
+        .pvp-prob-track {
+            height: 7px;
+            border-radius: 99px;
+            background: var(--bg-soft);
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .pvp-prob-track span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #ca8a04, #facc15);
+        }
+
+        .pvp-prob-row:not(.is-me) .pvp-prob-track span {
+            background: linear-gradient(90deg, #475569, #94a3b8);
+        }
+
+        .odds-chip {
+            display: inline-flex;
+            gap: 6px;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            font-size: 0.76rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .pvp-preview-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @media (max-width: 640px) {
+            .app-modal {
+                padding: 0;
+                align-items: flex-end;
+            }
+
+            .app-modal-card {
+                width: 100%;
+                max-height: 92vh;
+                border-radius: 18px 18px 0 0;
+            }
+
+            .pvp-preview-actions .btn {
+                flex: 1;
+            }
+        }
+
+        /* ---------- Toast z akcjami ---------- */
+        .toast-action {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .toast-action-row {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            position: relative;
+        }
+
+        .nav-new-dot {
+            position: absolute;
+            top: 0;
+            right: 0;
+            min-width: 16px;
+            height: 16px;
+            padding: 0 4px;
+            border-radius: 99px;
+            background: var(--red);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 900;
+            display: grid;
+            place-items: center;
+            line-height: 1;
+            box-shadow: 0 0 0 2px var(--bg);
+        }
+
+        /* ---------- Zakładka Pucharu Aurum (mecze i outrights) ---------- */
+        .lg-tab-cup.btn-secondary {
+            border-color: rgba(234, 179, 8, 0.55);
+            color: var(--gold);
+        }
+
+        .cup-empty-card {
+            border-color: rgba(234, 179, 8, 0.35);
+            background: linear-gradient(180deg, var(--gold-bg), var(--bg-elev) 70%);
+        }
+
+        /* =====================================================================
+           REDESIGN 2026 — warstwa spójności (nadpisuje, nie usuwa stylów bazowych)
+           ===================================================================== */
+        :root {
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(15, 23, 42, 0.05);
+            --focus-ring: 0 0 0 3px rgba(234, 179, 8, 0.45);
+            --nav-h: 64px;
+            --bottom-nav-h: 0px;
+        }
+
+        html.dark {
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.28);
+        }
+
+        body {
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4 {
+            letter-spacing: -0.01em;
+            line-height: 1.22;
+        }
+
+        h2 {
+            font-size: clamp(1.18rem, 1rem + 0.8vw, 1.55rem);
+            font-weight: 850;
+        }
+
+        h3 {
+            font-size: clamp(0.98rem, 0.92rem + 0.3vw, 1.1rem);
+            font-weight: 800;
+        }
+
+        .page-section>.flex-between:first-child h2,
+        .page-section>div:first-child>div>h2 {
+            margin-bottom: 4px;
+        }
+
+        #navBalance,
+        .odds-chip b,
+        .badge,
+        td,
+        .wallet-pill {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .card {
+            box-shadow: var(--shadow-sm);
+            border-radius: var(--radius-lg);
+        }
+
+        .btn {
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, filter 0.15s ease, transform 0.08s ease, box-shadow 0.15s ease;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled,
+        .btn[disabled] {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+            box-shadow: none;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--bg-soft) 80%, var(--gold) 8%);
+        }
+
+        .btn-green:hover:not(:disabled),
+        .btn-red:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        [onclick]:focus-visible,
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
+        }
+
+        .badge {
+            line-height: 1.25;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        /* Toasty nad przyciskiem czatu (wcześniej nachodziły na „Czat LIVE”) */
+        .toast-box {
+            bottom: 72px;
+            z-index: 115;
+        }
+
+        .toast {
+            min-width: 220px;
+        }
+
+        html:not(.dark) .badge-gold {
+            color: #8a6200;
+        }
+
+        html:not(.dark) .badge-green {
+            color: #0f7a37;
+        }
+
+        html:not(.dark) .lg-tab-cup.btn-secondary {
+            color: #8a6200;
+        }
+
+        /* ---- Navbar desktop ---- */
+        .navbar {
+            box-shadow: 0 1px 0 var(--border), 0 6px 20px rgba(0, 0, 0, 0.06);
+            border-bottom: none;
+        }
+
+        .nav-inner {
+            height: var(--nav-h);
+        }
+
+        .nav-links {
+            gap: 4px;
+            scrollbar-width: none;
+        }
+
+        .nav-group {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .nav-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--border);
+            margin: 0 4px;
+            flex-shrink: 0;
+        }
+
+        .nav-btn {
+            font-weight: 650;
+            padding: 8px 10px;
+        }
+
+        .nav-btn.active {
+            box-shadow: inset 0 -2px 0 var(--gold);
+            font-weight: 800;
+        }
+
+        .wallet-pill,
+        .user-pill {
+            min-height: 40px;
+            padding: 5px 12px;
+            gap: 8px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .wallet-pill:hover {
+            border-color: var(--gold);
+        }
+
+        .pill-ico {
+            font-size: 1rem;
+            line-height: 1;
+        }
+
+        .pill-stack {
+            display: inline-flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .pill-cap {
+            font-size: 0.58rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            opacity: 0.75;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-soft);
+        }
+
+        /* Tablet: przewijany pasek zakładek pod nagłówkiem (istniejący .mobile-nav) */
+        .mobile-nav .nav-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-elev);
+        }
+
+        .mobile-nav .nav-btn.active {
+            border-color: rgba(234, 179, 8, 0.55);
+            background: var(--gold-bg);
+        }
+
+        /* ---- Dolny pasek nawigacji (telefon) ---- */
+        .bottom-nav {
+            display: none;
+        }
+
+        .mobile-more-sheet {
+            display: none;
+        }
+
+        @media (max-width: 760px) {
+            :root {
+                --bottom-nav-h: calc(62px + env(safe-area-inset-bottom, 0px));
+            }
+
+            .navbar .mobile-nav {
+                display: none !important;
+            }
+
+            .brand .badge {
+                display: none;
+            }
+
+            .nav-inner {
+                flex-wrap: nowrap;
+            }
+
+            .nav-right {
+                flex-wrap: nowrap;
+                gap: 6px;
+            }
+
+            .nav-chat-btn,
+            #themeBtn,
+            #navLogoutBtn {
+                display: none !important;
+            }
+
+            .wallet-pill .pill-cap,
+            .user-pill .pill-cap {
+                font-size: 0.54rem;
+            }
+
+            #navUserTitle {
+                display: none !important;
+            }
+
+            .bottom-nav {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 95;
+                height: var(--bottom-nav-h);
+                padding: 4px 6px env(safe-area-inset-bottom, 0px);
+                background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
+                backdrop-filter: blur(14px);
+                border-top: 1px solid var(--border);
+                box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+            }
+
+            .bn-btn {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                border: none;
+                background: transparent;
+                color: var(--muted);
+                font-weight: 700;
+                font-size: 0.66rem;
+                border-radius: 12px;
+                padding: 4px 2px;
+                cursor: pointer;
+                min-height: 50px;
+            }
+
+            .bn-btn .bn-ico {
+                font-size: 1.2rem;
+                line-height: 1;
+            }
+
+            .bn-btn.active {
+                color: var(--gold);
+                background: var(--gold-bg);
+                box-shadow: none;
+            }
+
+            .bn-btn .nav-new-dot {
+                top: 2px;
+                right: calc(50% - 22px);
+            }
+
+            .mobile-more-sheet {
+                display: block;
+                position: fixed;
+                inset: 0;
+                z-index: 110;
+                background: rgba(3, 6, 14, 0.5);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.18s ease;
+            }
+
+            .mobile-more-sheet.open {
+                opacity: 1;
+                pointer-events: auto;
+            }
+
+            .mobile-more-card {
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                padding: 14px 14px calc(var(--bottom-nav-h) + 12px);
+                background: var(--bg-elev);
+                border-radius: 18px 18px 0 0;
+                border-top: 1px solid rgba(234, 179, 8, 0.4);
+                box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.4);
+                transform: translateY(16px);
+                transition: transform 0.2s ease;
+                max-height: 80vh;
+                overflow-y: auto;
+            }
+
+            .mobile-more-sheet.open .mobile-more-card {
+                transform: translateY(0);
+            }
+
+            .mobile-more-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+
+            .mm-btn {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 12px;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                background: var(--bg-soft);
+                color: var(--text);
+                font-weight: 700;
+                font-size: 0.8rem;
+                text-align: left;
+                white-space: normal;
+                cursor: pointer;
+                min-height: 48px;
+            }
+
+            .mm-btn>span:first-child {
+                font-size: 1.1rem;
+            }
+
+            .mm-btn.active {
+                border-color: var(--gold);
+                background: var(--gold-bg);
+                color: var(--gold);
+                box-shadow: none;
+            }
+
+            main {
+                padding-bottom: calc(var(--bottom-nav-h) + 72px) !important;
+            }
+
+            footer {
+                padding-bottom: calc(var(--bottom-nav-h) + 16px);
+            }
+
+            /* elementy pływające ponad dolnym paskiem */
+            .mobile-slip-fab {
+                bottom: calc(var(--bottom-nav-h) + 10px);
+            }
+
+            .chat-fab {
+                bottom: calc(var(--bottom-nav-h) + 66px) !important;
+            }
+
+            .chat-drawer {
+                bottom: calc(var(--bottom-nav-h) + 10px) !important;
+                height: min(420px, calc(100vh - var(--bottom-nav-h) - 90px)) !important;
+                z-index: 112;
+            }
+
+            .toast-box {
+                bottom: calc(var(--bottom-nav-h) + 12px) !important;
+                z-index: 115;
+            }
+
+            /* tabele z dużą liczbą kolumn — przewijanie poziome tylko wewnątrz kontenera */
+            .table-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .flex-between {
+                gap: 8px;
+            }
+
+            #leagueFilters,
+            #outrightLeagueTabs,
+            #tableLeagueTabs {
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                scrollbar-width: none;
+                padding-bottom: 4px;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            #leagueFilters .btn,
+            #outrightLeagueTabs .btn,
+            #tableLeagueTabs .btn {
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .wallet-pill .pill-cap {
+                display: none;
+            }
+
+            .brand>span.gold-text {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
     </style>
 </head>
 
@@ -3387,31 +4216,46 @@
                 <span class="badge badge-gold">ONLINE</span>
             </div>
 
-            <nav class="nav-links">
-                <button class="nav-btn" data-tab="sportsbook" onclick="navigate('sportsbook')">⚽ Bukmacher</button>
-                <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele & Puchar</button>
-                <button class="nav-btn" data-tab="community-bets" onclick="navigate('community-bets')">🎫 Kupony
-                    graczy</button>
-                <button class="nav-btn" data-tab="challenges" onclick="navigate('challenges')">⚔️ Wyzwania PvP</button>
-                <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Kasyno</button>
-                <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody & VIP</button>
-                <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
-                <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking &
-                    Turniej</button>
+            <nav class="nav-links" aria-label="Nawigacja główna">
+                <div class="nav-group" aria-label="Sport">
+                    <button class="nav-btn" data-tab="sportsbook" onclick="navigate('sportsbook')">⚽ Bukmacher</button>
+                    <button class="nav-btn" data-tab="tables" onclick="navigate('tables')">📊 Tabele & Puchar</button>
+                    <button class="nav-btn" data-tab="community-bets" onclick="navigate('community-bets')">🎫 Kupony</button>
+                </div>
+                <span class="nav-sep" aria-hidden="true"></span>
+                <div class="nav-group" aria-label="Gry">
+                    <button class="nav-btn" data-tab="casino" onclick="navigate('casino')">🎰 Kasyno</button>
+                    <button class="nav-btn" data-tab="challenges" onclick="navigate('challenges')">⚔️ PvP</button>
+                </div>
+                <span class="nav-sep" aria-hidden="true"></span>
+                <div class="nav-group" aria-label="Społeczność i konto">
+                    <button class="nav-btn" data-tab="leaderboard" onclick="navigate('leaderboard')">🏆 Ranking</button>
+                    <button class="nav-btn" data-tab="rewards" onclick="navigate('rewards')">🎁 Nagrody</button>
+                    <button class="nav-btn" data-tab="shop" onclick="navigate('shop')">🛍️ Sklep</button>
+                </div>
             </nav>
 
             <div class="nav-right">
-                <div class="wallet-pill" onclick="openOwnProfile()" title="Twój wirtualny portfel">
-                    <span>💰</span>
-                    <span id="navBalance">100,00 zł</span>
+                <div class="wallet-pill" onclick="openOwnProfile()" title="Twój wirtualny portfel (saldo)">
+                    <span class="pill-ico">💰</span>
+                    <span class="pill-stack">
+                        <span class="pill-cap">Saldo</span>
+                        <span id="navBalance">100,00 zł</span>
+                    </span>
                 </div>
 
                 <div class="user-pill" id="navUserPill" onclick="openOwnProfile()" title="Twój profil gracza"
                     style="display:none;">
-                    <span>👤</span>
-                    <span id="navUsername">Gracz</span>
+                    <span class="pill-ico">👤</span>
+                    <span class="pill-stack">
+                        <span class="pill-cap">Profil</span>
+                        <span id="navUsername">Gracz</span>
+                    </span>
                     <span id="navUserTitle" class="player-title-pill" style="display:none;"></span>
                 </div>
+
+                <button class="icon-btn nav-chat-btn" onclick="toggleLiveChat()" title="Czat LIVE graczy"
+                    aria-label="Czat LIVE">💬</button>
 
                 <button class="admin-account-pill unlocked" id="navAdminBtn" onclick="navigate('admin')"
                     title="Panel Administratora" style="display:none;">
@@ -3732,7 +4576,8 @@
                             <h3>📈 Zakłady Długoterminowe (Outrights) — Sezon 2026/2027</h3>
                             <p class="muted mt-2" style="font-size:0.8rem;">Wybierz ligę, stawkę i obstaw Mistrza ligi,
                                 Top 4 (awans) lub Spadek. Kursy aktualizują się po każdej kolejce, a rozliczenie
-                                następuje automatycznie na koniec sezonu!</p>
+                                następuje automatycznie na koniec sezonu! Zakłady na <b>Puchar Aurum</b> znajdziesz
+                                w osobnej zakładce 🏆.</p>
                         </div>
                         <div class="flex flex-wrap" style="gap:6px;">
                             <label class="muted" style="font-size:0.76rem; font-weight:700;">Stawka (PLN):</label>
@@ -3741,9 +4586,8 @@
                         </div>
                     </div>
                     <div id="outrightLeagueTabs" class="flex flex-wrap mt-3"></div>
-                    <div id="aurumCupOutrightBox" class="mt-3"></div>
                 </div>
-                <div class="card mb-3">
+                <div class="card mb-3" id="outrightLeaguePane">
                     <div class="table-wrap">
                         <table>
                             <thead>
@@ -3760,8 +4604,29 @@
                         </table>
                     </div>
                 </div>
+                <div class="card mb-3" id="outrightCupPane" style="display:none;">
+                    <div class="flex-between flex-wrap mb-2" style="gap:8px;">
+                        <h3>🏆 Puchar Aurum — Zwycięzca i finaliści</h3>
+                        <div id="outrightCupMeta" class="flex flex-wrap" style="gap:6px;"></div>
+                    </div>
+                    <p class="muted mb-2" style="font-size:0.78rem;">Kursy liczone dla drużyn, które wciąż są w grze.
+                        Rozliczenie następuje automatycznie po Wielkim Finale edycji.</p>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Drużyna</th>
+                                    <th>🏆 Zdobywca Pucharu</th>
+                                    <th>🥈 Awans do finału</th>
+                                </tr>
+                            </thead>
+                            <tbody id="outrightCupTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
                 <div class="card">
-                    <h3 class="mb-2">🎫 Twoje zakłady długoterminowe (<span id="myOutrightsCount">0</span>)</h3>
+                    <h3 class="mb-2">🎫 Twoje zakłady długoterminowe — <span id="myOutrightsTabLabel"></span> (<span id="myOutrightsCount">0</span>)</h3>
                     <div id="myOutrightBetsList"></div>
                 </div>
             </div>
@@ -4683,6 +5548,7 @@
                     <p class="muted" style="font-size:0.84rem;">
                         Zdobywaj <b>1 pkt obrotu za każde 10,00 zł</b> postawione w Bukmacherze lub Kasynie, albo
                         odblokowuj ekskluzywne przedmioty bezpośrednio za saldo PLN.
+                        <b>Cena w punktach = cena w złotych</b> (np. 1 150 zł albo 1150 pkt).
                     </p>
                 </div>
                 <div class="flex flex-wrap" style="gap:8px;">
@@ -5186,7 +6052,11 @@
             <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px;"
                 onclick="toggleLiveChat()">✕</button>
         </div>
-        <div class="chat-messages-box" id="liveChatMessages"></div>
+        <div class="chat-messages-wrap">
+            <div class="chat-messages-box" id="liveChatMessages"></div>
+            <button type="button" class="chat-new-pill" id="chatNewMsgPill" onclick="scrollLiveChatToLatest(true)"
+                aria-label="Przewiń do najnowszych wiadomości">⬇ Nowe wiadomości</button>
+        </div>
         <form onsubmit="sendLiveChatMessage(event)"
             style="display:flex; gap:6px; padding:8px; border-top:1px solid var(--border); background:var(--bg-soft);">
             <input type="text" id="liveChatInput" placeholder="Napisz wiadomość..." maxlength="200" autocomplete="off"
@@ -5196,6 +6066,49 @@
     </div>
 
     <div class="toast-box" id="toastBox"></div>
+
+    <!-- PODGLĄD MECZU WYZWANIA PVP (modal / bottom-sheet na telefonie) -->
+    <div class="app-modal" id="pvpPreviewModal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="pvpPreviewTitle" onclick="if (event.target === this) closePvpMatchPreview()">
+        <div class="app-modal-card">
+            <div class="app-modal-head">
+                <strong id="pvpPreviewTitle">👁 Podgląd meczu wyzwania</strong>
+                <button type="button" class="icon-btn" onclick="closePvpMatchPreview()" aria-label="Zamknij">✕</button>
+            </div>
+            <div class="app-modal-body" id="pvpPreviewBody"></div>
+        </div>
+    </div>
+
+    <!-- MOBILE: DOLNY PASEK NAWIGACJI + ARKUSZ „WIĘCEJ” -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="Nawigacja główna (telefon)">
+        <button type="button" class="nav-btn bn-btn" data-tab="sportsbook" onclick="navigate('sportsbook')"><span class="bn-ico">⚽</span><span class="bn-lbl">Mecze</span></button>
+        <button type="button" class="nav-btn bn-btn" data-tab="casino" onclick="navigate('casino')"><span class="bn-ico">🎰</span><span class="bn-lbl">Kasyno</span></button>
+        <button type="button" class="nav-btn bn-btn" data-tab="challenges" onclick="navigate('challenges')"><span class="bn-ico">⚔️</span><span class="bn-lbl">PvP</span></button>
+        <button type="button" class="nav-btn bn-btn" data-tab="leaderboard" onclick="navigate('leaderboard')"><span class="bn-ico">🏆</span><span class="bn-lbl">Ranking</span></button>
+        <button type="button" class="bn-btn" id="bottomNavMoreBtn" onclick="toggleMobileMoreSheet()" aria-expanded="false" aria-controls="mobileMoreSheet"><span class="bn-ico">☰</span><span class="bn-lbl">Więcej</span></button>
+    </nav>
+    <div class="mobile-more-sheet" id="mobileMoreSheet" aria-hidden="true" onclick="if (event.target === this) closeMobileMoreSheet()">
+        <div class="mobile-more-card">
+            <div class="flex-between mb-2">
+                <strong>Menu AurumBet</strong>
+                <button type="button" class="icon-btn" onclick="closeMobileMoreSheet()" aria-label="Zamknij menu">✕</button>
+            </div>
+            <div class="mobile-more-grid">
+                <button type="button" class="nav-btn mm-btn" data-tab="home" onclick="navigate('home')"><span>🏠</span>Start</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="sportsbook" onclick="navigate('sportsbook')"><span>⚽</span>Bukmacher</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="tables" onclick="navigate('tables')"><span>📊</span>Tabele, Puchar & Długoterminowe</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="community-bets" onclick="navigate('community-bets')"><span>🎫</span>Kupony graczy</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="challenges" onclick="navigate('challenges')"><span>⚔️</span>Wyzwania PvP</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="casino" onclick="navigate('casino')"><span>🎰</span>Kasyno</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="rewards" onclick="navigate('rewards')"><span>🎁</span>Nagrody & VIP</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="shop" onclick="navigate('shop')"><span>🛍️</span>Sklep</button>
+                <button type="button" class="nav-btn mm-btn" data-tab="leaderboard" onclick="navigate('leaderboard')"><span>🏆</span>Ranking & Turniej</button>
+                <button type="button" class="mm-btn" data-mm-tab="profile" onclick="closeMobileMoreSheet(); openOwnProfile()"><span>👤</span>Mój profil</button>
+                <button type="button" class="mm-btn" onclick="closeMobileMoreSheet(); if (!chatOpen) toggleLiveChat();"><span>💬</span>Czat LIVE</button>
+                <button type="button" class="mm-btn" onclick="closeMobileMoreSheet(); toggleTheme();"><span>🌓</span>Motyw jasny / ciemny</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         /* =========================================================================
@@ -5293,10 +6206,10 @@
            ========================================================================= */
         const VIP_TIERS = [
             { id: "BRONZE", icon: "🥉", label: "Bronze", minWagered: 0, dailyMult: 1.0, weeklyBase: 1000, cashback: 0.008, maxBet: 50_000 },
-            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 10_000_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
-            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 36_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
-            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 112_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
-            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 340_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
+            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 2_500_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
+            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 9_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
+            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 28_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
+            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 85_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
         ];
 
         function renderVipBadgeHTML(tierId = "BRONZE", large = false) {
@@ -5370,13 +6283,6 @@
             CHERRY: { 3: 7, 4: 20, 5: 55 }
         };
         const SCATTER_PAYTABLE = { 3: 2, 4: 8, 5: 35 };
-        // Nowe wagi losowania symboli slota; suma = 53.
-        // Wagi: WILD 1, SEVEN 1, DIAMOND 2, CROWN 3, BAR 5,
-        // BELL 7, GRAPE 9, LEMON 11, CHERRY 13, SCATTER 1.
-        const SLOT_SYMBOL_WEIGHTS = {
-            WILD: 1, SEVEN: 1, DIAMOND: 2, CROWN: 3, BAR: 5,
-            BELL: 7, GRAPE: 9, LEMON: 11, CHERRY: 13, SCATTER: 1
-        };
         const SLOT_PAYLINES = [
             [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0], [2, 1, 0, 1, 2],
             [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 0, 1, 0]
@@ -6927,7 +7833,6 @@
                 biggestSingleWin: typeof profileRow?.biggest_single_win === "number" ? profileRow.biggest_single_win : (saved.wallet?.biggestSingleWin ?? 0),
                 highestWonOdds: typeof profileRow?.highest_won_odds === "number" ? profileRow.highest_won_odds : (saved.wallet?.highestWonOdds ?? 0)
             };
-            state.user.vipTier = getVipTierIdForWagered(state.wallet.totalWagered);
             state.statsCounters = { ...base.statsCounters, ...(saved.statsCounters || {}) };
             state.vouchers = Array.isArray(saved.vouchers) ? saved.vouchers : base.vouchers;
             state.achievementsProgress = saved.achievementsProgress || {};
@@ -7179,10 +8084,14 @@
             } else if (!Array.isArray(state.chatMessages)) {
                 state.chatMessages = [];
             }
+            const prevPvpIds = new Set((Array.isArray(state.pvpChallenges) ? state.pvpChallenges : []).map(ch => ch && ch.id));
             if (Array.isArray(data.pvpChallenges)) {
                 state.pvpChallenges = data.pvpChallenges.slice(0, 50);
             } else if (!Array.isArray(state.pvpChallenges)) {
                 state.pvpChallenges = [];
+            }
+            if (typeof detectNewPvpChallenges === "function") {
+                try { detectNewPvpChallenges(prevPvpIds, skipRender || !appReady); } catch (e) { console.error("Błąd powiadomień PvP:", e); }
             }
 
             leagueDataVersion++;
@@ -7333,7 +8242,7 @@
             try {
                 const { data, error } = await sb
                     .from("profiles")
-                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds,shop:save_data->shop")
                     .order("balance", { ascending: false })
                     .limit(250);
                 if (!error && Array.isArray(data)) {
@@ -7787,9 +8696,6 @@
             if (isAdmin) await refreshAdminProfiles(false);
 
             appReady = true;
-            // Zapisz przeliczoną rangę VIP, jeśli stary rekord Supabase zawierał poziom
-            // uzyskany według poprzednich, niższych progów.
-            if (profileRow && profileRow.vip_tier !== state.user.vipTier) await saveState(true);
             // Utrwal jednorazowo zmiany wykonane przez migrację stanu lig/harmonogramów.
             if (!lastSavedWorldSignature) await flushWorldSave();
             document.getElementById("authOverlay").style.display = "none";
@@ -7857,14 +8763,6 @@
             showToast("🚪 Wylogowano z konta.", "gold");
         }
 
-        function getVipTierIdForWagered(totalWagered = 0) {
-            let tierId = "BRONZE";
-            for (const tier of VIP_TIERS) {
-                if (Number(totalWagered || 0) >= tier.minWagered) tierId = tier.id;
-            }
-            return tierId;
-        }
-
         function getVipConfig(tierId = state.user.vipTier) {
             return VIP_TIERS.find(t => t.id === tierId) || VIP_TIERS[0];
         }
@@ -7915,15 +8813,16 @@
             if (state.transactions.length > 100) state.transactions.pop();
 
             if (wagered > 0) {
-                const previousTier = state.user.vipTier || "BRONZE";
-                const newTier = getVipTierIdForWagered(state.wallet.totalWagered);
-                if (newTier !== previousTier) {
+                let newTier = "BRONZE";
+                for (const t of VIP_TIERS) {
+                    if (state.wallet.totalWagered >= t.minWagered) newTier = t.id;
+                }
+                const curIdx = VIP_TIERS.findIndex(t => t.id === state.user.vipTier);
+                const nextIdx = VIP_TIERS.findIndex(t => t.id === newTier);
+                if (nextIdx > curIdx) {
                     state.user.vipTier = newTier;
-                    const isPromotion = VIP_TIERS.findIndex(t => t.id === newTier) > VIP_TIERS.findIndex(t => t.id === previousTier);
-                    pushNotification(isPromotion ? `Awans VIP: ${newTier}!` : `Aktualizacja poziomu VIP: ${newTier}`, isPromotion
-                        ? `Osiągnąłeś poziom ${newTier}. Aktywowano wyższe bonusy i limity stawek.`
-                        : `Twój poziom VIP został dostosowany do nowych progów obrotu (${formatPLN(state.wallet.totalWagered)}).`);
-                    if (isPromotion) showToast(`👑 Awans na poziom VIP: ${newTier}!`, "gold");
+                    pushNotification(`Awans VIP: ${newTier}!`, `Osiągnąłeś poziom ${newTier}. Aktywowano wyższe bonusy i limity stawek.`);
+                    showToast(`👑 Awans na poziom VIP: ${newTier}!`, "gold");
                 }
             }
             evaluateAllAchievements();
@@ -8564,6 +9463,7 @@
                     });
                     if (cup.champions.length > 12) cup.champions.length = 12;
                     cup.completed = true;
+                    if (typeof settleCupOutrightBets === "function") settleCupOutrightBets();
                     pushNotification("🏆 Zdobywca Pucharu Aurum!", `${champ} wygrał WIELKI FINAŁ Pucharu Aurum (Edycja #${cup.edition}) pokonując ${runnerUp}! Nowa edycja po zakończeniu sezonu 8 lig.`);
                     if (typeof postSystemChatMessage === "function") {
                         postSystemChatMessage(`🏆 ${champ} zdobywa Puchar Aurum #${cup.edition} (finał vs ${runnerUp}: ${finalTie.hs}:${finalTie.as})!`);
@@ -8571,7 +9471,6 @@
                     changed = true;
                 }
             }
-            if (changed && typeof reconcileOutrightBets === "function") reconcileOutrightBets();
             return changed;
         }
 
@@ -8707,28 +9606,127 @@
             if (changed) saveState(true);
         }
 
-        function reconcileOutrightBets() {
-            if (!Array.isArray(state.outrightBets)) return;
-            const cupChampions = Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : [];
-            for (const ob of state.outrightBets) {
-                if (ob.status === "PENDING" && ob.league === "Puchar Aurum" && ob.marketType === "CUP_WINNER") {
-                    const result = cupChampions.find(c => Number(c.ed) === Number(ob.edition));
-                    if (result?.champ) {
-                        const won = result.champ === ob.team;
-                        ob.status = won ? "WON" : "LOST";
-                        ob.actualPayout = won ? ob.potentialPayout : 0;
-                        if (won) mutateWallet({
-                            delta: ob.actualPayout, type: "OUTRIGHT_WIN",
-                            desc: `Wygrany Outright: ${ob.team} (Zwycięzca Pucharu Aurum #${ob.edition})`,
-                            won: ob.actualPayout, singleWin: ob.actualPayout, wonOdds: ob.odds
-                        });
-                        saveState(true);
-                    }
+        /* ---------- Outrights Pucharu Aurum (osobna zakładka) ---------- */
+        const CUP_OUTRIGHT_LEAGUE = "Puchar Aurum";
+        let outrightCupView = false; // true = zakładka „Puchar Aurum” w widoku Długoterminowe
+
+        // Drużyny wciąż w grze w bieżącej edycji + kursy na zwycięzcę i awans do finału
+        function computeCupOutrightOdds() {
+            const cup = state.aurumCup;
+            if (!cup || cup.completed || !Array.isArray(cup.rounds)) return { rows: [], finalistOpen: false, edition: cup?.edition || 0 };
+            const stageIdx = Math.max(0, Number(cup.stageIdx) || 0);
+            const ties = cup.rounds[stageIdx] || [];
+            const alive = [];
+            for (const t of ties) {
+                // done = drużyna już przeszła bieżącą fazę (ma o jeden mecz mniej do rozegrania)
+                if (t.winner) alive.push({ team: t.winner, league: t.winnerLeague || TEAM_META_MAP[t.winner]?.league || "", done: 1 });
+                else {
+                    if (t.home) alive.push({ team: t.home, league: t.homeLeague || TEAM_META_MAP[t.home]?.league || "", done: 0 });
+                    if (t.away) alive.push({ team: t.away, league: t.awayLeague || TEAM_META_MAP[t.away]?.league || "", done: 0 });
                 }
             }
-            if (!state.leagueSys?.history) return;
+            const totalStages = CUP_STAGES.length;
+            const stagesLeft = Math.max(1, totalStages - stageIdx); // łącznie z bieżącą fazą
+            const finalistOpen = stagesLeft >= 2 && alive.length > 2; // przed rozpoczęciem finału
+            const strength = alive.map(a => Math.exp((getTeamRating(a.team) - 75) / 8));
+            const wChamp = strength.map((s, i) => Math.pow(s, Math.max(1, stagesLeft - alive[i].done)));
+            const wFinal = strength.map((s, i) => Math.pow(s, Math.max(1, stagesLeft - 1 - alive[i].done)));
+            const sumC = wChamp.reduce((x, y) => x + y, 0) || 1;
+            const sumF = wFinal.reduce((x, y) => x + y, 0) || 1;
+            const rows = alive.map((a, i) => {
+                const pChamp = clampNum(wChamp[i] / sumC, 0.006, 0.9);
+                const pFinal = clampNum((wFinal[i] / sumF) * 2, 0.012, 0.94);
+                return {
+                    team: a.team,
+                    league: a.league,
+                    rating: getTeamRating(a.team),
+                    champOdd: Math.max(1.06, Math.min(150, Math.round((0.93 / pChamp) * 100) / 100)),
+                    finalOdd: Math.max(1.06, Math.min(80, Math.round((0.93 / pFinal) * 100) / 100))
+                };
+            }).sort((x, y) => x.champOdd - y.champOdd);
+            return { rows, finalistOpen, edition: cup.edition, stageLabel: CUP_STAGES[stageIdx]?.label || "" };
+        }
+
+        function placeCupOutrightBet(teamName, marketType, oddsVal) {
+            const cup = state.aurumCup;
+            if (!cup || cup.completed) return showToast("Ta edycja Pucharu Aurum jest już rozstrzygnięta.", "err");
+            const data = computeCupOutrightOdds();
+            const row = data.rows.find(r => r.team === teamName);
+            if (!row) return showToast("Ta drużyna nie gra już w Pucharze Aurum.", "err");
+            if (marketType === "CUP_FINALIST" && !data.finalistOpen) return showToast("Rynek „Awans do finału” jest już zamknięty.", "err");
+            const odds = marketType === "CUP_FINALIST" ? row.finalOdd : row.champOdd; // zawsze aktualny kurs z silnika
+            const pln = parseFloat(document.getElementById("outrightStakeInput")?.value) || 0;
+            const stake = Math.round(pln * 100);
+            const vip = getVipConfig();
+            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka zakładu długoterminowego to 1,00 zł.", "err");
+            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
+            if (stake > state.wallet.balance) return showToast("Niewystarczające środki w portfelu!", "err");
+
+            const mktLabel = marketType === "CUP_FINALIST" ? "Awans do finału Pucharu" : "Zdobywca Pucharu Aurum";
+            const pot = Math.min(Math.round(stake * odds), MAX_PAYOUT_CAP);
+            mutateWallet({
+                delta: -stake,
+                type: "OUTRIGHT_BET",
+                desc: `Outright ${CUP_OUTRIGHT_LEAGUE} #${cup.edition}: ${teamName} (${mktLabel}) @${odds.toFixed(2)}`,
+                wagered: stake
+            });
+            if (!Array.isArray(state.outrightBets)) state.outrightBets = [];
+            state.outrightBets.unshift({
+                id: uid("out"),
+                league: CUP_OUTRIGHT_LEAGUE,
+                edition: cup.edition,
+                team: teamName,
+                marketType,
+                marketLabel: mktLabel,
+                odds,
+                stake,
+                potentialPayout: pot,
+                actualPayout: 0,
+                status: "PENDING",
+                createdAt: new Date().toISOString()
+            });
+            saveState(true);
+            showToast(`🏆 Postawiono zakład na Puchar Aurum: ${teamName} (${mktLabel}) @${odds.toFixed(2)}!`, "ok");
+            renderAll();
+        }
+
+        function settleCupOutrightBets() {
+            if (!Array.isArray(state.outrightBets)) return;
+            const champs = Array.isArray(state.aurumCup?.champions) ? state.aurumCup.champions : [];
+            let changed = false;
+            for (const ob of state.outrightBets) {
+                if (ob.status !== "PENDING" || ob.league !== CUP_OUTRIGHT_LEAGUE) continue;
+                const rec = champs.find(c => c.ed === ob.edition);
+                if (!rec) continue;
+                const won = ob.marketType === "CUP_FINALIST"
+                    ? (ob.team === rec.champ || ob.team === rec.runnerUp)
+                    : ob.team === rec.champ;
+                ob.status = won ? "WON" : "LOST";
+                ob.actualPayout = won ? ob.potentialPayout : 0;
+                changed = true;
+                if (won && ob.actualPayout > 0) {
+                    mutateWallet({
+                        delta: ob.actualPayout,
+                        type: "OUTRIGHT_WIN",
+                        desc: `Wygrany Outright: ${ob.team} (${ob.marketLabel}, ${CUP_OUTRIGHT_LEAGUE} #${ob.edition})`,
+                        won: ob.actualPayout,
+                        singleWin: ob.actualPayout,
+                        wonOdds: ob.odds
+                    });
+                    pushNotification("🏆 Wygrany zakład na Puchar Aurum!", `${ob.team} (${ob.marketLabel}) — wypłata ${formatPLN(ob.actualPayout)}!`);
+                }
+            }
+            if (changed) saveState(true);
+        }
+
+        function reconcileOutrightBets() {
+            if (Array.isArray(state.outrightBets) && state.outrightBets.some(ob => ob.status === "PENDING" && ob.league === CUP_OUTRIGHT_LEAGUE)) {
+                settleCupOutrightBets();
+            }
+            if (!Array.isArray(state.outrightBets) || !state.leagueSys?.history) return;
             for (const ob of state.outrightBets) {
                 if (ob.status !== "PENDING") continue;
+                if (ob.league === CUP_OUTRIGHT_LEAGUE) continue;
                 const hist = (state.leagueSys.history[ob.league] || []).find(h => h.ed === ob.edition);
                 if (hist) {
                     settleOutrightBetsForSeason(ob.league, ob.edition, hist.champ, hist.top4 || [hist.champ, hist.second, hist.third], hist.relegated || []);
@@ -8944,11 +9942,34 @@
             if (tab === "community-bets" || tab === "challenges") {
                 refreshCommunityProfiles(false);
             }
-            updateMobileSlipFab();
+            if (tab === "challenges" && typeof updatePvpNavBadges === "function") {
+                pvpUnseenNewCount = 0;
+                updatePvpNavBadges();
+            }
+            if (typeof closeMobileMoreSheet === "function") closeMobileMoreSheet();
+            document.getElementById("bottomNavMoreBtn")?.classList.toggle("active", !["sportsbook", "casino", "challenges", "leaderboard"].includes(tab));
+            document.querySelectorAll("[data-mm-tab]").forEach(b => b.classList.toggle("active", b.dataset.mmTab === tab));            updateMobileSlipFab();
             if (typeof updateBobjFloatingTimerDOM === "function") updateBobjFloatingTimerDOM();
             renderAll();
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
+
+        // Mobile: arkusz „Więcej” w dolnym pasku nawigacji
+        function toggleMobileMoreSheet(force) {
+            const sheet = document.getElementById("mobileMoreSheet");
+            const btn = document.getElementById("bottomNavMoreBtn");
+            if (!sheet) return;
+            const willOpen = typeof force === "boolean" ? force : !sheet.classList.contains("open");
+            sheet.classList.toggle("open", willOpen);
+            sheet.setAttribute("aria-hidden", willOpen ? "false" : "true");
+            if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        }
+        function closeMobileMoreSheet() {
+            toggleMobileMoreSheet(false);
+        }
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape") closeMobileMoreSheet();
+        });
 
         function setSlipTab(tab) {
             slipTab = tab;
@@ -9648,19 +10669,7 @@
             const stopIndices = [];
             for (let r = 0; r < 5; r++) {
                 const strip = REEL_STRIPS[r];
-                // Nowe wagi symboli (suma 53): rzadkie symbole premium/scatter
-                // są wyraźnie rzadsze; wybór pozycji danego symbolu zachowuje sąsiedztwo bębna.
-                const weightedSymbols = Object.entries(SLOT_SYMBOL_WEIGHTS);
-                const weightTotal = weightedSymbols.reduce((sum, entry) => sum + entry[1], 0);
-                let roll = secureRandFloat() * weightTotal;
-                let chosen = weightedSymbols[weightedSymbols.length - 1][0];
-                for (const [symbol, weight] of weightedSymbols) {
-                    roll -= weight;
-                    if (roll < 0) { chosen = symbol; break; }
-                }
-                const positions = [];
-                for (let i = 0; i < strip.length; i++) if (strip[i] === chosen) positions.push(i);
-                const pos = positions[secureRandInt(positions.length)];
+                const pos = secureRandInt(strip.length);
                 stopIndices.push(pos);
                 grid.push([strip[pos], strip[(pos + 1) % strip.length], strip[(pos + 2) % strip.length]]);
             }
@@ -9964,31 +10973,31 @@
             slotActiveTimers.push(endTimer);
         }
 
-        /* ---------- 8B. CHICKEN ROAD (RTP 92%) ---------- */
+        /* ---------- 8B. CHICKEN ROAD (ZASTĘPUJE CRASH · RTP ~97%) ---------- */
         const CHICKEN_DIFFICULTIES = {
             EASY: {
                 id: "EASY",
                 label: "🟢 Łatwy",
-                rtp: 0.92,
-                stepProbs: [0.80, 0.76, 0.72, 0.68, 0.64, 0.60, 0.56, 0.52, 0.48, 0.44]
+                rtp: 0.97,
+                stepProbs: [0.86, 0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68]
             },
             MEDIUM: {
                 id: "MEDIUM",
                 label: "🟡 Średni",
-                rtp: 0.92,
-                stepProbs: [0.68, 0.62, 0.56, 0.50, 0.44, 0.38, 0.32, 0.26, 0.20, 0.14]
+                rtp: 0.97,
+                stepProbs: [0.76, 0.74, 0.72, 0.70, 0.68, 0.66, 0.64, 0.62, 0.60, 0.58]
             },
             HARD: {
                 id: "HARD",
                 label: "🟠 Trudny",
-                rtp: 0.92,
-                stepProbs: [0.55, 0.48, 0.41, 0.34, 0.27, 0.20, 0.15, 0.11, 0.08, 0.05]
+                rtp: 0.97,
+                stepProbs: [0.64, 0.62, 0.60, 0.58, 0.56, 0.54, 0.52, 0.50, 0.48, 0.46]
             },
             HARDCORE: {
                 id: "HARDCORE",
                 label: "🔴 Hardcore",
-                rtp: 0.92,
-                stepProbs: [0.40, 0.32, 0.24, 0.17, 0.12, 0.08, 0.05, 0.03]
+                rtp: 0.97,
+                stepProbs: [0.50, 0.48, 0.45, 0.42, 0.40, 0.38, 0.35, 0.32]
             }
         };
 
@@ -10204,7 +11213,7 @@
                 stBadge.textContent = `✅ Wypłacono ${formatPLN(chickenState.lastWin)} (${chickenState.lastMult.toFixed(2)}x)`;
             } else {
                 stBadge.className = "badge badge-gold";
-                stBadge.textContent = `Gotowe · RTP 92% · ${stages.length} etapów`;
+                stBadge.textContent = `Gotowe · RTP 97% · ${stages.length} etapów`;
             }
 
             // Renderowanie toru drogi
@@ -10312,8 +11321,8 @@
                 : "";
         }
 
-        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 90%) ---------- */
-        const CHESTS_RTP = 0.90;
+        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 98%) ---------- */
+        const CHESTS_RTP = 0.98;
         // Mnożniki wyliczane bezpośrednio z prawdopodobieństwa przeżycia (9-k)/9 z uwzględnieniem RTP 98%:
         const CHEST_MULTIPLIERS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k =>
             k === 0 ? 1.00 : Math.round((CHESTS_RTP / ((9 - k) / 9)) * 100) / 100
@@ -11350,7 +12359,7 @@
             mutateWallet({
                 delta: -stake,
                 type: "BJ_BET",
-                desc: `Bet on Blackjack LIVE #${bjState.roundNo} — ${def.label} @${(Math.max(1.01, Math.round(mkt.odd * 0.92 * 100) / 100)).toFixed(2)} (${phaseTag})`,
+                desc: `Bet on Blackjack LIVE #${bjState.roundNo} — ${def.label} @${mkt.odd.toFixed(2)} (${phaseTag})`,
                 wagered: stake
             });
 
@@ -11360,7 +12369,7 @@
                 marketKey: def.key,
                 marketLabel: def.label,
                 phase: phaseTag,
-                odds: Math.max(1.01, Math.round(mkt.odd * 0.92 * 100) / 100),
+                odds: mkt.odd,
                 stake,
                 status: "PENDING",
                 payout: 0
@@ -11902,8 +12911,7 @@
                 desc: `Ruletka LIVE #${clk.roundId} — ${label} (×${mult})`,
                 wagered: stake
             });
-            const adjustedMult = Math.max(1.01, Math.round(mult * 0.92 * 100) / 100);
-            roulState.bets.push({ id: uid("rb"), roundId: clk.roundId, type, val, label, mult: adjustedMult, stake });
+            roulState.bets.push({ id: uid("rb"), roundId: clk.roundId, type, val, label, mult, stake });
             window.AurumSFX?.step();
             saveState(true);
             renderNavbar();
@@ -13472,9 +14480,11 @@
         function reconcileMatchCardsContainer(container, matches, emptyHTML, preserveScrollAnchor = false) {
             if (!container) return;
             if (!matches.length) {
-                const hasOnlyEmpty = container.children.length === 1 && container.firstElementChild?.dataset.emptyPlaceholder === "1";
+                const hasOnlyEmpty = container.children.length === 1 && container.firstElementChild?.dataset.emptyPlaceholder === "1"
+                    && container._emptyHTML === emptyHTML;
                 if (!hasOnlyEmpty) {
                     container.innerHTML = emptyHTML;
+                    container._emptyHTML = emptyHTML;
                     if (container.firstElementChild) container.firstElementChild.dataset.emptyPlaceholder = "1";
                 }
                 return;
@@ -13635,7 +14645,8 @@
 
             const lb = buildCombinedLeaderboard().sort((a, b) => b.balance - a.balance).slice(0, 6);
             document.getElementById("homeMiniLeaderboard").innerHTML = lb.map((u, i) => `
-        <div class="flex-between ${u.frameClass || ""}" style="padding:8px 10px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border-radius:9px; margin-bottom:6px; font-size:0.84rem;">
+        <div class="flex-between lb-row ${u.frameClass || ""} ${u.wallpaperCls ? "has-row-wp" : ""} ${u.isMe ? "is-me" : ""}" style="padding:8px 10px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border-radius:9px; margin-bottom:6px; font-size:0.84rem;">
+          ${renderRowWallpaperLayerHTML(u.wallpaperCls)}
           <div class="flex" style="gap:6px; flex-wrap:wrap;">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <span class="player-link" title="Kliknij, aby zobaczyć profil gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>
@@ -13689,9 +14700,11 @@
             if (clockEl) clockEl.textContent = formatPolishClockNow();
 
             const visibleMatches = state.matches.filter(m => m.status !== "FINISHED" || isRecentlyFinishedMatch(m, now));
-            const extraLeagues = [...new Set(visibleMatches.map(m => m.league).filter(l => !LEAGUE_ORDER.includes(l)))]
+            const CUP_LG = "Puchar Aurum";
+            const extraLeagues = [...new Set(visibleMatches.map(m => m.league).filter(l => !LEAGUE_ORDER.includes(l) && l !== CUP_LG))]
                 .sort((a, b) => getLeagueSortIndex(a) - getLeagueSortIndex(b));
-            const leagues = ["ALL", ...LEAGUE_ORDER, ...extraLeagues];
+            // Puchar Aurum ma stałą, dedykowaną zakładkę i NIE jest mieszany z zakładką „Wszystkie mecze”
+            const leagues = ["ALL", ...LEAGUE_ORDER, CUP_LG, ...extraLeagues];
             if (selectedLeague !== "ALL" && !leagues.includes(selectedLeague)) {
                 selectedLeague = "ALL";
             }
@@ -13707,7 +14720,7 @@
                             ? "🏆 Puchar Aurum"
                             : `${LEAGUE_CONFIG[l]?.flag ? LEAGUE_CONFIG[l].flag + " " : ""}${esc(l)}`;
                     return `
-        <button type="button" class="btn btn-sm ${selectedLeague === l ? "btn-gold" : "btn-secondary"}" data-lg-btn="${esc(l)}" onclick="selectSportsbookLeague('${esc(l)}')">
+        <button type="button" class="btn btn-sm ${selectedLeague === l ? "btn-gold" : "btn-secondary"} ${l === CUP_LG ? "lg-tab-cup" : ""}" data-lg-btn="${esc(l)}" onclick="selectSportsbookLeague('${esc(l)}')">
           ${lbl}
         </button>
       `;
@@ -13723,6 +14736,7 @@
 
             const q = (document.getElementById("matchSearch").value || "").toLowerCase();
             const matchesFilter = m => {
+                if (selectedLeague === "ALL" && m.league === CUP_LG) return false;
                 if (selectedLeague !== "ALL" && m.league !== selectedLeague) return false;
                 if (q && !(m.homeTeam.toLowerCase().includes(q) || m.awayTeam.toLowerCase().includes(q) || m.league.toLowerCase().includes(q))) return false;
                 return true;
@@ -13781,9 +14795,27 @@
                 }
             }
 
-            const emptyMsg = recentFinished.length === 0
+            let emptyMsg = recentFinished.length === 0
                 ? `<div class="card muted" style="text-align:center; padding:32px;">Brak otwartych meczów pasujących do filtra.</div>`
                 : `<div style="display:none;"></div>`;
+            if (selectedLeague === CUP_LG && recentFinished.length === 0) {
+                const cup = state.aurumCup;
+                const stageLbl = cup && typeof CUP_STAGES !== "undefined" ? (CUP_STAGES[cup.stageIdx]?.label || "") : "";
+                const info = !cup
+                    ? "Drabinka Pucharu Aurum jest właśnie losowana."
+                    : cup.completed
+                        ? `Edycja #${cup.edition} zakończona${cup.champions?.[0]?.champ ? ` — triumfował <b>${esc(cup.champions[0].champ)}</b>` : ""}. Nowa edycja wystartuje po zakończeniu sezonu we wszystkich 8 ligach.`
+                        : `Edycja #${cup.edition} · najbliższa faza: <b>${esc(stageLbl)}</b>. Mecze pucharowe pojawią się tu po rozegraniu kolejnych kolejek ligowych.`;
+                emptyMsg = `<div class="card cup-empty-card" style="text-align:center; padding:28px;">
+                    <div style="font-size:2rem;">🏆</div>
+                    <h3 class="mt-2">Puchar Aurum — brak meczów w tej chwili</h3>
+                    <p class="muted mt-2" style="font-size:0.84rem;">${info}</p>
+                    <div class="flex flex-wrap mt-3" style="justify-content:center; gap:8px;">
+                      <button type="button" class="btn btn-gold btn-sm" onclick="navigate('tables'); setTablesView('cup');">Zobacz drabinkę</button>
+                      <button type="button" class="btn btn-secondary btn-sm" onclick="navigate('tables'); setTablesView('outrights'); outrightCupView = true; renderTables();">📈 Zakłady na zwycięzcę Pucharu</button>
+                    </div>
+                  </div>`;
+            }
             reconcileMatchCardsContainer(activeSection, activeFiltered, emptyMsg, currentTab === "sportsbook");
 
             renderBetSlip();
@@ -14198,33 +15230,33 @@
            11C. SKLEP Z KOSMETYKAMI, TAPETAMI PROFILU I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
            ========================================================================= */
         const SHOP_WALLPAPERS = [
-            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 1_800, pln: 460_000 },
-            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 2_480, pln: 620_000 },
-            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 3_120, pln: 780_000 },
-            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 3_920, pln: 980_000 },
-            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 5_400, pln: 1_340_000 },
-            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 7_800, pln: 1_940_000 }
+            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 1150, pln: 115000 },
+            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 1550, pln: 155000 },
+            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 1950, pln: 195000 },
+            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 2450, pln: 245000 },
+            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 3350, pln: 335000 },
+            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 4850, pln: 485000 }
         ];
 
         const SHOP_TITLES = [
-            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 1_520, pln: 380_000 },
-            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 2_080, pln: 520_000 },
-            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 2_600, pln: 640_000 },
-            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 3_280, pln: 820_000 },
-            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 4_400, pln: 1_100_000 },
-            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 8_800, pln: 2_200_000 }
+            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 950, pln: 95000 },
+            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 1300, pln: 130000 },
+            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 1600, pln: 160000 },
+            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 2050, pln: 205000 },
+            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 2750, pln: 275000 },
+            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 5500, pln: 550000 }
         ];
 
         const SHOP_FRAMES = [
-            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 1_920, pln: 480_000 },
-            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 2_720, pln: 680_000 },
-            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 3_680, pln: 920_000 },
-            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 5_600, pln: 1_400_000 }
+            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 1200, pln: 120000 },
+            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 1700, pln: 170000 },
+            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 2300, pln: 230000 },
+            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 3500, pln: 350000 }
         ];
 
         const SHOP_BOOSTERS = [
-            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 880, pln: 220_000 },
-            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 1_280, pln: 320_000 }
+            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 550, pln: 55000 },
+            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 800, pln: 80000 }
         ];
 
         const SPRINT_PRIZES = [25000, 12500, 6000]; // 250 zł, 125 zł, 60 zł
@@ -14250,7 +15282,10 @@
                 shopObj = state.shop;
             } else {
                 const cp = communityProfiles.find(p => p.id === userId);
-                shopObj = getSavedShopFromProfile(cp) || (viewedProfileRow?.id === userId ? getSavedShopFromProfile(viewedProfileRow) : null);
+                const lp = Array.isArray(leaderboardProfiles) ? leaderboardProfiles.find(p => p.id === userId) : null;
+                shopObj = getSavedShopFromProfile(cp)
+                    || getSavedShopFromProfile(lp)
+                    || (viewedProfileRow?.id === userId ? getSavedShopFromProfile(viewedProfileRow) : null);
             }
             const tDef = shopObj?.activeTitle ? getShopTitleById(shopObj.activeTitle) : null;
             const fDef = shopObj?.activeFrame ? getShopFrameById(shopObj.activeFrame) : null;
@@ -14260,18 +15295,20 @@
                 frameClass: fDef ? fDef.cls : "",
                 frameHtml: fDef ? `<span class="badge badge-gold" title="Aktywna ramka">🖼️ ${esc(fDef.label)}</span>` : "",
                 wallpaperHtml: wDef ? `<span class="badge" title="Aktywna tapeta profilu">🎨 ${esc(wDef.label)}</span>` : "",
-                wallpaperClass: wDef ? wDef.cls : "",
-                wallpaperDef: wDef
+                wallpaperDef: wDef,
+                wallpaperCls: wDef ? wDef.cls : ""
             };
         }
 
-        function renderPlayerIdentityCard(userId, username, isMe = false) {
-            const meta = getPlayerShopMeta(userId, isMe);
-            const classes = ["player-mini-profile", meta.wallpaperClass || "", meta.frameClass || ""].filter(Boolean).join(" ");
-            return `<div class="${classes}" style="display:inline-flex; flex-direction:column; gap:4px; padding:7px 10px; border-radius:11px; border:1px solid var(--border); max-width:100%; background-color:var(--bg-soft);">
-                <strong class="player-link" style="color:var(--text); border:0;" onclick="openUserProfile('${esc(userId)}')">${esc(username || "Gracz")}</strong>
-                ${meta.titleHtml ? `<span>${meta.titleHtml}</span>` : ""}
-            </div>`;
+        // Warstwa wzoru tapety profilu za wierszem/kartą gracza (rankingi, PvP). Wiersz musi mieć klasę "has-row-wp".
+        function renderRowWallpaperLayerHTML(wallpaperCls) {
+            return wallpaperCls ? `<span class="row-wp-layer ${esc(wallpaperCls)}" aria-hidden="true"></span>` : "";
+        }
+
+        // „Pigułka gracza” z tłem tapety — do komórek tabel i kart PvP. Bez tapety zwraca zwykłą treść.
+        function renderPlayerChipHTML(innerHtml, wallpaperCls) {
+            if (!wallpaperCls) return innerHtml;
+            return `<span class="player-wp-chip has-row-wp">${renderRowWallpaperLayerHTML(wallpaperCls)}<span class="player-wp-chip-inner">${innerHtml}</span></span>`;
         }
 
         function buyShopItem(kind, id, payWith) {
@@ -14494,7 +15531,7 @@
                     net,
                     yieldPct,
                     titleHtml: meta.titleHtml,
-                    frameClass: meta.frameClass
+                    frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls
                 });
             }
             standings.sort((a, b) => (b.net - a.net) || (b.yieldPct - a.yieldPct) || (b.count - a.count));
@@ -14584,12 +15621,12 @@
             const medals = ["🥇", "🥈", "🥉"];
             const visible = rows.slice(0, leaderboardVisibleCounts.sprint);
             tbody.innerHTML = visible.map((r, i) => `
-              <tr class="lb-profile-wallpaper ${r.wallpaperClass || ""} ${r.frameClass || ""}">
+              <tr class="${r.isMe ? "lb-frame-gold" : ""}">
                 <td><strong>${medals[i] || ("#" + (i + 1))}</strong></td>
                 <td>
-                  <span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>
+                  ${renderPlayerChipHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>
                   ${r.titleHtml}
-                  ${renderVipBadgeHTML(r.vip)}
+                  ${renderVipBadgeHTML(r.vip)}`, r.wallpaperCls)}
                 </td>
                 <td>${r.count}</td>
                 <td class="muted">${formatPLN(r.staked)}</td>
@@ -14613,8 +15650,7 @@
                     biggestWin: isMe ? state.wallet.biggestSingleWin : Number(p.biggest_single_win || 0),
                     highestOdds: isMe ? state.wallet.highestWonOdds : Number(p.highest_won_odds || 0),
                     titleHtml: meta.titleHtml,
-                    frameClass: meta.frameClass,
-                    wallpaperClass: meta.wallpaperClass,
+                    frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
                     isMe
                 };
             });
@@ -14628,8 +15664,7 @@
                     biggestWin: state.wallet.biggestSingleWin,
                     highestOdds: state.wallet.highestWonOdds,
                     titleHtml: meta.titleHtml,
-                    frameClass: meta.frameClass,
-                    wallpaperClass: meta.wallpaperClass,
+                    frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
                     isMe: true
                 });
             }
@@ -14648,7 +15683,8 @@
             if (typeof renderSprintTournament === "function") renderSprintTournament();
             const all = buildCombinedLeaderboard();
             const row = (u, i, valHtml) => `
-        <div class="flex-between lb-profile-wallpaper ${u.wallpaperClass || ""} ${u.frameClass || ""}" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background-color:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border:${u.isMe ? "1px solid rgba(234,179,8,0.45)" : "1px solid transparent"}; font-size:0.84rem;">
+        <div class="flex-between lb-row ${u.frameClass || ""} ${u.wallpaperCls ? "has-row-wp" : ""} ${u.isMe ? "is-me" : ""}" style="padding:9px 11px; border-radius:9px; margin-bottom:7px; background:${u.isMe ? "var(--gold-bg)" : "var(--bg-soft)"}; border:${u.isMe ? "1px solid rgba(234,179,8,0.45)" : "1px solid transparent"}; font-size:0.84rem;">
+          ${renderRowWallpaperLayerHTML(u.wallpaperCls)}
           <div class="flex flex-wrap" style="gap:5px;">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
             <span class="player-link" title="Zobacz profil i kupony gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>
@@ -14994,6 +16030,32 @@
 
         let chatOpen = false;
         let chatSeenCount = 0;
+        let chatForceScroll = false;      // wymuś przewinięcie na dół przy najbliższym renderze (otwarcie / własna wiadomość)
+        let chatLastRenderedMsgId = null; // id ostatniej wyrenderowanej wiadomości (wykrywanie nowych wiadomości)
+        const CHAT_NEAR_BOTTOM_PX = 80;
+
+        function isChatNearBottom(box) {
+            if (!box) return true;
+            return (box.scrollHeight - box.scrollTop - box.clientHeight) <= CHAT_NEAR_BOTTOM_PX;
+        }
+
+        function setChatNewMsgPill(show) {
+            const pill = document.getElementById("chatNewMsgPill");
+            if (pill) pill.classList.toggle("show", !!show);
+        }
+
+        function scrollLiveChatToLatest(smooth = true) {
+            const box = document.getElementById("liveChatMessages");
+            if (!box) return;
+            if (smooth && typeof box.scrollTo === "function") box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+            else box.scrollTop = box.scrollHeight;
+            setChatNewMsgPill(false);
+        }
+
+        // Gdy użytkownik sam zjedzie do dna — chowamy pigułkę „Nowe wiadomości”
+        document.getElementById("liveChatMessages")?.addEventListener("scroll", e => {
+            if (isChatNearBottom(e.currentTarget)) setChatNewMsgPill(false);
+        }, { passive: true });
 
         function toggleLiveChat() {
             chatOpen = !chatOpen;
@@ -15001,13 +16063,10 @@
             if (dr) dr.classList.toggle("open", chatOpen);
             if (chatOpen) {
                 chatSeenCount = (state.chatMessages || []).length;
+                chatForceScroll = true;
                 renderLiveChat();
-                scrollLiveChatToBottom();
-                requestAnimationFrame(() => scrollLiveChatToBottom());
-                setTimeout(() => {
-                    scrollLiveChatToBottom();
-                    document.getElementById("liveChatInput")?.focus();
-                }, 50);
+                requestAnimationFrame(() => scrollLiveChatToLatest(false));
+                setTimeout(() => document.getElementById("liveChatInput")?.focus(), 50);
             }
             updateChatUnreadBadge();
         }
@@ -15056,14 +16115,9 @@
             if (state.chatMessages.length > 60) state.chatMessages.shift();
             if (inp) inp.value = "";
             chatSeenCount = state.chatMessages.length;
+            chatForceScroll = true;
             saveWorldState(true);
             renderLiveChat();
-        }
-
-        function scrollLiveChatToBottom() {
-            const box = document.getElementById("liveChatMessages");
-            if (!box || !chatOpen) return;
-            box.scrollTop = box.scrollHeight;
         }
 
         function renderLiveChat() {
@@ -15072,10 +16126,24 @@
             const msgs = Array.isArray(state.chatMessages) ? state.chatMessages : [];
             const sig = msgs.map(m => m.id).join("|");
             if (box.dataset.sig !== sig) {
+                const firstRender = box.dataset.sig === undefined;
+                const wasNearBottom = isChatNearBottom(box);
+                const prevTop = box.scrollTop;
+                // Kotwica: pierwsza (przynajmniej częściowo) widoczna wiadomość — po przebudowie wracamy dokładnie do niej
+                let anchorId = null, anchorOffset = 0;
+                if (!firstRender && !wasNearBottom) {
+                    const boxTop = box.getBoundingClientRect().top;
+                    for (const el of box.querySelectorAll("[data-mid]")) {
+                        const r = el.getBoundingClientRect();
+                        if (r.bottom > boxTop + 1) { anchorId = el.getAttribute("data-mid"); anchorOffset = r.top - boxTop; break; }
+                    }
+                }
+                const lastId = msgs.length ? msgs[msgs.length - 1].id : null;
+                const hasNewTail = !!lastId && lastId !== chatLastRenderedMsgId;
                 box.innerHTML = msgs.length
                     ? msgs.map(m => m.sys
-                        ? `<div class="chat-msg is-sys">📢 ${esc(m.text)} <span class="muted" style="font-size:0.65rem; font-weight:400;">(${formatPolishTime(m.createdAt)})</span></div>`
-                        : `<div class="chat-msg">
+                        ? `<div class="chat-msg is-sys" data-mid="${esc(m.id || "")}">📢 ${esc(m.text)} <span class="muted" style="font-size:0.65rem; font-weight:400;">(${formatPolishTime(m.createdAt)})</span></div>`
+                        : `<div class="chat-msg" data-mid="${esc(m.id || "")}">
                              <div class="flex-between" style="font-size:0.7rem; margin-bottom:2px;">
                                <span><strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${esc(m.author)}</strong>${m.title ? ` <span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>` : ""}</span>
                                <span class="muted">${formatPolishTime(m.createdAt)}</span>
@@ -15084,13 +16152,23 @@
                            </div>`).join("")
                     : `<div class="muted" style="text-align:center; padding:24px 8px;">Czat jest pusty. Przywitaj się lub pochwal kuponem!</div>`;
                 box.dataset.sig = sig;
-                if (chatOpen) {
+                // Auto-scroll tylko: pierwsze otwarcie, własna wiadomość lub gdy użytkownik był już przy dnie.
+                if (chatForceScroll || firstRender || wasNearBottom) {
                     box.scrollTop = box.scrollHeight;
-                    requestAnimationFrame(scrollLiveChatToBottom);
-                    setTimeout(scrollLiveChatToBottom, 0);
+                    setChatNewMsgPill(false);
+                } else {
+                    // Użytkownik czyta historię — nie szarpiemy scrollem (także gdy z góry wypadły stare wiadomości przez limit 60).
+                    const anchorEl = anchorId ? [...box.querySelectorAll("[data-mid]")].find(el => el.getAttribute("data-mid") === anchorId) : null;
+                    if (anchorEl) {
+                        const boxTop = box.getBoundingClientRect().top;
+                        box.scrollTop += (anchorEl.getBoundingClientRect().top - boxTop) - anchorOffset;
+                    } else {
+                        box.scrollTop = prevTop;
+                    }
+                    if (hasNewTail) setChatNewMsgPill(true);
                 }
-            } else if (chatOpen) {
-                requestAnimationFrame(scrollLiveChatToBottom);
+                chatForceScroll = false;
+                chatLastRenderedMsgId = lastId;
             }
             if (chatOpen) chatSeenCount = msgs.length;
             updateChatUnreadBadge();
@@ -15776,69 +16854,51 @@
             }
         }
 
-        function placeAurumCupOutrightBet(teamName, oddsVal) {
-            const cup = state.aurumCup;
-            if (!cup || cup.completed || !Number.isFinite(Number(oddsVal))) return showToast("Rynek Pucharu Aurum jest obecnie zamknięty.", "err");
-            const stake = Math.round((parseFloat(document.getElementById("outrightStakeInput")?.value) || 0) * 100);
-            const vip = getVipConfig();
-            if (stake < MIN_BET_GROSZE) return showToast("Minimalna stawka zakładu długoterminowego to 1,00 zł.", "err");
-            if (stake > vip.maxBet) return showToast(`Limit stawki ${vip.label}: ${formatPLN(vip.maxBet)}`, "err");
-            if (stake > state.wallet.balance) return showToast("Za mało środków w portfelu!", "err");
-            const odds = Math.max(1.05, Number(oddsVal));
-            const payout = Math.min(Math.round(stake * odds), MAX_PAYOUT_CAP);
-            mutateWallet({ delta: -stake, type: "OUTRIGHT_BET", desc: `Puchar Aurum #${cup.edition}: ${teamName} (Zwycięzca) @${odds.toFixed(2)}`, wagered: stake });
-            if (!Array.isArray(state.outrightBets)) state.outrightBets = [];
-            state.outrightBets.unshift({
-                id: uid("out"), league: "Puchar Aurum", edition: cup.edition, team: teamName,
-                marketType: "CUP_WINNER", marketLabel: "Zwycięzca Pucharu Aurum",
-                odds, stake, potentialPayout: payout, actualPayout: 0, status: "PENDING",
-                createdAt: new Date().toISOString()
-            });
-            saveState(true);
-            showToast(`🏆 Postawiono długoterminowy typ na Puchar Aurum: ${teamName} @${odds.toFixed(2)}!`, "ok");
-            renderAll();
-        }
-
-        function renderAurumCupOutrightMarket() {
-            const el = document.getElementById("aurumCupOutrightBox");
-            if (!el) return;
-            const cup = state.aurumCup;
-            if (!cup || cup.completed) {
-                el.innerHTML = `<p class="muted" style="font-size:.8rem;">Rynek zwycięzcy Pucharu Aurum otworzy się po losowaniu kolejnej edycji.</p>`;
-                return;
-            }
-            const teams = [...new Set((cup.rounds?.[0] || []).flatMap(t => [t.home, t.away]).filter(n => n && n !== "TBD"))];
-            const rated = teams.map(team => {
-                const rating = Number(TEAM_META_MAP[team]?.rating || 65);
-                const raw = Math.exp((rating - 70) / 12);
-                return { team, raw };
-            });
-            const total = rated.reduce((a, x) => a + x.raw, 0) || 1;
-            const rows = rated.map(x => {
-                const probability = x.raw / total;
-                const odds = Math.max(1.08, Math.round((0.88 / probability) * 100) / 100);
-                return { team: x.team, odds };
-            }).sort((a,b) => a.odds-b.odds);
-            el.innerHTML = `<div class="card" style="background:var(--bg-soft); box-shadow:none;">
-                <div class="flex-between"><strong>🏆 Puchar Aurum — zwycięzca edycji #${cup.edition}</strong><span class="badge badge-gold">Rynek długoterminowy</span></div>
-                <p class="muted mt-2" style="font-size:.76rem;">Typuj zdobywcę trofeum spośród 32 uczestników. Rozliczenie nastąpi po zakończeniu finału.</p>
-                <div class="grid-3 mt-2">${rows.map(r => `<div class="flex-between" style="gap:6px; padding:6px 8px; border:1px solid var(--border); border-radius:8px;"><span style="font-size:.76rem;">${esc(r.team)}</span><button class="btn btn-secondary btn-sm" onclick="placeAurumCupOutrightBet('${esc(r.team)}',${r.odds})">🏆 @${r.odds.toFixed(2)}</button></div>`).join("")}</div>
-            </div>`;
-        }
-
         function renderOutrightsView() {
-            renderAurumCupOutrightMarket();
             const tabsEl = document.getElementById("outrightLeagueTabs");
             if (tabsEl) {
                 tabsEl.innerHTML = LEAGUE_ORDER.map(name => {
                     const c = LEAGUE_CONFIG[name];
-                    return `<button type="button" class="btn btn-sm ${selectedTableLeague === name ? "btn-gold" : "btn-secondary"}" onclick="selectedTableLeague='${esc(name)}'; renderTables();">${c.flag} ${esc(name)}</button>`;
-                }).join("");
+                    const act = !outrightCupView && selectedTableLeague === name;
+                    return `<button type="button" class="btn btn-sm ${act ? "btn-gold" : "btn-secondary"}" onclick="outrightCupView=false; selectedTableLeague='${esc(name)}'; renderTables();">${c.flag} ${esc(name)}</button>`;
+                }).join("") + `<button type="button" class="btn btn-sm lg-tab-cup ${outrightCupView ? "btn-gold" : "btn-secondary"}" onclick="outrightCupView=true; renderTables();">🏆 Puchar Aurum</button>`;
             }
 
-            const rows = computeLeagueOutrightOdds(selectedTableLeague);
+            const leaguePane = document.getElementById("outrightLeaguePane");
+            const cupPane = document.getElementById("outrightCupPane");
+            if (leaguePane) leaguePane.style.display = outrightCupView ? "none" : "block";
+            if (cupPane) cupPane.style.display = outrightCupView ? "block" : "none";
+
+            if (outrightCupView && cupPane) {
+                const data = computeCupOutrightOdds();
+                const cup = state.aurumCup;
+                const metaEl = document.getElementById("outrightCupMeta");
+                if (metaEl) {
+                    metaEl.innerHTML = !cup
+                        ? `<span class="badge">Drabinka w przygotowaniu</span>`
+                        : cup.completed
+                            ? `<span class="badge badge-green">Edycja #${cup.edition} rozstrzygnięta${cup.champions?.[0]?.champ ? ` · 👑 ${esc(cup.champions[0].champ)}` : ""}</span> <span class="muted" style="font-size:0.78rem;">Nowe kursy pojawią się po rozlosowaniu kolejnej edycji.</span>`
+                            : `<span class="badge badge-gold">Edycja #${data.edition}</span> <span class="badge">Faza: ${esc(data.stageLabel)}</span> <span class="badge">W grze: ${data.rows.length} drużyn</span>`;
+                }
+                const cupBody = document.getElementById("outrightCupTableBody");
+                if (cupBody) {
+                    cupBody.innerHTML = data.rows.length
+                        ? data.rows.map((r, i) => `
+                  <tr>
+                    <td><strong>#${i + 1}</strong></td>
+                    <td><strong>${esc(r.team)}</strong> <span class="muted" style="font-size:0.74rem;">${LEAGUE_CONFIG[r.league]?.flag || ""} ${esc(r.league)}</span></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_WINNER',${r.champOdd})">🏆 @${r.champOdd.toFixed(2)}</button></td>
+                    <td>${data.finalistOpen
+                                ? `<button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_FINALIST',${r.finalOdd})">🥈 @${r.finalOdd.toFixed(2)}</button>`
+                                : `<span class="muted" style="font-size:0.75rem;">Zamknięty</span>`}</td>
+                  </tr>`).join("")
+                        : `<tr><td colspan="4" class="muted" style="text-align:center; padding:18px;">Brak otwartych kursów na Puchar Aurum w tej chwili.</td></tr>`;
+                }
+            }
+
+            const rows = outrightCupView ? [] : computeLeagueOutrightOdds(selectedTableLeague);
             const tbody = document.getElementById("outrightsTableBody");
-            if (tbody) {
+            if (tbody && !outrightCupView) {
                 tbody.innerHTML = rows.map(r => `
                   <tr>
                     <td><strong>#${r.pos}</strong></td>
@@ -15850,9 +16910,16 @@
                   </tr>`).join("");
             }
 
-            const myOuts = Array.isArray(state.outrightBets) ? state.outrightBets : [];
+            // Lista zakładów gracza tylko dla aktywnej zakładki (liga albo Puchar Aurum)
+            const allOuts = Array.isArray(state.outrightBets) ? state.outrightBets : [];
+            const activeOutLeague = outrightCupView ? CUP_OUTRIGHT_LEAGUE : selectedTableLeague;
+            const myOuts = allOuts.filter(ob => ob.league === activeOutLeague);
             const cntEl = document.getElementById("myOutrightsCount");
-            if (cntEl) cntEl.textContent = String(myOuts.length);
+            if (cntEl) cntEl.textContent = allOuts.length !== myOuts.length
+                ? `${myOuts.length} w tej zakładce · ${allOuts.length} łącznie`
+                : String(myOuts.length);
+            const tabLblEl = document.getElementById("myOutrightsTabLabel");
+            if (tabLblEl) tabLblEl.textContent = outrightCupView ? "🏆 Puchar Aurum" : `${LEAGUE_CONFIG[selectedTableLeague]?.flag || ""} ${selectedTableLeague}`;
             const listEl = document.getElementById("myOutrightBetsList");
             if (listEl) {
                 listEl.innerHTML = myOuts.length
@@ -15870,7 +16937,7 @@
                           </div>
                         </div>`;
                     }).join("")
-                    : `<p class="muted" style="font-size:0.82rem;">Nie postawiłeś jeszcze żadnego zakładu długoterminowego. Kliknij kurs w tabeli powyżej!</p>`;
+                    : `<p class="muted" style="font-size:0.82rem;">Brak Twoich zakładów długoterminowych w tej zakładce. Kliknij kurs w tabeli powyżej!</p>`;
             }
         }
 
@@ -16130,8 +17197,7 @@
                     isMe,
                     vip: isMe ? state.user.vipTier : (communityProfiles.find(p => p.id === row.id)?.vip_tier || "BRONZE"),
                     titleHtml: meta.titleHtml,
-                    frameClass: meta.frameClass,
-                    wallpaperClass: meta.wallpaperClass,
+                    frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
                     frameHtml: meta.frameHtml,
                     wallpaperHtml: meta.wallpaperHtml
                 };
@@ -16213,7 +17279,7 @@
             body.innerHTML = visible.map((r, i) => {
                 const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
                 const prizeText = i < 3 ? (current.participants >= 10 ? `<span class="badge badge-gold">${formatPLN(PVP_WEEKLY_PRIZES[i])}</span>` : `<span class="muted">Min. 10 graczy</span>`) : "—";
-                return `<tr class="lb-profile-wallpaper ${r.wallpaperClass || ""} ${r.frameClass || ""}"><td><strong>${medal}</strong></td><td><span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span> ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
+                return `<tr class="${r.isMe ? "lb-frame-gold" : ""}"><td><strong>${medal}</strong></td><td>${renderPlayerChipHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span> ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}`, r.wallpaperCls)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
             }).join("");
             if (moreWrap) moreWrap.innerHTML = current.rows.length > visible.length
                 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('pvpWeekly')">Pokaż więcej (${visible.length}/${current.rows.length})</button>` : "";
@@ -16341,17 +17407,38 @@
             listEl.innerHTML = `<div class="grid-2">` + list.slice(0, 30).map(ch => {
                 const isMine = currentUser && ch.creatorId === currentUser.id;
                 const pot = ch.stake * 2;
-                const creatorLink = renderPlayerIdentityCard(ch.creatorId, ch.creatorName || "Gracz", !!(currentUser && ch.creatorId === currentUser.id));
-                const opponentLink = ch.opponentId
-                    ? renderPlayerIdentityCard(ch.opponentId, ch.opponentName || "Gracz", !!(currentUser && ch.opponentId === currentUser.id))
-                    : "<i>Czeka na rywala</i>";
+                const creatorMeta = getPlayerShopMeta(ch.creatorId, !!(currentUser && ch.creatorId === currentUser.id));
+                const opponentMeta = ch.opponentId ? getPlayerShopMeta(ch.opponentId, !!(currentUser && ch.opponentId === currentUser.id)) : null;
                 const badgeCls = ch.status === "OPEN" ? "badge-gold" : ch.status === "ACTIVE" ? "badge-live" : ch.status === "SETTLED" ? "badge-green" : "";
                 const statusTxt = ch.status === "OPEN" ? "🟡 OTWARTE" : ch.status === "ACTIVE" ? "⚔️ W TRAKCIE" : ch.status === "SETTLED" ? `🏆 Wygrał: ${esc(ch.winnerName)}` : "↩️ ANULOWANE";
-                const desc = ch.mode === "MATCH"
-                    ? `<div><strong>⚽ ${esc(ch.matchLabel)}</strong>${ch.scoreText ? ` <span class="badge">${esc(ch.scoreText)}</span>` : ""}</div>
-                       <div class="muted mt-2" style="font-size:0.76rem;">${creatorLink}: <b style="color:var(--gold);">${pvpSideLabel(ch.creatorSide)}</b> vs ${opponentLink}: <b>${pvpSideLabel(ch.opponentSide)}</b></div>`
-                    : `<div><strong>⏱️ Pojedynek Zysku 15 minut</strong>${ch.endsAt && ch.status === "ACTIVE" ? ` <span class="badge" data-countdown="${ch.endsAt}">${formatCountdown(ch.endsAt)}</span>` : ""}</div>
-                       <div class="muted mt-2" style="font-size:0.76rem;">${creatorLink} (${formatSignedPLN(ch.creatorCurNet || 0)}) vs ${opponentLink} (${formatSignedPLN(ch.opponentCurNet || 0)})</div>`;
+
+                // Pasek gracza z tłem tapety jego profilu (jeśli ją ma)
+                const playerStrip = (roleLbl, id, name, meta, sideHtml, isWinner) => {
+                    const wpCls = meta?.wallpaperCls || "";
+                    const body = id
+                        ? `<span class="pvp-strip-role">${roleLbl}</span>
+                           <span class="player-link" onclick="openUserProfile('${esc(id)}')">${esc(name || "Gracz")}${currentUser && id === currentUser.id ? " (Ty)" : ""}</span>
+                           ${meta?.titleHtml || ""}${isWinner ? ` <span class="badge badge-green">🏆</span>` : ""}`
+                        : `<span class="pvp-strip-role">${roleLbl}</span><i class="muted">Czeka na rywala…</i>`;
+                    return `<div class="pvp-player-strip ${meta?.frameClass || ""} ${wpCls ? "has-row-wp" : ""}">
+                      ${renderRowWallpaperLayerHTML(wpCls)}
+                      <div class="pvp-strip-who">${body}</div>
+                      <div class="pvp-strip-side">${sideHtml}</div>
+                    </div>`;
+                };
+                const isMatch = ch.mode === "MATCH";
+                const creatorStrip = playerStrip("Twórca", ch.creatorId, ch.creatorName, creatorMeta,
+                    isMatch ? `<b style="color:var(--gold);">${pvpSideLabel(ch.creatorSide)}</b>` : `<b>${formatSignedPLN(ch.creatorCurNet || 0)}</b>`,
+                    ch.status === "SETTLED" && ch.winnerId === ch.creatorId);
+                const opponentStrip = playerStrip("Rywal", ch.opponentId, ch.opponentName, opponentMeta,
+                    isMatch ? `<b>${pvpSideLabel(ch.opponentSide)}</b>` : (ch.opponentId ? `<b>${formatSignedPLN(ch.opponentCurNet || 0)}</b>` : ""),
+                    ch.status === "SETTLED" && ch.opponentId && ch.winnerId === ch.opponentId);
+
+                const liveMatch = isMatch ? state.matches.find(m => m.id === ch.matchId) : null;
+                const head = isMatch
+                    ? `<div class="pvp-card-title"><strong>⚽ ${esc(ch.matchLabel)}</strong>${ch.scoreText ? ` <span class="badge">${esc(ch.scoreText)}</span>` : ""}
+                         <div class="muted" style="font-size:0.72rem; margin-top:2px;">${esc(ch.league || "")}${ch.startTime ? ` · start ${formatPolishTime(ch.startTime)}` : ""}</div></div>`
+                    : `<div class="pvp-card-title"><strong>⏱️ Pojedynek Zysku 15 minut</strong>${ch.endsAt && ch.status === "ACTIVE" ? ` <span class="badge" data-countdown="${ch.endsAt}">${formatCountdown(ch.endsAt)}</span>` : ""}</div>`;
 
                 let actionBtn = "";
                 if (ch.status === "OPEN") {
@@ -16359,20 +17446,228 @@
                         ? `<button type="button" class="btn btn-secondary btn-sm" onclick="cancelPvpChallenge('${esc(ch.id)}')">↩️ Anuluj wyzwanie</button>`
                         : `<button type="button" class="btn btn-gold btn-sm" onclick="acceptPvpChallenge('${esc(ch.id)}')">⚔️ Przyjmij kontrę (${formatPLN(ch.stake)})</button>`;
                 }
+                const previewBtn = isMatch
+                    ? (liveMatch
+                        ? `<button type="button" class="btn btn-secondary btn-sm pvp-preview-btn" onclick="openPvpMatchPreview('${esc(ch.id)}')">👁 Podgląd meczu</button>`
+                        : `<button type="button" class="btn btn-secondary btn-sm pvp-preview-btn" disabled title="Mecz został już zarchiwizowany">👁 Podgląd niedostępny</button>`)
+                    : "";
 
-                return `<div class="card" style="background:var(--bg-soft); box-shadow:none; padding:12px;">
-                  <div class="flex-between mb-2">
+                return `<div class="card pvp-card ${ch.status === "OPEN" && !isMine ? "is-open-for-me" : ""}" data-pvp-id="${esc(ch.id)}">
+                  <div class="flex-between mb-2" style="gap:6px; flex-wrap:wrap;">
                     <span class="badge badge-gold">Pula: ${formatPLN(pot)} (0% marży)</span>
                     <span class="badge ${badgeCls}">${statusTxt}</span>
                   </div>
-                  ${desc}
-                  <div class="flex-between mt-3" style="font-size:0.75rem;">
+                  ${head}
+                  <div class="pvp-strips">${creatorStrip}<div class="pvp-vs">VS</div>${opponentStrip}</div>
+                  <div class="pvp-card-foot">
                     <span class="muted">Stawka: <b>${formatPLN(ch.stake)}</b> · ${formatPolishTime(ch.createdAt)}</span>
-                    ${actionBtn}
+                    <div class="flex flex-wrap" style="gap:6px;">${previewBtn}${actionBtn}</div>
                   </div>
                 </div>`;
             }).join("") + `</div>`;
         }
+
+        /* ---------- 11D. Powiadomienia o nowych wyzwaniach PvP + podgląd meczu wyzwania ---------- */
+        let pvpNotifyPrimed = false;   // pierwsze załadowanie świata nie generuje powiadomień
+        let pvpUnseenNewCount = 0;     // licznik nowych wyzwań na przycisku „Wyzwania PvP”
+        let pvpPreviewOpenId = null;
+
+        // Toast z przyciskami akcji (istniejący showToast pozostaje bez zmian)
+        function showActionToast(text, actions = [], type = "gold", ttlMs = 8000) {
+            const box = document.getElementById("toastBox");
+            if (!box) return;
+            const el = document.createElement("div");
+            el.className = "toast toast-action " + type;
+            const txt = document.createElement("div");
+            txt.className = "toast-action-text";
+            txt.textContent = text;
+            el.appendChild(txt);
+            if (actions.length) {
+                const row = document.createElement("div");
+                row.className = "toast-action-row";
+                actions.forEach(a => {
+                    const b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "btn btn-sm " + (a.primary ? "btn-gold" : "btn-secondary");
+                    b.textContent = a.label;
+                    b.onclick = () => { el.remove(); try { a.fn(); } catch (e) { console.error(e); } };
+                    row.appendChild(b);
+                });
+                el.appendChild(row);
+            }
+            box.appendChild(el);
+            setTimeout(() => el.remove(), ttlMs);
+        }
+
+        function updatePvpNavBadges() {
+            document.querySelectorAll('.nav-btn[data-tab="challenges"]').forEach(btn => {
+                let dot = btn.querySelector(".nav-new-dot");
+                if (pvpUnseenNewCount > 0) {
+                    if (!dot) {
+                        dot = document.createElement("span");
+                        dot.className = "nav-new-dot";
+                        btn.appendChild(dot);
+                    }
+                    dot.textContent = String(Math.min(9, pvpUnseenNewCount));
+                } else if (dot) {
+                    dot.remove();
+                }
+            });
+        }
+
+        // Wywoływane z applyIncomingWorldData po wczytaniu świata z serwera
+        function detectNewPvpChallenges(prevIds, silent = false) {
+            // Ciche wczytanie (start aplikacji / pierwsze pobranie świata) — tylko „uzbrajamy” detektor
+            if (silent || !pvpNotifyPrimed) { pvpNotifyPrimed = true; return; }
+            if (!currentUser || !Array.isArray(state.pvpChallenges)) return;
+            const now = Date.now();
+            const fresh = state.pvpChallenges.filter(ch =>
+                ch && ch.status === "OPEN" && !prevIds.has(ch.id) &&
+                ch.creatorId !== currentUser.id &&
+                now - new Date(ch.createdAt || 0).getTime() < 15 * 60 * 1000
+            );
+            if (!fresh.length) return;
+            pvpUnseenNewCount += fresh.length;
+            fresh.slice(0, 2).forEach(ch => {
+                const what = ch.mode === "MATCH"
+                    ? `${ch.matchLabel} — ${pvpSideLabel(ch.creatorSide)}`
+                    : "Pojedynek Zysku 15 min";
+                pushNotification("⚔️ Nowe wyzwanie PvP", `${ch.creatorName || "Gracz"} rzucił wyzwanie: ${what} · stawka ${formatPLN(ch.stake)}.`);
+                const actions = [];
+                if (ch.mode === "MATCH") actions.push({ label: "👁 Podgląd meczu", primary: true, fn: () => openPvpMatchPreview(ch.id) });
+                actions.push({ label: "Przejdź do PvP", fn: () => navigate("challenges") });
+                showActionToast(`⚔️ ${ch.creatorName || "Gracz"} utworzył wyzwanie PvP: ${what} (stawka ${formatPLN(ch.stake)})`, actions);
+            });
+            if (fresh.length > 2) {
+                pushNotification("⚔️ Nowe wyzwania PvP", `Pojawiło się jeszcze ${fresh.length - 2} nowych wyzwań.`);
+            }
+            if (currentTab === "challenges") pvpUnseenNewCount = 0;
+            updatePvpNavBadges();
+        }
+
+        // Szacowana szansa wygranej danej strony wyzwania (z kursów meczu, bez marży)
+        function getPvpSideProbability(sideCode, match) {
+            const { pH, pD, pA, over25 } = extractFairProbsFromMatch(match);
+            if (sideCode === "1") return pH;
+            if (sideCode === "2") return pA;
+            if (sideCode === "X2") return pD + pA;
+            if (sideCode === "1X") return pH + pD;
+            if (sideCode === "OVER25") return over25;
+            if (sideCode === "UNDER25") return 1 - over25;
+            return 0.5;
+        }
+
+        function openPvpMatchPreview(chId) {
+            const ch = (state.pvpChallenges || []).find(x => x.id === chId);
+            if (!ch || ch.mode !== "MATCH") return showToast("Podgląd dostępny tylko dla wyzwań meczowych.", "err");
+            const match = state.matches.find(m => m.id === ch.matchId);
+            if (!match) return showToast("Ten mecz został już zarchiwizowany.", "err");
+            pvpPreviewOpenId = chId;
+            renderPvpMatchPreview();
+            const modal = document.getElementById("pvpPreviewModal");
+            if (modal) {
+                modal.classList.add("open");
+                modal.setAttribute("aria-hidden", "false");
+                document.body.classList.add("modal-open");
+            }
+        }
+
+        function closePvpMatchPreview() {
+            pvpPreviewOpenId = null;
+            const modal = document.getElementById("pvpPreviewModal");
+            if (modal) {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+            document.body.classList.remove("modal-open");
+        }
+
+        function renderPvpMatchPreview() {
+            const bodyEl = document.getElementById("pvpPreviewBody");
+            if (!bodyEl || !pvpPreviewOpenId) return;
+            const ch = (state.pvpChallenges || []).find(x => x.id === pvpPreviewOpenId);
+            const match = ch ? state.matches.find(m => m.id === ch.matchId) : null;
+            if (!ch || !match) { closePvpMatchPreview(); return; }
+
+            const pCreator = clampNum(getPvpSideProbability(ch.creatorSide, match), 0, 1);
+            const pOpp = clampNum(getPvpSideProbability(ch.opponentSide, match), 0, 1);
+            const pot = ch.stake * 2;
+            const evOpp = Math.round(pOpp * pot - ch.stake);
+            const evCreator = Math.round(pCreator * pot - ch.stake);
+            const isMine = !!(currentUser && ch.creatorId === currentUser.id);
+            const myEv = isMine ? evCreator : evOpp;
+            const verdict = myEv > ch.stake * 0.05
+                ? `<span class="badge badge-green">✅ Korzystne dla ${isMine ? "Ciebie (twórcy)" : "przyjmującego"}</span>`
+                : myEv < -ch.stake * 0.05
+                    ? `<span class="badge badge-red">⚠️ Niekorzystne dla ${isMine ? "Ciebie (twórcy)" : "przyjmującego"}</span>`
+                    : `<span class="badge badge-gold">⚖️ Wyrównane</span>`;
+
+            const m1x2 = match.markets.find(m => m.type === "MATCH_WINNER");
+            const mOU = match.markets.find(m => m.type === "OVER_UNDER");
+            const oddsChips = mk => mk ? mk.odds.map(o => `<span class="odds-chip"><span class="muted">${esc(o.label || o.selection || "")}</span> <b>${Number(o.value).toFixed(2)}</b></span>`).join("") : `<span class="muted">—</span>`;
+
+            const statusBadge = match.status === "LIVE"
+                ? `<span class="badge badge-live">🔴 LIVE ${match.liveMinute ? match.liveMinute + "'" : ""} · ${match.homeScore ?? 0}:${match.awayScore ?? 0}</span>`
+                : match.status === "FINISHED"
+                    ? `<span class="badge badge-green">Zakończony ${match.homeScore ?? ""}:${match.awayScore ?? ""}</span>`
+                    : `<span class="badge" data-countdown="${esc(match.startTime)}">${formatCountdown(match.startTime)}</span>`;
+
+            const bar = (lbl, name, p, ev, highlight) => `
+              <div class="pvp-prob-row ${highlight ? "is-me" : ""}">
+                <div class="flex-between" style="gap:8px; font-size:0.8rem;">
+                  <span><b>${esc(name)}</b> · ${lbl}</span>
+                  <span><b>${(p * 100).toFixed(1)}%</b> <span class="muted">· EV ${formatSignedPLN(ev)}</span></span>
+                </div>
+                <div class="pvp-prob-track"><span style="width:${(p * 100).toFixed(1)}%"></span></div>
+              </div>`;
+
+            let action = "";
+            if (ch.status === "OPEN") {
+                action = isMine
+                    ? `<button type="button" class="btn btn-secondary" onclick="closePvpMatchPreview(); cancelPvpChallenge('${esc(ch.id)}')">↩️ Anuluj wyzwanie</button>`
+                    : `<button type="button" class="btn btn-gold" onclick="closePvpMatchPreview(); acceptPvpChallenge('${esc(ch.id)}')">⚔️ Przyjmij za ${formatPLN(ch.stake)}</button>`;
+            }
+
+            bodyEl.innerHTML = `
+              <div class="pvp-preview-head">
+                <div>
+                  <div class="muted" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em;">${esc(match.league)}${match.cupStageLabel ? ` · ${esc(match.cupStageLabel)}` : ""}</div>
+                  <h3 style="margin-top:2px;">${esc(match.homeTeam)} <span class="muted">vs</span> ${esc(match.awayTeam)}</h3>
+                  <div class="muted" style="font-size:0.76rem;">Start: ${formatPolishTime(match.startTime)}</div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <div class="pvp-preview-section">
+                <div class="flex-between mb-2" style="gap:8px; flex-wrap:wrap;">
+                  <strong>⚔️ Wyzwanie · pula ${formatPLN(pot)} (0% marży)</strong>
+                  ${verdict}
+                </div>
+                ${bar(pvpSideLabel(ch.creatorSide), ch.creatorName || "Twórca", pCreator, evCreator, isMine)}
+                ${bar(pvpSideLabel(ch.opponentSide), ch.opponentName || (isMine ? "Rywal" : "Ty (po przyjęciu)"), pOpp, evOpp, !isMine)}
+                <p class="muted mt-2" style="font-size:0.7rem;">Szansa szacowana na podstawie aktualnych kursów bukmachera (po usunięciu marży). EV = szansa × pula − stawka.</p>
+              </div>
+
+              <div class="pvp-preview-section">
+                <strong style="font-size:0.82rem;">📈 Kursy bukmachera</strong>
+                <div class="flex flex-wrap mt-2" style="gap:6px;">${oddsChips(m1x2)}</div>
+                <div class="flex flex-wrap mt-2" style="gap:6px;">${oddsChips(mOU)}</div>
+              </div>
+
+              <div class="pvp-preview-section">
+                <strong style="font-size:0.82rem;">📊 Forma, tabela i H2H</strong>
+                ${renderMatchStatsPanelHTML(match)}
+              </div>
+
+              <div class="pvp-preview-actions">
+                <button type="button" class="btn btn-secondary" onclick="closePvpMatchPreview(); selectedLeague='${esc(match.league)}'; navigate('sportsbook');">⚽ Otwórz w Bukmacherze</button>
+                ${action}
+              </div>`;
+        }
+
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && pvpPreviewOpenId) closePvpMatchPreview();
+        });
 
         function renderAll() {
             renderNavbar();
