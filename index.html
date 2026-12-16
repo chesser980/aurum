@@ -130,7 +130,16 @@
             align-items: center;
             gap: 3px;
             overflow-x: auto;
+            min-width: 0;
+            flex: 1 1 auto;
+            justify-content: center;
+            scrollbar-width: thin;
+            overscroll-behavior-x: contain;
         }
+        .nav-inner { min-width: 0; }
+        .nav-group { flex-shrink: 0; }
+        .nav-links .nav-btn { padding: 7px 8px; font-size: 0.78rem; }
+        .nav-right { margin-left: auto; }
 
         .nav-btn {
             background: transparent;
@@ -2647,6 +2656,24 @@
             transform: translate(-50%, 0);
         }
 
+        #chatUnreadBadge {
+            min-width: 24px !important;
+            height: 24px !important;
+            padding: 0 7px !important;
+            border: 2px solid #fff !important;
+            border-radius: 999px !important;
+            background: #ef233c !important;
+            color: #fff !important;
+            font-size: 0.82rem !important;
+            font-weight: 950 !important;
+            line-height: 1 !important;
+            box-shadow: 0 0 0 2px rgba(239,35,60,.28), 0 0 14px rgba(239,35,60,.65) !important;
+            animation: chatUnreadPulse 1.15s ease-in-out infinite;
+        }
+        @keyframes chatUnreadPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.13); }
+        }
         .chat-msg {
             padding: 7px 9px;
             border-radius: 10px;
@@ -2985,6 +3012,18 @@
             box-shadow: 0 0 14px rgba(234, 179, 8, 0.18);
         }
 
+
+
+        .lb-frame-violet { border: 1.5px solid #a78bfa !important; box-shadow: 0 0 13px rgba(167,139,250,.32); background: linear-gradient(90deg,rgba(139,92,246,.18),var(--bg-soft)) !important; }
+        .lb-frame-ice { border: 1.5px solid #7dd3fc !important; box-shadow: 0 0 13px rgba(125,211,252,.32); background: linear-gradient(90deg,rgba(125,211,252,.17),var(--bg-soft)) !important; }
+        .lb-frame-obsidian { border: 1.5px solid #d6d3d1 !important; box-shadow: 0 0 13px rgba(214,211,209,.25); background: linear-gradient(90deg,rgba(41,37,36,.28),var(--bg-soft)) !important; }
+        .lb-frame-rainbow { border: 2px solid transparent !important; background: linear-gradient(var(--bg-soft),var(--bg-soft)) padding-box, linear-gradient(100deg,#f87171,#facc15,#4ade80,#38bdf8,#a78bfa) border-box !important; box-shadow: 0 0 14px rgba(167,139,250,.3); }
+        .wp-aurora { background: radial-gradient(ellipse at 20% 20%,rgba(74,222,128,.65),transparent 42%),radial-gradient(ellipse at 80% 10%,rgba(167,139,250,.58),transparent 46%),linear-gradient(135deg,#071827,#14243a 60%,#090d1c) !important; }
+        .wp-obsidian { background: repeating-linear-gradient(135deg,rgba(234,179,8,.12) 0 2px,transparent 2px 22px),linear-gradient(135deg,#050505,#252525 55%,#090909) !important; }
+        .wp-ocean { background: radial-gradient(ellipse at 75% 20%,rgba(34,211,238,.5),transparent 45%),linear-gradient(135deg,#06152d,#075985 55%,#082f49) !important; }
+        .wp-royal_blue { background: repeating-linear-gradient(45deg,rgba(147,197,253,.12) 0 2px,transparent 2px 18px),linear-gradient(135deg,#0b1740,#1d4ed8 55%,#111827) !important; }
+        .wp-ember { background: radial-gradient(ellipse at 70% 20%,rgba(249,115,22,.55),transparent 45%),linear-gradient(135deg,#160808,#7f1d1d 55%,#090909) !important; }
+        .wp-cosmic_gold { background: radial-gradient(ellipse at 20% 20%,rgba(250,204,21,.48),transparent 40%),radial-gradient(ellipse at 80% 80%,rgba(168,85,247,.35),transparent 45%),linear-gradient(135deg,#080916,#31210a) !important; }
         /* ---------- ODZNAKI POZIOMÓW VIP (RANKING + PROFIL + NAGRODY) ---------- */
         .vip-tier-badge {
             display: inline-flex;
@@ -3093,6 +3132,16 @@
             color: #15803d !important;
         }
 
+        .bn-btn.reward-ready {
+            color: #4ade80 !important;
+            background: linear-gradient(135deg, rgba(34,197,94,.22), rgba(34,197,94,.08)) !important;
+            box-shadow: inset 0 0 0 1px rgba(74,222,128,.72), 0 0 16px rgba(34,197,94,.24) !important;
+            animation: rewardReadyPulse 1.35s ease-in-out infinite;
+        }
+        .bn-btn.reward-ready .bn-ico,
+        .bn-btn.reward-ready .bn-lbl {
+            color: #4ade80 !important;
+        }
         .nav-btn.reward-ready::after {
             content: "●";
             color: #fde047;
@@ -4154,7 +4203,23 @@
                 transition-duration: 0.01ms !important;
             }
         }
-    </style>
+    
+        @media (min-width: 1261px) {
+            .nav-inner { gap: 8px; }
+            .nav-links { justify-content: flex-start; }
+            .nav-links .nav-btn { padding: 7px 7px; font-size: 0.76rem; }
+            .nav-right { gap: 5px; }
+        }
+        @media (max-width: 760px) {
+            .bn-btn.reward-ready,
+            .bn-btn.reward-ready.active {
+                color: #4ade80 !important;
+                background: linear-gradient(135deg, rgba(34,197,94,.25), rgba(34,197,94,.08)) !important;
+                box-shadow: inset 0 0 0 1px rgba(74,222,128,.78), 0 0 16px rgba(34,197,94,.28) !important;
+                animation: rewardReadyPulse 1.35s ease-in-out infinite;
+            }
+        }
+        </style>
 </head>
 
 <body>
@@ -6206,10 +6271,10 @@
            ========================================================================= */
         const VIP_TIERS = [
             { id: "BRONZE", icon: "🥉", label: "Bronze", minWagered: 0, dailyMult: 1.0, weeklyBase: 1000, cashback: 0.008, maxBet: 50_000 },
-            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 2_500_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
-            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 9_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
-            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 28_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
-            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 85_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
+            { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 25_000_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
+            { id: "GOLD", icon: "👑", label: "Gold", minWagered: 90_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
+            { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 280_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
+            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 850_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
         ];
 
         function renderVipBadgeHTML(tierId = "BRONZE", large = false) {
@@ -6257,7 +6322,7 @@
             }
         ];
 
-        // Wewnętrzne parametry slota (ukryte RTP ~94.95%, Hit Rate ~34.2%)
+        // Parametry slota po rebalansie: WILD/SEVEN/SCATTER ograniczone do 1 pola na bęben.
         const SLOT_STAKES = [100, 200, 500, 1000, 2500, 5000, 10000];
         const SYMBOL_META = {
             WILD: { label: "Wild", emoji: "🃏" },
@@ -6288,11 +6353,11 @@
             [0, 0, 1, 2, 2], [2, 2, 1, 0, 0], [1, 0, 0, 0, 1], [1, 2, 2, 2, 1], [0, 1, 0, 1, 0]
         ];
         const REEL_STRIPS = [
-            ["CHERRY", "BAR", "BAR", "LEMON", "CROWN", "BELL", "CROWN", "GRAPE", "DIAMOND", "BAR", "GRAPE", "SCATTER", "WILD", "LEMON", "DIAMOND", "SEVEN", "SEVEN", "WILD", "CHERRY", "BELL", "LEMON", "BELL", "LEMON", "GRAPE", "BAR", "BELL", "LEMON", "GRAPE", "CHERRY", "SCATTER", "LEMON", "DIAMOND", "CHERRY", "CHERRY", "GRAPE", "CROWN"],
-            ["BAR", "GRAPE", "CROWN", "BELL", "BELL", "GRAPE", "BAR", "LEMON", "CHERRY", "DIAMOND", "SCATTER", "BAR", "LEMON", "LEMON", "CHERRY", "CROWN", "CHERRY", "CHERRY", "GRAPE", "CROWN", "LEMON", "BAR", "SCATTER", "DIAMOND", "GRAPE", "CHERRY", "GRAPE", "WILD", "DIAMOND", "SEVEN", "WILD", "BELL", "BELL", "LEMON", "SEVEN", "LEMON"],
-            ["LEMON", "DIAMOND", "WILD", "CROWN", "LEMON", "LEMON", "DIAMOND", "SCATTER", "SCATTER", "WILD", "GRAPE", "GRAPE", "CHERRY", "LEMON", "BELL", "BAR", "GRAPE", "LEMON", "CHERRY", "BELL", "BAR", "BELL", "BELL", "GRAPE", "DIAMOND", "SEVEN", "CROWN", "LEMON", "SEVEN", "CHERRY", "CROWN", "BAR", "GRAPE", "CHERRY", "BAR", "CHERRY"],
-            ["SCATTER", "CHERRY", "SEVEN", "BAR", "CHERRY", "LEMON", "SCATTER", "BELL", "DIAMOND", "CROWN", "BAR", "CHERRY", "WILD", "GRAPE", "LEMON", "BAR", "WILD", "LEMON", "GRAPE", "SEVEN", "CHERRY", "BAR", "BELL", "CHERRY", "GRAPE", "LEMON", "DIAMOND", "BELL", "BELL", "CROWN", "LEMON", "GRAPE", "GRAPE", "CROWN", "DIAMOND", "LEMON"],
-            ["BELL", "CROWN", "DIAMOND", "CHERRY", "GRAPE", "GRAPE", "SEVEN", "LEMON", "WILD", "BAR", "LEMON", "LEMON", "BAR", "DIAMOND", "BAR", "LEMON", "LEMON", "GRAPE", "BELL", "SEVEN", "GRAPE", "SCATTER", "DIAMOND", "CHERRY", "BELL", "BELL", "CHERRY", "CROWN", "GRAPE", "CROWN", "CHERRY", "LEMON", "WILD", "CHERRY", "SCATTER", "BAR"]
+            ["CHERRY", "BAR", "BAR", "LEMON", "CROWN", "BELL", "CROWN", "GRAPE", "DIAMOND", "BAR", "GRAPE", "SCATTER", "WILD", "LEMON", "DIAMOND", "SEVEN", "CHERRY", "CHERRY", "CHERRY", "BELL", "LEMON", "BELL", "LEMON", "GRAPE", "BAR", "BELL", "LEMON", "GRAPE", "CHERRY", "CHERRY", "LEMON", "DIAMOND", "CHERRY", "CHERRY", "GRAPE", "CROWN"],
+            ["BAR", "GRAPE", "CROWN", "BELL", "BELL", "GRAPE", "BAR", "LEMON", "CHERRY", "DIAMOND", "SCATTER", "BAR", "LEMON", "LEMON", "CHERRY", "CROWN", "CHERRY", "CHERRY", "GRAPE", "CROWN", "LEMON", "BAR", "CHERRY", "DIAMOND", "GRAPE", "CHERRY", "GRAPE", "WILD", "DIAMOND", "SEVEN", "CHERRY", "BELL", "BELL", "LEMON", "CHERRY", "LEMON"],
+            ["LEMON", "DIAMOND", "WILD", "CROWN", "LEMON", "LEMON", "DIAMOND", "SCATTER", "CHERRY", "CHERRY", "GRAPE", "GRAPE", "CHERRY", "LEMON", "BELL", "BAR", "GRAPE", "LEMON", "CHERRY", "BELL", "BAR", "BELL", "BELL", "GRAPE", "DIAMOND", "SEVEN", "CROWN", "LEMON", "CHERRY", "CHERRY", "CROWN", "BAR", "GRAPE", "CHERRY", "BAR", "CHERRY"],
+            ["SCATTER", "CHERRY", "SEVEN", "BAR", "CHERRY", "LEMON", "CHERRY", "BELL", "DIAMOND", "CROWN", "BAR", "CHERRY", "WILD", "GRAPE", "LEMON", "BAR", "CHERRY", "LEMON", "GRAPE", "CHERRY", "CHERRY", "BAR", "BELL", "CHERRY", "GRAPE", "LEMON", "DIAMOND", "BELL", "BELL", "CROWN", "LEMON", "GRAPE", "GRAPE", "CROWN", "DIAMOND", "LEMON"],
+            ["BELL", "CROWN", "DIAMOND", "CHERRY", "GRAPE", "GRAPE", "SEVEN", "LEMON", "WILD", "BAR", "LEMON", "LEMON", "BAR", "DIAMOND", "BAR", "LEMON", "LEMON", "GRAPE", "BELL", "CHERRY", "GRAPE", "SCATTER", "DIAMOND", "CHERRY", "BELL", "BELL", "CHERRY", "CROWN", "GRAPE", "CROWN", "CHERRY", "LEMON", "CHERRY", "CHERRY", "CHERRY", "BAR"],
         ];
 
         /* =========================================================================
@@ -10646,7 +10711,7 @@
             }
         }
 
-        /* ---------- 8A. SLOT 777 (WEWNĘTRZNE RTP ~94.95%) ---------- */
+        /* ---------- 8A. SLOT 777 (ZREDUKOWANE WAGI SYMBOLI PREMIUM) ---------- */
         function evalPayline(syms) {
             let wildCount = 0;
             for (const s of syms) { if (s === "WILD") wildCount++; else break; }
@@ -10978,26 +11043,26 @@
             EASY: {
                 id: "EASY",
                 label: "🟢 Łatwy",
-                rtp: 0.97,
-                stepProbs: [0.86, 0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68]
+                rtp: 0.88,
+                stepProbs: [0.88, 0.86, 0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70]
             },
             MEDIUM: {
                 id: "MEDIUM",
                 label: "🟡 Średni",
-                rtp: 0.97,
-                stepProbs: [0.76, 0.74, 0.72, 0.70, 0.68, 0.66, 0.64, 0.62, 0.60, 0.58]
+                rtp: 0.88,
+                stepProbs: [0.86, 0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68]
             },
             HARD: {
                 id: "HARD",
                 label: "🟠 Trudny",
-                rtp: 0.97,
-                stepProbs: [0.64, 0.62, 0.60, 0.58, 0.56, 0.54, 0.52, 0.50, 0.48, 0.46]
+                rtp: 0.88,
+                stepProbs: [0.84, 0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68, 0.66]
             },
             HARDCORE: {
                 id: "HARDCORE",
                 label: "🔴 Hardcore",
-                rtp: 0.97,
-                stepProbs: [0.50, 0.48, 0.45, 0.42, 0.40, 0.38, 0.35, 0.32]
+                rtp: 0.88,
+                stepProbs: [0.82, 0.80, 0.78, 0.76, 0.74, 0.72, 0.70, 0.68]
             }
         };
 
@@ -11321,8 +11386,8 @@
                 : "";
         }
 
-        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 98%) ---------- */
-        const CHESTS_RTP = 0.98;
+        /* ---------- 8C. SKRZYNKI (9 SKRZYNEK / 1 BOMBA · RTP 90%) ---------- */
+        const CHESTS_RTP = 0.90;
         // Mnożniki wyliczane bezpośrednio z prawdopodobieństwa przeżycia (9-k)/9 z uwzględnieniem RTP 98%:
         const CHEST_MULTIPLIERS = [0, 1, 2, 3, 4, 5, 6, 7, 8].map(k =>
             k === 0 ? 1.00 : Math.round((CHESTS_RTP / ((9 - k) / 9)) * 100) / 100
@@ -11627,7 +11692,7 @@
         const BOBJ_PLAYOUT_MS = 5_500;
         const BOBJ_SETTLE_MS = 6_500;
         const BOBJ_CYCLE_MS = BOBJ_PRE_BET_MS + BOBJ_DEAL_MS + BOBJ_LIVE_BET_MS + BOBJ_PLAYOUT_MS + BOBJ_SETTLE_MS; // 54s wspólny cykl UTC
-        const BOBJ_HOUSE_RTP = 0.955;
+        const BOBJ_HOUSE_RTP = 0.88;
 
         function buildDeterministicSixDeckShoe(seedStr) {
             const rng = mulberry32(hashStringToSeed32(seedStr));
@@ -12833,7 +12898,7 @@
             }
         }
 
-        /* ---------- 8E. WSPÓLNA RULETKA EUROPEJSKA LIVE (ZSYNCHRONIZOWANA UTC + ANIMOWANA KULKA) ---------- */
+        /* ---------- 8E. RULETKA EUROPEJSKA LIVE · WYPŁATY PO REBALANSIE (RTP OK. 87,6%) ---------- */
         const ROUL_RED_SET = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
         // Kanoniczna kolejność 37 kieszonek koła ruletki europejskiej (zgodnie z ruchem wskazówek zegara od zielonego 0)
         const ROUL_WHEEL_ORDER = [
@@ -12979,27 +13044,27 @@
             if (!numGrid || !dozGrid || !emGrid) return;
             if (numGrid.children.length === 37) return;
 
-            let nHtml = `<button type="button" class="roul-cell is-green" data-roul-key="NUM:0" onclick="placeRouletteBet('NUM',0,'Numer 0',36)">0</button>`;
+            let nHtml = `<button type="button" class="roul-cell is-green" data-roul-key="NUM:0" onclick="placeRouletteBet('NUM',0,'Numer 0',32.5)">0</button>`;
             for (let n = 1; n <= 36; n++) {
                 const col = getRouletteColor(n);
-                nHtml += `<button type="button" class="roul-cell is-${col}" data-roul-key="NUM:${n}" onclick="placeRouletteBet('NUM',${n},'Numer ${n}',36)">${n}</button>`;
+                nHtml += `<button type="button" class="roul-cell is-${col}" data-roul-key="NUM:${n}" onclick="placeRouletteBet('NUM',${n},'Numer ${n}',32.5)">${n}</button>`;
             }
             numGrid.innerHTML = nHtml;
 
             dozGrid.innerHTML = [
-                [1, "1. Tuzin (1–12) · ×3"],
-                [2, "2. Tuzin (13–24) · ×3"],
-                [3, "3. Tuzin (25–36) · ×3"]
-            ].map(([d, lbl]) => `<button type="button" class="btn btn-secondary btn-sm" data-roul-key="DOZEN:${d}" onclick="placeRouletteBet('DOZEN',${d},'${lbl}',3)">${lbl}</button>`).join("");
+                [1, "1. Tuzin (1–12) · ×2.70"],
+                [2, "2. Tuzin (13–24) · ×2.70"],
+                [3, "3. Tuzin (25–36) · ×2.70"]
+            ].map(([d, lbl]) => `<button type="button" class="btn btn-secondary btn-sm" data-roul-key="DOZEN:${d}" onclick="placeRouletteBet('DOZEN',${d},'${lbl}',2.7)">${lbl}</button>`).join("");
 
             emGrid.innerHTML = [
-                ["HALF", "LOW", "1–18 · ×2", ""],
-                ["PARITY", "EVEN", "Parzyste · ×2", ""],
-                ["COLOR", "red", "🔴 Czerwone · ×2", "background:#991b1b;color:#fff;border-color:#dc2626;"],
-                ["COLOR", "black", "⚫ Czarne · ×2", "background:#0f172a;color:#fff;border-color:#475569;"],
-                ["PARITY", "ODD", "Nieparzyste · ×2", ""],
-                ["HALF", "HIGH", "19–36 · ×2", ""]
-            ].map(([t, v, lbl, st]) => `<button type="button" class="btn btn-secondary btn-sm" style="${st}" data-roul-key="${t}:${v}" onclick="placeRouletteBet('${t}','${v}','${lbl}',2)">${lbl}</button>`).join("");
+                ["HALF", "LOW", "1–18 · ×1.80", ""],
+                ["PARITY", "EVEN", "Parzyste · ×1.80", ""],
+                ["COLOR", "red", "🔴 Czerwone · ×1.80", "background:#991b1b;color:#fff;border-color:#dc2626;"],
+                ["COLOR", "black", "⚫ Czarne · ×1.80", "background:#0f172a;color:#fff;border-color:#475569;"],
+                ["PARITY", "ODD", "Nieparzyste · ×1.80", ""],
+                ["HALF", "HIGH", "19–36 · ×1.80", ""]
+            ].map(([t, v, lbl, st]) => `<button type="button" class="btn btn-secondary btn-sm" style="${st}" data-roul-key="${t}:${v}" onclick="placeRouletteBet('${t}','${v}','${lbl}',1.8)">${lbl}</button>`).join("");
         }
 
         function startRouletteLoop() {
@@ -13185,6 +13250,8 @@
             );
             const anyReady = !!(appReady && currentUser && (dailyReady || weeklyReady || rescueReady || taskReady || promoReady));
             document.querySelectorAll('.nav-btn[data-tab="rewards"]').forEach(btn => btn.classList.toggle("reward-ready", anyReady));
+            const moreBtn = document.getElementById("bottomNavMoreBtn");
+            if (moreBtn) moreBtn.classList.toggle("reward-ready", anyReady);
 
             const cardEl = document.getElementById("dailyBonusCard");
             const boxEl = document.getElementById("dailyCountdownBox");
@@ -15230,36 +15297,52 @@
            11C. SKLEP Z KOSMETYKAMI, TAPETAMI PROFILU I DOPALACZAMI + TURNIEJ TYPERÓW (SPRINT 1H)
            ========================================================================= */
         const SHOP_WALLPAPERS = [
-            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 1150, pln: 115000 },
-            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 1550, pln: 155000 },
-            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 1950, pln: 195000 },
-            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 2450, pln: 245000 },
-            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 3350, pln: 335000 },
-            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 4850, pln: 485000 }
+            { id: "royal_damask", cls: "wp-royal_damask", icon: "🏛️", label: "Królewski Złoty Damask", desc: "Obsydianowy aksamit ze złotym ornamentem królewskim w tle Twojego profilu.", pts: 5750, pln: 575000 },
+            { id: "champions_pitch", cls: "wp-champions_pitch", icon: "🏟️", label: "Stadion Champions Night", desc: "Nocna murawa w światłach jupiterów z liniami taktycznymi boiska piłkarskiego.", pts: 7750, pln: 775000 },
+            { id: "cyber_hex", cls: "wp-cyber_hex", icon: "⚡", label: "Cybernetyczna Siatka Neon", desc: "Futurystyczny plaster miodu z neonową poświatą błękitu i magenty.", pts: 9750, pln: 975000 },
+            { id: "monte_carlo", cls: "wp-monte_carlo", icon: "🃏", label: "Kasyno Monte Carlo", desc: "Karmazynowy salon VIP ze złotym filigranem figur karcianych ♠ ♥ ♦ ♣.", pts: 12250, pln: 1225000 },
+            { id: "nebula_cosmos", cls: "wp-nebula_cosmos", icon: "🌌", label: "Galaktyczna Mgławica Aurum", desc: "Głęboki kosmos z fioletową mgławicą i konstelacjami złotych gwiazd.", pts: 16750, pln: 1675000 },
+            { id: "imperial_dragon", cls: "wp-imperial_dragon", icon: "🐉", label: "Cesarska Smocza Łuska", desc: "Elitarny wzór złoto-szmaragdowej smoczej łuski dla największych graczy.", pts: 24250, pln: 2425000 },
+            { id: "aurora", cls: "wp-aurora", icon: "🌌", label: "Zorza Polarna", desc: "Zielono-fioletowa zorza nad nocnym horyzontem.", pts: 9500, pln: 950000 },
+            { id: "obsidian", cls: "wp-obsidian", icon: "🖤", label: "Obsydian", desc: "Minimalistyczna czerń z subtelnymi złotymi żyłkami.", pts: 12500, pln: 1250000 },
+            { id: "ocean", cls: "wp-ocean", icon: "🌊", label: "Oceaniczna Głębia", desc: "Głębokie granaty i turkusowe światło.", pts: 8500, pln: 850000 },
+            { id: "royal_blue", cls: "wp-royal_blue", icon: "🔷", label: "Królewski Szafir", desc: "Szafirowy wzór z chłodnym, metalicznym połyskiem.", pts: 15000, pln: 1500000 },
+            { id: "ember", cls: "wp-ember", icon: "🔥", label: "Żar Feniksa", desc: "Ciemne tło z czerwono-złotą poświatą.", pts: 11000, pln: 1100000 },
+            { id: "cosmic_gold", cls: "wp-cosmic_gold", icon: "✨", label: "Kosmiczne Złoto", desc: "Ekskluzywna złota mgławica i drobne gwiazdy.", pts: 20000, pln: 2000000 }
         ];
 
         const SHOP_TITLES = [
-            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 950, pln: 95000 },
-            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 1300, pln: 130000 },
-            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 1600, pln: 160000 },
-            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 2050, pln: 205000 },
-            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 2750, pln: 275000 },
-            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 5500, pln: 550000 }
+            { id: "krol_ekstraklasy", icon: "👑", label: "Król Ekstraklasy", desc: "Prestiżowy tytuł eksperta polskiej ligi.", pts: 4750, pln: 475000 },
+            { id: "gladiator_pvp", icon: "⚔️", label: "Gladiator PvP", desc: "Nieustraszony rywal w pojedynkach 1v1.", pts: 6500, pln: 650000 },
+            { id: "mistrz_live", icon: "⚡", label: "Mistrz LIVE", desc: "Błyskawiczne reakcje na kursy na żywo.", pts: 8000, pln: 800000 },
+            { id: "rekin_kasyna", icon: "🦈", label: "Rekin Kasyna", desc: "Dla łowców wielkich mnożników w Slocie, Blackjacku i Ruletce.", pts: 10250, pln: 1025000 },
+            { id: "snajper_ako", icon: "🎯", label: "Snajper AKO", desc: "Symbol bezbłędnych taśm i wysokich kursów.", pts: 13750, pln: 1375000 },
+            { id: "wladca_aurum", icon: "💎", label: "Władca Aurum", desc: "Najwyższy status w społeczności AurumBet.", pts: 27500, pln: 2750000 },
+            { id: "legend_pvp", icon: "🏆", label: "Legenda PvP", desc: "Dla dominatorów pojedynków.", pts: 9000, pln: 900000 },
+            { id: "night_owl", icon: "🌙", label: "Nocny Strateg", desc: "Chłodna głowa i precyzyjne decyzje.", pts: 6500, pln: 650000 },
+            { id: "high_roller", icon: "🎲", label: "High Roller", desc: "Tytuł dla graczy o stalowych nerwach.", pts: 12500, pln: 1250000 },
+            { id: "golden_mind", icon: "🧠", label: "Złoty Umysł", desc: "Analityk i mistrz kalkulacji.", pts: 7500, pln: 750000 },
+            { id: "unstoppable", icon: "🚀", label: "Niepowstrzymany", desc: "Status za wytrwałość.", pts: 15000, pln: 1500000 },
+            { id: "aurum_legend", icon: "👑", label: "Legenda Aurum", desc: "Najrzadszy tytuł w sklepie.", pts: 30000, pln: 3000000 }
         ];
 
         const SHOP_FRAMES = [
-            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 1200, pln: 120000 },
-            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 1700, pln: 170000 },
-            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 2300, pln: 230000 },
-            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 3500, pln: 350000 }
+            { id: "gold", cls: "lb-frame-gold", icon: "✨", label: "Złota Aura", desc: "Złota poświata w Rankingu i Mini-Rankingu.", pts: 6000, pln: 600000 },
+            { id: "cyan", cls: "lb-frame-cyan", icon: "💠", label: "Neonowy Cyber", desc: "Futurystyczna błękitna ramka rankingowa.", pts: 8500, pln: 850000 },
+            { id: "emerald", cls: "lb-frame-emerald", icon: "💚", label: "Szmaragdowy VIP", desc: "Królewski zielony akcent zwycięzców.", pts: 11500, pln: 1150000 },
+            { id: "ruby", cls: "lb-frame-ruby", icon: "🔥", label: "Rubinowy Ogień", desc: "Płonąca karmazynowa ramka lidera.", pts: 17500, pln: 1750000 },
+            { id: "violet", cls: "lb-frame-violet", icon: "🟣", label: "Ametystowa Korona", desc: "Fioletowa aura premium.", pts: 12500, pln: 1250000 },
+            { id: "ice", cls: "lb-frame-ice", icon: "❄️", label: "Lodowy Kryształ", desc: "Chłodna, jasna ramka z efektem kryształu.", pts: 14000, pln: 1400000 },
+            { id: "obsidian", cls: "lb-frame-obsidian", icon: "⚫", label: "Czarny Diament", desc: "Ekskluzywna obsydianowa obwódka.", pts: 22500, pln: 2250000 },
+            { id: "rainbow", cls: "lb-frame-rainbow", icon: "🌈", label: "Prismatic", desc: "Wielobarwny efekt dla kolekcjonerów.", pts: 28000, pln: 2800000 }
         ];
 
         const SHOP_BOOSTERS = [
-            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 550, pln: 55000 },
-            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 800, pln: 80000 }
+            { id: "BOOST_20", icon: "⚡", label: "Super Kurs +20%", desc: "Jednorazowo podbija łączny kurs następnego kuponu o +20% (wybierz w BetSlipie).", pts: 2750, pln: 275000 },
+            { id: "AKO_INSURANCE", icon: "🛡️", label: "Ubezpieczenie 1 błędu AKO", desc: "Na kuponie AKO (min. 3 zdarzenia): jeśli zawiedzie dokładnie 1 mecz, otrzymasz 100% zwrotu stawki!", pts: 4000, pln: 400000 }
         ];
 
-        const SPRINT_PRIZES = [25000, 12500, 6000]; // 250 zł, 125 zł, 60 zł
+        const SPRINT_PRIZES = [100000, 50000, 25000]; // 1000 zł, 500 zł, 250 zł
 
         function getShopTitleById(id) {
             return SHOP_TITLES.find(t => t.id === id) || null;
@@ -17109,7 +17192,7 @@
             renderAll();
         }
 
-        const PVP_WEEKLY_PRIZES = SPRINT_PRIZES; // takie same nagrody TOP 3 jak w Sprincie 1h: 250 / 125 / 60 zł
+        const PVP_WEEKLY_PRIZES = SPRINT_PRIZES; // TOP 3: 1000 / 500 / 250 zł
         const PVP_RESULTS_RETENTION_MS = 90 * 24 * 3600 * 1000;
 
         function getPvpWeekInfo(nowMs = Date.now()) {
