@@ -3116,6 +3116,79 @@
         @keyframes titleShine { from { background-position: 0% 50%; } to { background-position: 260% 50%; } }
         html:not(.dark) .player-title-pill.title-r-rare { color: #0369a1; }
         html:not(.dark) .player-title-pill.title-r-epic { color: #7e22ce; }
+        /* Jasny motyw: podstawowy (żółty) tytuł — ciemny bursztyn + wyraźniejsza obwódka, żeby był czytelny na jasnym tle */
+        html:not(.dark) .player-title-pill:not(.title-r-rare):not(.title-r-epic):not(.title-r-legendary) {
+            color: #854d0e;
+            background: linear-gradient(180deg, #fef9c3, #fde68a);
+            border-color: #b45309;
+            box-shadow: 0 1px 2px rgba(120, 53, 15, .18);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
+        }
+        html:not(.dark) .player-title-pill.title-r-legendary { text-shadow: 0 1px 0 rgba(255, 251, 235, .7); }
+
+        /* ---------- SKLEP: filtr, oferta tygodnia, podgląd ---------- */
+        .shop-filter-bar { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+        .shop-filter-bar .btn[aria-pressed="true"] { pointer-events: none; }
+        .shop-empty-note { grid-column: 1 / -1; text-align: center; padding: 14px 8px; font-size: 0.8rem; }
+        .shop-weekly-offer {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+            border: 1.5px dashed rgba(250, 204, 21, .6);
+            background: linear-gradient(120deg, rgba(250, 204, 21, .14), rgba(244, 63, 94, .08));
+        }
+        .shop-weekly-offer .swo-actions { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+        .shop-weekly-offer .swo-old { text-decoration: line-through; opacity: .6; font-size: 0.72rem; }
+        @media (max-width: 640px) {
+            .shop-weekly-offer { grid-template-columns: minmax(0, 1fr); }
+            .shop-weekly-offer .swo-actions { justify-content: stretch; }
+            .shop-weekly-offer .swo-actions .btn { flex: 1; }
+        }
+        .shop-sale-tag { font-size: 0.6rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; background: #e11d48; color: #fff; white-space: nowrap; }
+        .shop-item-card.is-weekly-deal { outline: 2px dashed rgba(250, 204, 21, .7); outline-offset: 2px; }
+        .shop-preview-stage { display: flex; flex-direction: column; gap: 12px; }
+        .shop-preview-stage .profile-showcase-shell { margin: 0; padding: 14px; border-radius: 12px; min-height: 96px; }
+        .shop-preview-stage .profile-showcase-shell:not(.has-wallpaper) { border: 1px solid var(--border); background: var(--bg-soft); }
+        .shop-preview-name { font-size: 1.1rem; font-weight: 900; display: inline-flex; align-items: center; gap: 4px; min-width: 0; max-width: 100%; }
+        .shop-preview-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-soft); position: relative; overflow: hidden; }
+
+        /* Ramki gracza w kompaktowych miejscach (czat, kupony społeczności, profil) — spójna, mniejsza skala */
+        .pf-ring.pf-compact { padding: 0 7px; border-width: 1px; box-shadow: 0 0 6px var(--pf-glow, transparent); line-height: 1.3; min-width: 0; }
+        .pf-ring.pf-compact.pf-rainbow,
+        .pf-ring.pf-compact.pf-phoenix,
+        .pf-ring.pf-compact.pf-aurum_crown { border-width: 1.5px; }
+        .pf-ring.pf-compact.pf-aurum_crown { padding-left: 18px; }
+        .pf-ring.pf-compact.pf-aurum_crown::before { font-size: 0.6rem; left: 3px; }
+        .pf-ring.pf-compact > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+        .pf-ring.pf-profile { padding: 1px 12px; }
+        /* Nick z ramką: gradient złota przenosimy na wewnętrzny span (inaczej przezroczysty tekst zniknąłby w pierścieniu) */
+        #profileName.has-pf-ring { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
+        #profileName .pf-ring { vertical-align: middle; max-width: min(100%, 72vw); }
+        #profileName .pf-ring > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .chat-msg .pf-ring { max-width: 62%; }
+        @media (max-width: 760px) {
+            .pf-ring.pf-profile { padding: 0 9px; }
+            .chat-msg .pf-ring { max-width: 55%; }
+        }
+
+        /* Ograniczenie ruchu: zatrzymanie animowanych ramek, tytułów i tapet */
+        @media (prefers-reduced-motion: reduce) {
+            .pf-ring, .pf-ring::before,
+            [class*="lb-frame-"],
+            .player-title-pill,
+            .row-wp-layer,
+            .wallpaper-preview-swatch,
+            .profile-showcase-shell.has-wallpaper,
+            .profile-showcase-shell.has-wallpaper::before,
+            .profile-showcase-shell.has-wallpaper::after {
+                animation: none !important;
+            }
+            .pf-ring.pf-rainbow, .pf-ring.pf-phoenix, .pf-ring.pf-aurum_crown { background-position: 0 0, 40% 50% !important; }
+        }
         .shop-rarity-tag { font-size: 0.58rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 6px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
         .shop-rarity-tag.rarity-rare { color: #38bdf8; border-color: rgba(56,189,248,.5); }
         .shop-rarity-tag.rarity-epic { color: #c084fc; border-color: rgba(192,132,252,.55); }
@@ -4452,7 +4525,7 @@
                         <input type="password" id="authPassInput" placeholder="Wpisz hasło..." minlength="6"
                             autocomplete="current-password" required />
                         <button type="button" class="btn btn-secondary" id="authPassToggleBtn"
-                            onclick="toggleAuthPassVisibility()" title="Pokaż / ukryj hasło"
+                            onclick="toggleAuthPassVisibility()" title="Pokaż / ukryj hasło" aria-label="Pokaż / ukryj hasło"
                             style="padding:9px 12px;">👁️</button>
                     </div>
                 </div>
@@ -4515,7 +4588,7 @@
                 </div>
 
                 <button class="icon-btn nav-chat-btn" onclick="toggleLiveChat()" title="Czat LIVE graczy"
-                    aria-label="Czat LIVE">💬</button>
+                    aria-label="Otwórz czat LIVE graczy">💬</button>
 
                 <button class="admin-account-pill unlocked" id="navAdminBtn" onclick="navigate('admin')"
                     title="Panel Administratora" style="display:none;">
@@ -4523,12 +4596,12 @@
                     <span id="navAdminLabel">Admin</span>
                 </button>
 
-                <button class="icon-btn" id="notifBellBtn" onclick="toggleNotifications(event)" title="Powiadomienia">
+                <button class="icon-btn" id="notifBellBtn" onclick="toggleNotifications(event)" title="Powiadomienia" aria-label="Powiadomienia">
                     🔔
                     <span class="notif-dot" id="notifBadge" style="display:none">0</span>
                 </button>
 
-                <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Tryb ciemny / jasny">🌙</button>
+                <button class="icon-btn" onclick="toggleTheme()" id="themeBtn" title="Tryb ciemny / jasny" aria-label="Przełącz tryb ciemny / jasny">🌙</button>
 
                 <button class="btn btn-secondary btn-sm" id="navLogoutBtn" onclick="logoutUser()" title="Wyloguj się"
                     style="display:none;">
@@ -5822,6 +5895,15 @@
             </div>
 
             <div class="card card-gold mb-3" id="aurumShopCard">
+                <div id="shopWeeklyOffer"></div>
+                <div class="flex-between flex-wrap mb-3" style="gap:8px;">
+                    <span class="muted" style="font-size:0.76rem; font-weight:700;" id="shopFilterLabel">Pokaż przedmioty:</span>
+                    <div class="shop-filter-bar" id="shopFilterBar" role="group" aria-labelledby="shopFilterLabel">
+                        <button type="button" class="btn btn-gold btn-sm" data-shop-filter="ALL" aria-pressed="true" onclick="setShopOwnershipFilter('ALL')">🗂️ Wszystkie</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-shop-filter="BUYABLE" aria-pressed="false" onclick="setShopOwnershipFilter('BUYABLE')">🛒 Do kupienia</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-shop-filter="OWNED" aria-pressed="false" onclick="setShopOwnershipFilter('OWNED')">✅ Posiadane</button>
+                    </div>
+                </div>
                 <div class="flex-between flex-wrap mb-2" style="gap:8px;">
                     <h3 style="font-size:1rem;">🎨 Ekskluzywne Wzory i Tapety Tła Profilu</h3>
                     <span class="muted" style="font-size:0.76rem;">Widoczne w Twoim profilu zarówno dla Ciebie, jak i
@@ -6309,7 +6391,7 @@
             style="padding:10px 12px; border-bottom:1px solid var(--border); background:var(--bg-soft);">
             <strong style="font-size:0.84rem; color:var(--gold);">💬 Czat Graczy AurumBet LIVE</strong>
             <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 8px;"
-                onclick="toggleLiveChat()">✕</button>
+                onclick="toggleLiveChat()" aria-label="Zamknij czat" title="Zamknij czat">✕</button>
         </div>
         <div class="chat-messages-wrap">
             <div class="chat-messages-box" id="liveChatMessages"></div>
@@ -6332,9 +6414,21 @@
         <div class="app-modal-card">
             <div class="app-modal-head">
                 <strong id="pvpPreviewTitle">👁 Podgląd meczu wyzwania</strong>
-                <button type="button" class="icon-btn" onclick="closePvpMatchPreview()" aria-label="Zamknij">✕</button>
+                <button type="button" class="icon-btn" onclick="closePvpMatchPreview()" aria-label="Zamknij podgląd meczu" title="Zamknij">✕</button>
             </div>
             <div class="app-modal-body" id="pvpPreviewBody"></div>
+        </div>
+    </div>
+
+    <!-- PODGLĄD PRZEDMIOTU ZE SKLEPU (przed zakupem, bez zmiany stanu) -->
+    <div class="app-modal" id="shopPreviewModal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="shopPreviewTitle" onclick="if (event.target === this) closeShopPreview()">
+        <div class="app-modal-card">
+            <div class="app-modal-head">
+                <strong id="shopPreviewTitle">👁️ Podgląd przedmiotu</strong>
+                <button type="button" class="icon-btn" onclick="closeShopPreview()" aria-label="Zamknij podgląd przedmiotu" title="Zamknij">✕</button>
+            </div>
+            <div class="app-modal-body" id="shopPreviewBody"></div>
         </div>
     </div>
 
@@ -6350,7 +6444,7 @@
         <div class="mobile-more-card">
             <div class="flex-between mb-2">
                 <strong>Menu AurumBet</strong>
-                <button type="button" class="icon-btn" onclick="closeMobileMoreSheet()" aria-label="Zamknij menu">✕</button>
+                <button type="button" class="icon-btn" onclick="closeMobileMoreSheet()" aria-label="Zamknij menu" title="Zamknij menu">✕</button>
             </div>
             <div class="mobile-more-grid">
                 <button type="button" class="nav-btn mm-btn" data-tab="home" onclick="navigate('home')"><span>🏠</span>Start</button>
@@ -10201,7 +10295,9 @@
         function applyTheme() {
             const isDark = state.theme === "dark";
             document.documentElement.classList.toggle("dark", isDark);
-            document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+            const themeBtn = document.getElementById("themeBtn");
+            themeBtn.textContent = isDark ? "☀️" : "🌙";
+            themeBtn.setAttribute("aria-label", isDark ? "Włącz tryb jasny" : "Włącz tryb ciemny");
         }
         function toggleTheme() {
             state.theme = state.theme === "dark" ? "light" : "dark";
@@ -15147,7 +15243,7 @@
         <div class="slip-item" style="${s.unavailable ? "border-color:var(--red); background:rgba(244,63,94,0.10);" : ""}">
           <div class="flex-between">
             <strong>${esc(s.matchLabel)}</strong>
-            <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;" onclick="removeFromSlip('${s.oddId}')">✕</button>
+            <button type="button" class="btn btn-secondary btn-sm" style="padding:2px 7px;" onclick="removeFromSlip('${s.oddId}')" aria-label="Usuń zdarzenie z kuponu" title="Usuń z kuponu">✕</button>
           </div>
           <div class="muted" style="font-size:0.74rem;">${esc(s.marketName)}</div>
           <div class="flex-between" style="margin-top:5px;">
@@ -15681,6 +15777,206 @@
             return `<span class="${esc(frameRingCls)}"${frameLabel ? ` title="Ramka: ${esc(frameLabel)}"` : ""}>${innerHtml}</span>`;
         }
 
+        /* ---------- Oferta tygodnia (deterministyczna, liczona po stronie klienta) ---------- */
+        // Numer tygodnia ISO-8601 liczony wg czasu polskiego — każdy gracz widzi tę samą ofertę od poniedziałku 00:00.
+        function getShopIsoWeekInfo(nowMs = Date.now()) {
+            let y, m, d;
+            try {
+                const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(nowMs));
+                y = Number(parts.find(p => p.type === "year").value);
+                m = Number(parts.find(p => p.type === "month").value);
+                d = Number(parts.find(p => p.type === "day").value);
+            } catch (e) {
+                const nd = new Date(nowMs); y = nd.getFullYear(); m = nd.getMonth() + 1; d = nd.getDate();
+            }
+            const date = new Date(Date.UTC(y, m - 1, d));
+            const dayNum = date.getUTCDay() || 7;          // pon = 1 … niedz = 7
+            date.setUTCDate(date.getUTCDate() + 4 - dayNum); // czwartek bieżącego tygodnia
+            const isoYear = date.getUTCFullYear();
+            const yearStart = new Date(Date.UTC(isoYear, 0, 1));
+            const week = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+            const daysLeft = 7 - dayNum; // pełne dni do końca tygodnia (poza dzisiejszym)
+            return { isoYear, week, key: `${isoYear}-W${String(week).padStart(2, "0")}`, daysLeft };
+        }
+
+        function getShopWeeklyOffer(nowMs = Date.now()) {
+            const wk = getShopIsoWeekInfo(nowMs);
+            const pool = [
+                ...sortShopByPrice(SHOP_WALLPAPERS).map(x => ({ kind: "WALLPAPER", item: x })),
+                ...sortShopByPrice(SHOP_TITLES).map(x => ({ kind: "TITLE", item: x })),
+                ...sortShopByPrice(SHOP_FRAMES).map(x => ({ kind: "FRAME", item: x }))
+            ];
+            const rnd = mulberry32(hashStringToSeed32(`aurum-shop-weekly|${wk.key}`));
+            const pick = pool[Math.floor(rnd() * pool.length) % pool.length];
+            const discountPct = [20, 25, 30, 35, 40][Math.floor(rnd() * 5) % 5];
+            return { ...wk, kind: pick.kind, item: pick.item, discountPct };
+        }
+
+        // Cena przedmiotu z uwzględnieniem oferty tygodnia (używana i w widoku, i przy zakupie).
+        function getShopItemPrice(kind, item) {
+            const base = { pts: Number(item?.pts || 0), pln: Number(item?.pln || 0), discountPct: 0, isWeeklyDeal: false };
+            if (!item) return base;
+            const offer = getShopWeeklyOffer();
+            if (offer.kind !== kind || offer.item.id !== item.id) return base;
+            const f = 1 - offer.discountPct / 100;
+            return {
+                pts: Math.max(1, Math.round(base.pts * f)),
+                pln: Math.max(100, Math.round(base.pln * f / 100) * 100), // pełne złotówki
+                discountPct: offer.discountPct,
+                isWeeklyDeal: true,
+                basePts: base.pts,
+                basePln: base.pln
+            };
+        }
+
+        /* ---------- Filtr sklepu: Wszystkie / Do kupienia / Posiadane ---------- */
+        let shopOwnershipFilter = "ALL"; // 'ALL' | 'BUYABLE' | 'OWNED'
+        function setShopOwnershipFilter(f) {
+            shopOwnershipFilter = ["ALL", "BUYABLE", "OWNED"].includes(f) ? f : "ALL";
+            renderShopSection();
+        }
+        function shopFilterAllows(owned) {
+            if (shopOwnershipFilter === "OWNED") return owned;
+            if (shopOwnershipFilter === "BUYABLE") return !owned;
+            return true;
+        }
+
+        function isShopItemOwned(kind, id) {
+            const shop = state.shop || {};
+            if (kind === "TITLE") return (shop.ownedTitles || []).includes(id);
+            if (kind === "FRAME") return (shop.ownedFrames || []).includes(id);
+            if (kind === "WALLPAPER") return (shop.ownedWallpapers || []).includes(id);
+            return false;
+        }
+
+        // Przyciski zakupu (pkt / PLN) z ceną po rabacie tygodnia + przycisk podglądu.
+        function renderShopBuyButtonsHTML(kind, item, availPts) {
+            const pr = getShopItemPrice(kind, item);
+            const previewBtn = kind !== "BOOSTER"
+                ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openShopPreview('${kind}','${item.id}')" aria-label="Podgląd: ${esc(item.label)}" title="Podgląd na profilu i w rankingu">👁️ Podgląd</button>`
+                : "";
+            return `<div class="flex flex-wrap" style="gap:6px;">
+                 <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < pr.pts ? "disabled" : ""} onclick="buyShopItem('${kind}','${item.id}','PTS')">⭐ ${pr.pts} pkt${pr.isWeeklyDeal ? ` <span class="swo-old">${pr.basePts}</span>` : ""}</button>
+                 <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < pr.pln ? "disabled" : ""} onclick="buyShopItem('${kind}','${item.id}','PLN')">💰 ${formatPLN(pr.pln)}</button>
+                 ${previewBtn}
+               </div>`;
+        }
+
+        function renderShopWeeklyOfferHTML(availPts) {
+            const o = getShopWeeklyOffer();
+            const pr = getShopItemPrice(o.kind, o.item);
+            const owned = isShopItemOwned(o.kind, o.item.id);
+            const kindLbl = o.kind === "TITLE" ? "Tytuł" : o.kind === "FRAME" ? "Ramka" : "Tapeta profilu";
+            let visual = "";
+            if (o.kind === "TITLE") visual = renderShopTitlePillHTML(o.item);
+            else if (o.kind === "FRAME") visual = renderFramedNameHTML(`<span>👤 ${esc(state.user.username || "Gracz")}</span>`, `pf-ring pf-${o.item.id}`);
+            else visual = `<span class="badge badge-gold">${o.item.icon} ${esc(o.item.label)}</span>`;
+            const endsTxt = o.daysLeft === 0 ? "kończy się dziś o północy" : `jeszcze ${o.daysLeft} ${o.daysLeft === 1 ? "dzień" : "dni"}`;
+            return `<div class="shop-weekly-offer" role="region" aria-label="Oferta tygodnia">
+                <div style="min-width:0;">
+                  <div class="flex flex-wrap" style="gap:6px; align-items:center;">
+                    <span class="shop-sale-tag">−${o.discountPct}%</span>
+                    <strong style="font-size:0.92rem;">🔥 Oferta tygodnia</strong>
+                    <span class="muted" style="font-size:0.72rem;">Tydzień ${o.week}/${o.isoYear} · ${endsTxt}</span>
+                  </div>
+                  <div class="flex flex-wrap mt-2" style="gap:8px; align-items:center;">
+                    ${visual}
+                    <span style="font-size:0.82rem;"><b>${kindLbl}:</b> ${o.item.icon} ${esc(o.item.label)}</span>
+                  </div>
+                  <div class="muted mt-1" style="font-size:0.72rem;">
+                    Zwykle <span class="swo-old">${o.item.pts} pkt / ${formatPLN(o.item.pln)}</span> → <b style="color:var(--gold);">${pr.pts} pkt / ${formatPLN(pr.pln)}</b>
+                  </div>
+                </div>
+                <div class="swo-actions">
+                  ${owned
+                    ? `<span class="badge badge-green">✅ Posiadasz ten przedmiot</span>`
+                    : `<button type="button" class="btn btn-gold btn-sm" ${availPts < pr.pts ? "disabled" : ""} onclick="buyShopItem('${o.kind}','${o.item.id}','PTS')">⭐ ${pr.pts} pkt</button>
+                       <button type="button" class="btn btn-secondary btn-sm" ${state.wallet.balance < pr.pln ? "disabled" : ""} onclick="buyShopItem('${o.kind}','${o.item.id}','PLN')">💰 ${formatPLN(pr.pln)}</button>`}
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="openShopPreview('${o.kind}','${o.item.id}')" aria-label="Podgląd oferty tygodnia: ${esc(o.item.label)}" title="Podgląd">👁️ Podgląd</button>
+                </div>
+              </div>`;
+        }
+
+        /* ---------- Podgląd przedmiotu przed zakupem (bez zmiany stanu) ---------- */
+        let shopPreviewItem = null; // { kind, id }
+        function openShopPreview(kind, id) {
+            const pool = kind === "TITLE" ? SHOP_TITLES : kind === "FRAME" ? SHOP_FRAMES : kind === "WALLPAPER" ? SHOP_WALLPAPERS : null;
+            if (!pool || !pool.some(x => x.id === id)) return;
+            shopPreviewItem = { kind, id };
+            renderShopPreview();
+            const modal = document.getElementById("shopPreviewModal");
+            if (modal) {
+                modal.classList.add("open");
+                modal.setAttribute("aria-hidden", "false");
+                document.body.classList.add("modal-open");
+                const closeBtn = modal.querySelector(".app-modal-head .icon-btn");
+                if (closeBtn) closeBtn.focus();
+            }
+        }
+        function closeShopPreview() {
+            shopPreviewItem = null;
+            const modal = document.getElementById("shopPreviewModal");
+            if (modal) {
+                modal.classList.remove("open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+            document.body.classList.remove("modal-open");
+        }
+        function renderShopPreview() {
+            const bodyEl = document.getElementById("shopPreviewBody");
+            if (!bodyEl || !shopPreviewItem) return;
+            const { kind, id } = shopPreviewItem;
+            const shop = state.shop || {};
+            // Podgląd = aktualnie założone kosmetyki + oglądany przedmiot w miejscu swojego typu.
+            const tDef = kind === "TITLE" ? getShopTitleById(id) : (shop.activeTitle ? getShopTitleById(shop.activeTitle) : null);
+            const fDef = kind === "FRAME" ? getShopFrameById(id) : (shop.activeFrame ? getShopFrameById(shop.activeFrame) : null);
+            const wDef = kind === "WALLPAPER" ? getShopWallpaperById(id) : (shop.activeWallpaper ? getShopWallpaperById(shop.activeWallpaper) : null);
+            const item = kind === "TITLE" ? tDef : kind === "FRAME" ? fDef : wDef;
+            if (!item) return;
+            const nick = esc(state.user.username || "Gracz");
+            const ringCls = fDef ? `pf-ring pf-${fDef.id} pf-profile` : "";
+            const owned = isShopItemOwned(kind, id);
+            const pr = getShopItemPrice(kind, item);
+            const availPts = getAvailableShopPoints();
+            const titleEl = document.getElementById("shopPreviewTitle");
+            if (titleEl) titleEl.textContent = `👁️ Podgląd: ${item.icon} ${item.label}`;
+            bodyEl.innerHTML = `
+              <div class="shop-preview-stage">
+                <p class="muted" style="font-size:0.76rem; margin:0;">Tak będziesz wyglądać po założeniu przedmiotu. To <b>tylko podgląd</b> — nic nie zostało kupione ani zmienione.</p>
+                <div>
+                  <div class="muted" style="font-size:0.7rem; font-weight:800; margin-bottom:4px;">PROFIL GRACZA</div>
+                  <div class="profile-showcase-shell${wDef ? ` has-wallpaper ${wDef.cls}` : ""}">
+                    <div class="flex flex-wrap" style="gap:8px; align-items:center; position:relative; z-index:1;">
+                      <span class="shop-preview-name">👤 ${renderFramedNameHTML(`<span class="gold-text">${nick}</span>`, ringCls, fDef?.label || "")}</span>
+                      ${renderVipBadgeHTML(state.user.vipTier, true)}
+                      ${tDef ? renderShopTitlePillHTML(tDef, "font-size:0.74rem; padding:4px 10px;") : ""}
+                    </div>
+                    ${wDef ? `<div class="mt-2" style="font-size:0.72rem; position:relative; z-index:1;">${wDef.icon} Tapeta: ${esc(wDef.label)}</div>` : ""}
+                  </div>
+                </div>
+                <div>
+                  <div class="muted" style="font-size:0.7rem; font-weight:800; margin-bottom:4px;">RANKING / CZAT</div>
+                  <div class="shop-preview-row ${fDef ? fDef.cls : ""}${wDef ? " has-row-wp" : ""}">
+                    ${renderRowWallpaperLayerHTML(wDef ? wDef.cls : "")}
+                    <strong style="position:relative;">#1</strong>
+                    <span style="position:relative; min-width:0;">${renderFramedNameHTML(`<span>${nick}</span>`, fDef ? `pf-ring pf-${fDef.id}` : "", fDef?.label || "")}</span>
+                    <span style="position:relative;">${tDef ? renderShopTitlePillHTML(tDef) : ""}</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap" style="gap:6px;">
+                  ${owned
+                    ? `<span class="badge badge-green">✅ Posiadasz ten przedmiot</span>
+                       <button type="button" class="btn btn-gold btn-sm" onclick="closeShopPreview(); equipShopCosmetic('${kind}','${id}')">${(kind === "TITLE" ? shop.activeTitle : kind === "FRAME" ? shop.activeFrame : shop.activeWallpaper) === id ? "Zdejmij" : "✨ Załóż teraz"}</button>`
+                    : `<button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < pr.pts ? "disabled" : ""} onclick="closeShopPreview(); buyShopItem('${kind}','${id}','PTS')">⭐ Kup za ${pr.pts} pkt</button>
+                       <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < pr.pln ? "disabled" : ""} onclick="closeShopPreview(); buyShopItem('${kind}','${id}','PLN')">💰 Kup za ${formatPLN(pr.pln)}</button>`}
+                  ${pr.isWeeklyDeal ? `<span class="shop-sale-tag" style="align-self:center;">Oferta tygodnia −${pr.discountPct}%</span>` : ""}
+                </div>
+              </div>`;
+        }
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && shopPreviewItem) closeShopPreview();
+        });
+
         function buyShopItem(kind, id, payWith) {
             if (!state.shop) {
                 state.shop = {
@@ -15702,13 +15998,16 @@
             if (kind === "FRAME" && state.shop.ownedFrames.includes(id)) return showToast("Masz już tę ramkę!", "err");
             if (kind === "WALLPAPER" && state.shop.ownedWallpapers.includes(id)) return showToast("Masz już tę tapetę profilu!", "err");
 
+            // Cena z uwzględnieniem „Oferty tygodnia” (rabat wyliczany deterministycznie z numeru tygodnia).
+            const price = getShopItemPrice(kind, item);
+            const dealSuffix = price.isWeeklyDeal ? ` (Oferta tygodnia −${price.discountPct}%)` : "";
             if (payWith === "PTS") {
                 const avail = getAvailableShopPoints();
-                if (avail < item.pts) return showToast(`Za mało punktów obrotu (masz ${avail} pkt, potrzeba ${item.pts} pkt).`, "err");
-                state.shop.pointsSpent = (state.shop.pointsSpent || 0) + item.pts;
+                if (avail < price.pts) return showToast(`Za mało punktów obrotu (masz ${avail} pkt, potrzeba ${price.pts} pkt).`, "err");
+                state.shop.pointsSpent = (state.shop.pointsSpent || 0) + price.pts;
             } else {
-                if (state.wallet.balance < item.pln) return showToast(`Niewystarczające saldo (potrzeba ${formatPLN(item.pln)}).`, "err");
-                mutateWallet({ delta: -item.pln, type: "SHOP_PURCHASE", desc: `Sklep Aurum: ${item.label}` });
+                if (state.wallet.balance < price.pln) return showToast(`Niewystarczające saldo (potrzeba ${formatPLN(price.pln)}).`, "err");
+                mutateWallet({ delta: -price.pln, type: "SHOP_PURCHASE", desc: `Sklep Aurum: ${item.label}${dealSuffix}` });
             }
 
             if (kind === "TITLE") {
@@ -15726,7 +16025,7 @@
             }
 
             saveState(true);
-            showToast(`🛍️ Kupiono: ${item.icon} ${item.label}!`, "ok");
+            showToast(`🛍️ Kupiono: ${item.icon} ${item.label}!${dealSuffix}`, "ok");
             renderAll();
         }
 
@@ -15765,11 +16064,27 @@
                 bBadge.textContent = `⚡ +20%: ${shop.boosters?.BOOST_20 || 0} · 🛡️ Ubezp.: ${shop.boosters?.AKO_INSURANCE || 0}`;
             }
 
+            // Przełącznik filtra (Wszystkie / Do kupienia / Posiadane)
+            document.querySelectorAll("#shopFilterBar [data-shop-filter]").forEach(btn => {
+                const active = btn.getAttribute("data-shop-filter") === shopOwnershipFilter;
+                btn.classList.toggle("btn-gold", active);
+                btn.classList.toggle("btn-secondary", !active);
+                btn.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            const weeklyEl = document.getElementById("shopWeeklyOffer");
+            if (weeklyEl) weeklyEl.innerHTML = renderShopWeeklyOfferHTML(availPts);
+            const weekly = getShopWeeklyOffer();
+            const isDeal = (kind, id) => weekly.kind === kind && weekly.item.id === id;
+            const dealTag = (kind, id) => isDeal(kind, id) ? `<span class="shop-sale-tag" title="Oferta tygodnia">−${weekly.discountPct}%</span>` : "";
+            const emptyNote = (txt) => `<div class="muted shop-empty-note">${txt}</div>`;
+            const filterEmptyTxt = shopOwnershipFilter === "OWNED" ? "Nie posiadasz jeszcze przedmiotów z tej kategorii." : "Masz już wszystko z tej kategorii! 🎉";
+
             if (wGrid) {
-                wGrid.innerHTML = sortShopByPrice(SHOP_WALLPAPERS).map(w => {
+                const wItems = sortShopByPrice(SHOP_WALLPAPERS).filter(w => shopFilterAllows((shop.ownedWallpapers || []).includes(w.id)));
+                wGrid.innerHTML = wItems.length ? wItems.map(w => {
                     const owned = (shop.ownedWallpapers || []).includes(w.id);
                     const eq = shop.activeWallpaper === w.id;
-                    return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}">
+                    return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}${isDeal("WALLPAPER", w.id) ? " is-weekly-deal" : ""}">
                       <div>
                         <div class="wallpaper-preview-swatch ${w.cls}">
                           <span>👤 ${esc(state.user.username || "Gracz")}</span>
@@ -15777,21 +16092,20 @@
                         </div>
                         <div class="flex-between">
                           <strong>${w.icon} ${esc(w.label)}</strong>
+                          ${dealTag("WALLPAPER", w.id)}
                           ${eq ? `<span class="badge badge-gold">Aktywna</span>` : owned ? `<span class="badge badge-green">Posiadana</span>` : ""}
                         </div>
                         <p class="muted mt-2" style="font-size:0.74rem;">${esc(w.desc)}</p>
                       </div>
                       ${owned
                             ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('WALLPAPER','${w.id}')">${eq ? "Zdejmij tapetę" : "🎨 Ustaw w tle profilu"}</button>`
-                            : `<div class="flex flex-wrap" style="gap:6px;">
-                                 <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < w.pts ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PTS')">⭐ ${w.pts} pkt</button>
-                                 <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < w.pln ? "disabled" : ""} onclick="buyShopItem('WALLPAPER','${w.id}','PLN')">💰 ${formatPLN(w.pln)}</button>
-                               </div>`}
+                            : renderShopBuyButtonsHTML("WALLPAPER", w, availPts)}
                     </div>`;
-                }).join("");
+                }).join("") : emptyNote(filterEmptyTxt);
             }
 
-            bGrid.innerHTML = SHOP_BOOSTERS.map(b => {
+            const bItems = SHOP_BOOSTERS.filter(b => shopOwnershipFilter !== "OWNED" || (shop.boosters?.[b.id] || 0) > 0);
+            bGrid.innerHTML = !bItems.length ? emptyNote("Nie masz jeszcze żadnych kart taktycznych.") : bItems.map(b => {
                 const ownedCnt = shop.boosters?.[b.id] || 0;
                 return `<div class="shop-item-card ${ownedCnt > 0 ? "owned" : ""}">
                   <div>
@@ -15809,48 +16123,48 @@
             }).join("");
 
             const RARITY_LABELS = { common: "Zwykły", rare: "Rzadki", epic: "Epicki", legendary: "Legendarny" };
-            tGrid.innerHTML = sortShopByPrice(SHOP_TITLES).map(t => {
+            const tItems = sortShopByPrice(SHOP_TITLES).filter(t => shopFilterAllows((shop.ownedTitles || []).includes(t.id)));
+            tGrid.innerHTML = !tItems.length ? emptyNote(filterEmptyTxt) : tItems.map(t => {
                 const owned = (shop.ownedTitles || []).includes(t.id);
                 const eq = shop.activeTitle === t.id;
                 const rarity = getShopTitleRarity(t);
-                return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}">
+                return `<div class="shop-item-card ${eq ? "equipped" : owned ? "owned" : ""}${isDeal("TITLE", t.id) ? " is-weekly-deal" : ""}">
                   <div>
                     <div class="flex-between" style="gap:6px;">
                       ${renderShopTitlePillHTML(t)}
                       <span class="shop-rarity-tag rarity-${rarity}">${RARITY_LABELS[rarity]}</span>
+                      ${dealTag("TITLE", t.id)}
                       ${eq ? `<span class="badge badge-gold">Aktywny</span>` : owned ? `<span class="badge badge-green">Posiadany</span>` : ""}
                     </div>
                     <p class="muted mt-2" style="font-size:0.74rem;">${esc(t.desc)}</p>
                   </div>
                   ${owned
                         ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('TITLE','${t.id}')">${eq ? "Zdejmij tytuł" : "✨ Załóż tytuł"}</button>`
-                        : `<div class="flex flex-wrap" style="gap:6px;">
-                         <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < t.pts ? "disabled" : ""} onclick="buyShopItem('TITLE','${t.id}','PTS')">⭐ ${t.pts} pkt</button>
-                         <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < t.pln ? "disabled" : ""} onclick="buyShopItem('TITLE','${t.id}','PLN')">💰 ${formatPLN(t.pln)}</button>
-                       </div>`}
+                        : renderShopBuyButtonsHTML("TITLE", t, availPts)}
                 </div>`;
             }).join("");
 
-            fGrid.innerHTML = sortShopByPrice(SHOP_FRAMES).map(f => {
+            const fItems = sortShopByPrice(SHOP_FRAMES).filter(f => shopFilterAllows((shop.ownedFrames || []).includes(f.id)));
+            fGrid.innerHTML = !fItems.length ? emptyNote(filterEmptyTxt) : fItems.map(f => {
                 const owned = (shop.ownedFrames || []).includes(f.id);
                 const eq = shop.activeFrame === f.id;
-                return `<div class="shop-item-card ${f.cls} ${eq ? "equipped" : owned ? "owned" : ""}">
+                return `<div class="shop-item-card ${f.cls} ${eq ? "equipped" : owned ? "owned" : ""}${isDeal("FRAME", f.id) ? " is-weekly-deal" : ""}">
                   <div>
                     <div class="shop-frame-preview">${renderFramedNameHTML(`<span>👤 ${esc(state.user.username || "Gracz")}</span>`, `pf-ring pf-${f.id}`)}</div>
                     <div class="flex-between">
                       <strong>${f.icon} ${esc(f.label)}</strong>
+                      ${dealTag("FRAME", f.id)}
                       ${eq ? `<span class="badge badge-gold">Aktywna</span>` : owned ? `<span class="badge badge-green">Posiadana</span>` : ""}
                     </div>
                     <p class="muted mt-2" style="font-size:0.73rem;">${esc(f.desc)}</p>
                   </div>
                   ${owned
                         ? `<button type="button" class="btn btn-sm ${eq ? "btn-secondary" : "btn-gold"}" onclick="equipShopCosmetic('FRAME','${f.id}')">${eq ? "Zdejmij ramkę" : "✨ Aktywuj ramkę"}</button>`
-                        : `<div class="flex flex-wrap" style="gap:6px;">
-                         <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < f.pts ? "disabled" : ""} onclick="buyShopItem('FRAME','${f.id}','PTS')">⭐ ${f.pts} pkt</button>
-                         <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < f.pln ? "disabled" : ""} onclick="buyShopItem('FRAME','${f.id}','PLN')">💰 ${formatPLN(f.pln)}</button>
-                       </div>`}
+                        : renderShopBuyButtonsHTML("FRAME", f, availPts)}
                 </div>`;
             }).join("");
+
+            if (shopPreviewItem) renderShopPreview();
         }
 
         function getSprintWindowInfo(nowMs = Date.now()) {
@@ -16237,15 +16551,17 @@
                     payoutHtml = `<strong style="color:var(--gold);">Do wygrania: ${formatPLN(b.potentialPayout || 0)}</strong>`;
                 }
 
+                const ownerMeta = getPlayerShopMeta(item.userId, item.isMe);
+                const ownerNameHtml = `<span style="color:var(--gold);">${esc(item.username)}${item.isMe ? " (Ty)" : ""}</span>`;
                 return `
                   <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
                     <div>
                       <div class="flex-between mb-2">
-                        <div class="flex flex-wrap">
-                          <span class="user-pill" onclick="openUserProfile('${esc(item.userId)}')" title="Otwórz profil gracza ${esc(item.username)}" style="padding:4px 9px; font-size:0.78rem;">
-                            👤 <span style="color:var(--gold);">${esc(item.username)}${item.isMe ? " (Ty)" : ""}</span>
+                        <div class="flex flex-wrap" style="min-width:0;">
+                          <span class="user-pill" onclick="openUserProfile('${esc(item.userId)}')" title="Otwórz profil gracza ${esc(item.username)}" style="padding:4px 9px; font-size:0.78rem; min-width:0; max-width:100%;">
+                            👤 ${ownerMeta.frameRingCls ? renderFramedNameHTML(ownerNameHtml, `${ownerMeta.frameRingCls} pf-compact`, ownerMeta.frameDef?.label || "") : ownerNameHtml}
                           </span>
-                          ${typeof getPlayerShopMeta === "function" ? getPlayerShopMeta(item.userId, item.isMe).titleHtml : ""}
+                          ${ownerMeta.titleHtml}
                           ${renderVipBadgeHTML(item.vip)}
                           <span class="badge">${esc(b.type || (b.legs.length > 1 ? "AKO" : "SOLO"))} (${b.legs.length})</span>
                           ${b.isFreeBet ? `<span class="badge badge-gold">Free Bet</span>` : ""}
@@ -16276,7 +16592,7 @@
                         const rxBtn = emoji => {
                             const arr = Array.isArray(rx[emoji]) ? rx[emoji] : [];
                             const active = arr.includes(uidMe);
-                            return `<button type="button" class="react-btn ${active ? "active-react" : ""}" onclick="toggleCouponReaction('${esc(b.id)}','${emoji}')">${emoji} <span>${arr.length}</span></button>`;
+                            return `<button type="button" class="react-btn ${active ? "active-react" : ""}" onclick="toggleCouponReaction('${esc(b.id)}','${emoji}')" aria-label="Reakcja ${emoji} (${arr.length})" aria-pressed="${active ? "true" : "false"}" title="Reaguj ${emoji}">${emoji} <span>${arr.length}</span></button>`;
                         };
                         let copyActionHtml = "";
                         if (copyCheck.ok) {
@@ -16486,6 +16802,7 @@
                 userId: currentUser.id,
                 author: state.user.username,
                 title: state.shop?.activeTitle || "",
+                frame: state.shop?.activeFrame || "",
                 text: txt.slice(0, 200),
                 createdAt: new Date().toISOString()
             });
@@ -16497,11 +16814,27 @@
             renderLiveChat();
         }
 
+        // Autor wiadomości na czacie z aktywną ramką gracza (aktualna ramka z profilu, a gdy brak danych — zapisana w wiadomości).
+        function getChatAuthorFrameId(m) {
+            if (!m || !m.userId) return m?.frame || "";
+            const isMe = !!(currentUser && m.userId === currentUser.id);
+            const meta = getPlayerShopMeta(m.userId, isMe);
+            if (meta.frameDef) return meta.frameDef.id;
+            if (isMe) return ""; // własna ramka zdjęta — nie pokazujemy starej
+            return m.frame || "";
+        }
+        function renderChatAuthorHTML(m) {
+            const nameHtml = `<strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${esc(m.author)}</strong>`;
+            const fDef = getShopFrameById(getChatAuthorFrameId(m));
+            return fDef ? renderFramedNameHTML(nameHtml, `pf-ring pf-${fDef.id} pf-compact`, fDef.label) : nameHtml;
+        }
+
         function renderLiveChat() {
             const box = document.getElementById("liveChatMessages");
             if (!box) return;
             const msgs = Array.isArray(state.chatMessages) ? state.chatMessages : [];
-            const sig = msgs.map(m => m.id).join("|");
+            // Sygnatura uwzględnia też ramki autorów, żeby zmiana ramki odświeżyła czat.
+            const sig = msgs.map(m => m.sys ? m.id : `${m.id}:${getChatAuthorFrameId(m)}`).join("|");
             if (box.dataset.sig !== sig) {
                 const firstRender = box.dataset.sig === undefined;
                 const wasNearBottom = isChatNearBottom(box);
@@ -16522,7 +16855,7 @@
                         ? `<div class="chat-msg is-sys" data-mid="${esc(m.id || "")}">📢 ${esc(m.text)} <span class="muted" style="font-size:0.65rem; font-weight:400;">(${formatPolishTime(m.createdAt)})</span></div>`
                         : `<div class="chat-msg" data-mid="${esc(m.id || "")}">
                              <div class="flex-between" style="font-size:0.7rem; margin-bottom:2px;">
-                               <span><strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${esc(m.author)}</strong>${m.title ? ` <span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>` : ""}</span>
+                               <span style="display:inline-flex; align-items:center; gap:4px; min-width:0; flex-wrap:wrap;">${renderChatAuthorHTML(m)}${m.title ? ` ${getShopTitleById(m.title) ? renderShopTitlePillHTML(getShopTitleById(m.title), "font-size:0.58rem; padding:1px 5px;") : `<span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>`}` : ""}</span>
                                <span class="muted">${formatPolishTime(m.createdAt)}</span>
                              </div>
                              <div>${esc(m.text)}</div>
@@ -16612,6 +16945,20 @@
             };
         }
 
+        // Nick w nagłówku profilu z aktywną ramką gracza (ta sama ramka co w rankingu).
+        function setProfileNameWithFrame(nick, frameId) {
+            const el = document.getElementById("profileName");
+            if (!el) return;
+            const fDef = frameId ? getShopFrameById(frameId) : null;
+            if (!fDef) {
+                el.classList.remove("has-pf-ring");
+                el.textContent = nick;
+                return;
+            }
+            el.classList.add("has-pf-ring");
+            el.innerHTML = renderFramedNameHTML(`<span class="gold-text">${esc(nick)}</span>`, `pf-ring pf-${fDef.id} pf-profile`, fDef.label);
+        }
+
         function applyProfileWallpaperShell(wallpaperId, vipId, titleDef) {
             const shell = document.getElementById("profileShowcaseShell");
             const badgesEl = document.getElementById("profileHeaderBadges");
@@ -16655,7 +17002,7 @@
                 if (!row && viewedProfileLoading) {
                     bannerEl.style.display = "block";
                     bannerEl.innerHTML = `<div class="flex-between"><span>⏳ Ładowanie profilu gracza z bazy Supabase...</span><button class="btn btn-secondary btn-sm" onclick="openOwnProfile()">← Mój profil</button></div>`;
-                    document.getElementById("profileName").textContent = "...";
+                    setProfileNameWithFrame("...", "");
                     document.getElementById("profileSummaryCards").innerHTML = "";
                     document.getElementById("statsExtra").innerHTML = `<p class="muted">Pobieranie statystyk...</p>`;
                     document.getElementById("profileBets").innerHTML = "";
@@ -16700,7 +17047,7 @@
                   </div>
                 `;
 
-                document.getElementById("profileName").textContent = nick;
+                setProfileNameWithFrame(nick, saved.shop?.activeFrame || "");
                 subtitleEl.textContent = `Publiczne podsumowanie wyników, statystyk bukmacherskich i kuponów gracza ${nick}.`;
                 betsHeadingEl.textContent = `🎫 Kupony gracza ${nick} (${an.derivedBets.length})`;
 
@@ -16741,7 +17088,7 @@
             const ownTitleDef = state.shop?.activeTitle ? getShopTitleById(state.shop.activeTitle) : null;
             applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef);
 
-            document.getElementById("profileName").textContent = state.user.username;
+            setProfileNameWithFrame(state.user.username, state.shop?.activeFrame || "");
             subtitleEl.textContent = "Pełna historia kuponów, statystyki typera, aktywne vouchery i księga transakcji portfela.";
             betsHeadingEl.textContent = `🎫 Twoja historia kuponów (${state.bets.length})`;
 
@@ -17264,9 +17611,9 @@
                   <tr>
                     <td><strong>#${i + 1}</strong></td>
                     <td><strong>${esc(r.team)}</strong> <span class="muted" style="font-size:0.74rem;">${LEAGUE_CONFIG[r.league]?.flag || ""} ${esc(r.league)}</span></td>
-                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_WINNER',${r.champOdd})">🏆 @${r.champOdd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_WINNER',${r.champOdd})" aria-label="Postaw: ${esc(r.team)} zwycięzcą Pucharu, kurs ${r.champOdd.toFixed(2)}" title="Zwycięzca Pucharu">🏆 @${r.champOdd.toFixed(2)}</button></td>
                     <td>${data.finalistOpen
-                                ? `<button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_FINALIST',${r.finalOdd})">🥈 @${r.finalOdd.toFixed(2)}</button>`
+                                ? `<button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeCupOutrightBet('${esc(r.team)}','CUP_FINALIST',${r.finalOdd})" aria-label="Postaw: ${esc(r.team)} w finale Pucharu, kurs ${r.finalOdd.toFixed(2)}" title="Finalista Pucharu">🥈 @${r.finalOdd.toFixed(2)}</button>`
                                 : `<span class="muted" style="font-size:0.75rem;">Zamknięty</span>`}</td>
                   </tr>`).join("")
                         : `<tr><td colspan="4" class="muted" style="text-align:center; padding:18px;">Brak otwartych kursów na Puchar Aurum w tej chwili.</td></tr>`;
@@ -17281,9 +17628,9 @@
                     <td><strong>#${r.pos}</strong></td>
                     <td><strong>${esc(r.team)}</strong></td>
                     <td class="muted">${r.pts} pkt (${r.p}M)</td>
-                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','CHAMPION',${r.champOdd})">🏆 @${r.champOdd.toFixed(2)}</button></td>
-                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','TOP4',${r.top4Odd})">⭐ @${r.top4Odd.toFixed(2)}</button></td>
-                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--red);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','RELEGATION',${r.relOdd})">🔻 @${r.relOdd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--gold);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','CHAMPION',${r.champOdd})" aria-label="Postaw: ${esc(r.team)} mistrzem ligi, kurs ${r.champOdd.toFixed(2)}" title="Mistrz ligi">🏆 @${r.champOdd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--green);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','TOP4',${r.top4Odd})" aria-label="Postaw: ${esc(r.team)} w TOP 4, kurs ${r.top4Odd.toFixed(2)}" title="TOP 4">⭐ @${r.top4Odd.toFixed(2)}</button></td>
+                    <td><button type="button" class="btn btn-secondary btn-sm" style="color:var(--red);" onclick="placeOutrightBet('${esc(selectedTableLeague)}','${esc(r.team)}','RELEGATION',${r.relOdd})" aria-label="Postaw: ${esc(r.team)} spadnie, kurs ${r.relOdd.toFixed(2)}" title="Spadek">🔻 @${r.relOdd.toFixed(2)}</button></td>
                   </tr>`).join("");
             }
 
