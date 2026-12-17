@@ -3276,6 +3276,114 @@
             border-color: #c026d3;
         }
 
+        /* ETERNAL — najwyższa ranga: przesuwany połysk na każdej odznace, pulsująca aura (opacity) tylko na dużej */
+        .vip-tier-ETERNAL {
+            position: relative;
+            isolation: isolate;
+            background: linear-gradient(110deg, #4a2c05, #3b0f63 48%, #0c3b66);
+            color: #fff3c4;
+            border: 1px solid #fcd34d;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.42), 0 0 18px rgba(139, 92, 246, 0.36);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+        }
+
+        .vip-tier-ETERNAL::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: linear-gradient(100deg, transparent 38%, rgba(255, 255, 255, 0.5) 50%, transparent 62%) no-repeat;
+            background-size: 300% 100%;
+            animation: eternalShine 3.6s ease-in-out infinite;
+        }
+
+        .vip-tier-ETERNAL.vip-lg::after {
+            content: "";
+            position: absolute;
+            inset: -3px;
+            z-index: -2;
+            border-radius: inherit;
+            box-shadow: 0 0 18px 3px rgba(250, 204, 21, 0.6), 0 0 26px 6px rgba(139, 92, 246, 0.5);
+            animation: eternalAura 2.8s ease-in-out infinite;
+            will-change: opacity;
+        }
+
+        html:not(.dark) .vip-tier-ETERNAL {
+            background: linear-gradient(110deg, #7c4a03, #6d28d9 50%, #0369a1);
+            color: #fffbeb;
+            border-color: #b45309;
+            box-shadow: 0 0 8px rgba(180, 83, 9, 0.35), 0 0 14px rgba(109, 40, 217, 0.28);
+        }
+
+        @keyframes eternalShine {
+            0%, 25% { background-position: 100% 0; }
+            75%, 100% { background-position: 0% 0; }
+        }
+
+        @keyframes eternalAura {
+            0%, 100% { opacity: 0.25; }
+            50% { opacity: 1; }
+        }
+
+        /* ---------- KOLORY NICKÓW (skrzynki w sklepie) — kolory w zmiennych z NICK_COLORS ---------- */
+        .nk { color: var(--nk) !important; -webkit-text-fill-color: var(--nk); }
+        html:not(.dark) .nk { color: var(--nk-l) !important; -webkit-text-fill-color: var(--nk-l); }
+        .nk.nk-grad,
+        html:not(.dark) .nk.nk-grad {
+            background-image: var(--nk-g);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none; /* cień malowałby się na gradiencie */
+        }
+        html:not(.dark) .nk.nk-grad { background-image: var(--nk-gl); }
+        /* tapety wierszy i pasek losowania są zawsze ciemne — jasne warianty kolorów w obu motywach */
+        html:not(.dark) .has-row-wp .nk,
+        html:not(.dark) .has-wallpaper .nk,
+        html:not(.dark) .crate-reel .nk { color: var(--nk) !important; -webkit-text-fill-color: var(--nk); }
+        html:not(.dark) .has-row-wp .nk.nk-grad,
+        html:not(.dark) .has-wallpaper .nk.nk-grad,
+        html:not(.dark) .crate-reel .nk.nk-grad { background-image: var(--nk-g); -webkit-text-fill-color: transparent; }
+        .nk.nk-anim { background-size: 200% 100%; animation: nkFlow 3.2s linear infinite; }
+        .nk.nk-glitch { animation: nkFlow 2.4s steps(14) infinite; }
+        @keyframes nkFlow { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+
+        .crate-card { border: 1px solid var(--border); border-radius: 14px; padding: 14px; background: var(--bg-soft); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+        .crate-card.crate-neon { border-color: rgba(217, 70, 239, 0.55); background: linear-gradient(150deg, rgba(217, 70, 239, 0.14), rgba(34, 211, 238, 0.1)), var(--bg-soft); }
+        .crate-card.crate-royal { border-color: rgba(250, 204, 21, 0.55); background: linear-gradient(150deg, rgba(250, 204, 21, 0.15), rgba(127, 29, 29, 0.12)), var(--bg-soft); }
+        .crate-odds { display: flex; flex-wrap: wrap; gap: 5px; }
+        .crate-card summary { cursor: pointer; font-size: 0.78rem; font-weight: 800; padding: 6px 0; }
+        .crate-rarity-head { margin: 8px 0 5px; }
+        .nick-chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+        .nick-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-elev); font: inherit; font-size: 0.76rem; font-weight: 800; color: var(--text); cursor: pointer; }
+        .nick-chip:disabled { cursor: default; opacity: 0.62; }
+        .nick-chip.equipped { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+        .shop-rarity-tag.rarity-common { color: var(--muted); }
+        html:not(.dark) .shop-rarity-tag.rarity-rare { color: #0369a1; }
+        html:not(.dark) .shop-rarity-tag.rarity-epic { color: #7e22ce; }
+        html:not(.dark) .shop-rarity-tag.rarity-legendary { color: #854d0e; }
+
+        .crate-reel { position: relative; height: 112px; overflow: hidden; border-radius: 12px; border: 1px solid rgba(250, 204, 21, 0.5); background: #0a0e18; flex-shrink: 0; }
+        .crate-reel::before { content: ""; position: absolute; z-index: 2; top: 0; bottom: 0; left: 50%; width: 3px; margin-left: -1.5px; background: linear-gradient(#facc15 20px, rgba(250, 204, 21, 0.22) 20px calc(100% - 20px), #facc15 calc(100% - 20px)); }
+        .crate-reel::after { content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0a0e18, transparent 18%, transparent 82%, #0a0e18); }
+        .crate-strip { display: flex; gap: 8px; height: 100%; align-items: center; width: max-content; will-change: transform; }
+        .crate-tile { --rc: #94a3b8; width: 124px; height: 88px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 6px; text-align: center; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: 4px solid var(--rc); background: linear-gradient(180deg, #151c2c, color-mix(in srgb, var(--rc) 28%, #151c2c)); font-size: 0.8rem; font-weight: 900; line-height: 1.2; }
+        .crate-tile small { font-size: 0.6rem; color: var(--rc); text-transform: uppercase; letter-spacing: 0.05em; }
+        .crate-tile.r-rare { --rc: #38bdf8; }
+        .crate-tile.r-epic { --rc: #c084fc; }
+        .crate-tile.r-legendary { --rc: #facc15; }
+        .crate-tile.is-win { border-color: var(--rc); box-shadow: 0 0 18px var(--rc); }
+        .crate-result { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 168px; justify-content: center; }
+        .crate-result-nick { font-size: 1.7rem; font-weight: 900; max-width: 100%; overflow-wrap: anywhere; }
+        .crate-result-msg { padding: 9px 13px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; border: 1px solid rgba(34, 197, 94, 0.5); background: rgba(34, 197, 94, 0.13); }
+        .crate-result-msg.is-dup { border-color: rgba(250, 204, 21, 0.6); background: var(--gold-bg); }
+        .crate-result-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nk, .vip-tier-ETERNAL::before, .vip-tier-ETERNAL::after { animation: none !important; }
+        }
+
         /* ---------- PODŚWIETLENIE GOTOWEJ NAGRODY DZIENNEJ ---------- */
         @keyframes rewardReadyPulse {
 
@@ -4312,7 +4420,13 @@
             }
 
             .chat-fab {
-                bottom: calc(var(--bottom-nav-h) + 66px) !important;
+                bottom: calc(var(--bottom-nav-h) + 12px) !important;
+                transition: bottom 0.2s ease;
+            }
+
+            /* widoczny pasek „Kupon” zajmuje miejsce tuż nad nawigacją — czat przesuwa się nad niego */
+            .mobile-slip-fab.show ~ .chat-fab {
+                bottom: calc(var(--bottom-nav-h) + 62px) !important;
             }
 
             .chat-drawer {
@@ -5911,6 +6025,13 @@
                 </div>
                 <div class="grid-3 mb-3" id="shopWallpapersGrid"></div>
 
+                <div class="flex-between flex-wrap mb-2 mt-4" style="gap:8px;">
+                    <h3 style="font-size:1rem;">🎁 Skrzynki z Kolorami Nicków</h3>
+                    <span class="muted" style="font-size:0.76rem;">Duplikat = automatyczny <b>Free Bet 25% ceny
+                            skrzynki</b></span>
+                </div>
+                <div class="grid-2 mb-3" id="shopNickCratesGrid"></div>
+
                 <h3 class="mb-2 mt-4" style="font-size:1rem;">👑 Prestiżowe Tytuły przy nicku</h3>
                 <div class="grid-3 mb-3" id="shopTitlesGrid"></div>
 
@@ -6353,6 +6474,7 @@
                                     <option value="GOLD">Gold</option>
                                     <option value="PLATINUM">Platinum</option>
                                     <option value="DIAMOND">Diamond</option>
+                                    <option value="ETERNAL">Eternal</option>
                                 </select>
                                 <button class="btn btn-gold" onclick="adminSetVipTier()"
                                     style="white-space:nowrap;">Zmień VIP</button>
@@ -6429,6 +6551,21 @@
                 <button type="button" class="icon-btn" onclick="closeShopPreview()" aria-label="Zamknij podgląd przedmiotu" title="Zamknij">✕</button>
             </div>
             <div class="app-modal-body" id="shopPreviewBody"></div>
+        </div>
+    </div>
+
+    <!-- OTWIERANIE SKRZYNKI Z KOLOREM NICKU (wynik jest zapisany przed animacją) -->
+    <div class="app-modal" id="nickCrateModal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="nickCrateTitle">
+        <div class="app-modal-card">
+            <div class="app-modal-head">
+                <strong id="nickCrateTitle">🎁 Skrzynka</strong>
+                <button type="button" class="icon-btn" onclick="closeNickCrateModal()" aria-label="Zamknij skrzynkę" title="Zamknij">✕</button>
+            </div>
+            <div class="app-modal-body">
+                <div class="crate-reel" id="nickCrateReel" aria-hidden="true"><div class="crate-strip" id="nickCrateStrip"></div></div>
+                <div class="crate-result" id="nickCrateResult" aria-live="polite"></div>
+            </div>
         </div>
     </div>
 
@@ -6562,7 +6699,8 @@
             { id: "SILVER", icon: "🥈", label: "Silver", minWagered: 25_000_000, dailyMult: 1.25, weeklyBase: 2500, cashback: 0.012, maxBet: 120_000 },
             { id: "GOLD", icon: "👑", label: "Gold", minWagered: 90_000_000, dailyMult: 1.55, weeklyBase: 5000, cashback: 0.016, maxBet: 300_000 },
             { id: "PLATINUM", icon: "💠", label: "Platinum", minWagered: 280_000_000, dailyMult: 1.9, weeklyBase: 10000, cashback: 0.02, maxBet: 600_000 },
-            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 850_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 }
+            { id: "DIAMOND", icon: "💎", label: "Diamond", minWagered: 850_000_000, dailyMult: 2.4, weeklyBase: 20000, cashback: 0.025, maxBet: 1_250_000 },
+            { id: "ETERNAL", icon: "🌟", label: "Eternal", minWagered: 5_000_000_000, dailyMult: 3.2, weeklyBase: 40000, cashback: 0.032, maxBet: 2_500_000 }
         ];
 
         // Najwyższy poziom VIP, którego próg obrotu (minWagered) został osiągnięty — wg obecnych progów VIP_TIERS.
@@ -7749,6 +7887,7 @@
                     ownedTitles: [], activeTitle: "",
                     ownedFrames: [], activeFrame: "",
                     ownedWallpapers: [], activeWallpaper: "",
+                    ownedNickColors: [], activeNickColor: "",
                     boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
                     pointsSpent: 0
                 },
@@ -7833,6 +7972,7 @@
                     ownedTitles: [], activeTitle: "",
                     ownedFrames: [], activeFrame: "",
                     ownedWallpapers: [], activeWallpaper: "",
+                    ownedNickColors: [], activeNickColor: "",
                     boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
                     pointsSpent: 0
                 },
@@ -8104,7 +8244,11 @@
                             save_data: saveData,
                             updated_at: new Date().toISOString()
                         };
-                        const { error } = await sb.from("profiles").update(payload).eq("id", saveUserId);
+                        let { error } = await sb.from("profiles").update(payload).eq("id", saveUserId);
+                        if (error && payload.vip_tier === "ETERNAL" && ["23514", "22P02"].includes(error.code)) {
+                            // Baza nie zna jeszcze rangi ETERNAL (CHECK / enum) — nie trać zapisu; pełna ranga zostaje w save_data i wraca z obrotu.
+                            ({ error } = await sb.from("profiles").update({ ...payload, vip_tier: "DIAMOND" }).eq("id", saveUserId));
+                        }
                         if (error) {
                             console.error("Błąd zapisu profilu w Supabase:", error.message);
                             return;
@@ -8223,11 +8367,13 @@
                 ownedTitles: [], activeTitle: "",
                 ownedFrames: [], activeFrame: "",
                 ownedWallpapers: [], activeWallpaper: "",
+                ownedNickColors: [], activeNickColor: "",
                 boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0,
                 ...(saved.shop || {}),
                 ownedTitles: Array.isArray(saved.shop?.ownedTitles) ? saved.shop.ownedTitles : [],
                 ownedFrames: Array.isArray(saved.shop?.ownedFrames) ? saved.shop.ownedFrames : [],
                 ownedWallpapers: Array.isArray(saved.shop?.ownedWallpapers) ? saved.shop.ownedWallpapers : [],
+                ownedNickColors: Array.isArray(saved.shop?.ownedNickColors) ? saved.shop.ownedNickColors : [],
                 boosters: { BOOST_20: 0, AKO_INSURANCE: 0, ...(saved.shop?.boosters || {}) }
             };
             state.claimedTourneys = Array.isArray(saved.claimedTourneys) ? saved.claimedTourneys : [];
@@ -14330,7 +14476,11 @@
             const logoutBtn = document.getElementById("navLogoutBtn");
             if (userPill && userLabel) {
                 userPill.style.display = currentUser ? "inline-flex" : "none";
-                userLabel.textContent = state.user.username;
+                const nickHtml = renderNickHTML(state.user.username, state.shop?.activeNickColor);
+                if (userLabel.dataset.sig !== nickHtml) {
+                    userLabel.dataset.sig = nickHtml; // bez zbędnej przebudowy, która restartowałaby animację
+                    userLabel.innerHTML = nickHtml;
+                }
                 userPill.classList.toggle("active-own-profile", currentTab === "profile" && !viewedProfileUserId);
             }
             if (userTitleEl) {
@@ -15039,7 +15189,7 @@
           ${renderRowWallpaperLayerHTML(u.wallpaperCls)}
           <div class="flex" style="gap:6px; flex-wrap:wrap;">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
-            ${renderFramedNameHTML(`<span class="player-link" title="Kliknij, aby zobaczyć profil gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>`, u.frameRingCls, u.frameLabel)}
+            ${renderFramedNameHTML(`<span class="player-link" title="Kliknij, aby zobaczyć profil gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${renderNickHTML(u.username, u.nickColor)}${u.isMe ? " (Ty)" : ""}</span>`, u.frameRingCls, u.frameLabel)}
             ${u.titleHtml || ""}
             ${renderVipBadgeHTML(u.vip)}
           </div>
@@ -15700,6 +15850,82 @@
             { id: "aurum_crown", cls: "lb-frame-aurum_crown", icon: "👑", label: "Korona Aurum", desc: "Obracający się złoty blask — najbardziej prestiżowa ramka w sklepie.", pts: 36000, pln: 3600000 }
         ];
 
+        /* ---------- Skrzynki z kolorami nicków ---------- */
+        const NICK_RARITIES = ["common", "rare", "epic", "legendary"];
+        const NICK_RARITY_LABELS = { common: "Zwykły", rare: "Rzadki", epic: "Epicki", legendary: "Legendarny" };
+        const NICK_DUPLICATE_REFUND = 0.25; // duplikat → Free Bet o wartości 25% ceny skrzynki (w zł)
+        // odds = szanse w % na rzadkość (suma 100); w obrębie rzadkości każdy kolor ma równą szansę
+        const NICK_CRATES = [
+            { id: "neon", icon: "🌃", label: "Neon District", desc: "Neonowe ulice, lasery i synthwave — kolory miasta, które nigdy nie śpi.", pts: 2500, pln: 250000, odds: { common: 62, rare: 25, epic: 10, legendary: 3 } },
+            { id: "royal", icon: "👑", label: "Aurum Royale", desc: "Kruszce i klejnoty koronne z większą szansą na najwyższe rzadkości.", pts: 6000, pln: 600000, odds: { common: 52, rare: 30, epic: 13, legendary: 5 } }
+        ];
+        // c / g = wariant na ciemny motyw, l / gl = na jasny; legendarne mają animację (fx)
+        const NICK_COLORS = [
+            { id: "n_mint", crate: "neon", rarity: "common", label: "Miętowy", c: "#a7f3d0", l: "#047857" },
+            { id: "n_iceblue", crate: "neon", rarity: "common", label: "Błękit Lodu", c: "#bae6fd", l: "#0369a1" },
+            { id: "n_lemon", crate: "neon", rarity: "common", label: "Cytrynowy", c: "#fef08a", l: "#7c5e00" },
+            { id: "n_coral", crate: "neon", rarity: "common", label: "Koralowy", c: "#fda4a0", l: "#be3b34" },
+            { id: "n_lavender", crate: "neon", rarity: "common", label: "Lawendowy", c: "#d4c8fd", l: "#6b4fc9" },
+            { id: "n_turquoise", crate: "neon", rarity: "common", label: "Turkusowy", c: "#5eead4", l: "#0f766e" },
+            { id: "n_peach", crate: "neon", rarity: "common", label: "Brzoskwiniowy", c: "#fdc9a0", l: "#b4530f" },
+            { id: "n_steel", crate: "neon", rarity: "common", label: "Stalowy", c: "#a9b8cc", l: "#475569" },
+            { id: "n_lime", crate: "neon", rarity: "rare", label: "Neonowa Limonka", c: "#b6ff2e", l: "#4d7c0f" },
+            { id: "n_electric", crate: "neon", rarity: "rare", label: "Elektryczny Błękit", c: "#3ea6ff", l: "#1d4ed8" },
+            { id: "n_hotpink", crate: "neon", rarity: "rare", label: "Gorący Róż", c: "#ff5fb7", l: "#be185d" },
+            { id: "n_laser", crate: "neon", rarity: "rare", label: "Laserowa Czerwień", c: "#ff4d5e", l: "#c81e2f" },
+            { id: "n_ultraviolet", crate: "neon", rarity: "rare", label: "Ultrafiolet", c: "#a66bff", l: "#6d28d9" },
+            { id: "n_cyanpulse", crate: "neon", rarity: "rare", label: "Cyjanowy Puls", c: "#22e6ff", l: "#0e7490" },
+            { id: "n_synthwave", crate: "neon", rarity: "epic", label: "Synthwave", g: "linear-gradient(90deg,#ff5fb7,#a66bff)", gl: "linear-gradient(90deg,#be185d,#6d28d9)" },
+            { id: "n_toxicwave", crate: "neon", rarity: "epic", label: "Toksyczna Fala", g: "linear-gradient(90deg,#b6ff2e,#22e6ff)", gl: "linear-gradient(90deg,#4d7c0f,#0e7490)" },
+            { id: "n_plasma", crate: "neon", rarity: "epic", label: "Plazma", g: "linear-gradient(90deg,#c77dff,#3ea6ff)", gl: "linear-gradient(90deg,#7e22ce,#1d4ed8)" },
+            { id: "n_holosunset", crate: "neon", rarity: "epic", label: "Holo Zachód", g: "linear-gradient(90deg,#ffb03a,#ff5fb7)", gl: "linear-gradient(90deg,#b45309,#be185d)" },
+            { id: "n_cyberrainbow", crate: "neon", rarity: "legendary", label: "Cyber Tęcza", g: "linear-gradient(90deg,#ff5f6d,#ffd23f,#5cf08a,#3ec6ff,#c77dff,#ff5f6d)", gl: "linear-gradient(90deg,#c81e2f,#a16207,#15803d,#0369a1,#7e22ce,#c81e2f)", fx: "nk-anim" },
+            { id: "n_glitch", crate: "neon", rarity: "legendary", label: "Glitch Neon", g: "linear-gradient(90deg,#22e6ff,#ffffff,#ff3fd0,#b6ff2e,#22e6ff)", gl: "linear-gradient(90deg,#0e7490,#111827,#be185d,#4d7c0f,#0e7490)", fx: "nk-anim nk-glitch" },
+            { id: "r_ivory", crate: "royal", rarity: "common", label: "Kość Słoniowa", c: "#f5ecd7", l: "#78664a" },
+            { id: "r_sandgold", crate: "royal", rarity: "common", label: "Piaskowe Złoto", c: "#e3cb93", l: "#826224" },
+            { id: "r_copper", crate: "royal", rarity: "common", label: "Miedziany", c: "#e09a67", l: "#9a4f1c" },
+            { id: "r_silver", crate: "royal", rarity: "common", label: "Srebrny", c: "#d5dbe3", l: "#59636f" },
+            { id: "r_olive", crate: "royal", rarity: "common", label: "Oliwkowy", c: "#c3c96f", l: "#5f6614" },
+            { id: "r_burgundy", crate: "royal", rarity: "common", label: "Burgundowy", c: "#e07a92", l: "#881337" },
+            { id: "r_plum", crate: "royal", rarity: "common", label: "Śliwkowy", c: "#cf94c9", l: "#7a2f73" },
+            { id: "r_navysteel", crate: "royal", rarity: "common", label: "Granatowa Stal", c: "#8fa9dc", l: "#2f4779" },
+            { id: "r_emerald", crate: "royal", rarity: "rare", label: "Szmaragd", c: "#34d67f", l: "#047a45" },
+            { id: "r_sapphire", crate: "royal", rarity: "rare", label: "Szafir", c: "#5b8dff", l: "#1e40af" },
+            { id: "r_ruby", crate: "royal", rarity: "rare", label: "Rubin", c: "#ff4f79", l: "#b3123f" },
+            { id: "r_amethyst", crate: "royal", rarity: "rare", label: "Ametyst", c: "#bb7bf5", l: "#7723b8" },
+            { id: "r_topaz", crate: "royal", rarity: "rare", label: "Topaz", c: "#ffb52e", l: "#a35a00" },
+            { id: "r_rosegold", crate: "royal", rarity: "rare", label: "Różowe Złoto", c: "#f7ab97", l: "#a8493a" },
+            { id: "r_royalsunset", crate: "royal", rarity: "epic", label: "Królewski Zachód", g: "linear-gradient(90deg,#ffd75e,#ff5f5f)", gl: "linear-gradient(90deg,#a16207,#b91c1c)" },
+            { id: "r_nightsapphire", crate: "royal", rarity: "epic", label: "Nocny Szafir", g: "linear-gradient(90deg,#5b8dff,#a9e4ff)", gl: "linear-gradient(90deg,#1e3a8a,#0284c7)" },
+            { id: "r_dragonemerald", crate: "royal", rarity: "epic", label: "Smoczy Szmaragd", g: "linear-gradient(90deg,#2fe08a,#ffd75e)", gl: "linear-gradient(90deg,#047857,#a16207)" },
+            { id: "r_bloodruby", crate: "royal", rarity: "epic", label: "Krwawy Rubin", g: "linear-gradient(90deg,#ff3f5f,#ff9fc4)", gl: "linear-gradient(90deg,#7f1d1d,#be185d)" },
+            { id: "r_liquidgold", crate: "royal", rarity: "legendary", label: "Płynne Złoto", g: "linear-gradient(90deg,#d99a1c,#ffe27a,#fffbe6,#ffe27a,#d99a1c)", gl: "linear-gradient(90deg,#713f12,#b7791f,#8a5a0a,#b7791f,#713f12)", fx: "nk-anim" },
+            { id: "r_phoenix", crate: "royal", rarity: "legendary", label: "Płomień Feniksa", g: "linear-gradient(90deg,#ff3b30,#ff9326,#ffe45c,#ff9326,#ff3b30)", gl: "linear-gradient(90deg,#991b1b,#c2410c,#a16207,#c2410c,#991b1b)", fx: "nk-anim" },
+        ];
+
+        function getNickColorById(id) {
+            return id ? NICK_COLORS.find(c => c.id === id) || null : null;
+        }
+        // Jedyne miejsce nakładające kolor na tekst nicku. Bez koloru zwraca zwykły, zabezpieczony tekst.
+        function renderNickHTML(text, colorId) {
+            const c = getNickColorById(colorId);
+            if (!c) return esc(text);
+            const cls = c.g ? `nk nk-grad${c.fx ? " " + c.fx : ""}` : "nk";
+            const vars = c.g ? `--nk-g:${c.g};--nk-gl:${c.gl}` : `--nk:${c.c};--nk-l:${c.l}`;
+            return `<span class="${cls}" style="${vars}">${esc(text)}</span>`;
+        }
+        function rollNickColor(crate) {
+            let r = secureRandFloat() * 100;
+            let rarity = NICK_RARITIES[0];
+            for (const k of NICK_RARITIES) {
+                rarity = k;
+                r -= crate.odds[k];
+                if (r < 0) break;
+            }
+            const pool = NICK_COLORS.filter(c => c.crate === crate.id && c.rarity === rarity);
+            return pool[secureRandInt(pool.length)];
+        }
+
         const sortShopByPrice = (arr) => [...arr].sort((a, b) => (a.pts - b.pts) || a.label.localeCompare(b.label, "pl"));
 
         const SHOP_BOOSTERS = [
@@ -15753,6 +15979,8 @@
                 frameClass: fDef ? fDef.cls : "",
                 frameRingCls: fDef ? `pf-ring pf-${fDef.id}` : "",
                 frameDef: fDef,
+                hasShop: !!shopObj,
+                nickColor: getNickColorById(shopObj?.activeNickColor)?.id || "",
                 frameHtml: fDef ? `<span class="badge badge-gold" title="Aktywna ramka">🖼️ ${esc(fDef.label)}</span>` : "",
                 wallpaperHtml: wDef ? `<span class="badge" title="Aktywna tapeta profilu">🎨 ${esc(wDef.label)}</span>` : "",
                 wallpaperDef: wDef,
@@ -15933,7 +16161,7 @@
             const wDef = kind === "WALLPAPER" ? getShopWallpaperById(id) : (shop.activeWallpaper ? getShopWallpaperById(shop.activeWallpaper) : null);
             const item = kind === "TITLE" ? tDef : kind === "FRAME" ? fDef : wDef;
             if (!item) return;
-            const nick = esc(state.user.username || "Gracz");
+            const nick = renderNickHTML(state.user.username || "Gracz", shop.activeNickColor);
             const ringCls = fDef ? `pf-ring pf-${fDef.id} pf-profile` : "";
             const owned = isShopItemOwned(kind, id);
             const pr = getShopItemPrice(kind, item);
@@ -15947,7 +16175,7 @@
                   <div class="muted" style="font-size:0.7rem; font-weight:800; margin-bottom:4px;">PROFIL GRACZA</div>
                   <div class="profile-showcase-shell${wDef ? ` has-wallpaper ${wDef.cls}` : ""}">
                     <div class="flex flex-wrap" style="gap:8px; align-items:center; position:relative; z-index:1;">
-                      <span class="shop-preview-name">👤 ${renderFramedNameHTML(`<span class="gold-text">${nick}</span>`, ringCls, fDef?.label || "")}</span>
+                      <span class="shop-preview-name">👤 ${renderFramedNameHTML(getNickColorById(shop.activeNickColor) ? nick : `<span class="gold-text">${nick}</span>`, ringCls, fDef?.label || "")}</span>
                       ${renderVipBadgeHTML(state.user.vipTier, true)}
                       ${tDef ? renderShopTitlePillHTML(tDef, "font-size:0.74rem; padding:4px 10px;") : ""}
                     </div>
@@ -15983,6 +16211,7 @@
                     ownedTitles: [], activeTitle: "",
                     ownedFrames: [], activeFrame: "",
                     ownedWallpapers: [], activeWallpaper: "",
+                    ownedNickColors: [], activeNickColor: "",
                     boosters: { BOOST_20: 0, AKO_INSURANCE: 0 }, pointsSpent: 0
                 };
             }
@@ -16037,15 +16266,175 @@
                 state.shop.activeFrame = (state.shop.activeFrame === id) ? "" : id;
             } else if (kind === "WALLPAPER") {
                 state.shop.activeWallpaper = (state.shop.activeWallpaper === id) ? "" : id;
+            } else if (kind === "NICKCOLOR") {
+                if (!(state.shop.ownedNickColors || []).includes(id)) return;
+                state.shop.activeNickColor = (state.shop.activeNickColor === id) ? "" : id;
             }
             saveState(true);
             const msg = kind === "TITLE"
                 ? "👑 Zaktualizowano aktywny tytuł przy nicku."
                 : kind === "FRAME"
                     ? "🖼️ Zaktualizowano ramkę rankingową."
-                    : "🎨 Zaktualizowano tapetę tła Twojego profilu!";
+                    : kind === "NICKCOLOR"
+                        ? "🌈 Zaktualizowano kolor Twojego nicku."
+                        : "🎨 Zaktualizowano tapetę tła Twojego profilu!";
             showToast(msg, "gold");
             renderAll();
+        }
+
+        /* ---------- Otwieranie skrzynek z kolorami nicków ---------- */
+        const CRATE_WIN_INDEX = 52, CRATE_TILE_COUNT = 60, CRATE_SPIN_MS = 5600;
+        let nickCrateSpin = null; // { crate, color, duplicate, refund, payWith, done, timer }
+        const nickCrateListsOpen = new Set();
+
+        function canAffordNickCrate(crate, payWith) {
+            return payWith === "PTS" ? getAvailableShopPoints() >= crate.pts : state.wallet.balance >= crate.pln;
+        }
+
+        function openNickCrate(crateId, payWith) {
+            if (!currentUser || !appReady || (nickCrateSpin && !nickCrateSpin.done)) return;
+            const crate = NICK_CRATES.find(c => c.id === crateId);
+            if (!crate) return;
+            if (!canAffordNickCrate(crate, payWith)) {
+                return showToast(payWith === "PTS"
+                    ? `Za mało punktów obrotu (masz ${getAvailableShopPoints()} pkt, potrzeba ${crate.pts} pkt).`
+                    : `Niewystarczające saldo (potrzeba ${formatPLN(crate.pln)}).`, "err");
+            }
+            if (!state.shop) state.shop = createInitialPlayerState().shop;
+            if (!Array.isArray(state.shop.ownedNickColors)) state.shop.ownedNickColors = [];
+
+            if (payWith === "PTS") state.shop.pointsSpent = (state.shop.pointsSpent || 0) + crate.pts;
+            else mutateWallet({ delta: -crate.pln, type: "SHOP_PURCHASE", desc: `Sklep Aurum: skrzynka ${crate.label}` });
+
+            const color = rollNickColor(crate);
+            const duplicate = state.shop.ownedNickColors.includes(color.id);
+            const refund = duplicate ? Math.round(crate.pln * NICK_DUPLICATE_REFUND) : 0;
+            if (duplicate) {
+                state.vouchers.push({ id: uid("vch"), type: "FREE_BET", value: refund, remainingUses: 1, source: `DUPLIKAT: ${crate.label}` });
+                pushNotification("Duplikat w skrzynce 🎟️", `Kolor „${color.label}” już posiadasz — otrzymujesz Free Bet ${formatPLN(refund)} (25% ceny skrzynki ${crate.label}).`);
+            } else {
+                state.shop.ownedNickColors.push(color.id);
+            }
+            saveState(true); // wynik utrwalony przed animacją — zamknięcie strony niczego nie traci
+            renderNavbar();
+
+            nickCrateSpin = { crate, color, duplicate, refund, payWith, done: false, timer: null };
+            startNickCrateAnimation();
+        }
+
+        function startNickCrateAnimation() {
+            const spin = nickCrateSpin;
+            const modal = document.getElementById("nickCrateModal");
+            const strip = document.getElementById("nickCrateStrip");
+            document.getElementById("nickCrateTitle").textContent = `${spin.crate.icon} Skrzynka ${spin.crate.label}`;
+            strip.innerHTML = Array.from({ length: CRATE_TILE_COUNT }, (_, i) => {
+                const c = i === CRATE_WIN_INDEX ? spin.color : rollNickColor(spin.crate);
+                return `<div class="crate-tile r-${c.rarity}">${renderNickHTML(c.label, c.id)}<small>${NICK_RARITY_LABELS[c.rarity]}</small></div>`;
+            }).join("");
+            document.getElementById("nickCrateResult").innerHTML = `<span class="muted">Losowanie koloru nicku…</span>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="finishNickCrateSpin()">⏭️ Pomiń animację</button>`;
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("modal-open");
+            modal.querySelector("#nickCrateResult button").focus();
+
+            // Zatrzymanie w losowym miejscu wygranego kafelka (nigdy na jego krawędzi)
+            const win = strip.children[CRATE_WIN_INDEX];
+            const jitter = (secureRandFloat() - 0.5) * win.offsetWidth * 0.7;
+            spin.centerX = strip.parentElement.clientWidth / 2 - (win.offsetLeft + win.offsetWidth / 2);
+            strip.style.transition = "none";
+            strip.style.transform = "translate3d(0,0,0)";
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finishNickCrateSpin();
+            void strip.offsetWidth;
+            strip.style.transition = `transform ${CRATE_SPIN_MS}ms cubic-bezier(0.08, 0.72, 0.12, 1)`;
+            strip.style.transform = `translate3d(${spin.centerX + jitter}px,0,0)`;
+            spin.timer = setTimeout(finishNickCrateSpin, CRATE_SPIN_MS + 250);
+        }
+
+        function finishNickCrateSpin() {
+            const spin = nickCrateSpin;
+            if (!spin || spin.done) return;
+            spin.done = true;
+            clearTimeout(spin.timer);
+            const strip = document.getElementById("nickCrateStrip");
+            strip.style.transition = "transform 250ms ease";
+            strip.style.transform = `translate3d(${spin.centerX}px,0,0)`;
+            strip.children[CRATE_WIN_INDEX].classList.add("is-win");
+            const { crate, color, duplicate, refund, payWith } = spin;
+            const active = state.shop.activeNickColor === color.id;
+            const price = payWith === "PTS" ? `${crate.pts} pkt` : formatPLN(crate.pln);
+            document.getElementById("nickCrateResult").innerHTML = `
+                <span class="shop-rarity-tag rarity-${color.rarity}">${NICK_RARITY_LABELS[color.rarity]}</span>
+                <div class="crate-result-nick">${renderNickHTML(state.user.username || "Gracz", color.id)}</div>
+                <strong>${esc(color.label)}</strong>
+                ${duplicate
+                    ? `<div class="crate-result-msg is-dup">🎟️ Masz już ten kolor. Otrzymujesz <b>Free Bet ${formatPLN(refund)}</b> (25% ceny skrzynki). Użyj go w kuponie.</div>`
+                    : `<div class="crate-result-msg">✨ Nowy kolor dodany do kolekcji!</div>`}
+                <div class="crate-result-actions">
+                  ${active ? `<span class="badge badge-gold">Kolor aktywny</span>` : `<button type="button" class="btn btn-gold btn-sm" onclick="closeNickCrateModal(); equipShopCosmetic('NICKCOLOR','${color.id}')">✨ Załóż teraz</button>`}
+                  <button type="button" class="btn btn-secondary btn-sm" ${canAffordNickCrate(crate, payWith) ? "" : "disabled"} onclick="openNickCrate('${crate.id}','${payWith}')">🎁 Otwórz ponownie (${price})</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="closeNickCrateModal()">Zamknij</button>
+                </div>`;
+            renderAll();
+        }
+
+        function closeNickCrateModal() {
+            const spin = nickCrateSpin;
+            if (!spin) return;
+            if (!spin.done) {
+                finishNickCrateSpin();
+                showToast(spin.duplicate
+                    ? `🎟️ Duplikat „${spin.color.label}” — otrzymano Free Bet ${formatPLN(spin.refund)}.`
+                    : `✨ Wylosowano kolor nicku: ${spin.color.label} (${NICK_RARITY_LABELS[spin.color.rarity]}).`, "ok");
+            }
+            nickCrateSpin = null;
+            const modal = document.getElementById("nickCrateModal");
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+            document.body.classList.remove("modal-open");
+        }
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && nickCrateSpin) closeNickCrateModal();
+        });
+
+        function renderNickCratesSection(availPts) {
+            const grid = document.getElementById("shopNickCratesGrid");
+            if (!grid) return;
+            const ownedIds = state.shop?.ownedNickColors || [];
+            const activeId = state.shop?.activeNickColor || "";
+            const onlyOwned = shopOwnershipFilter === "OWNED";
+            const cards = NICK_CRATES.map(crate => {
+                const all = NICK_COLORS.filter(c => c.crate === crate.id);
+                const ownedCnt = all.filter(c => ownedIds.includes(c.id)).length;
+                if (onlyOwned && !ownedCnt) return "";
+                if (shopOwnershipFilter === "BUYABLE" && ownedCnt === all.length) return "";
+                const groups = NICK_RARITIES.map(r => {
+                    const list = all.filter(c => c.rarity === r && shopFilterAllows(ownedIds.includes(c.id)));
+                    if (!list.length) return "";
+                    return `<div class="crate-rarity-head"><span class="shop-rarity-tag rarity-${r}">${NICK_RARITY_LABELS[r]} · ${crate.odds[r]}%</span></div>
+                      <div class="nick-chip-list">${list.map(c => {
+                        const owned = ownedIds.includes(c.id), eq = activeId === c.id;
+                        return `<button type="button" class="nick-chip${eq ? " equipped" : ""}" ${owned ? `aria-pressed="${eq}" title="${eq ? "Zdejmij kolor" : "Załóż kolor"}"` : `disabled title="Do wylosowania"`} onclick="equipShopCosmetic('NICKCOLOR','${c.id}')">${owned ? (eq ? "✅ " : "") : "🔒 "}${renderNickHTML(c.label, c.id)}</button>`;
+                    }).join("")}</div>`;
+                }).join("");
+                return `<div class="crate-card crate-${crate.id}">
+                  <div class="flex-between" style="gap:8px;">
+                    <strong style="font-size:1rem;">${crate.icon} ${esc(crate.label)}</strong>
+                    <span class="badge ${ownedCnt === all.length ? "badge-green" : "badge-gold"}">${ownedCnt}/${all.length} kolorów</span>
+                  </div>
+                  <p class="muted" style="font-size:0.76rem; margin:0;">${esc(crate.desc)}</p>
+                  ${onlyOwned ? "" : `<div class="crate-odds">${NICK_RARITIES.map(r => `<span class="shop-rarity-tag rarity-${r}">${NICK_RARITY_LABELS[r]} ${crate.odds[r]}%</span>`).join("")}</div>
+                  <div class="flex flex-wrap" style="gap:6px;">
+                    <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < crate.pts ? "disabled" : ""} onclick="openNickCrate('${crate.id}','PTS')">⭐ Otwórz za ${crate.pts} pkt</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" ${state.wallet.balance < crate.pln ? "disabled" : ""} onclick="openNickCrate('${crate.id}','PLN')">💰 Otwórz za ${formatPLN(crate.pln)}</button>
+                  </div>
+                  <span class="muted" style="font-size:0.72rem;">Duplikat: Free Bet ${formatPLN(Math.round(crate.pln * NICK_DUPLICATE_REFUND))}</span>`}
+                  <details ${onlyOwned || nickCrateListsOpen.has(crate.id) ? "open" : ""} ${onlyOwned ? "" : `ontoggle="nickCrateListsOpen[this.open ? 'add' : 'delete']('${crate.id}')"`}>
+                    <summary>🎨 Kolory w skrzynce</summary>${groups}
+                  </details>
+                </div>`;
+            }).join("");
+            grid.innerHTML = cards || `<div class="muted shop-empty-note">${onlyOwned ? "Nie posiadasz jeszcze żadnego koloru nicku." : "Masz już wszystkie kolory nicków! 🎉"}</div>`;
         }
 
         function renderShopSection() {
@@ -16078,6 +16467,8 @@
             const dealTag = (kind, id) => isDeal(kind, id) ? `<span class="shop-sale-tag" title="Oferta tygodnia">−${weekly.discountPct}%</span>` : "";
             const emptyNote = (txt) => `<div class="muted shop-empty-note">${txt}</div>`;
             const filterEmptyTxt = shopOwnershipFilter === "OWNED" ? "Nie posiadasz jeszcze przedmiotów z tej kategorii." : "Masz już wszystko z tej kategorii! 🎉";
+
+            renderNickCratesSection(availPts);
 
             if (wGrid) {
                 const wItems = sortShopByPrice(SHOP_WALLPAPERS).filter(w => shopFilterAllows((shop.ownedWallpapers || []).includes(w.id)));
@@ -16220,7 +16611,7 @@
                     yieldPct,
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
-                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || ""
+                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "", nickColor: meta.nickColor
                 });
             }
             standings.sort((a, b) => (b.net - a.net) || (b.yieldPct - a.yieldPct) || (b.count - a.count));
@@ -16313,7 +16704,7 @@
               <tr class="${r.isMe ? "lb-frame-gold" : ""}">
                 <td><strong>${medals[i] || ("#" + (i + 1))}</strong></td>
                 <td>
-                  ${renderPlayerChipHTML(`${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>`, r.frameRingCls, r.frameLabel)}
+                  ${renderPlayerChipHTML(`${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${renderNickHTML(r.username, r.nickColor)}${r.isMe ? " (Ty)" : ""}</span>`, r.frameRingCls, r.frameLabel)}
                   ${r.titleHtml}
                   ${renderVipBadgeHTML(r.vip)}`, r.wallpaperCls)}
                 </td>
@@ -16340,7 +16731,7 @@
                     highestOdds: isMe ? state.wallet.highestWonOdds : Number(p.highest_won_odds || 0),
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
-                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "",
+                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "", nickColor: meta.nickColor,
                     isMe
                 };
             });
@@ -16355,7 +16746,7 @@
                     highestOdds: state.wallet.highestWonOdds,
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
-                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "",
+                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "", nickColor: meta.nickColor,
                     isMe: true
                 });
             }
@@ -16378,7 +16769,7 @@
           ${renderRowWallpaperLayerHTML(u.wallpaperCls)}
           <div class="flex flex-wrap" style="gap:5px;">
             <strong style="color:var(--gold); width:24px;">#${i + 1}</strong>
-            ${renderFramedNameHTML(`<span class="player-link" title="Zobacz profil i kupony gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${esc(u.username)}${u.isMe ? " (Ty)" : ""}</span>`, u.frameRingCls, u.frameLabel)}
+            ${renderFramedNameHTML(`<span class="player-link" title="Zobacz profil i kupony gracza ${esc(u.username)}" onclick="openUserProfile('${esc(u.id)}')">${renderNickHTML(u.username, u.nickColor)}${u.isMe ? " (Ty)" : ""}</span>`, u.frameRingCls, u.frameLabel)}
             ${u.titleHtml || ""}
             ${renderVipBadgeHTML(u.vip)}
           </div>
@@ -16552,7 +16943,7 @@
                 }
 
                 const ownerMeta = getPlayerShopMeta(item.userId, item.isMe);
-                const ownerNameHtml = `<span style="color:var(--gold);">${esc(item.username)}${item.isMe ? " (Ty)" : ""}</span>`;
+                const ownerNameHtml = `<span style="color:var(--gold);">${renderNickHTML(item.username, ownerMeta.nickColor)}${item.isMe ? " (Ty)" : ""}</span>`;
                 return `
                   <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
                     <div>
@@ -16803,6 +17194,7 @@
                 author: state.user.username,
                 title: state.shop?.activeTitle || "",
                 frame: state.shop?.activeFrame || "",
+                nickColor: state.shop?.activeNickColor || "",
                 text: txt.slice(0, 200),
                 createdAt: new Date().toISOString()
             });
@@ -16823,8 +17215,14 @@
             if (isMe) return ""; // własna ramka zdjęta — nie pokazujemy starej
             return m.frame || "";
         }
+        // Kolor nicku autora: aktualny z profilu, a gdy profilu nie mamy — zapisany w wiadomości.
+        function getChatAuthorNickColor(m) {
+            if (!m?.userId) return m?.nickColor || "";
+            const meta = getPlayerShopMeta(m.userId, !!(currentUser && m.userId === currentUser.id));
+            return meta.hasShop ? meta.nickColor : (m.nickColor || "");
+        }
         function renderChatAuthorHTML(m) {
-            const nameHtml = `<strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${esc(m.author)}</strong>`;
+            const nameHtml = `<strong style="color:var(--gold); cursor:pointer;" onclick="openUserProfile('${esc(m.userId || "")}')">${renderNickHTML(m.author, getChatAuthorNickColor(m))}</strong>`;
             const fDef = getShopFrameById(getChatAuthorFrameId(m));
             return fDef ? renderFramedNameHTML(nameHtml, `pf-ring pf-${fDef.id} pf-compact`, fDef.label) : nameHtml;
         }
@@ -16833,8 +17231,8 @@
             const box = document.getElementById("liveChatMessages");
             if (!box) return;
             const msgs = Array.isArray(state.chatMessages) ? state.chatMessages : [];
-            // Sygnatura uwzględnia też ramki autorów, żeby zmiana ramki odświeżyła czat.
-            const sig = msgs.map(m => m.sys ? m.id : `${m.id}:${getChatAuthorFrameId(m)}`).join("|");
+            // Sygnatura uwzględnia też ramki i kolory nicków autorów, żeby ich zmiana odświeżyła czat.
+            const sig = msgs.map(m => m.sys ? m.id : `${m.id}:${getChatAuthorFrameId(m)}:${getChatAuthorNickColor(m)}`).join("|");
             if (box.dataset.sig !== sig) {
                 const firstRender = box.dataset.sig === undefined;
                 const wasNearBottom = isChatNearBottom(box);
@@ -16946,17 +17344,24 @@
         }
 
         // Nick w nagłówku profilu z aktywną ramką gracza (ta sama ramka co w rankingu).
-        function setProfileNameWithFrame(nick, frameId) {
+        function setProfileNameWithFrame(nick, frameId, nickColorId = "") {
             const el = document.getElementById("profileName");
             if (!el) return;
             const fDef = frameId ? getShopFrameById(frameId) : null;
+            const hasColor = !!getNickColorById(nickColorId);
+            const nameHtml = hasColor ? renderNickHTML(nick, nickColorId) : `<span class="gold-text">${esc(nick)}</span>`;
+            if (!fDef && hasColor) {
+                el.classList.add("has-pf-ring"); // wyłącza złoty gradient nagłówka
+                el.innerHTML = nameHtml;
+                return;
+            }
             if (!fDef) {
                 el.classList.remove("has-pf-ring");
                 el.textContent = nick;
                 return;
             }
             el.classList.add("has-pf-ring");
-            el.innerHTML = renderFramedNameHTML(`<span class="gold-text">${esc(nick)}</span>`, `pf-ring pf-${fDef.id} pf-profile`, fDef.label);
+            el.innerHTML = renderFramedNameHTML(nameHtml, `pf-ring pf-${fDef.id} pf-profile`, fDef.label);
         }
 
         function applyProfileWallpaperShell(wallpaperId, vipId, titleDef) {
@@ -17047,7 +17452,7 @@
                   </div>
                 `;
 
-                setProfileNameWithFrame(nick, saved.shop?.activeFrame || "");
+                setProfileNameWithFrame(nick, saved.shop?.activeFrame || "", saved.shop?.activeNickColor || "");
                 subtitleEl.textContent = `Publiczne podsumowanie wyników, statystyk bukmacherskich i kuponów gracza ${nick}.`;
                 betsHeadingEl.textContent = `🎫 Kupony gracza ${nick} (${an.derivedBets.length})`;
 
@@ -17088,7 +17493,7 @@
             const ownTitleDef = state.shop?.activeTitle ? getShopTitleById(state.shop.activeTitle) : null;
             applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef);
 
-            setProfileNameWithFrame(state.user.username, state.shop?.activeFrame || "");
+            setProfileNameWithFrame(state.user.username, state.shop?.activeFrame || "", state.shop?.activeNickColor || "");
             subtitleEl.textContent = "Pełna historia kuponów, statystyki typera, aktywne vouchery i księga transakcji portfela.";
             betsHeadingEl.textContent = `🎫 Twoja historia kuponów (${state.bets.length})`;
 
@@ -17925,7 +18330,7 @@
                     vip: getPlayerVipTier(row.id, isMe),
                     titleHtml: meta.titleHtml,
                     frameClass: meta.frameClass, wallpaperCls: meta.wallpaperCls,
-                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "",
+                    frameRingCls: meta.frameRingCls, frameLabel: meta.frameDef?.label || "", nickColor: meta.nickColor,
                     frameHtml: meta.frameHtml,
                     wallpaperHtml: meta.wallpaperHtml
                 };
@@ -18009,7 +18414,7 @@
             body.innerHTML = visible.map((r, i) => {
                 const medal = ["🥇", "🥈", "🥉"][i] || `#${i + 1}`;
                 const prizeText = i < 3 ? (current.participants >= 10 ? `<span class="badge badge-gold">${formatPLN(PVP_WEEKLY_PRIZES[i])}</span>` : `<span class="muted">Min. 10 graczy</span>`) : "—";
-                return `<tr class="${r.isMe ? "lb-frame-gold" : ""}"><td><strong>${medal}</strong></td><td>${renderPlayerChipHTML(`${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${esc(r.username)}${r.isMe ? " (Ty)" : ""}</span>`, r.frameRingCls, r.frameLabel)} ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}`, r.wallpaperCls)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
+                return `<tr class="${r.isMe ? "lb-frame-gold" : ""}"><td><strong>${medal}</strong></td><td>${renderPlayerChipHTML(`${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(r.id)}')">${renderNickHTML(r.username, r.nickColor)}${r.isMe ? " (Ty)" : ""}</span>`, r.frameRingCls, r.frameLabel)} ${r.titleHtml || ""} ${renderVipBadgeHTML(r.vip)}`, r.wallpaperCls)}</td><td><strong>${r.wins}</strong></td><td>${r.played}</td><td>${r.winRate.toFixed(1)}%</td><td style="color:${r.net >= 0 ? "var(--green)" : "var(--red)"};">${formatSignedPLN(r.net)}</td><td>${prizeText}</td></tr>`;
             }).join("");
             if (moreWrap) moreWrap.innerHTML = current.rows.length > visible.length
                 ? `<button type="button" class="btn btn-secondary btn-sm" onclick="showMoreLeaderboard('pvpWeekly')">Pokaż więcej (${visible.length}/${current.rows.length})</button>` : "";
@@ -18147,7 +18552,7 @@
                     const wpCls = meta?.wallpaperCls || "";
                     const body = id
                         ? `<span class="pvp-strip-role">${roleLbl}</span>
-                           ${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(id)}')">${esc(name || "Gracz")}${currentUser && id === currentUser.id ? " (Ty)" : ""}</span>`, meta?.frameRingCls || "", meta?.frameDef?.label || "")}
+                           ${renderFramedNameHTML(`<span class="player-link" onclick="openUserProfile('${esc(id)}')">${renderNickHTML(name || "Gracz", meta?.nickColor)}${currentUser && id === currentUser.id ? " (Ty)" : ""}</span>`, meta?.frameRingCls || "", meta?.frameDef?.label || "")}
                            ${renderVipBadgeHTML(getPlayerVipTier(id, false, savedVip))}
                            ${meta?.titleHtml || ""}${isWinner ? ` <span class="badge badge-green">🏆</span>` : ""}`
                         : `<span class="pvp-strip-role">${roleLbl}</span><i class="muted">Czeka na rywala…</i>`;
