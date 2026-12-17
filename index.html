@@ -3077,8 +3077,9 @@
             background-size: 100% 100%, 260% 100%;
             animation: pfGradientFlow 3.4s linear infinite;
         }
-        .pf-ring.pf-aurum_crown { animation-duration: 2.4s; padding: 1px 10px 1px 22px; position: relative; }
-        .pf-ring.pf-aurum_crown::before { content: "👑"; position: absolute; left: 4px; top: 50%; transform: translateY(-52%); font-size: 0.72rem; filter: drop-shadow(0 0 4px rgba(250,204,21,.8)); }
+        .pf-ring.pf-aurum_crown { animation-duration: 2.4s; }
+        /* Korona jest zwykłym elementem flex (nie absolutem), więc przy żadnym rozmiarze nicku nie nachodzi na litery */
+        .pf-ring.pf-aurum_crown::before { content: "👑"; flex-shrink: 0; margin-right: .35em; font-size: .78em; line-height: 1; -webkit-text-fill-color: initial; filter: drop-shadow(0 0 4px rgba(250,204,21,.8)); }
         .pf-ring.pf-toxic { animation: pfPulse 2.2s ease-in-out infinite; }
         .has-row-wp .pf-ring.pf-rainbow,
         .has-row-wp .pf-ring.pf-phoenix,
@@ -3161,18 +3162,20 @@
         .pf-ring.pf-compact.pf-rainbow,
         .pf-ring.pf-compact.pf-phoenix,
         .pf-ring.pf-compact.pf-aurum_crown { border-width: 1.5px; }
-        .pf-ring.pf-compact.pf-aurum_crown { padding-left: 18px; }
-        .pf-ring.pf-compact.pf-aurum_crown::before { font-size: 0.6rem; left: 3px; }
         .pf-ring.pf-compact > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
         .pf-ring.pf-profile { padding: 1px 12px; }
         /* Nick z ramką: gradient złota przenosimy na wewnętrzny span (inaczej przezroczysty tekst zniknąłby w pierścieniu) */
         #profileName.has-pf-ring { background: none; -webkit-text-fill-color: currentColor; color: inherit; }
         #profileName .pf-ring { vertical-align: middle; max-width: min(100%, 72vw); }
         #profileName .pf-ring > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .chat-msg .pf-ring { max-width: 62%; }
+        /* Czat: autor zajmuje całą wolną szerokość, godzina się nie zwęża, a tytuł w razie potrzeby schodzi do nowej linii.
+           (Procentowy max-width liczony od kontenera dopasowanego do treści ucinał nick do „K…”.) */
+        .chat-msg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; font-size: 0.7rem; margin-bottom: 3px; }
+        .chat-msg-author { flex: 1 1 0; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+        .chat-msg-time { flex-shrink: 0; white-space: nowrap; }
+        .chat-msg .pf-ring { flex: 0 0 auto; max-width: 100%; }
         @media (max-width: 760px) {
             .pf-ring.pf-profile { padding: 0 9px; }
-            .chat-msg .pf-ring { max-width: 55%; }
         }
 
         /* Ograniczenie ruchu: zatrzymanie animowanych ramek, tytułów i tapet */
@@ -3382,6 +3385,104 @@
 
         @media (prefers-reduced-motion: reduce) {
             .nk, .vip-tier-ETERNAL::before, .vip-tier-ETERNAL::after { animation: none !important; }
+        }
+
+        /* ---------- RAMKI-NAGRODY ZA KOMPLET KOLORÓW (20/20) — nie do kupienia w sklepie ---------- */
+        .lb-frame-neon_master, .pf-neon_master { --pf-c: #22e6ff; --pf-glow: rgba(217,70,239,.5); --pf-grad: linear-gradient(100deg,#22e6ff,#a66bff,#ff3fd0,#b6ff2e,#22e6ff); }
+        .lb-frame-royal_master, .pf-royal_master { --pf-c: #ffd75e; --pf-glow: rgba(255,79,121,.45); --pf-grad: linear-gradient(100deg,#ffe27a,#ff4f79,#bb7bf5,#5b8dff,#34d67f,#ffe27a); }
+        .lb-frame-neon_master,
+        .lb-frame-royal_master { border: 2px solid transparent !important; background: linear-gradient(var(--bg-soft),var(--bg-soft)) padding-box, var(--pf-grad) border-box !important; box-shadow: 0 0 18px var(--pf-glow); }
+        .pf-ring.pf-neon_master,
+        .pf-ring.pf-royal_master {
+            border: 2px solid transparent;
+            background: linear-gradient(var(--bg-elev), var(--bg-elev)) padding-box, var(--pf-grad) border-box;
+            background-size: 100% 100%, 260% 100%;
+            animation: pfGradientFlow 2.8s linear infinite;
+        }
+        .pf-ring.pf-compact.pf-neon_master,
+        .pf-ring.pf-compact.pf-royal_master { border-width: 1.5px; }
+        .has-row-wp .pf-ring.pf-neon_master,
+        .has-row-wp .pf-ring.pf-royal_master {
+            background: linear-gradient(rgba(8,12,22,.82), rgba(8,12,22,.82)) padding-box, var(--pf-grad) border-box;
+            background-size: 100% 100%, 260% 100%;
+        }
+
+        /* ---------- KOLEKCJA KOLORÓW: postęp i nagroda ---------- */
+        .crate-progress { height: 7px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); overflow: hidden; }
+        .crate-progress > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ca8a04, #facc15); }
+        .crate-neon .crate-progress > span, .crate-progress.p-neon > span { background: linear-gradient(90deg, #22e6ff, #d946ef); }
+        .crate-reward { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; border: 1px dashed var(--border); background: var(--bg-elev); font-size: 0.76rem; }
+        .crate-reward.is-unlocked { border: 1.5px solid var(--gold); background: var(--gold-bg); }
+        .crate-reward .btn { flex: 1 1 130px; }
+        .crate-reward-head { flex: 1 1 100%; font-weight: 800; }
+
+        /* ---------- GABLOTA TROFEÓW ---------- */
+        .trophy-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .trophy-card { --tr: #94a3b8; display: flex; align-items: center; gap: 11px; width: 100%; min-width: 0; min-height: 76px; padding: 11px 13px; text-align: left; font: inherit; color: inherit; border-radius: 13px; border: 1.5px solid color-mix(in srgb, var(--tr) 60%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--tr) 20%, transparent), transparent 70%), var(--bg-soft); }
+        .trophy-card.t-rare { --tr: #38bdf8; }
+        .trophy-card.t-epic { --tr: #c084fc; }
+        .trophy-card.t-legendary { --tr: #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, .22); }
+        .has-wallpaper .trophy-card { background: linear-gradient(135deg, color-mix(in srgb, var(--tr) 24%, transparent), transparent 70%), rgba(8, 12, 22, .6); }
+        button.trophy-card { cursor: pointer; }
+        button.trophy-card:hover:not(:disabled) { border-color: var(--tr); }
+        button.trophy-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .trophy-card.is-empty { border-style: dashed; justify-content: center; font-size: 0.8rem; font-weight: 700; background: transparent; }
+        .trophy-card.is-target { outline: 2px solid var(--gold); outline-offset: 2px; }
+        .trophy-card:disabled { opacity: 0.5; cursor: default; }
+        .trophy-ico { font-size: 1.75rem; line-height: 1; flex-shrink: 0; }
+        .trophy-txt { min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+        .trophy-txt b { font-size: 1.02rem; line-height: 1.25; }
+        .trophy-txt span { font-size: 0.75rem; font-weight: 700; line-height: 1.3; }
+        .trophy-mark { margin-left: auto; flex-shrink: 0; font-size: 0.68rem; font-weight: 800; }
+        .trophy-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        .trophy-collections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.76rem; }
+        .trophy-collections .is-complete { color: var(--gold); font-weight: 800; }
+        @media (max-width: 640px) {
+            .trophy-slots, .trophy-list, .trophy-collections { grid-template-columns: minmax(0, 1fr); }
+            .trophy-card { min-height: 60px; padding: 9px 11px; }
+            #extraModalBody .trophy-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+            #extraModalBody .trophy-slots .trophy-card { flex-direction: column; justify-content: center; text-align: center; gap: 4px; padding: 8px 5px; }
+            #extraModalBody .trophy-slots .trophy-txt b { font-size: 0.82rem; }
+            #extraModalBody .trophy-slots .trophy-txt span { font-size: 0.66rem; }
+        }
+
+        /* ---------- KARTA KUPONU (PNG) ---------- */
+        .coupon-card-preview { display: block; width: auto; max-width: 100%; max-height: 58vh; margin: 0 auto; border-radius: 12px; }
+        .extra-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .extra-modal-actions .btn { flex: 1 1 130px; text-decoration: none; }
+        .extra-modal-status { min-height: 1.3em; text-align: center; font-size: 0.8rem; font-weight: 700; color: var(--green); }
+        .extra-modal-status.is-err { color: var(--red); }
+
+        /* ---------- PODSUMOWANIE TYGODNIA („WRAPPED”) ---------- */
+        .wrap-slide { min-height: 340px; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 26px 24px; border-radius: 16px; color: #fff; background: linear-gradient(150deg, #3b2a0a, #a16207 130%); }
+        .wrap-slide.w-1 { background: linear-gradient(150deg, #052e2b, #0f766e 130%); }
+        .wrap-slide.w-2 { background: linear-gradient(150deg, #2e1065, #a21caf 130%); }
+        .wrap-slide.w-3 { background: linear-gradient(150deg, #0c1f4a, #1d4ed8 130%); }
+        .wrap-slide.w-4 { background: linear-gradient(150deg, #14110a, #854d0e 130%); }
+        .wrap-slide h3 { font-size: 1.05rem; font-weight: 800; }
+        .wrap-big { font-size: clamp(2rem, 9vw, 3.1rem); font-weight: 900; line-height: 1.05; color: #fde68a; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+        .wrap-sub { font-size: 0.9rem; color: rgba(255, 255, 255, .86); }
+        .wrap-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 9px 0; border-top: 1px solid rgba(255, 255, 255, .2); font-size: 0.9rem; }
+        .wrap-row b { text-align: right; font-variant-numeric: tabular-nums; }
+        .wrap-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 0.72rem; }
+        .wrap-days i { display: block; height: 26px; line-height: 26px; margin-bottom: 3px; border-radius: 8px; font-style: normal; background: rgba(255, 255, 255, .12); }
+        .wrap-days i.on { background: #facc15; color: #1c1300; font-weight: 900; }
+        .wrap-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+        .wrap-nav .btn { min-width: 104px; }
+
+        /* ---------- CELEBRACJA DUŻEJ WYGRANEJ ---------- */
+        .bigwin-overlay { position: fixed; inset: 0; z-index: 130; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(3, 6, 14, .76); cursor: pointer; }
+        .bigwin-overlay.open { display: flex; }
+        .bigwin-overlay canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .bigwin-card { position: relative; width: min(440px, 100%); padding: 26px 22px 20px; text-align: center; color: #fff; border-radius: 20px; border: 2px solid #facc15; background: linear-gradient(160deg, #2a1d06, #0d1220 65%); box-shadow: 0 0 60px rgba(250, 204, 21, .3); cursor: default; }
+        .bigwin-title { font-size: 1.1rem; font-weight: 900; }
+        .bigwin-amount { margin: 8px 0; font-size: clamp(2rem, 10vw, 3.1rem); font-weight: 900; line-height: 1.1; color: #fde047; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+        .bigwin-odds { display: inline-block; padding: 4px 13px; border-radius: 99px; font-weight: 900; color: #1c1300; background: #facc15; }
+        .bigwin-desc { margin: 10px 0 16px; font-size: 0.84rem; color: #cbd5e1; overflow-wrap: anywhere; }
+        .bigwin-card .btn { min-height: 42px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pf-ring.pf-neon_master, .pf-ring.pf-royal_master { background-position: 0 0, 40% 50% !important; }
         }
 
         /* ---------- PODŚWIETLENIE GOTOWEJ NAGRODY DZIENNEJ ---------- */
@@ -6124,12 +6225,15 @@
                     <div class="flex flex-wrap" id="profileOwnControls">
                         <input type="text" id="nicknameInput" placeholder="Zmień nick..." style="width:170px;" />
                         <button class="btn btn-secondary btn-sm" onclick="changeNickname()">Zapisz nick</button>
+                        <button type="button" class="btn btn-gold btn-sm" onclick="openWeeklyWrap()">📊 Mój tydzień</button>
                         <button class="btn btn-gold btn-sm" onclick="navigate('shop')">🎨 Tapety & Sklep</button>
                         <button class="btn btn-secondary btn-sm" id="profileAdminBtn"
                             style="display:none; border-color:rgba(34,197,94,0.45); color:var(--green);"
                             onclick="navigate('admin')">🛡️ Panel Admina</button>
                     </div>
                 </div>
+
+                <div id="profileTrophyShowcase"></div>
 
                 <div class="grid-4 mb-3" id="profileSummaryCards"></div>
 
@@ -6565,6 +6669,34 @@
             <div class="app-modal-body">
                 <div class="crate-reel" id="nickCrateReel" aria-hidden="true"><div class="crate-strip" id="nickCrateStrip"></div></div>
                 <div class="crate-result" id="nickCrateResult" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- WSPÓLNY MODAL: GABLOTA TROFEÓW / KARTA KUPONU / PODSUMOWANIE TYGODNIA -->
+    <div class="app-modal" id="extraModal" aria-hidden="true" role="dialog" aria-modal="true"
+        aria-labelledby="extraModalTitle" onclick="if (event.target === this) closeExtraModal()">
+        <div class="app-modal-card">
+            <div class="app-modal-head">
+                <strong id="extraModalTitle"></strong>
+                <button type="button" class="icon-btn" id="extraModalClose" onclick="closeExtraModal()" aria-label="Zamknij" title="Zamknij">✕</button>
+            </div>
+            <div class="app-modal-body" id="extraModalBody"></div>
+        </div>
+    </div>
+
+    <!-- CELEBRACJA DUŻEJ WYGRANEJ (konfetti + licznik) -->
+    <div class="sr-live" id="bigWinLive" aria-live="polite" style="position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);"></div>
+    <div class="bigwin-overlay" id="bigWinOverlay" aria-hidden="true" onclick="onBigWinBackdrop(event)">
+        <canvas id="bigWinConfetti" aria-hidden="true"></canvas>
+        <div class="bigwin-card">
+            <div class="bigwin-title">🎉 Duża wygrana!</div>
+            <div class="bigwin-amount" id="bigWinAmount"></div>
+            <span class="bigwin-odds" id="bigWinOdds"></span>
+            <p class="bigwin-desc" id="bigWinDesc"></p>
+            <div class="extra-modal-actions">
+                <button type="button" class="btn btn-gold" id="bigWinCardBtn">📤 Karta kuponu</button>
+                <button type="button" class="btn btn-secondary" id="bigWinClose" onclick="closeBigWin()">⏭️ Pomiń</button>
             </div>
         </div>
     </div>
@@ -7891,7 +8023,12 @@
                     boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
                     pointsSpent: 0
                 },
-                claimedTourneys: []
+                claimedTourneys: [],
+                pvpPaidIds: [],                    // wyzwania PvP już wypłacone temu graczowi (niezależnie od world_state)
+                showcase: ["", "", ""],            // gablota: do 3 identyfikatorów trofeów
+                trophyStats: emptyTrophyStats(),
+                activityDays: {},                  // dzienne agregaty do podsumowania tygodnia
+                activitySince: ""                  // od kiedy agregaty są dokładne ("" = od początku konta)
             };
         }
 
@@ -7949,6 +8086,27 @@
         let slotLastWinGrosze = 0;
         let slotActiveTimers = [];
 
+        // Przycina listę (najnowsze na początku), usuwając od końca tylko pozycje zakończone.
+        // Nierozliczone zostają nawet ponad limit, bo mają zablokowaną stawkę.
+        function trimKeepingOpen(list, limit, isDone) {
+            let excess = list.length - limit;
+            if (excess <= 0) return list;
+            const out = [];
+            for (let i = list.length - 1; i >= 0; i--) {
+                if (excess > 0 && isDone(list[i])) excess--;
+                else out.push(list[i]);
+            }
+            return out.reverse();
+        }
+        function isPvpChallengeDone(ch) {
+            if (!ch) return true;
+            const paid = Array.isArray(ch.paidUsers) ? ch.paidUsers : [];
+            if (ch.status === "CANCELLED") return paid.includes(ch.creatorId);
+            if (ch.status !== "SETTLED") return false;
+            return ch.winnerId === "TIE" ? paid.includes(ch.creatorId) && paid.includes(ch.opponentId) : paid.includes(ch.winnerId);
+        }
+        const trimPvpChallenges = list => trimKeepingOpen(list, 50, isPvpChallengeDone);
+
         function extractPlayerSaveData() {
             return {
                 theme: state.theme,
@@ -7967,7 +8125,7 @@
                 notifications: state.notifications,
                 seenLeaderEventIds: Array.isArray(state.seenLeaderEventIds) ? state.seenLeaderEventIds.slice(0, 60) : [],
                 seenLeaderInitDone: !!state.seenLeaderInitDone,
-                outrightBets: Array.isArray(state.outrightBets) ? state.outrightBets.slice(0, 60) : [],
+                outrightBets: Array.isArray(state.outrightBets) ? trimKeepingOpen(state.outrightBets, 60, o => o?.status !== "PENDING") : [],
                 shop: state.shop || {
                     ownedTitles: [], activeTitle: "",
                     ownedFrames: [], activeFrame: "",
@@ -7976,7 +8134,12 @@
                     boosters: { BOOST_20: 0, AKO_INSURANCE: 0 },
                     pointsSpent: 0
                 },
-                claimedTourneys: Array.isArray(state.claimedTourneys) ? state.claimedTourneys.slice(0, 30) : []
+                claimedTourneys: Array.isArray(state.claimedTourneys) ? state.claimedTourneys.slice(-200) : [], // najnowsze są na końcu
+                pvpPaidIds: Array.isArray(state.pvpPaidIds) ? state.pvpPaidIds.slice(-200) : [],
+                showcase: state.showcase,
+                trophyStats: state.trophyStats,
+                activityDays: state.activityDays,
+                activitySince: state.activitySince
             };
         }
 
@@ -7990,7 +8153,7 @@
                 aurumCup: state.aurumCup || null,
                 couponMeta: state.couponMeta || {},
                 chatMessages: Array.isArray(state.chatMessages) ? state.chatMessages.slice(0, 60) : [],
-                pvpChallenges: Array.isArray(state.pvpChallenges) ? state.pvpChallenges.slice(0, 50) : [],
+                pvpChallenges: Array.isArray(state.pvpChallenges) ? trimPvpChallenges(state.pvpChallenges) : [],
                 pvpResults: Array.isArray(state.pvpResults) ? state.pvpResults.slice(0, 1000) : [],
                 resetAt: state.resetAt || null,
                 achievementsDef: state.achievementsDef,
@@ -8377,6 +8540,13 @@
                 boosters: { BOOST_20: 0, AKO_INSURANCE: 0, ...(saved.shop?.boosters || {}) }
             };
             state.claimedTourneys = Array.isArray(saved.claimedTourneys) ? saved.claimedTourneys : [];
+            state.pvpPaidIds = Array.isArray(saved.pvpPaidIds) ? saved.pvpPaidIds : [];
+            state.showcase = normalizeShowcase(saved.showcase);
+            state.trophyStats = readTrophyStats(saved);
+            const hasActivity = !!saved.activityDays && typeof saved.activityDays === "object";
+            state.activityDays = hasActivity ? saved.activityDays : backfillActivityDays(saved);
+            state.activitySince = hasActivity ? (saved.activitySince || "") : getWarsawDayKey();
+            grantCrateCompletionRewards();
             if (!VIP_TIERS.some(t => t.id === state.user.vipTier)) state.user.vipTier = "BRONZE";
             // Gracze, którzy już spełniają próg wyższego poziomu (np. po zmianie progów), dostają go od razu.
             syncVipTierWithWagered(false);
@@ -8609,7 +8779,7 @@
             }
             const prevPvpIds = new Set((Array.isArray(state.pvpChallenges) ? state.pvpChallenges : []).map(ch => ch && ch.id));
             if (Array.isArray(data.pvpChallenges)) {
-                state.pvpChallenges = data.pvpChallenges.slice(0, 50);
+                state.pvpChallenges = trimPvpChallenges(data.pvpChallenges);
             } else if (!Array.isArray(state.pvpChallenges)) {
                 state.pvpChallenges = [];
             }
@@ -9230,6 +9400,7 @@
             renderAll();
             tickAutoMatches();
             setupRealtimeSubscriptions();
+            showNextBigWin(); // wygrane rozliczone w trakcie logowania
 
             if (mainTickInterval) clearInterval(mainTickInterval);
             if (worldPollInterval) clearInterval(worldPollInterval);
@@ -9265,6 +9436,9 @@
             }
             await sb.auth.signOut();
             currentUser = null;
+            bigWinQueue = [];
+            closeBigWin(false);
+            closeExtraModal();
             isAdmin = false;
             appReady = false;
             betSlip = [];
@@ -9334,6 +9508,12 @@
                 id: uid("tx"), type, amount: delta, balanceAfter: next, desc, createdAt: new Date().toISOString()
             });
             if (state.transactions.length > 100) state.transactions.pop();
+            trackActivity(d => {
+                d.s += wagered;
+                addTxToDay(d, type, delta);
+                bumpBest(d.mo, wonOdds, desc);
+                bumpBest(d.mw, singleWin, desc);
+            });
 
             if (wagered > 0) syncVipTierWithWagered(true);
             evaluateAllAchievements();
@@ -10126,6 +10306,8 @@
                         singleWin: ob.actualPayout,
                         wonOdds: ob.odds
                     });
+                    state.trophyStats.outrights++;
+                    celebrateBigWin({ amount: ob.actualPayout, odds: ob.odds, desc: `${ob.team} — ${ob.marketLabel}` });
                     pushNotification("📈 Wygrany zakład długoterminowy!", `${ob.team} (${ob.marketLabel}) w ${leagueName} — wypłata ${formatPLN(ob.actualPayout)}!`);
                 }
             }
@@ -10239,6 +10421,8 @@
                         singleWin: ob.actualPayout,
                         wonOdds: ob.odds
                     });
+                    state.trophyStats.outrights++;
+                    celebrateBigWin({ amount: ob.actualPayout, odds: ob.odds, desc: `${ob.team} — ${ob.marketLabel}` });
                     pushNotification("🏆 Wygrany zakład na Puchar Aurum!", `${ob.team} (${ob.marketLabel}) — wypłata ${formatPLN(ob.actualPayout)}!`);
                 }
             }
@@ -10894,6 +11078,7 @@
                 createdAt: new Date().toISOString(),
                 legs: betSlip.map(s => ({ ...s, status: "PENDING" }))
             });
+            trackActivity(d => { d.b++; addBetLeagues(d, state.bets[0]); });
 
             betSlip = [];
             saveState(true);
@@ -10999,6 +11184,7 @@
                         pushNotification("🛡️ Ubezpieczenie AKO zadziałało!", `Kupon miał dokładnie 1 błąd — zwrócono 100% stawki (${formatPLN(bet.stake)}).`);
                     } else {
                         bet.status = "LOST";
+                        trackActivity(d => { d.bl++; });
                     }
                     settled++;
                 } else if (!hasPending) {
@@ -11013,6 +11199,7 @@
                     } else {
                         bet.status = "WON";
                         state.statsCounters.betsWon += 1;
+                        trackActivity(d => { d.bw++; });
                         const wonLegs = bet.legs.filter(l => l.status === "WON");
                         const rawWonOdds = wonLegs.reduce((a, l) => a * l.odds, 1);
                         const bbFac = bet.betBuilderFactor || 1;
@@ -11024,6 +11211,8 @@
                             : Math.min(Math.round(bet.stake * effOdds), MAX_PAYOUT_CAP);
                         bet.actualPayout = payout;
                         if (payout > 0) {
+                            bet.finalOdds = effOdds;
+                            celebrateBigWin({ amount: payout, odds: effOdds, desc: `Wygrany kupon ${bet.type} (${bet.legs.length})`, betId: bet.id });
                             mutateWallet({
                                 delta: payout,
                                 type: "BET_WIN",
@@ -11123,6 +11312,8 @@
         }
 
         function recordCasinoRound(game, label, stakeGrosze, payoutGrosze, mult) {
+            trackCasinoRound(game);
+            celebrateBigWin({ amount: payoutGrosze, odds: Number(mult) || 0, desc: `${game} · ${label}`, casino: true });
             state.statsCounters.casinoRounds = (state.statsCounters.casinoRounds || 0) + 1;
             if (!Array.isArray(state.casinoHistory)) state.casinoHistory = [];
             state.casinoHistory.unshift({
@@ -11433,6 +11624,8 @@
                 slotGrid = outcome.grid.map(col => col.slice());
                 state.statsCounters.spins += 1;
                 slotLastWinGrosze = outcome.totalPayout;
+                trackCasinoRound("Slot 777");
+                celebrateBigWin({ amount: outcome.totalPayout, odds: Number(outcome.totalMultiplier) || 0, desc: "Slot Aurum 777", casino: true });
 
                 if (outcome.totalPayout > 0) {
                     mutateWallet({
@@ -15820,6 +16013,7 @@
 
         // Rzadkość tytułu wynika z ceny i zmienia wygląd pigułki przy nicku.
         function getShopTitleRarity(tDef) {
+            if (tDef?.rarity) return tDef.rarity;
             const pts = Number(tDef?.pts || 0);
             if (pts >= 27500) return "legendary";
             if (pts >= 15000) return "epic";
@@ -15903,6 +16097,20 @@
             { id: "r_phoenix", crate: "royal", rarity: "legendary", label: "Płomień Feniksa", g: "linear-gradient(90deg,#ff3b30,#ff9326,#ffe45c,#ff9326,#ff3b30)", gl: "linear-gradient(90deg,#991b1b,#c2410c,#a16207,#c2410c,#991b1b)", fx: "nk-anim" },
         ];
 
+        // Nagrody za komplet kolorów ze skrzynki. Osobno od SHOP_FRAMES / SHOP_TITLES: nie da się ich kupić
+        // i nie wchodzą do puli „Oferty tygodnia”.
+        const CRATE_REWARDS = {
+            neon: {
+                frame: { id: "neon_master", cls: "lb-frame-neon_master", icon: "🌃", label: "Władca Neonów" },
+                title: { id: "neon_collector", icon: "🌃", label: "Neonowy Kolekcjoner", rarity: "legendary" }
+            },
+            royal: {
+                frame: { id: "royal_master", cls: "lb-frame-royal_master", icon: "💎", label: "Klejnoty Koronne" },
+                title: { id: "royal_collector", icon: "💎", label: "Królewski Kolekcjoner", rarity: "legendary" }
+            }
+        };
+        const CRATE_REWARD_LIST = Object.values(CRATE_REWARDS);
+
         function getNickColorById(id) {
             return id ? NICK_COLORS.find(c => c.id === id) || null : null;
         }
@@ -15936,10 +16144,10 @@
         const SPRINT_PRIZES = [100000, 50000, 25000]; // 1000 zł, 500 zł, 250 zł
 
         function getShopTitleById(id) {
-            return SHOP_TITLES.find(t => t.id === id) || null;
+            return SHOP_TITLES.find(t => t.id === id) || CRATE_REWARD_LIST.find(r => r.title.id === id)?.title || null;
         }
         function getShopFrameById(id) {
-            return SHOP_FRAMES.find(f => f.id === id) || null;
+            return SHOP_FRAMES.find(f => f.id === id) || CRATE_REWARD_LIST.find(r => r.frame.id === id)?.frame || null;
         }
         function getShopWallpaperById(id) {
             return SHOP_WALLPAPERS.find(w => w.id === id) || null;
@@ -16315,10 +16523,11 @@
             } else {
                 state.shop.ownedNickColors.push(color.id);
             }
+            const completed = grantCrateCompletionRewards().includes(crate.id);
             saveState(true); // wynik utrwalony przed animacją — zamknięcie strony niczego nie traci
             renderNavbar();
 
-            nickCrateSpin = { crate, color, duplicate, refund, payWith, done: false, timer: null };
+            nickCrateSpin = { crate, color, duplicate, refund, payWith, completed, done: false, timer: null };
             startNickCrateAnimation();
         }
 
@@ -16360,7 +16569,8 @@
             strip.style.transition = "transform 250ms ease";
             strip.style.transform = `translate3d(${spin.centerX}px,0,0)`;
             strip.children[CRATE_WIN_INDEX].classList.add("is-win");
-            const { crate, color, duplicate, refund, payWith } = spin;
+            const { crate, color, duplicate, refund, payWith, completed } = spin;
+            const coll = getCrateCollection(state.shop).find(c => c.crate.id === crate.id);
             const active = state.shop.activeNickColor === color.id;
             const price = payWith === "PTS" ? `${crate.pts} pkt` : formatPLN(crate.pln);
             document.getElementById("nickCrateResult").innerHTML = `
@@ -16369,7 +16579,8 @@
                 <strong>${esc(color.label)}</strong>
                 ${duplicate
                     ? `<div class="crate-result-msg is-dup">🎟️ Masz już ten kolor. Otrzymujesz <b>Free Bet ${formatPLN(refund)}</b> (25% ceny skrzynki). Użyj go w kuponie.</div>`
-                    : `<div class="crate-result-msg">✨ Nowy kolor dodany do kolekcji!</div>`}
+                    : `<div class="crate-result-msg">✨ Nowy kolor w kolekcji: <b>${coll.have}/${coll.total}</b></div>`}
+                ${completed ? renderCrateRewardHTML(crate.id, true, coll.total) : ""}
                 <div class="crate-result-actions">
                   ${active ? `<span class="badge badge-gold">Kolor aktywny</span>` : `<button type="button" class="btn btn-gold btn-sm" onclick="closeNickCrateModal(); equipShopCosmetic('NICKCOLOR','${color.id}')">✨ Załóż teraz</button>`}
                   <button type="button" class="btn btn-secondary btn-sm" ${canAffordNickCrate(crate, payWith) ? "" : "disabled"} onclick="openNickCrate('${crate.id}','${payWith}')">🎁 Otwórz ponownie (${price})</button>
@@ -16420,9 +16631,11 @@
                 return `<div class="crate-card crate-${crate.id}">
                   <div class="flex-between" style="gap:8px;">
                     <strong style="font-size:1rem;">${crate.icon} ${esc(crate.label)}</strong>
-                    <span class="badge ${ownedCnt === all.length ? "badge-green" : "badge-gold"}">${ownedCnt}/${all.length} kolorów</span>
+                    <span class="badge ${ownedCnt === all.length ? "badge-green" : "badge-gold"}">${ownedCnt === all.length ? "🏅 Komplet " : ""}${ownedCnt}/${all.length} kolorów</span>
                   </div>
                   <p class="muted" style="font-size:0.76rem; margin:0;">${esc(crate.desc)}</p>
+                  <div class="crate-progress" role="progressbar" aria-label="Zebrane kolory" aria-valuemin="0" aria-valuemax="${all.length}" aria-valuenow="${ownedCnt}"><span style="width:${Math.round(ownedCnt / all.length * 100)}%"></span></div>
+                  ${renderCrateRewardHTML(crate.id, ownedCnt === all.length, all.length)}
                   ${onlyOwned ? "" : `<div class="crate-odds">${NICK_RARITIES.map(r => `<span class="shop-rarity-tag rarity-${r}">${NICK_RARITY_LABELS[r]} ${crate.odds[r]}%</span>`).join("")}</div>
                   <div class="flex flex-wrap" style="gap:6px;">
                     <button type="button" class="btn btn-gold btn-sm" style="flex:1;" ${availPts < crate.pts ? "disabled" : ""} onclick="openNickCrate('${crate.id}','PTS')">⭐ Otwórz za ${crate.pts} pkt</button>
@@ -16641,6 +16854,7 @@
             const prize = SPRINT_PRIZES[rankIdx];
             if (!prize) return;
             state.claimedTourneys.push(sprintId);
+            recordTrophyPlace("sprint", rankIdx + 1);
             mutateWallet({ delta: prize, type: "TOURNEY_PRIZE", desc: `Nagroda Turniej Sprint 1h (#${rankIdx + 1} miejsce)` });
             await saveState(true);
             postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w Turnieju Sprint 1h i zgarnął ${formatPLN(prize)}!`);
@@ -16985,7 +17199,7 @@
                             const active = arr.includes(uidMe);
                             return `<button type="button" class="react-btn ${active ? "active-react" : ""}" onclick="toggleCouponReaction('${esc(b.id)}','${emoji}')" aria-label="Reakcja ${emoji} (${arr.length})" aria-pressed="${active ? "true" : "false"}" title="Reaguj ${emoji}">${emoji} <span>${arr.length}</span></button>`;
                         };
-                        let copyActionHtml = "";
+                        let copyActionHtml = item.isMe ? renderCouponCardButtonHTML(b) : "";
                         if (copyCheck.ok) {
                             copyActionHtml = `<button type="button" class="btn btn-gold btn-sm" style="padding:4px 10px; font-size:0.74rem;" onclick="copyCommunityCoupon('${esc(item.userId)}','${esc(b.id)}')">📋 Skopiuj kupon (${b.legs.length})</button>`;
                         } else if (b.status === "PENDING") {
@@ -17252,9 +17466,9 @@
                     ? msgs.map(m => m.sys
                         ? `<div class="chat-msg is-sys" data-mid="${esc(m.id || "")}">📢 ${esc(m.text)} <span class="muted" style="font-size:0.65rem; font-weight:400;">(${formatPolishTime(m.createdAt)})</span></div>`
                         : `<div class="chat-msg" data-mid="${esc(m.id || "")}">
-                             <div class="flex-between" style="font-size:0.7rem; margin-bottom:2px;">
-                               <span style="display:inline-flex; align-items:center; gap:4px; min-width:0; flex-wrap:wrap;">${renderChatAuthorHTML(m)}${m.title ? ` ${getShopTitleById(m.title) ? renderShopTitlePillHTML(getShopTitleById(m.title), "font-size:0.58rem; padding:1px 5px;") : `<span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>`}` : ""}</span>
-                               <span class="muted">${formatPolishTime(m.createdAt)}</span>
+                             <div class="chat-msg-head">
+                               <span class="chat-msg-author">${renderChatAuthorHTML(m)}${m.title ? ` ${getShopTitleById(m.title) ? renderShopTitlePillHTML(getShopTitleById(m.title), "font-size:0.58rem; padding:1px 5px;") : `<span class="badge badge-gold" style="font-size:0.58rem; padding:1px 5px;">${esc(m.title)}</span>`}` : ""}</span>
+                               <span class="muted chat-msg-time">${formatPolishTime(m.createdAt)}</span>
                              </div>
                              <div>${esc(m.text)}</div>
                            </div>`).join("")
@@ -17364,7 +17578,7 @@
             el.innerHTML = renderFramedNameHTML(nameHtml, `pf-ring pf-${fDef.id} pf-profile`, fDef.label);
         }
 
-        function applyProfileWallpaperShell(wallpaperId, vipId, titleDef) {
+        function applyProfileWallpaperShell(wallpaperId, vipId, titleDef, shop) {
             const shell = document.getElementById("profileShowcaseShell");
             const badgesEl = document.getElementById("profileHeaderBadges");
             const wpDef = wallpaperId ? getShopWallpaperById(wallpaperId) : null;
@@ -17378,6 +17592,9 @@
                 }
                 if (wpDef) {
                     parts.push(`<span class="badge badge-gold" style="font-size:0.7rem;">${wpDef.icon} Tapeta: ${esc(wpDef.label)}</span>`);
+                }
+                for (const c of getCrateCollection(shop)) {
+                    if (c.complete) parts.push(`<span class="badge badge-gold" style="font-size:0.7rem;">🏅 ${esc(c.crate.label)} ${c.have}/${c.total}</span>`);
                 }
                 badgesEl.innerHTML = parts.join("");
             }
@@ -17404,6 +17621,7 @@
                 txCardEl.style.display = "none";
 
                 const row = viewedProfileRow;
+                if (!row) renderTrophyShowcase(null, false);
                 if (!row && viewedProfileLoading) {
                     bannerEl.style.display = "block";
                     bannerEl.innerHTML = `<div class="flex-between"><span>⏳ Ładowanie profilu gracza z bazy Supabase...</span><button class="btn btn-secondary btn-sm" onclick="openOwnProfile()">← Mój profil</button></div>`;
@@ -17423,7 +17641,8 @@
                 const nick = row.username || saved.user?.username || "Gracz";
                 const vipId = row.vip_tier || saved.user?.vipTier || "BRONZE";
                 const otherTitleDef = saved.shop?.activeTitle ? getShopTitleById(saved.shop.activeTitle) : null;
-                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef);
+                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef, saved.shop);
+                renderTrophyShowcase(row.save_data ? getTrophySourceFromRow(row) : null, false);
                 const bal = typeof row.balance === "number" ? row.balance : (saved.wallet?.balance ?? 10000);
                 const totalWagered = Number(saved.wallet?.totalWagered ?? 0);
                 const biggestWin = typeof row.biggest_single_win === "number" ? row.biggest_single_win : Number(saved.wallet?.biggestSingleWin ?? 0);
@@ -17491,7 +17710,8 @@
             txCardEl.style.display = "block";
 
             const ownTitleDef = state.shop?.activeTitle ? getShopTitleById(state.shop.activeTitle) : null;
-            applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef);
+            applyProfileWallpaperShell(state.shop?.activeWallpaper || "", state.user.vipTier, ownTitleDef, state.shop);
+            renderTrophyShowcase(getOwnTrophySource(), true);
 
             setProfileNameWithFrame(state.user.username, state.shop?.activeFrame || "", state.shop?.activeNickColor || "");
             subtitleEl.textContent = "Pełna historia kuponów, statystyki typera, aktywne vouchery i księga transakcji portfela.";
@@ -17586,7 +17806,7 @@
                         ? `Przegrany (potencjał: ${formatPLN(b.potentialPayout || 0)})`
                         : `Potencjalna: ${formatPLN(b.potentialPayout || 0)}`;
                 const payoutColor = (b.status === "WON" || b.status === "CASHED") ? "var(--green)" : b.status === "LOST" ? "var(--red)" : "var(--gold)";
-                let copyHtml = "";
+                let copyHtml = isOtherOwner ? "" : renderCouponCardButtonHTML(b);
                 if (isOtherOwner) {
                     const copyCheck = canCopyCoupon(b);
                     if (copyCheck.ok) {
@@ -18135,7 +18355,7 @@
                 paidUsers: [],
                 createdAt: new Date().toISOString()
             });
-            if (state.pvpChallenges.length > 50) state.pvpChallenges.length = 50;
+            state.pvpChallenges = trimPvpChallenges(state.pvpChallenges);
             saveState(true);
             saveWorldState(true);
             showToast(`⚔️ Wyzwanie PvP (${formatPLN(stake)}) opublikowane! Pula: ${formatPLN(stake * 2)} (0% marży).`, "ok");
@@ -18180,7 +18400,7 @@
                 paidUsers: [],
                 createdAt: new Date().toISOString()
             });
-            if (state.pvpChallenges.length > 50) state.pvpChallenges.length = 50;
+            state.pvpChallenges = trimPvpChallenges(state.pvpChallenges);
             saveState(true);
             saveWorldState(true);
             showToast(`⏱️ Otwarto 15-minutowy Pojedynek Zysku (${formatPLN(stake)})! Czekaj na rywala.`, "ok");
@@ -18227,17 +18447,26 @@
             renderAll();
         }
 
+        // Znacznik w world_state może zniknąć, gdy inny gracz nadpisze świat starszą wersją. Dlatego wypłatę
+        // potwierdza też lista w profilu gracza. Zwraca true tylko za pierwszym razem dla danego wyzwania.
+        function claimPvpPayoutOnce(ch) {
+            if (!Array.isArray(ch.paidUsers)) ch.paidUsers = [];
+            if (!ch.paidUsers.includes(currentUser.id)) ch.paidUsers.push(currentUser.id);
+            if (state.pvpPaidIds.includes(ch.id)) return false;
+            state.pvpPaidIds.push(ch.id);
+            return true;
+        }
+
         function cancelPvpChallenge(chId) {
             if (!currentUser) return;
             const ch = (state.pvpChallenges || []).find(x => x.id === chId);
             if (!ch || ch.status !== "OPEN" || ch.creatorId !== currentUser.id) return;
             ch.status = "CANCELLED";
-            if (!Array.isArray(ch.paidUsers)) ch.paidUsers = [];
-            ch.paidUsers.push(currentUser.id);
-            mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Anulowano wyzwanie PvP — zwrot ${formatPLN(ch.stake)}` });
+            const refunded = claimPvpPayoutOnce(ch);
+            if (refunded) mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Anulowano wyzwanie PvP — zwrot ${formatPLN(ch.stake)}` });
             saveState(true);
             saveWorldState(true);
-            showToast(`↩️ Anulowano wyzwanie i zwrócono ${formatPLN(ch.stake)}.`, "gold");
+            showToast(!refunded ? "↩️ Wyzwanie zamknięte. Stawka została zwrócona już wcześniej." : `↩️ Anulowano wyzwanie i zwrócono ${formatPLN(ch.stake)}.`, "gold");
             renderAll();
         }
 
@@ -18351,6 +18580,7 @@
             if (![0, 1, 2].includes(rankIdx) || standings.rows[rankIdx]?.id !== currentUser.id) return showToast("Nie zajmujesz wskazanego miejsca w rankingu PvP.", "err");
             const prize = PVP_WEEKLY_PRIZES[rankIdx];
             state.claimedTourneys.push(claimKey);
+            recordTrophyPlace("pvp", rankIdx + 1);
             mutateWallet({ delta: prize, type: "PVP_WEEKLY_PRIZE", desc: `Nagroda tygodniowego rankingu PvP (#${rankIdx + 1})` });
             await saveState(true);
             postSystemChatMessage(`🏆 ${state.user.username} zajął #${rankIdx + 1} miejsce w tygodniowym rankingu PvP i zdobył ${formatPLN(prize)}!`);
@@ -18448,6 +18678,12 @@
             for (const ch of state.pvpChallenges) {
                 if (!ch) continue;
                 if (!Array.isArray(ch.paidUsers)) ch.paidUsers = [];
+                if (ch.paidUsers.includes(currentUser.id)) {
+                    if (!state.pvpPaidIds.includes(ch.id)) state.pvpPaidIds.push(ch.id);
+                } else if (ch.status === "OPEN" && ch.creatorId === currentUser.id && state.pvpPaidIds.includes(ch.id)) {
+                    ch.status = "CANCELLED"; // anulowane i zwrócone, ale świat cofnął się do starszej wersji
+                    worldDirty = true;
+                }
 
                 // Aktualizacja wyniku netto w aktywnym Pojedynku 15-min
                 if (ch.mode === "DUEL_15M" && ch.status === "ACTIVE") {
@@ -18488,14 +18724,16 @@
 
                 // Wypłata zwrotu lub pełnej puli 2x (0% marży) zalogowanemu uczestnikowi
                 if (ch.status === "CANCELLED" && ch.creatorId === currentUser.id && !ch.paidUsers.includes(currentUser.id)) {
-                    ch.paidUsers.push(currentUser.id);
-                    mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Zwrot nieprzyjętego wyzwania PvP (${formatPLN(ch.stake)})` });
-                    playerDirty = true;
                     worldDirty = true;
+                    if (claimPvpPayoutOnce(ch)) {
+                        mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Zwrot nieprzyjętego wyzwania PvP (${formatPLN(ch.stake)})` });
+                        playerDirty = true;
+                    }
                 } else if (ch.status === "SETTLED" && !ch.paidUsers.includes(currentUser.id)) {
                     if (ch.winnerId === currentUser.id) {
                         const pot = ch.stake * 2;
-                        ch.paidUsers.push(currentUser.id);
+                        worldDirty = true;
+                        if (!claimPvpPayoutOnce(ch)) continue;
                         mutateWallet({
                             delta: pot,
                             type: "PVP_WIN",
@@ -18508,7 +18746,8 @@
                         playerDirty = true;
                         worldDirty = true;
                     } else if (ch.winnerId === "TIE" && (ch.creatorId === currentUser.id || ch.opponentId === currentUser.id)) {
-                        ch.paidUsers.push(currentUser.id);
+                        worldDirty = true;
+                        if (!claimPvpPayoutOnce(ch)) continue;
                         mutateWallet({ delta: ch.stake, type: "PVP_REFUND", desc: `Remis w pojedynku 15-min — zwrot ${formatPLN(ch.stake)}` });
                         playerDirty = true;
                         worldDirty = true;
@@ -18805,6 +19044,690 @@
             if (e.key === "Escape" && pvpPreviewOpenId) closePvpMatchPreview();
         });
 
+        /* =========================================================================
+           11E. GABLOTA TROFEÓW, KOMPLETY KOLORÓW, KARTA KUPONU, „WRAPPED”, CELEBRACJA
+           Wszystkie nowe dane leżą w save_data gracza (showcase, trophyStats, activityDays, activitySince).
+           Celowo NIC nie trafia do world_state: to jeden wspólny rekord zapisywany w całości
+           (last-write-wins), więc każde dodatkowe pole zwiększałoby ryzyko nadpisania cudzych zmian.
+           ========================================================================= */
+
+        /* ---------- Wspólny modal (gablota, karta kuponu, podsumowanie tygodnia) ---------- */
+        let extraModalKind = "";
+        let extraModalReturnFocus = null;
+
+        function openExtraModal(kind, title, html) {
+            const modal = document.getElementById("extraModal");
+            if (!extraModalKind) extraModalReturnFocus = document.activeElement;
+            extraModalKind = kind;
+            document.getElementById("extraModalTitle").textContent = title;
+            const body = document.getElementById("extraModalBody");
+            body.innerHTML = html;
+            body.scrollTop = 0;
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("modal-open");
+            document.getElementById("extraModalClose").focus();
+        }
+        function closeExtraModal() {
+            if (!extraModalKind) return;
+            extraModalKind = "";
+            releaseCouponCard();
+            const modal = document.getElementById("extraModal");
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+            document.getElementById("extraModalBody").innerHTML = "";
+            if (!document.querySelector(".app-modal.open")) document.body.classList.remove("modal-open");
+            if (extraModalReturnFocus?.isConnected) extraModalReturnFocus.focus();
+            extraModalReturnFocus = null;
+        }
+        document.addEventListener("keydown", e => {
+            if (e.key !== "Escape") return;
+            if (bigWinCurrent) closeBigWin();
+            else closeExtraModal();
+        });
+        function setExtraModalStatus(text, isErr = false) {
+            const el = document.getElementById("extraModalStatus");
+            if (!el) return;
+            el.textContent = text;
+            el.classList.toggle("is-err", isErr);
+        }
+
+        /* ---------- Komplet kolorów ze skrzynki (20/20) ---------- */
+        function getCrateCollection(shop) {
+            const owned = Array.isArray(shop?.ownedNickColors) ? shop.ownedNickColors : [];
+            return NICK_CRATES.map(crate => {
+                const all = NICK_COLORS.filter(c => c.crate === crate.id);
+                const have = all.filter(c => owned.includes(c.id)).length;
+                return { crate, have, total: all.length, complete: have === all.length, reward: CRATE_REWARDS[crate.id] };
+            });
+        }
+        // Idempotentne: przyznaje ramkę i tytuł także graczom, którzy mieli komplet przed wprowadzeniem nagrody.
+        function grantCrateCompletionRewards() {
+            const shop = state.shop;
+            const granted = [];
+            for (const { crate, complete, reward, total } of getCrateCollection(shop)) {
+                if (!complete || !reward) continue;
+                const isNew = !shop.ownedFrames.includes(reward.frame.id) || !shop.ownedTitles.includes(reward.title.id);
+                if (!isNew) continue;
+                if (!shop.ownedFrames.includes(reward.frame.id)) shop.ownedFrames.push(reward.frame.id);
+                if (!shop.ownedTitles.includes(reward.title.id)) shop.ownedTitles.push(reward.title.id);
+                pushNotification(`🏅 Komplet ${total}/${total}: ${crate.label}!`, `Odblokowano ramkę „${reward.frame.label}” i tytuł „${reward.title.label}”. Załóż je w Sklepie, w karcie skrzynki ${crate.label}.`);
+                granted.push(crate.id);
+            }
+            return granted;
+        }
+        function renderCrateRewardHTML(crateId, complete, total) {
+            const rw = CRATE_REWARDS[crateId];
+            if (!rw) return "";
+            const btn = (kind, def, activeId, what) => {
+                const on = activeId === def.id;
+                return `<button type="button" class="btn btn-sm ${on ? "btn-secondary" : "btn-gold"}" aria-pressed="${on}" onclick="equipShopCosmetic('${kind}','${def.id}')">${on ? `Zdejmij ${what}` : `Załóż ${what}`}</button>`;
+            };
+            return `<div class="crate-reward${complete ? " is-unlocked" : ""}">
+                <span class="crate-reward-head">${complete ? `🏅 Komplet ${total}/${total} — nagroda odblokowana` : `🔒 Nagroda za komplet ${total}/${total}`}</span>
+                ${renderFramedNameHTML(`<span>${esc(state.user.username || "Gracz")}</span>`, `pf-ring pf-${rw.frame.id}`, rw.frame.label)}
+                ${renderShopTitlePillHTML(rw.title)}
+                ${complete ? btn("FRAME", rw.frame, state.shop?.activeFrame, "ramkę") + btn("TITLE", rw.title, state.shop?.activeTitle, "tytuł") : ""}
+              </div>`;
+        }
+
+        /* ---------- Gablota trofeów ---------- */
+        const SHOWCASE_SLOTS = 3;
+        let showcaseTargetSlot = -1;
+
+        function normalizeShowcase(arr) {
+            const src = Array.isArray(arr) ? arr : [];
+            const seen = new Set();
+            return Array.from({ length: SHOWCASE_SLOTS }, (_, i) => {
+                const id = typeof src[i] === "string" ? src[i] : "";
+                if (!id || seen.has(id)) return "";
+                seen.add(id);
+                return id;
+            });
+        }
+        function emptyTrophyStats() {
+            return { sprint: { n: 0, best: 0 }, pvp: { n: 0, best: 0 }, outrights: 0 };
+        }
+        // Konta sprzed aktualizacji: odtworzenie liczby podiów z odebranych nagród i księgi transakcji.
+        function backfillTrophyStats(saved) {
+            const out = emptyTrophyStats();
+            const claimed = Array.isArray(saved?.claimedTourneys) ? saved.claimedTourneys.map(String) : [];
+            const txs = Array.isArray(saved?.transactions) ? saved.transactions : [];
+            const fill = (slot, prefix, type) => {
+                const mine = txs.filter(t => t?.type === type);
+                const places = mine.map(t => Number(/#([1-3])/.exec(t.desc || "")?.[1])).filter(Boolean);
+                slot.n = Math.max(claimed.filter(c => c.startsWith(prefix)).length, mine.length);
+                slot.best = places.length ? Math.min(...places) : 0;
+            };
+            fill(out.sprint, "sprint_", "TOURNEY_PRIZE");
+            fill(out.pvp, "pvp_week_prize_", "PVP_WEEKLY_PRIZE");
+            out.outrights = (Array.isArray(saved?.outrightBets) ? saved.outrightBets : []).filter(o => o?.status === "WON").length;
+            return out;
+        }
+        function readTrophyStats(saved) {
+            const ts = saved?.trophyStats;
+            if (!ts || typeof ts !== "object") return backfillTrophyStats(saved);
+            const base = emptyTrophyStats();
+            return { sprint: { ...base.sprint, ...ts.sprint }, pvp: { ...base.pvp, ...ts.pvp }, outrights: Number(ts.outrights) || 0 };
+        }
+        function recordTrophyPlace(kind, place) {
+            const slot = state.trophyStats[kind];
+            slot.n++;
+            slot.best = slot.best ? Math.min(slot.best, place) : place;
+        }
+
+        // Trofea liczone są zawsze z danych gracza — w gablocie zapisujemy tylko identyfikatory.
+        function computePlayerTrophies(src) {
+            const list = [];
+            const add = (id, icon, label, value, rarity, unlocked, how) => list.push({ id, icon, label, value, rarity, unlocked: !!unlocked, how });
+            const byTier = (v, rare, epic, legendary) => v >= legendary ? "legendary" : v >= epic ? "epic" : v >= rare ? "rare" : "common";
+            const odds = Number(src.wallet?.highestWonOdds || 0);
+            const win = Number(src.wallet?.biggestSingleWin || 0);
+            const ts = src.trophyStats;
+
+            add("odds", "🎯", "Najwyższy trafiony kurs", `@${odds.toFixed(2)}`, byTier(odds, 5, 10, 30), odds >= 2, "Traf kurs co najmniej 2.00");
+            add("win", "💰", "Największa wygrana", formatPLN(win), byTier(win, 100000, 1000000, 5000000), win >= 1000, "Wygraj jednorazowo co najmniej 10 zł");
+            const tourney = (id, icon, label, t, how) => add(id, icon, label,
+                t.best === 1 ? "🥇 Zwycięzca" : t.best ? `Podium: #${t.best}` : "Podium",
+                t.best === 1 ? "legendary" : "epic", t.n > 0, how);
+            tourney("sprint", "⏱️", `Turniej Sprint 1h${ts.sprint.n > 1 ? ` (×${ts.sprint.n})` : ""}`, ts.sprint, "Odbierz nagrodę Top 3 w Sprincie 1h");
+            tourney("pvpweek", "⚔️", `Tygodniowy ranking PvP${ts.pvp.n > 1 ? ` (×${ts.pvp.n})` : ""}`, ts.pvp, "Odbierz nagrodę Top 3 w rankingu PvP");
+            add("outright", "🔮", "Trafione typy długoterminowe", `×${ts.outrights}`, byTier(ts.outrights, 2, 5, 15), ts.outrights > 0, "Wygraj zakład długoterminowy");
+
+            const defs = Array.isArray(state.achievementsDef) ? state.achievementsDef : [];
+            const prog = src.achievementsProgress || {};
+            const done = d => !!(prog[d.id]?.unlocked || prog[d.id]?.claimed);
+            const chainIcons = { SPINS: "🎰", BETS_PLACED: "🎫", BETS_WON: "✅", WIN_ODDS: "🚀", WAGERED_PLN: "💸" };
+            const roman = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+            const chains = new Map();
+            for (const d of defs) {
+                if (!d?.id) continue;
+                if (!d.chainId) {
+                    add(`ach:${d.id}`, "🏅", d.title || "Zadanie", "Ukończone", "rare", done(d), d.desc || "Ukończ zadanie");
+                    continue;
+                }
+                if (!chains.has(d.chainId)) chains.set(d.chainId, []);
+                chains.get(d.chainId).push(d);
+            }
+            for (const [chainId, arr] of chains) {
+                arr.sort((a, b) => (a.level || 1) - (b.level || 1));
+                const top = arr.filter(done).pop();
+                const lvl = top?.level || 0;
+                const label = String(arr[0].title || chainId).split(" · ")[0];
+                add(`chain:${chainId}`, chainIcons[chainId] || "🏅", label, `Poziom ${roman[lvl] || lvl}`,
+                    ["common", "common", "rare", "epic"][lvl] || "legendary", lvl > 0, arr[0].desc || "");
+            }
+
+            const vipIdx = VIP_TIERS.findIndex(t => t.id === src.vipTier);
+            const vip = VIP_TIERS[Math.max(0, vipIdx)];
+            add("vip", vip.icon, "Poziom VIP", vip.label, ["common", "common", "rare", "epic", "epic", "legendary"][vipIdx] || "common", vipIdx > 0, "Awansuj na poziom Silver");
+            for (const c of getCrateCollection(src.shop)) {
+                add(`crate:${c.crate.id}`, c.crate.icon, `Kolekcja ${c.crate.label}`, `${c.have}/${c.total} kolorów`, "legendary", c.complete, `Zbierz ${c.total}/${c.total} kolorów (masz ${c.have})`);
+            }
+            return list;
+        }
+        function getOwnTrophySource() {
+            return { wallet: state.wallet, vipTier: state.user.vipTier, achievementsProgress: state.achievementsProgress, shop: state.shop, trophyStats: state.trophyStats, showcase: state.showcase };
+        }
+        function getTrophySourceFromRow(row) {
+            const s = row?.save_data || {};
+            return {
+                wallet: { highestWonOdds: row?.highest_won_odds ?? s.wallet?.highestWonOdds, biggestSingleWin: row?.biggest_single_win ?? s.wallet?.biggestSingleWin },
+                vipTier: row?.vip_tier || s.user?.vipTier, achievementsProgress: s.achievementsProgress,
+                shop: s.shop || row?.shop, trophyStats: readTrophyStats(s), showcase: normalizeShowcase(s.showcase)
+            };
+        }
+
+        function trophyInnerHTML(t, mark = "") {
+            return `<span class="trophy-ico" aria-hidden="true">${esc(t.icon)}</span>
+                <span class="trophy-txt"><b>${esc(t.value)}</b><span>${esc(t.label)}</span></span>${mark}`;
+        }
+        function renderTrophyShowcase(src, isOwn) {
+            const box = document.getElementById("profileTrophyShowcase");
+            if (!box) return;
+            if (!src) { box.innerHTML = ""; return; }
+            const byId = new Map(computePlayerTrophies(src).filter(t => t.unlocked).map(t => [t.id, t]));
+            const slots = src.showcase.map((id, i) => {
+                const t = byId.get(id);
+                if (!t) return isOwn ? `<button type="button" class="trophy-card is-empty" onclick="openShowcasePicker(${i})">＋ Przypnij trofeum</button>` : "";
+                return isOwn
+                    ? `<button type="button" class="trophy-card t-${t.rarity}" title="Zmień trofeum" onclick="openShowcasePicker(${i})">${trophyInnerHTML(t)}</button>`
+                    : `<div class="trophy-card t-${t.rarity}">${trophyInnerHTML(t)}</div>`;
+            }).join("");
+            const collections = getCrateCollection(src.shop).map(c => `
+                <div>
+                  <div class="flex-between" style="margin-bottom:4px;">
+                    <span class="${c.complete ? "is-complete" : "muted"}">${c.crate.icon} ${esc(c.crate.label)}</span>
+                    <b class="${c.complete ? "is-complete" : ""}">${c.complete ? "🏅 Komplet " : ""}${c.have}/${c.total}</b>
+                  </div>
+                  <div class="crate-progress p-${c.crate.id}"><span style="width:${Math.round(c.have / c.total * 100)}%"></span></div>
+                </div>`).join("");
+            box.innerHTML = `<div class="card mb-3">
+                <div class="flex-between mb-2" style="gap:8px;">
+                  <h3 style="font-size:1rem;">🏆 Gablota trofeów</h3>
+                  ${isOwn ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openShowcasePicker(-1)">Wybierz trofea</button>` : ""}
+                </div>
+                ${slots ? `<div class="trophy-slots">${slots}</div>` : `<p class="muted" style="font-size:0.82rem;">Ten gracz nie przypiął jeszcze żadnego trofeum.</p>`}
+                <div class="trophy-collections" aria-label="Kolekcje kolorów nicków">${collections}</div>
+              </div>`;
+        }
+
+        function openShowcasePicker(slot = -1) {
+            showcaseTargetSlot = slot;
+            openExtraModal("showcase", "🏆 Wybierz trofea do gabloty", "");
+            renderShowcasePicker();
+        }
+        function renderShowcasePicker() {
+            const all = computePlayerTrophies(getOwnTrophySource());
+            const pinned = state.showcase;
+            const byId = new Map(all.filter(t => t.unlocked).map(t => [t.id, t]));
+            const unlocked = all.filter(t => t.unlocked), locked = all.filter(t => !t.unlocked);
+            const body = document.getElementById("extraModalBody");
+            const top = body.scrollTop;
+            body.innerHTML = `
+                <div class="trophy-slots">${pinned.map((id, i) => {
+                    const t = byId.get(id);
+                    const cls = `trophy-card ${t ? `t-${t.rarity}` : "is-empty"}${showcaseTargetSlot === i ? " is-target" : ""}`;
+                    return `<button type="button" class="${cls}" aria-pressed="${showcaseTargetSlot === i}" aria-label="Miejsce ${i + 1}: ${t ? esc(t.label) : "puste"}" onclick="selectShowcaseSlot(${i})">${t ? trophyInnerHTML(t) : `Miejsce ${i + 1}`}</button>`;
+                }).join("")}</div>
+                <p class="extra-modal-status" id="extraModalStatus" aria-live="polite" style="color:var(--muted);">${showcaseTargetSlot >= 0 ? `Wybierz trofeum na miejsce ${showcaseTargetSlot + 1}.` : "Kliknij trofeum, aby je przypiąć lub odpiąć."}</p>
+                ${unlocked.length ? `<div class="trophy-list">${unlocked.map(t => {
+                    const on = pinned.includes(t.id);
+                    return `<button type="button" class="trophy-card t-${t.rarity}" aria-pressed="${on}" onclick="toggleShowcaseTrophy('${esc(t.id)}')">${trophyInnerHTML(t, on ? `<span class="trophy-mark" style="color:var(--gold);">📌 Przypięte</span>` : "")}</button>`;
+                }).join("")}</div>` : `<p class="muted">Nie masz jeszcze żadnego trofeum. Zdobądź pierwsze z listy poniżej.</p>`}
+                ${locked.length ? `<strong style="font-size:0.86rem;">🔒 Do zdobycia</strong>
+                <div class="trophy-list">${locked.map(t => `<button type="button" class="trophy-card" disabled><span class="trophy-ico" aria-hidden="true">🔒</span><span class="trophy-txt"><b style="font-size:0.86rem;">${esc(t.label)}</b><span>${esc(t.how)}</span></span></button>`).join("")}</div>` : ""}`;
+            body.scrollTop = top;
+        }
+        function selectShowcaseSlot(i) {
+            showcaseTargetSlot = showcaseTargetSlot === i ? -1 : i;
+            renderShowcasePicker();
+        }
+        function toggleShowcaseTrophy(id) {
+            const trophies = computePlayerTrophies(getOwnTrophySource());
+            const t = trophies.find(x => x.id === id);
+            if (!t?.unlocked) return;
+            // Przypięcie, które przestało być dostępne (np. zadanie usunięte przez admina), nie blokuje miejsca.
+            const pinned = state.showcase.map(p => trophies.some(x => x.id === p && x.unlocked) ? p : "");
+            const at = pinned.indexOf(id);
+            if (at >= 0 && (showcaseTargetSlot < 0 || showcaseTargetSlot === at)) {
+                pinned[at] = "";
+            } else {
+                const slot = showcaseTargetSlot >= 0 ? showcaseTargetSlot : pinned.indexOf("");
+                if (slot < 0) {
+                    setExtraModalStatus(`Gablota jest pełna (${SHOWCASE_SLOTS}/${SHOWCASE_SLOTS}). Wybierz miejsce u góry, aby podmienić trofeum.`, true);
+                    return;
+                }
+                if (at >= 0) pinned[at] = pinned[slot]; // zamiana miejscami
+                pinned[slot] = id;
+            }
+            state.showcase = pinned;
+            showcaseTargetSlot = -1;
+            saveState();
+            renderShowcasePicker();
+            if (currentTab === "profile") renderProfile();
+        }
+
+        /* ---------- Dzienna aktywność (źródło podsumowania tygodnia) ----------
+           Historie w save_data są przycinane (100 transakcji, 60 spinów, 60 rund), więc aktywny gracz
+           straciłby część tygodnia. Trzymamy małe agregaty dzienne z ostatnich 15 dni (czas polski). */
+        const ACTIVITY_KEEP_DAYS = 15;
+        const GAME_TX_RE = /^(BET_|OUTRIGHT_|SLOT_|CHICKEN_|CHESTS_|BJ_|ROULETTE_|CASHOUT$|PVP_(CREATE|ACCEPT|REFUND|WIN)$)/;
+        const BONUS_TX_RE = /_BONUS$|^ACHIEVEMENT$|^PROMOTION$|_PRIZE$/;
+        let warsawDayFmt = null;
+
+        function getWarsawDayKey(ms = Date.now()) {
+            warsawDayFmt = warsawDayFmt || new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" });
+            const parts = warsawDayFmt.formatToParts(new Date(ms));
+            const g = t => parts.find(p => p.type === t).value;
+            return `${g("year")}-${g("month")}-${g("day")}`;
+        }
+        function shiftDayKey(key, days) {
+            const [y, m, d] = key.split("-").map(Number);
+            return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+        }
+        // b/bw/bl/bc = kupony postawione/wygrane/przegrane/wykupione, s = obrót, net = bilans gier, bon = bonusy,
+        // mo/mw = najwyższy kurs / wygrana {v, l}, g = rundy wg gry, lg = typy wg ligi (kwoty w groszach)
+        function emptyActivityDay() {
+            return { b: 0, bw: 0, bl: 0, bc: 0, s: 0, net: 0, bon: 0, mo: { v: 0, l: "" }, mw: { v: 0, l: "" }, g: {}, lg: {} };
+        }
+        function activityDayIn(days, key) {
+            if (!days[key]) {
+                days[key] = emptyActivityDay();
+                const oldest = shiftDayKey(getWarsawDayKey(), 1 - ACTIVITY_KEEP_DAYS);
+                for (const k of Object.keys(days)) if (k < oldest) delete days[k];
+            }
+            return days[key] || emptyActivityDay(); // dzień starszy niż okno — wpis do obiektu tymczasowego
+        }
+        function bumpBest(slot, v, l) {
+            if (Number(v) > slot.v) { slot.v = Number(v); slot.l = String(l || "").slice(0, 90); }
+        }
+        function addTxToDay(day, type, delta) {
+            if (GAME_TX_RE.test(type)) day.net += delta;
+            else if (delta > 0 && BONUS_TX_RE.test(type) && type !== "SIGNUP_BONUS") day.bon += delta;
+        }
+        function addBetLeagues(day, bet) {
+            for (const l of bet.legs || []) if (l.league) day.lg[l.league] = (day.lg[l.league] || 0) + 1;
+        }
+        // Statystyki nigdy nie mogą przerwać operacji na portfelu ani rozliczenia.
+        function trackActivity(fn) {
+            try { fn(activityDayIn(state.activityDays, getWarsawDayKey())); }
+            catch (e) { console.error("Błąd statystyk tygodnia:", e); }
+        }
+        function trackCasinoRound(game) {
+            const name = String(game).replace(/\s*\(.*\)$/, "");
+            trackActivity(d => { d.g[name] = (d.g[name] || 0) + 1; });
+        }
+        // Jednorazowe odtworzenie ostatnich dni z zapisanych historii (konta sprzed aktualizacji).
+        function backfillActivityDays(saved) {
+            const days = {};
+            const each = (arr, dateOf, fn) => {
+                for (const x of Array.isArray(arr) ? arr : []) {
+                    const ms = new Date(x ? dateOf(x) : NaN).getTime();
+                    if (Number.isFinite(ms)) fn(activityDayIn(days, getWarsawDayKey(ms)), x);
+                }
+            };
+            const created = x => x.createdAt;
+            each(saved.bets, created, (d, b) => { d.b++; addBetLeagues(d, b); });
+            each((saved.bets || []).filter(b => b && b.status !== "PENDING"), b => b.settledAt || b.createdAt, (d, b) => {
+                if (b.status === "WON") { d.bw++; bumpBest(d.mo, b.totalOdds, `Kupon ${b.type || ""}`); }
+                else if (b.status === "LOST") d.bl++;
+                else if (b.status === "CASHED") d.bc++;
+            });
+            each(saved.transactions, created, (d, t) => {
+                const amt = Number(t.amount) || 0;
+                addTxToDay(d, String(t.type), amt);
+                if (amt < 0 && GAME_TX_RE.test(t.type)) d.s -= amt;
+                if (/_WIN$/.test(t.type)) bumpBest(d.mw, amt, t.desc);
+            });
+            each(saved.slotSpins, created, d => { d.g["Slot 777"] = (d.g["Slot 777"] || 0) + 1; });
+            each(saved.casinoHistory, created, (d, r) => {
+                const name = String(r.game || "Kasyno").replace(/\s*\(.*\)$/, "");
+                d.g[name] = (d.g[name] || 0) + 1;
+            });
+            return days;
+        }
+        function sumActivity(keys) {
+            const t = emptyActivityDay();
+            t.active = [];
+            for (const k of keys) {
+                const d = { ...emptyActivityDay(), ...(state.activityDays?.[k] || {}) };
+                for (const f of ["b", "bw", "bl", "bc", "s", "net", "bon"]) t[f] += Number(d[f]) || 0;
+                bumpBest(t.mo, d.mo?.v, d.mo?.l);
+                bumpBest(t.mw, d.mw?.v, d.mw?.l);
+                for (const [k2, n] of Object.entries(d.g || {})) t.g[k2] = (t.g[k2] || 0) + n;
+                for (const [k2, n] of Object.entries(d.lg || {})) t.lg[k2] = (t.lg[k2] || 0) + n;
+                t.active.push(d.b + d.bw + d.bl + d.bc + d.s > 0 || Object.keys(d.g || {}).length > 0);
+            }
+            t.rounds = Object.values(t.g).reduce((a, b) => a + b, 0);
+            t.settled = t.bw + t.bl;
+            t.hit = t.settled ? Math.round(t.bw / t.settled * 100) : null;
+            return t;
+        }
+
+        /* ---------- Podsumowanie tygodnia („Wrapped”) ---------- */
+        let weeklyWrapSlides = [];
+        let weeklyWrapIdx = 0;
+
+        function buildWeeklyWrapSlides() {
+            const today = getWarsawDayKey();
+            const keys = Array.from({ length: 7 }, (_, i) => shiftDayKey(today, i - 6));
+            const prevKeys = keys.map(k => shiftDayKey(k, -7));
+            const cur = sumActivity(keys), prev = sumActivity(prevKeys);
+            const hasPrev = prev.active.some(Boolean);
+            const dm = k => `${k.slice(8)}.${k.slice(5, 7)}`;
+            const range = `${dm(keys[0])} – ${dm(keys[6])}`;
+            const row = (l, v) => `<div class="wrap-row"><span>${l}</span><b>${v}</b></div>`;
+            const top = obj => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 3);
+            const weekday = k => ["nd", "pn", "wt", "śr", "cz", "pt", "sb"][new Date(`${k}T12:00:00Z`).getUTCDay()];
+            const activeCnt = cur.active.filter(Boolean).length;
+            const dayWord = activeCnt === 1 ? "dzień" : "dni";
+            const daysHtml = `<div class="wrap-days">${keys.map((k, i) => `<div><i class="${cur.active[i] ? "on" : ""}">${cur.active[i] ? "✓" : "–"}</i>${weekday(k)}</div>`).join("")}</div>`;
+            const partial = state.activitySince && state.activitySince > keys[0];
+
+            if (!activeCnt) {
+                return [`<h3>📊 Twój tydzień · ${range}</h3><div class="wrap-big">Cisza przed burzą</div>
+                    <p class="wrap-sub">Przez ostatnie 7 dni nie było żadnej gry. Postaw kupon lub zagraj rundę, a podsumowanie się wypełni.</p>${daysHtml}`];
+            }
+            const slides = [];
+            slides.push(`<h3>📊 ${esc(state.user.username)}, oto Twój tydzień · ${range}</h3>
+                <div class="wrap-big">${activeCnt} ${dayWord} gry</div>
+                <p class="wrap-sub">Postawione kupony: <b>${cur.b}</b> · rundy w kasynie: <b>${cur.rounds}</b></p>${daysHtml}
+                ${partial ? `<p class="wrap-sub" style="font-size:0.76rem;">Dni sprzed ${dm(state.activitySince)} odtworzono z zapisanej historii, więc mogą być niepełne.</p>` : ""}`);
+            slides.push(`<h3>🎫 Kupony</h3>
+                <div class="wrap-big">${cur.hit === null ? "—" : `${cur.hit}% trafień`}</div>
+                <p class="wrap-sub">${cur.settled ? `Trafione ${cur.bw} z ${cur.settled} rozliczonych` : "Żaden kupon nie został jeszcze rozliczony w tym tygodniu."}</p>
+                <div>${row("Postawione", cur.b)}${row("Wygrane", cur.bw)}${row("Przegrane", cur.bl)}${cur.bc ? row("Wykupione", cur.bc) : ""}</div>`);
+            slides.push(`<h3>🚀 Najlepszy strzał</h3>
+                <div class="wrap-big">${cur.mo.v ? `@${cur.mo.v.toFixed(2)}` : "—"}</div>
+                <p class="wrap-sub">${cur.mo.v ? `Najwyższy trafiony kurs · ${esc(cur.mo.l)}` : "Bez trafionego kursu w tym tygodniu. Następny kupon może to zmienić."}</p>
+                <div>${row("Największa wygrana", cur.mw.v ? formatPLN(cur.mw.v) : "—")}</div>
+                ${cur.mw.v ? `<p class="wrap-sub" style="font-size:0.8rem;">${esc(cur.mw.l)}</p>` : ""}`);
+            const games = top(cur.g), leagues = top(cur.lg);
+            const fav = games[0] || leagues[0];
+            slides.push(`<h3>❤️ Ulubione gry i ligi</h3>
+                <div class="wrap-big" style="font-size:clamp(1.6rem,7vw,2.3rem);">${fav ? esc(fav[0]) : "—"}</div>
+                <div>${games.map(([n, c]) => row(`🎰 ${esc(n)}`, `×${c}`)).join("") || row("🎰 Kasyno", "bez gry")}
+                ${leagues.map(([n, c]) => row(`⚽ ${esc(n)}`, `×${c}`)).join("") || row("⚽ Ligi", "bez typów")}</div>`);
+            const vp = getVipProgressInfo(state.user.vipTier, state.wallet.totalWagered);
+            slides.push(`<h3>💼 Bilans i progres</h3>
+                <div class="wrap-big">${formatSignedPLN(cur.net)}</div>
+                <p class="wrap-sub">Wynik z zakładów, kasyna i PvP (bez bonusów i zakupów)</p>
+                <div>${row("Obrót", formatPLN(cur.s))}${row("Bonusy i nagrody", formatSignedPLN(cur.bon))}
+                ${hasPrev ? row("Poprzednie 7 dni", formatSignedPLN(prev.net)) : ""}
+                ${hasPrev && cur.hit !== null && prev.hit !== null ? row("Skuteczność vs poprzednie 7 dni", `${prev.hit}% → ${cur.hit}%`) : ""}
+                ${row("VIP", vp.next ? `${vp.cur.icon} ${vp.cur.label} · ${vp.pct}% do ${vp.next.label}` : `${vp.cur.icon} ${vp.cur.label} (najwyższy)`)}</div>`);
+            return slides;
+        }
+        function openWeeklyWrap() {
+            weeklyWrapSlides = buildWeeklyWrapSlides();
+            weeklyWrapIdx = 0;
+            openExtraModal("wrap", "📊 Podsumowanie tygodnia", "");
+            renderWeeklyWrap();
+        }
+        function stepWeeklyWrap(dir) {
+            const next = weeklyWrapIdx + dir;
+            if (next >= weeklyWrapSlides.length) return closeExtraModal();
+            weeklyWrapIdx = Math.max(0, next);
+            renderWeeklyWrap();
+            document.getElementById("weeklyWrapNext").focus();
+        }
+        function renderWeeklyWrap() {
+            const n = weeklyWrapSlides.length, last = weeklyWrapIdx === n - 1;
+            document.getElementById("extraModalBody").innerHTML = `
+                <div class="wrap-slide w-${weeklyWrapIdx}" aria-live="polite">${weeklyWrapSlides[weeklyWrapIdx]}</div>
+                <div class="wrap-nav">
+                  <button type="button" class="btn btn-secondary" ${weeklyWrapIdx ? "" : "disabled"} onclick="stepWeeklyWrap(-1)">← Wstecz</button>
+                  <span class="muted" style="font-size:0.8rem;">${weeklyWrapIdx + 1} / ${n}</span>
+                  <button type="button" class="btn btn-gold" id="weeklyWrapNext" onclick="stepWeeklyWrap(1)">${last ? "Zamknij" : "Dalej →"}</button>
+                </div>`;
+        }
+        document.addEventListener("keydown", e => {
+            if (extraModalKind !== "wrap" || bigWinCurrent) return;
+            if (e.key === "ArrowRight" && weeklyWrapIdx < weeklyWrapSlides.length - 1) stepWeeklyWrap(1);
+            if (e.key === "ArrowLeft") stepWeeklyWrap(-1);
+        });
+
+        /* ---------- Karta wygranego kuponu (Canvas → PNG) ---------- */
+        const COUPON_CARD_MAX_LEGS = 8;
+        let couponCard = null; // { blob, url, fileName }
+
+        function releaseCouponCard() {
+            if (couponCard?.url) URL.revokeObjectURL(couponCard.url);
+            couponCard = null;
+        }
+        function renderCouponCardButtonHTML(bet) {
+            return bet?.status === "WON"
+                ? `<button type="button" class="btn btn-gold btn-sm" style="padding:3px 9px; font-size:0.73rem;" onclick="openCouponCard('${esc(bet.id)}')">📤 Karta kuponu</button>`
+                : "";
+        }
+        function drawCouponCard(bet, nick) {
+            const W = 1080, P = 64, ROW = 112;
+            const legs = bet.legs.slice(0, COUPON_CARD_MAX_LEGS);
+            const more = bet.legs.length - legs.length;
+            const legsTop = 640;
+            const H = legsTop + legs.length * ROW + (more > 0 ? 56 : 0) + 130;
+            const cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            const c = cv.getContext("2d");
+            const font = (w, s) => `${w} ${s}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
+            const fit = (txt, max) => {
+                let s = String(txt);
+                if (c.measureText(s).width <= max) return s;
+                while (s.length > 1 && c.measureText(s + "…").width > max) s = s.slice(0, -1);
+                return s.trimEnd() + "…";
+            };
+            const text = (txt, x, y, f, color, align = "left", max = 0) => {
+                c.font = f; c.fillStyle = color; c.textAlign = align;
+                c.fillText(max ? fit(txt, max) : String(txt), x, y);
+            };
+            const box = (x, y, w, h, r, fill, stroke, lw = 2) => {
+                c.beginPath();
+                c.moveTo(x + r, y);
+                c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+                c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r);
+                c.closePath();
+                if (fill) { c.fillStyle = fill; c.fill(); }
+                if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw; c.stroke(); }
+            };
+            const gold = c.createLinearGradient(P, 0, W - P, 0);
+            [[0, "#eab308"], [.5, "#fef3c7"], [1, "#eab308"]].forEach(([o, col]) => gold.addColorStop(o, col));
+            const bg = c.createLinearGradient(0, 0, W, H);
+            [[0, "#1d1505"], [.45, "#0d1220"], [1, "#080b13"]].forEach(([o, col]) => bg.addColorStop(o, col));
+            c.fillStyle = bg; c.fillRect(0, 0, W, H);
+            box(20, 20, W - 40, H - 40, 34, null, gold, 5);
+
+            text("AurumBet", P, 122, font(900, 60), gold);
+            text(`KUPON ${bet.type || "SOLO"}`, W - P, 100, font(800, 30), "#facc15", "right");
+            text(`#${String(bet.id).slice(-6).toUpperCase()}`, W - P, 138, font(600, 26), "#94a3b8", "right");
+
+            const payout = Number(bet.actualPayout || 0);
+            const odds = Number(bet.finalOdds || bet.totalOdds || 1);
+            text("✓ WYGRANA", P, 226, font(900, 36), "#4ade80");
+            let size = 124;
+            do { c.font = font(900, size); size -= 4; } while (c.measureText(formatPLN(payout)).width > W - 2 * P && size > 50);
+            text(formatPLN(payout), P, 350, font(900, size + 4), gold);
+            text(`Gracz: ${nick}`, P, 412, font(700, 34), "#e2e8f0", "left", W - 2 * P);
+
+            const stake = bet.isFreeBet ? Number(bet.freeBetValue || 0) : Number(bet.stake || 0);
+            const cells = [
+                ["Kurs", `@${odds.toFixed(2)}`],
+                [bet.isFreeBet ? "Free Bet" : "Stawka", formatPLN(stake)],
+                ["Zysk", formatSignedPLN(payout - (bet.isFreeBet ? 0 : stake))]
+            ];
+            const cw = (W - 2 * P - 40) / 3;
+            cells.forEach(([l, v], i) => {
+                const x = P + i * (cw + 20);
+                box(x, 450, cw, 130, 20, "rgba(255,255,255,0.06)", "rgba(250,204,21,0.35)");
+                text(l, x + 24, 496, font(600, 26), "#94a3b8");
+                text(v, x + 24, 548, font(900, 38), "#ffffff", "left", cw - 48);
+            });
+
+            legs.forEach((l, i) => {
+                const y = legsTop + i * ROW;
+                const voided = l.status === "VOID";
+                box(P, y, W - 2 * P, ROW - 14, 16, "rgba(255,255,255,0.045)");
+                text(voided ? "↩" : "✓", P + 24, y + 62, font(900, 38), voided ? "#94a3b8" : "#4ade80");
+                text(l.matchLabel || "Mecz", P + 84, y + 42, font(800, 30), "#ffffff", "left", W - 2 * P - 250);
+                text([l.selectionLabel || l.selection, l.league].filter(Boolean).join("  ·  "), P + 84, y + 78, font(600, 25), "#facc15", "left", W - 2 * P - 250);
+                text(voided ? "zwrot" : `@${Number(l.odds || 1).toFixed(2)}`, W - P - 24, y + 42, font(900, 31), "#ffffff", "right");
+                if (l.finalScore) text(`Wynik ${l.finalScore}`, W - P - 24, y + 78, font(600, 25), "#94a3b8", "right");
+            });
+            let y = legsTop + legs.length * ROW;
+            if (more > 0) { text(`+ ${more} więcej na kuponie`, W / 2, y + 34, font(700, 28), "#cbd5e1", "center"); y += 56; }
+            text(formatPolishTime(bet.settledAt || bet.createdAt || Date.now()), P, y + 62, font(600, 25), "#94a3b8");
+            text("Symulator · wirtualne środki", W - P, y + 62, font(600, 25), "#94a3b8", "right");
+            return cv;
+        }
+        async function openCouponCard(betId) {
+            const bet = deriveDisplayBet(state.bets.find(b => b?.id === betId));
+            if (!bet || bet.status !== "WON") return showToast("Kartę można wygenerować tylko dla wygranego kuponu.", "err");
+            const blob = await new Promise(res => drawCouponCard(bet, state.user.username).toBlob(res, "image/png"));
+            if (!blob) return showToast("Nie udało się wygenerować karty kuponu.", "err");
+            releaseCouponCard();
+            couponCard = { blob, url: URL.createObjectURL(blob), fileName: `aurumbet-kupon-${String(bet.id).slice(-6)}.png` };
+            const file = new File([blob], couponCard.fileName, { type: "image/png" });
+            const canShare = !!navigator.canShare?.({ files: [file] });
+            const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem);
+            openExtraModal("coupon", "📤 Karta kuponu", `
+                <img class="coupon-card-preview" src="${couponCard.url}" alt="Karta wygranego kuponu: ${formatPLN(bet.actualPayout || 0)}, kurs ${Number(bet.finalOdds || bet.totalOdds || 1).toFixed(2)}" />
+                <div class="extra-modal-actions">
+                  ${canShare ? `<button type="button" class="btn btn-gold" onclick="shareCouponCard()">📤 Udostępnij</button>` : ""}
+                  <a class="btn ${canShare ? "btn-secondary" : "btn-gold"}" href="${couponCard.url}" download="${esc(couponCard.fileName)}" onclick="setExtraModalStatus('Zapisano obraz PNG.')">⬇️ Pobierz PNG</a>
+                  ${canCopy ? `<button type="button" class="btn btn-secondary" onclick="copyCouponCard()">📋 Kopiuj obraz</button>` : ""}
+                </div>
+                <div class="extra-modal-status" id="extraModalStatus" aria-live="polite"></div>`);
+        }
+        async function copyCouponCard() {
+            try {
+                await navigator.clipboard.write([new ClipboardItem({ "image/png": couponCard.blob })]);
+                setExtraModalStatus("Skopiowano. Wklej obraz w rozmowie ze znajomymi.");
+            } catch (e) {
+                setExtraModalStatus("Przeglądarka zablokowała kopiowanie. Użyj przycisku „Pobierz PNG”.", true);
+            }
+        }
+        async function shareCouponCard() {
+            try {
+                await navigator.share({ files: [new File([couponCard.blob], couponCard.fileName, { type: "image/png" })], title: "Mój kupon w AurumBet" });
+            } catch (e) {
+                if (e?.name !== "AbortError") setExtraModalStatus("Nie udało się udostępnić. Użyj przycisku „Pobierz PNG”.", true);
+            }
+        }
+
+        /* ---------- Celebracja dużej wygranej ----------
+           PRÓG WYSOKIEGO KURSU: kurs kuponu / zakładu albo mnożnik rundy w kasynie (wypłata ÷ stawka) ≥ 10.00. */
+        const BIG_WIN_ODDS_THRESHOLD = 10;
+        const BIG_WIN_COUNT_MS = 1800, BIG_WIN_CONFETTI_MS = 4200, BIG_WIN_AUTOCLOSE_MS = 9000, BIG_WIN_QUEUE_MAX = 3;
+        let bigWinQueue = [];
+        let bigWinCurrent = null; // { raf, timer, shownAt }
+
+        function celebrateBigWin({ amount, odds, desc = "", casino = false, betId = "" }) {
+            if (!(amount > 0) || !(odds >= BIG_WIN_ODDS_THRESHOLD)) return;
+            if (bigWinQueue.length < BIG_WIN_QUEUE_MAX) bigWinQueue.push({ amount, odds, desc, casino, betId });
+            showNextBigWin();
+        }
+        // Wygrane rozliczone podczas logowania lub w nieaktywnej karcie czekają, aż gracz będzie je widział.
+        function showNextBigWin() {
+            if (bigWinCurrent || !appReady || document.hidden || !bigWinQueue.length) return;
+            const win = bigWinQueue.shift();
+            const overlay = document.getElementById("bigWinOverlay");
+            const amountEl = document.getElementById("bigWinAmount");
+            const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            document.getElementById("bigWinOdds").textContent = win.casino ? `Mnożnik ×${win.odds.toFixed(2)}` : `Kurs @${win.odds.toFixed(2)}`;
+            document.getElementById("bigWinDesc").textContent = win.desc;
+            document.getElementById("bigWinClose").textContent = reduced ? "Zamknij" : "⏭️ Pomiń";
+            document.getElementById("bigWinLive").textContent = `Duża wygrana: ${formatPLN(win.amount)}`;
+            const cardBtn = document.getElementById("bigWinCardBtn");
+            cardBtn.style.display = win.betId ? "" : "none";
+            cardBtn.onclick = () => { closeBigWin(false); openCouponCard(win.betId); };
+            overlay.classList.add("open");
+            overlay.setAttribute("aria-hidden", "false");
+
+            const run = bigWinCurrent = { raf: 0, timer: setTimeout(() => closeBigWin(), BIG_WIN_AUTOCLOSE_MS), shownAt: performance.now() };
+            if (reduced) { amountEl.textContent = formatPLN(win.amount); return; }
+
+            const canvas = document.getElementById("bigWinConfetti");
+            const ctx = canvas.getContext("2d");
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            const W = overlay.clientWidth, H = overlay.clientHeight;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            ctx.scale(dpr, dpr);
+            const colors = ["#facc15", "#fde68a", "#22c55e", "#38bdf8", "#f43f5e", "#c084fc"];
+            const bits = Array.from({ length: W < 640 ? 60 : 120 }, (_, i) => {
+                const left = i % 2 === 0;
+                return {
+                    x: left ? 0 : W, y: H * 0.72,
+                    vx: (left ? 1 : -1) * (0.15 + Math.random() * 0.75) * Math.min(W, 1100),
+                    vy: -(0.6 + Math.random() * 0.75) * H,
+                    s: 6 + Math.random() * 7, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 12, c: colors[i % colors.length]
+                };
+            });
+            const t0 = performance.now();
+            let last = t0;
+            const frame = now => {
+                if (bigWinCurrent !== run) return;
+                const el = Math.max(0, now - t0), dt = Math.min(0.04, Math.max(0, now - last) / 1000);
+                last = now;
+                const k = Math.min(1, el / BIG_WIN_COUNT_MS);
+                if (!run.counted) {
+                    amountEl.textContent = formatPLN(k < 1 ? Math.round(win.amount * (1 - Math.pow(1 - k, 3))) : win.amount);
+                    if (k === 1) { run.counted = true; document.getElementById("bigWinClose").textContent = "Zamknij"; }
+                }
+                ctx.clearRect(0, 0, W, H);
+                if (el >= BIG_WIN_CONFETTI_MS) return; // koniec pętli — zero pracy w tle
+                ctx.globalAlpha = Math.min(1, (BIG_WIN_CONFETTI_MS - el) / 900);
+                for (const b of bits) {
+                    b.vy += H * 0.95 * dt; b.vx *= 1 - 0.9 * dt;
+                    b.x += b.vx * dt; b.y += b.vy * dt; b.rot += b.vr * dt;
+                    if (b.y > H + 20) continue;
+                    ctx.save();
+                    ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+                    ctx.fillStyle = b.c;
+                    ctx.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2);
+                    ctx.restore();
+                }
+                run.raf = requestAnimationFrame(frame);
+            };
+            amountEl.textContent = formatPLN(0);
+            run.raf = requestAnimationFrame(frame);
+        }
+        function closeBigWin(showNext = true) {
+            if (!bigWinCurrent) return;
+            cancelAnimationFrame(bigWinCurrent.raf);
+            clearTimeout(bigWinCurrent.timer);
+            bigWinCurrent = null;
+            const overlay = document.getElementById("bigWinOverlay");
+            overlay.classList.remove("open");
+            overlay.setAttribute("aria-hidden", "true");
+            if (showNext) setTimeout(showNextBigWin, 250);
+        }
+        // Klik w tło zamyka, ale nie w pierwszych 400 ms — żeby seria kliknięć w kasynie nie zgasiła efektu od razu.
+        function onBigWinBackdrop(e) {
+            if (e.target.closest(".bigwin-card")) return;
+            if (bigWinCurrent && performance.now() - bigWinCurrent.shownAt > 400) closeBigWin();
+        }
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) showNextBigWin(); });
+
         function renderAll() {
             renderNavbar();
             updateMobileSlipFab();
@@ -18920,6 +19843,7 @@
                 if (v <= 0) return showToast("Wykup dla tego kuponu jest niedostępny.", "err");
                 b.status = "CASHED";
                 b.actualPayout = v;
+                trackActivity(d => { d.bc++; });
                 mutateWallet({
                     delta: v,
                     type: "CASHOUT",
