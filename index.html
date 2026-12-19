@@ -528,6 +528,10 @@
             }
         }
 
+        .mobile-matches-tray {
+            display: none;
+        }
+
         @media (max-width: 760px) {
             .nav-inner {
                 height: auto;
@@ -2894,6 +2898,10 @@
             margin: 10px 0;
         }
 
+        .mobile-matches-tray {
+            display: none;
+        }
+
         @media (max-width: 760px) {
             .roul-num-grid {
                 grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -3581,6 +3589,10 @@
         .chat-msg .pf-ring {
             flex: 0 0 auto;
             max-width: 100%;
+        }
+
+        .mobile-matches-tray {
+            display: none;
         }
 
         @media (max-width: 760px) {
@@ -5389,6 +5401,10 @@
             display: none;
         }
 
+        .mobile-matches-tray {
+            display: none;
+        }
+
         @media (max-width: 760px) {
             :root {
                 --bottom-nav-h: calc(62px + env(safe-area-inset-bottom, 0px));
@@ -5607,13 +5623,16 @@
                 opacity: 0;
                 transform: translateY(14px) scale(0.97);
                 pointer-events: none;
-                transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.22, 1, .36, 1);
+                visibility: hidden;
+                transition: opacity 0.18s ease, transform 0.2s cubic-bezier(.22, 1, .36, 1), visibility 0.18s ease;
             }
 
             .mobile-matches-tray.open {
+                display: grid;
                 opacity: 1;
                 transform: translateY(0) scale(1);
                 pointer-events: auto;
+                visibility: visible;
             }
 
             .mobile-matches-tile {
@@ -5709,6 +5728,10 @@
             .nav-right {
                 gap: 5px;
             }
+        }
+
+        .mobile-matches-tray {
+            display: none;
         }
 
         @media (max-width: 760px) {
@@ -5836,17 +5859,19 @@
         .sports-odds-grid .odd-btn { min-width:0; }
         .sports-league-label { font-size:.7rem; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.06em; }
         .sports-bracket-scroll { overflow-x:auto; overflow-y:visible; padding-bottom:10px; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; }
-        .mobile-matches-tray { display:none; }
 
-        /* Boisko Piłki Nożnej (interaktywna transmisja LIVE) */
+        /* Boisko Piłki Nożnej (taktyczna transmisja 2D w stylu menedżerskim) */
         .football-pitch-wrap { background:linear-gradient(135deg,#0d331d,#082012); border-radius:16px; border:2px solid rgba(255,255,255,.22); overflow:hidden; padding:8px; }
         .football-pitch { width:100%; height:auto; display:block; }
-        .fb-player { transition:transform .72s cubic-bezier(.22,1,.36,1); }
-        .fb-ball-g { transition:transform .58s cubic-bezier(.22,1,.36,1); }
+        .fb-player { transition:transform .86s cubic-bezier(.22,1,.36,1); }
+        .fb-ball-g { transition:transform .72s cubic-bezier(.22,1,.36,1); }
         @keyframes fbShotDash { from { stroke-dashoffset:260; } to { stroke-dashoffset:0; } }
-        .fb-shot-arc { stroke-dasharray:260; animation:fbShotDash .55s ease-out forwards; }
+        .fb-shot-arc { stroke-dasharray:260; animation:fbShotDash .68s ease-out forwards; }
         @keyframes fbGoalPulse { 0%,100% { filter:drop-shadow(0 0 0 rgba(74,222,128,0)); } 50% { filter:drop-shadow(0 0 18px rgba(74,222,128,.85)); } }
         .football-pitch-wrap.is-goal { animation:fbGoalPulse 1.1s ease-in-out 2; border-color:#4ade80; }
+        .fb-kits-bar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:5px 10px; margin-bottom:6px; border-radius:9px; background:rgba(0,0,0,.32); color:#f1f5f9; font-size:.72rem; border:1px solid rgba(255,255,255,.1); }
+        .fb-kit-pill { display:inline-flex; align-items:center; gap:6px; font-weight:800; }
+        .fb-kit-swatch { width:14px; height:14px; border-radius:50%; border:2px solid #fff; display:inline-block; flex-shrink:0; }
         .sports-bracket { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
         .sports-bracket.is-32 { grid-template-columns:repeat(5,minmax(208px,1fr)); min-width:1060px; gap:12px; align-items:stretch; }
         .sports-bracket-round { min-width:0; display:flex; flex-direction:column; gap:8px; }
@@ -5891,11 +5916,11 @@
         .basketball-court-wrap { background:linear-gradient(135deg,#0f2920,#091914); border-radius:16px; border:2px solid rgba(255,255,255,.2); overflow:hidden; padding:8px; }
         .nba-court-hud { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:6px 10px; margin-bottom:6px; border-radius:10px; background:rgba(0,0,0,.38); color:#f8fafc; font-size:.74rem; border:1px solid rgba(255,255,255,.1); }
         .basketball-court { width:100%; height:auto; display:block; }
-        .court-player { transition:transform .68s cubic-bezier(.22,1,.36,1); }
-        .court-ball-g { transition:transform .58s cubic-bezier(.22,1,.36,1); }
+        .court-player { transition:transform 1.05s cubic-bezier(.22,1,.36,1); }
+        .court-ball-g { transition:transform .85s cubic-bezier(.22,1,.36,1); }
         .court-ball { filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
         @keyframes nbaShotDash { from { stroke-dashoffset: 240; } to { stroke-dashoffset: 0; } }
-        .nba-shot-arc { stroke-dasharray: 240; animation: nbaShotDash .55s ease-out forwards; }
+        .nba-shot-arc { stroke-dasharray: 240; animation: nbaShotDash .78s ease-out forwards; }
         .play-by-play { max-height:360px; overflow:auto; display:flex; flex-direction:column; gap:7px; }
         .play-event { border:1px solid var(--border); background:var(--bg); border-radius:9px; padding:8px; font-size:.73rem; }
         .play-event.is-latest { border-color:var(--gold); background:linear-gradient(90deg, rgba(234,179,8,.10), var(--bg)); }
@@ -8846,13 +8871,13 @@
             return { open: true, oOver, oUnder };
         }
 
-        const MATCH_LIVE_DURATION_MS = 135 * 1000;     // pojedynczy mecz LIVE trwa pełne 2 min 15 s (135 s na 90' gry)
-        const TEAM_MAX_INTERVAL_MS = 11 * 60 * 1000;   // górny limit bezpieczeństwa cyklu kolejki
+        const MATCH_LIVE_DURATION_MS = 140 * 1000;     // pojedynczy mecz LIVE trwa pełne 2 min 20 s (komfortowa taktyczna transmisja 2D)
+        const TEAM_MAX_INTERVAL_MS = 14 * 60 * 1000;   // górny limit bezpieczeństwa cyklu kolejki
         const FINISHED_DISPLAY_MS = 3 * 60 * 1000;     // zakończone mecze widoczne przez 3 minuty
-        const ROUND_PERIOD_MS = 8 * 60 * 1000;         // każda drużyna rozgrywa mecz ligowy średnio co ~8 minut
-        const ROUND_STAGGER_MS = 50 * 1000;            // płynne rozłożenie startów meczów wewnątrz kolejki (0–50 s)
+        const ROUND_PERIOD_MS = 10 * 60 * 1000;        // każda drużyna rozgrywa mecz ligowy co ok. 10 minut
+        const ROUND_STAGGER_MS = 60 * 1000;            // płynne rozłożenie startów meczów wewnątrz kolejki (0–60 s)
         const MIN_ROUND_LEAD_MS = 65 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
-        const LEAGUE_PHASE_MS = 60 * 1000;             // 8 lig × 60 s = 480 s (8 min) — każda liga startuje w osobnej minucie cyklu!
+        const LEAGUE_PHASE_MS = 75 * 1000;             // 8 lig × 75 s = 600 s (10 min) — brak tłoku i mniejsze obciążenie silnika naraz!
         const GOAL_FLASH_DURATION_MS = 7500;           // czas zielonego podświetlenia drużyny po zdobyciu bramki (7.5 s)
         const SEASON_LABEL = "2026/2027";
         const LEAGUE_SYS_VERSION = 1;
@@ -9124,6 +9149,200 @@
             }
             return map;
         })();
+
+        /* ---------- 2 ZESTAWY STROJÓW (DOMOWY + WYJAZDOWY) DLA KAŻDEGO KLUBU ---------- */
+        const CLUB_KITS = {
+            // Premier League
+            "Arsenal": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#facc15", "#1e3a8a", "#0f172a"] },
+            "Manchester City": { h: ["#38bdf8", "#ffffff", "#0f172a"], a: ["#7f1d1d", "#facc15", "#ffffff"] },
+            "Liverpool": { h: ["#b91c1c", "#fde047", "#ffffff"], a: ["#f8fafc", "#166534", "#0f172a"] },
+            "Chelsea": { h: ["#1d4ed8", "#ffffff", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Aston Villa": { h: ["#7c2d12", "#38bdf8", "#ffffff"], a: ["#f8fafc", "#7c2d12", "#0f172a"] },
+            "Newcastle United": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#16a34a", "#ffffff", "#ffffff"] },
+            "Manchester United": { h: ["#dc2626", "#111827", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Tottenham Hotspur": { h: ["#f8fafc", "#1e293b", "#0f172a"], a: ["#1e293b", "#38bdf8", "#ffffff"] },
+            "Brighton": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "Crystal Palace": { h: ["#1d4ed8", "#dc2626", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Bournemouth": { h: ["#b91c1c", "#111827", "#ffffff"], a: ["#38bdf8", "#111827", "#0f172a"] },
+            "Nottingham Forest": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#0f172a", "#facc15", "#ffffff"] },
+            "Brentford": { h: ["#ef4444", "#ffffff", "#ffffff"], a: ["#facc15", "#1e293b", "#0f172a"] },
+            "Fulham": { h: ["#f8fafc", "#111827", "#0f172a"], a: ["#111827", "#f43f5e", "#ffffff"] },
+            "Everton": { h: ["#1e40af", "#ffffff", "#ffffff"], a: ["#facc15", "#1e40af", "#0f172a"] },
+            "Leeds United": { h: ["#f8fafc", "#facc15", "#0f172a"], a: ["#1e3a8a", "#facc15", "#ffffff"] },
+            "Sunderland": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#111827", "#38bdf8", "#ffffff"] },
+            "Ipswich Town": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#111827", "#f43f5e", "#ffffff"] },
+            "Coventry City": { h: ["#38bdf8", "#1e3a8a", "#0f172a"], a: ["#dc2626", "#111827", "#ffffff"] },
+            "Hull City": { h: ["#f59e0b", "#111827", "#0f172a"], a: ["#111827", "#f59e0b", "#ffffff"] },
+            // La Liga
+            "Real Madryt": { h: ["#f8fafc", "#eab308", "#0f172a"], a: ["#1e1b4b", "#f97316", "#ffffff"] },
+            "FC Barcelona": { h: ["#1e3a8a", "#dc2626", "#ffffff"], a: ["#facc15", "#dc2626", "#0f172a"] },
+            "Atletico Madryt": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#1e3a8a", "#38bdf8", "#ffffff"] },
+            "Athletic Bilbao": { h: ["#b91c1c", "#ffffff", "#ffffff"], a: ["#0f172a", "#16a34a", "#ffffff"] },
+            "Villarreal": { h: ["#facc15", "#1e3a8a", "#0f172a"], a: ["#1e3a8a", "#facc15", "#ffffff"] },
+            "Real Betis": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#111827", "#4ade80", "#ffffff"] },
+            "Real Sociedad": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f97316", "#111827", "#ffffff"] },
+            "Celta Vigo": { h: ["#38bdf8", "#ffffff", "#0f172a"], a: ["#111827", "#38bdf8", "#ffffff"] },
+            "Sevilla": { h: ["#f8fafc", "#dc2626", "#0f172a"], a: ["#dc2626", "#f8fafc", "#ffffff"] },
+            "Valencia": { h: ["#f8fafc", "#f97316", "#0f172a"], a: ["#f97316", "#111827", "#ffffff"] },
+            "Osasuna": { h: ["#b91c1c", "#1e3a8a", "#ffffff"], a: ["#facc15", "#1e3a8a", "#0f172a"] },
+            "Rayo Vallecano": { h: ["#f8fafc", "#ef4444", "#0f172a"], a: ["#111827", "#ef4444", "#ffffff"] },
+            "Espanyol": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#ef4444", "#f8fafc", "#ffffff"] },
+            "Getafe": { h: ["#1d4ed8", "#ffffff", "#ffffff"], a: ["#ef4444", "#ffffff", "#ffffff"] },
+            "Deportivo Alaves": { h: ["#1d4ed8", "#ffffff", "#ffffff"], a: ["#111827", "#38bdf8", "#ffffff"] },
+            "Elche": { h: ["#f8fafc", "#16a34a", "#0f172a"], a: ["#16a34a", "#ffffff", "#ffffff"] },
+            "Levante": { h: ["#1e3a8a", "#b91c1c", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "Deportivo La Coruña": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "Malaga": { h: ["#38bdf8", "#ffffff", "#0f172a"], a: ["#7e22ce", "#facc15", "#ffffff"] },
+            "Racing Santander": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#111827", "#4ade80", "#ffffff"] },
+            // Serie A
+            "Inter Mediolan": { h: ["#1d4ed8", "#111827", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Napoli": { h: ["#0ea5e9", "#ffffff", "#ffffff"], a: ["#111827", "#38bdf8", "#ffffff"] },
+            "AC Milan": { h: ["#dc2626", "#111827", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Juventus": { h: ["#111827", "#f8fafc", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "Atalanta": { h: ["#1e40af", "#111827", "#ffffff"], a: ["#f8fafc", "#1e40af", "#0f172a"] },
+            "AS Roma": { h: ["#991b1b", "#facc15", "#ffffff"], a: ["#f8fafc", "#991b1b", "#0f172a"] },
+            "Lazio": { h: ["#7dd3fc", "#ffffff", "#0f172a"], a: ["#1e293b", "#7dd3fc", "#ffffff"] },
+            "Bologna": { h: ["#991b1b", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#991b1b", "#0f172a"] },
+            "Como": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f8fafc", "#2563eb", "#0f172a"] },
+            "Fiorentina": { h: ["#7e22ce", "#ffffff", "#ffffff"], a: ["#f8fafc", "#7e22ce", "#0f172a"] },
+            "Torino": { h: ["#7f1d1d", "#ffffff", "#ffffff"], a: ["#f8fafc", "#7f1d1d", "#0f172a"] },
+            "Udinese": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "Genoa": { h: ["#b91c1c", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "Sassuolo": { h: ["#16a34a", "#111827", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Parma": { h: ["#f8fafc", "#111827", "#0f172a"], a: ["#facc15", "#1e3a8a", "#0f172a"] },
+            "Cagliari": { h: ["#1e3a8a", "#dc2626", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Lecce": { h: ["#facc15", "#dc2626", "#0f172a"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Venezia": { h: ["#111827", "#f97316", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Monza": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Frosinone": { h: ["#facc15", "#2563eb", "#0f172a"], a: ["#2563eb", "#facc15", "#ffffff"] },
+            // Bundesliga
+            "Bayern Monachium": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#f8fafc", "#991b1b", "#0f172a"] },
+            "Bayer Leverkusen": { h: ["#111827", "#dc2626", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Borussia Dortmund": { h: ["#facc15", "#111827", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "RB Lipsk": { h: ["#f8fafc", "#dc2626", "#0f172a"], a: ["#dc2626", "#facc15", "#ffffff"] },
+            "VfB Stuttgart": { h: ["#f8fafc", "#ef4444", "#0f172a"], a: ["#dc2626", "#111827", "#ffffff"] },
+            "Eintracht Frankfurt": { h: ["#111827", "#ef4444", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "SC Freiburg": { h: ["#dc2626", "#111827", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "TSG Hoffenheim": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f97316", "#111827", "#ffffff"] },
+            "FSV Mainz 05": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#1e293b", "#f8fafc", "#ffffff"] },
+            "Borussia Mönchengladbach": { h: ["#f8fafc", "#16a34a", "#0f172a"], a: ["#111827", "#4ade80", "#ffffff"] },
+            "Werder Brema": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Union Berlin": { h: ["#dc2626", "#facc15", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "FC Augsburg": { h: ["#f8fafc", "#dc2626", "#0f172a"], a: ["#111827", "#22c55e", "#ffffff"] },
+            "FC Köln": { h: ["#f8fafc", "#ef4444", "#0f172a"], a: ["#b91c1c", "#ffffff", "#ffffff"] },
+            "Hamburger SV": { h: ["#f8fafc", "#2563eb", "#0f172a"], a: ["#1e3a8a", "#ffffff", "#ffffff"] },
+            "Schalke 04": { h: ["#1d4ed8", "#ffffff", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "SC Paderborn": { h: ["#2563eb", "#111827", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "SV Elversberg": { h: ["#111827", "#f8fafc", "#ffffff"], a: ["#38bdf8", "#111827", "#0f172a"] },
+            // Ligue 1
+            "Paris Saint-Germain": { h: ["#1e3a8a", "#dc2626", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "AS Monaco": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Olympique Marsylia": { h: ["#f8fafc", "#38bdf8", "#0f172a"], a: ["#0ea5e9", "#ffffff", "#ffffff"] },
+            "OSC Lille": { h: ["#dc2626", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Olympique Lyon": { h: ["#f8fafc", "#2563eb", "#0f172a"], a: ["#1e3a8a", "#ef4444", "#ffffff"] },
+            "OGC Nice": { h: ["#111827", "#dc2626", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "RC Lens": { h: ["#facc15", "#dc2626", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Stade Rennais": { h: ["#dc2626", "#111827", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "Stade Brestois": { h: ["#b91c1c", "#ffffff", "#ffffff"], a: ["#f8fafc", "#b91c1c", "#0f172a"] },
+            "RC Strasbourg": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f8fafc", "#2563eb", "#0f172a"] },
+            "Toulouse FC": { h: ["#7e22ce", "#ffffff", "#ffffff"], a: ["#f8fafc", "#7e22ce", "#0f172a"] },
+            "AJ Auxerre": { h: ["#f8fafc", "#2563eb", "#0f172a"], a: ["#1d4ed8", "#ffffff", "#ffffff"] },
+            "Stade de Reims": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "FC Nantes": { h: ["#facc15", "#16a34a", "#0f172a"], a: ["#16a34a", "#facc15", "#ffffff"] },
+            "AS Saint-Étienne": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Paris FC": { h: ["#1e3a8a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "Angers SCO": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "Le Havre AC": { h: ["#38bdf8", "#1e3a8a", "#0f172a"], a: ["#1e3a8a", "#38bdf8", "#ffffff"] },
+            // Liga Portugal
+            "Sporting CP": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#111827", "#4ade80", "#ffffff"] },
+            "SL Benfica": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#111827", "#facc15", "#ffffff"] },
+            "FC Porto": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f97316", "#1e3a8a", "#ffffff"] },
+            "SC Braga": { h: ["#b91c1c", "#ffffff", "#ffffff"], a: ["#f8fafc", "#b91c1c", "#0f172a"] },
+            "Vitória Guimarães": { h: ["#f8fafc", "#111827", "#0f172a"], a: ["#111827", "#f8fafc", "#ffffff"] },
+            "FC Famalicão": { h: ["#1e40af", "#ffffff", "#ffffff"], a: ["#facc15", "#1e40af", "#0f172a"] },
+            "Rio Ave": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Moreirense FC": { h: ["#16a34a", "#111827", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Santa Clara": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Gil Vicente": { h: ["#dc2626", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "Casa Pia AC": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "Estoril Praia": { h: ["#facc15", "#2563eb", "#0f172a"], a: ["#2563eb", "#facc15", "#ffffff"] },
+            "FC Arouca": { h: ["#facc15", "#1e3a8a", "#0f172a"], a: ["#1e3a8a", "#facc15", "#ffffff"] },
+            "Boavista FC": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#f97316", "#111827", "#ffffff"] },
+            "CD Nacional": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "Estrela Amadora": { h: ["#dc2626", "#16a34a", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "AVS Futebol": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#1e293b", "#f8fafc", "#ffffff"] },
+            "CD Tondela": { h: ["#facc15", "#16a34a", "#0f172a"], a: ["#16a34a", "#facc15", "#ffffff"] },
+            // PKO BP Ekstraklasa
+            "Lech Poznań": { h: ["#1d4ed8", "#ffffff", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Raków Częstochowa": { h: ["#b91c1c", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#b91c1c", "#0f172a"] },
+            "Jagiellonia Białystok": { h: ["#facc15", "#dc2626", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Legia Warszawa": { h: ["#f8fafc", "#16a34a", "#0f172a"], a: ["#111827", "#dc2626", "#ffffff"] },
+            "Pogoń Szczecin": { h: ["#991b1b", "#1e3a8a", "#ffffff"], a: ["#f8fafc", "#1e3a8a", "#0f172a"] },
+            "Górnik Zabrze": { h: ["#f8fafc", "#dc2626", "#0f172a"], a: ["#1e3a8a", "#ffffff", "#ffffff"] },
+            "Cracovia": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#111827", "#dc2626", "#ffffff"] },
+            "Widzew Łódź": { h: ["#dc2626", "#ffffff", "#ffffff"], a: ["#facc15", "#111827", "#0f172a"] },
+            "Zagłębie Lubin": { h: ["#f97316", "#111827", "#ffffff"], a: ["#f8fafc", "#f97316", "#0f172a"] },
+            "GKS Katowice": { h: ["#facc15", "#111827", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Korona Kielce": { h: ["#facc15", "#dc2626", "#0f172a"], a: ["#dc2626", "#facc15", "#ffffff"] },
+            "Radomiak Radom": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Motor Lublin": { h: ["#facc15", "#2563eb", "#0f172a"], a: ["#2563eb", "#facc15", "#ffffff"] },
+            "Piast Gliwice": { h: ["#1d4ed8", "#ef4444", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Wisła Kraków": { h: ["#b91c1c", "#ffffff", "#ffffff"], a: ["#1e3a8a", "#ffffff", "#ffffff"] },
+            "Wisła Płock": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f8fafc", "#2563eb", "#0f172a"] },
+            "Śląsk Wrocław": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Wieczysta Kraków": { h: ["#facc15", "#111827", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            // Premier Liha
+            "Szachtar Donieck": { h: ["#f97316", "#111827", "#ffffff"], a: ["#f8fafc", "#f97316", "#0f172a"] },
+            "Dynamo Kijów": { h: ["#f8fafc", "#2563eb", "#0f172a"], a: ["#1d4ed8", "#facc15", "#ffffff"] },
+            "Polissia Żytomierz": { h: ["#16a34a", "#facc15", "#ffffff"], a: ["#111827", "#4ade80", "#ffffff"] },
+            "Karpaty Lwów": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "ŁNZ Czerkasy": { h: ["#7e22ce", "#ffffff", "#ffffff"], a: ["#facc15", "#7e22ce", "#0f172a"] },
+            "Metalist 1925 Charków": { h: ["#facc15", "#1e3a8a", "#0f172a"], a: ["#1e3a8a", "#facc15", "#ffffff"] },
+            "Zoria Ługańsk": { h: ["#111827", "#ffffff", "#ffffff"], a: ["#f8fafc", "#111827", "#0f172a"] },
+            "Krywbas Krzywy Róg": { h: ["#dc2626", "#111827", "#ffffff"], a: ["#f8fafc", "#dc2626", "#0f172a"] },
+            "Bukowyna Czerniowce": { h: ["#facc15", "#111827", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Kołos Kowaliwka": { h: ["#f8fafc", "#111827", "#0f172a"], a: ["#111827", "#facc15", "#ffffff"] },
+            "Czornomoreć Odessa": { h: ["#1d4ed8", "#111827", "#ffffff"], a: ["#f8fafc", "#1d4ed8", "#0f172a"] },
+            "Liwyj Bereh Kijów": { h: ["#facc15", "#16a34a", "#0f172a"], a: ["#16a34a", "#ffffff", "#ffffff"] },
+            "Epitsentr Kamieniec Podolski": { h: ["#2563eb", "#ffffff", "#ffffff"], a: ["#f8fafc", "#2563eb", "#0f172a"] },
+            "Obołoń Kijów": { h: ["#16a34a", "#ffffff", "#ffffff"], a: ["#f8fafc", "#16a34a", "#0f172a"] },
+            "Weres Równe": { h: ["#b91c1c", "#111827", "#ffffff"], a: ["#f8fafc", "#b91c1c", "#0f172a"] },
+            "Kudriwka": { h: ["#1e40af", "#ffffff", "#ffffff"], a: ["#f97316", "#111827", "#ffffff"] }
+        };
+
+        function hexToRgb(hex) {
+            const c = String(hex || "#ffffff").replace("#", "");
+            const n = parseInt(c.length === 3 ? c.split("").map(x => x + x).join("") : c, 16) || 0xffffff;
+            return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+        function kitDist(c1, c2) {
+            const [r1, g1, b1] = hexToRgb(c1), [r2, g2, b2] = hexToRgb(c2);
+            return Math.hypot(r1 - r2, g1 - g2, b1 - b2);
+        }
+        function getClubKits(teamName) {
+            return CLUB_KITS[teamName] || { h: ["#eab308", "#ffffff", "#0f172a"], a: ["#2563eb", "#ffffff", "#ffffff"] };
+        }
+        function resolveMatchKits(homeTeam, awayTeam) {
+            const hk = getClubKits(homeTeam), ak = getClubKits(awayTeam);
+            const home = { bg: hk.h[0], trim: hk.h[1], num: hk.h[2], set: "Domowy" };
+            let away = { bg: ak.h[0], trim: ak.h[1], num: ak.h[2], set: "Domowy" };
+            if (kitDist(home.bg, away.bg) < 145) {
+                away = { bg: ak.a[0], trim: ak.a[1], num: ak.a[2], set: "Wyjazdowy" };
+            }
+            if (kitDist(home.bg, away.bg) < 120) {
+                const isHomeDark = (hexToRgb(home.bg)[0] + hexToRgb(home.bg)[1] + hexToRgb(home.bg)[2]) < 380;
+                away = isHomeDark
+                    ? { bg: "#f8fafc", trim: "#eab308", num: "#0f172a", set: "Zapasowy" }
+                    : { bg: "#0f172a", trim: "#facc15", num: "#ffffff", set: "Zapasowy" };
+            }
+            const pickGk = (avoid1, avoid2) => {
+                const opts = ["#facc15", "#22d3ee", "#a855f7", "#111827", "#fb7185"];
+                return opts.find(c => kitDist(c, avoid1) > 135 && kitDist(c, avoid2) > 135) || "#14b8a6";
+            };
+            const gkH = pickGk(home.bg, away.bg);
+            const gkA = pickGk(away.bg, gkH);
+            return { home, away, gkH, gkA };
+        }
 
         function pairKey(a, b) {
             return [a, b].sort().join("||");
@@ -10606,7 +10825,7 @@
             try {
                 const { data, error } = await sb
                     .from("profiles")
-                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds,bets:save_data->bets,shop:save_data->shop,updated_at")
+                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds,bets:save_data->bets,shop:save_data->shop,showcase:save_data->showcase,trophyStats:save_data->trophyStats,achievementsProgress:save_data->achievementsProgress,updated_at")
                     .order("updated_at", { ascending: false })
                     .limit(150);
                 if (!error && Array.isArray(data)) {
@@ -12588,7 +12807,10 @@
 
         // Mobile: rozwijane kafelki sportów nad przyciskiem „Mecze”
         function toggleMobileMatchesMenu(ev) {
-            if (ev && ev.stopPropagation) ev.stopPropagation();
+            if (ev) {
+                if (ev.preventDefault) ev.preventDefault();
+                if (ev.stopPropagation) ev.stopPropagation();
+            }
             const tray = document.getElementById("mobileMatchesTray");
             const btn = document.getElementById("bottomNavMatchesBtn");
             if (!tray) return;
@@ -12614,7 +12836,8 @@
         document.addEventListener("pointerdown", e => {
             const tray = document.getElementById("mobileMatchesTray");
             if (!tray || !tray.classList.contains("open")) return;
-            if (!e.target.closest("#mobileMatchesTray") && !e.target.closest("#bottomNavMatchesBtn")) {
+            const el = e.target && e.target.nodeType === 1 ? e.target : e.target?.parentElement;
+            if (!el || (!el.closest("#mobileMatchesTray") && !el.closest("#bottomNavMatchesBtn"))) {
                 closeMobileMatchesMenu();
             }
         });
@@ -19730,6 +19953,7 @@
 
                 const row = viewedProfileRow;
                 if (!row) renderTrophyShowcase(null, false);
+                else if (viewedProfileLoading && !row.save_data) renderTrophyShowcase(getTrophySourceFromRow(row), false);
                 if (!row && viewedProfileLoading) {
                     bannerEl.style.display = "block";
                     bannerEl.innerHTML = `<div class="flex-between"><span>⏳ Ładowanie profilu gracza z bazy Supabase...</span><button class="btn btn-secondary btn-sm" onclick="openOwnProfile()">← Mój profil</button></div>`;
@@ -19749,8 +19973,8 @@
                 const nick = row.username || saved.user?.username || "Gracz";
                 const vipId = row.vip_tier || saved.user?.vipTier || "BRONZE";
                 const otherTitleDef = saved.shop?.activeTitle ? getShopTitleById(saved.shop.activeTitle) : null;
-                applyProfileWallpaperShell(saved.shop?.activeWallpaper || "", vipId, otherTitleDef, saved.shop);
-                renderTrophyShowcase(row.save_data ? getTrophySourceFromRow(row) : null, false);
+                applyProfileWallpaperShell(saved.shop?.activeWallpaper || row?.shop?.activeWallpaper || "", vipId, otherTitleDef, saved.shop || row?.shop);
+                renderTrophyShowcase(getTrophySourceFromRow(row), false);
                 const bal = typeof row.balance === "number" ? row.balance : (saved.wallet?.balance ?? 10000);
                 const totalWagered = Number(saved.wallet?.totalWagered ?? 0);
                 const biggestWin = typeof row.biggest_single_win === "number" ? row.biggest_single_win : Number(saved.wallet?.biggestSingleWin ?? 0);
@@ -21580,11 +21804,22 @@
             return { wallet: state.wallet, vipTier: state.user.vipTier, achievementsProgress: state.achievementsProgress, shop: state.shop, trophyStats: state.trophyStats, showcase: state.showcase };
         }
         function getTrophySourceFromRow(row) {
-            const s = row?.save_data || {};
+            const s = (row?.save_data && typeof row.save_data === "object") ? row.save_data : {};
+            const flatFallback = {
+                ...s,
+                bets: s.bets || row?.bets,
+                shop: s.shop || row?.shop,
+                trophyStats: s.trophyStats || row?.trophyStats,
+                achievementsProgress: s.achievementsProgress || row?.achievementsProgress,
+                showcase: s.showcase || row?.showcase
+            };
             return {
-                wallet: { highestWonOdds: row?.highest_won_odds ?? s.wallet?.highestWonOdds, biggestSingleWin: row?.biggest_single_win ?? s.wallet?.biggestSingleWin },
-                vipTier: row?.vip_tier || s.user?.vipTier, achievementsProgress: s.achievementsProgress,
-                shop: s.shop || row?.shop, trophyStats: readTrophyStats(s), showcase: normalizeShowcase(s.showcase)
+                wallet: { highestWonOdds: row?.highest_won_odds ?? s.wallet?.highestWonOdds ?? 0, biggestSingleWin: row?.biggest_single_win ?? s.wallet?.biggestSingleWin ?? 0 },
+                vipTier: row?.vip_tier || s.user?.vipTier || "BRONZE",
+                achievementsProgress: flatFallback.achievementsProgress || {},
+                shop: flatFallback.shop || {},
+                trophyStats: readTrophyStats(flatFallback),
+                showcase: normalizeShowcase(flatFallback.showcase)
             };
         }
 
@@ -21596,14 +21831,33 @@
             const box = document.getElementById("profileTrophyShowcase");
             if (!box) return;
             if (!src) { box.innerHTML = ""; return; }
-            const byId = new Map(computePlayerTrophies(src).filter(t => t.unlocked).map(t => [t.id, t]));
-            const slots = src.showcase.map((id, i) => {
-                const t = byId.get(id);
-                if (!t) return isOwn ? `<button type="button" class="trophy-card is-empty" onclick="openShowcasePicker(${i})">＋ Przypnij trofeum</button>` : "";
-                return isOwn
-                    ? `<button type="button" class="trophy-card t-${t.rarity}" title="Zmień trofeum" onclick="openShowcasePicker(${i})">${trophyInnerHTML(t)}</button>`
-                    : `<div class="trophy-card t-${t.rarity}">${trophyInnerHTML(t)}</div>`;
-            }).join("");
+            const allTrophies = computePlayerTrophies(src);
+            const unlockedList = allTrophies.filter(t => t.unlocked);
+            const byId = new Map(unlockedList.map(t => [t.id, t]));
+            const rarityRank = { legendary: 4, epic: 3, rare: 2, common: 1 };
+
+            let slots = "";
+            if (isOwn) {
+                slots = src.showcase.map((id, i) => {
+                    const t = byId.get(id);
+                    if (!t) return `<button type="button" class="trophy-card is-empty" onclick="openShowcasePicker(${i})">＋ Przypnij trofeum</button>`;
+                    return `<button type="button" class="trophy-card t-${t.rarity}" title="Zmień trofeum" onclick="openShowcasePicker(${i})">${trophyInnerHTML(t)}</button>`;
+                }).join("");
+            } else {
+                const pinnedCards = src.showcase.map(id => byId.get(id)).filter(Boolean);
+                const featured = pinnedCards.length > 0
+                    ? pinnedCards
+                    : unlockedList.slice().sort((a, b) => (rarityRank[b.rarity] || 0) - (rarityRank[a.rarity] || 0)).slice(0, SHOWCASE_SLOTS);
+                slots = featured.map(t => `<div class="trophy-card t-${t.rarity}">${trophyInnerHTML(t)}</div>`).join("");
+            }
+
+            const otherUnlockedRow = (!isOwn && unlockedList.length > 0)
+                ? `<div class="mt-2 pt-2" style="border-top:1px solid var(--border); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                    <span class="muted" style="font-size:0.72rem; font-weight:700;">Zdobyte trofea (${unlockedList.length}/${allTrophies.length}):</span>
+                    ${unlockedList.map(t => `<span class="badge" style="font-size:0.68rem;" title="${esc(t.how || "")}">${esc(t.icon)} ${esc(t.label)}: <b>${esc(t.value)}</b></span>`).join("")}
+                  </div>`
+                : "";
+
             const collections = getCrateCollection(src.shop).map(c => `
                 <div>
                   <div class="flex-between" style="margin-bottom:4px;">
@@ -21614,10 +21868,11 @@
                 </div>`).join("");
             box.innerHTML = `<div class="card mb-3">
                 <div class="flex-between mb-2" style="gap:8px;">
-                  <h3 style="font-size:1rem;">🏆 Gablota trofeów</h3>
+                  <h3 style="font-size:1rem;">🏆 Gablota trofeów${!isOwn && unlockedList.length ? ` <span class="badge badge-gold">${unlockedList.length} odblok.</span>` : ""}</h3>
                   ${isOwn ? `<button type="button" class="btn btn-secondary btn-sm" onclick="openShowcasePicker(-1)">Wybierz trofea</button>` : ""}
                 </div>
-                ${slots ? `<div class="trophy-slots">${slots}</div>` : `<p class="muted" style="font-size:0.82rem;">Ten gracz nie przypiął jeszcze żadnego trofeum.</p>`}
+                ${slots ? `<div class="trophy-slots">${slots}</div>` : `<p class="muted" style="font-size:0.82rem;">Ten gracz nie odblokował jeszcze żadnego trofeum.</p>`}
+                ${otherUnlockedRow}
                 <div class="trophy-collections" aria-label="Kolekcje kolorów nicków">${collections}</div>
               </div>`;
         }
@@ -22083,12 +22338,12 @@
            Dane świata są dopisywane do world_state (bez zmiany tabel Supabase).
            ========================================================================= */
         const DARTS_MATCH_DURATION_MS = 120_000;
-        const DARTS_TOURNAMENT_COOLDOWN_MS = 25 * 60_000;
+        const DARTS_TOURNAMENT_COOLDOWN_MS = 90_000;
         const BASKETBALL_MATCH_DURATION_MS = 5 * 60_000;
-        const NBA_MATCH_START_SPACING_MS = 7 * 60_000;
-        const NBA_ROUND_INTERVAL_MS = 42 * 60_000;
+        const NBA_MATCH_START_SPACING_MS = 110_000;
+        const NBA_ROUND_INTERVAL_MS = 12 * 60_000;
         const NBA_REGULAR_SEASON_ROUNDS = 12;
-        const NBA_PLAYOFF_COOLDOWN_MS = 12 * 60_000;
+        const NBA_PLAYOFF_COOLDOWN_MS = 3 * 60_000;
         const NBA_PLAYOFF_STAGES = [
             { label: "1. Runda Konferencji", ties: 8 },
             { label: "Półfinały Konferencji", ties: 4 },
@@ -23206,10 +23461,18 @@
             let zone = "Obwód";
 
             if (actionKind === "ADVANCE") {
-                off[0] = [sx(430), 235];
-                def[0] = [sx(505), 235];
-                ball = { x: off[0][0], y: off[0][1], fromX: sx(270), fromY: 235, kind: "ADVANCE" };
-                zone = "Rozprowadzenie akcji";
+                off[0] = [sx(420), 235];
+                off[4] = [sx(615), 210];
+                def[0] = [sx(495), 235];
+                ball = { x: off[0][0], y: off[0][1], fromX: sx(260), fromY: 235, kind: "ADVANCE" };
+                zone = "Wyprowadzenie akcji";
+            } else if (actionKind === "SCREEN") {
+                off[0] = [sx(555), 205];
+                off[4] = [sx(588), 220]; // center stawia zasłonę (pick & roll)
+                def[0] = [sx(600), 178];
+                def[4] = [sx(635), 232];
+                ball = { x: off[0][0], y: off[0][1], fromX: sx(480), fromY: 235, kind: "PASS" };
+                zone = "Zasłona (Pick & Roll)";
             } else if (actionKind === "PASS") {
                 const targetIdx = shooterSlot % 4 + 1;
                 ball = { x: off[targetIdx][0], y: off[targetIdx][1], fromX: off[0][0], fromY: off[0][1], kind: "PASS" };
@@ -23280,13 +23543,13 @@
             }
 
             const periodCount = homeQuarter.length;
-            const totalGameMinutes = periodCount === 5 ? 53 : 48;
             const durationMs = BASKETBALL_MATCH_DURATION_MS + (overtime ? 25_000 : 0);
             let scoreH = 0, scoreA = 0;
             const runningQ = Array.from({ length: periodCount }, () => ({ home: 0, away: 0 }));
             const events = [];
 
             const box = { fg2M: [0, 0], fg2A: [0, 0], fg3M: [0, 0], fg3A: [0, 0], ftM: [0, 0], reb: [0, 0], to: [0, 0] };
+            const regQMs = overtime ? (durationMs - 25_000) / 4 : durationMs / 4;
 
             for (let q = 0; q < periodCount; q++) {
                 const periodSeconds = q === 4 ? 300 : 720;
@@ -23294,59 +23557,87 @@
                 const awayTargetHoop = q < 2 ? "LEFT" : "RIGHT";
                 const hPts = splitBasketballPoints(homeQuarter[q]);
                 const aPts = splitBasketballPoints(awayQuarter[q]);
-                const rawPlays = [];
 
-                hPts.forEach(pts => rawPlays.push({ team: "HOME", points: pts, type: "SCORE", clock: Math.floor(Math.random() * (periodSeconds - 18)) + 12 }));
-                aPts.forEach(pts => rawPlays.push({ team: "AWAY", points: pts, type: "SCORE", clock: Math.floor(Math.random() * (periodSeconds - 18)) + 12 }));
-                // Dodaj realistyczne niecelne rzuty + zbiórki oraz straty w każdej kwarcie
-                const extraMisses = q === 4 ? 4 : 9;
-                for (let k = 0; k < extraMisses; k++) {
-                    rawPlays.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "MISS_REB", clock: Math.floor(Math.random() * (periodSeconds - 20)) + 10 });
+                // Przeplatamy akcje obu drużyn w spokojnym rytmie, bez chaotycznego zlepiania sekund
+                const seqRaw = [];
+                const maxLen = Math.max(hPts.length, aPts.length);
+                for (let k = 0; k < maxLen; k++) {
+                    if (k < hPts.length) seqRaw.push({ team: "HOME", points: hPts[k], type: "SCORE" });
+                    if (k < aPts.length) seqRaw.push({ team: "AWAY", points: aPts[k], type: "SCORE" });
+                    if (k % 5 === 2 && q < 4) seqRaw.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "MISS_REB" });
+                    if (k % 10 === 4 && q < 4) seqRaw.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "TURNOVER" });
                 }
-                const extraTO = q === 4 ? 2 : 4;
-                for (let k = 0; k < extraTO; k++) {
-                    rawPlays.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "TURNOVER", clock: Math.floor(Math.random() * (periodSeconds - 20)) + 10 });
+                if (q === 4) {
+                    seqRaw.splice(Math.min(2, seqRaw.length), 0, { team: "AWAY", points: 0, type: "MISS_REB" });
+                    seqRaw.splice(Math.min(5, seqRaw.length), 0, { team: "HOME", points: 0, type: "TURNOVER" });
                 }
-                rawPlays.sort((a, b) => b.clock - a.clock);
 
-                rawPlays.forEach((act, idx) => {
-                    const ti = act.team === "HOME" ? 0 : 1;
-                    const teamNm = act.team === "HOME" ? home : away;
-                    const oppNm = act.team === "HOME" ? away : home;
+                // Rozpisz kroki kwarty z równomiernym odstępem czasowym w ms i zegarze kwarty
+                const qStartMs = q < 4 ? q * regQMs : 4 * regQMs;
+                const qSpanMs = q === 4 ? 25_000 : regQMs;
+                const fmtClock = sec => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0")}:${String(Math.max(0, sec) % 60).padStart(2, "0")}`;
+
+                const qSteps = [];
+                seqRaw.forEach((act, idx) => {
                     const hoop = act.team === "HOME" ? homeTargetHoop : awayTargetHoop;
-                    const clockSec = act.clock;
-                    const fmtClock = sec => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0")}:${String(Math.max(0, sec) % 60).padStart(2, "0")}`;
-                    const atMin = c => q < 4 ? q * 12 + (periodSeconds - c) / 60 : 48 + (periodSeconds - c) / 60;
+                    // Uproszczona faza przygotowania (co 2. akcja z gry) dla płynnego, ludzkiego tempa bez natłoku
+                    if (act.type === "SCORE" && act.points >= 2 && idx % 2 === 0) {
+                        const prepKinds = ["ADVANCE", "PASS", "SCREEN"];
+                        const pk = prepKinds[idx % prepKinds.length];
+                        qSteps.push({
+                            ...act,
+                            isPrep: true,
+                            actionKind: pk,
+                            hoop,
+                            slot: idx
+                        });
+                    }
+                    qSteps.push({ ...act, isPrep: false, hoop, slot: idx });
+                    if (act.type === "MISS_REB") {
+                        // Płynne rozłożenie: rzut nastąpił przed zbiórką już jako poprzedni krok jeśli trzeba, tu zapiszemy samą zbiórkę z łukiem rzutu
+                    }
+                });
 
-                    if (act.type === "SCORE") {
-                        // Faza rozprowadzenia/podania przed każdym rzutem z gry (płynniejsza animacja na boisku)
-                        if (act.points >= 2 && clockSec + 4 < periodSeconds) {
-                            const preKind = idx % 3 === 0 ? "ADVANCE" : "PASS";
-                            const preFrame = buildNBACourtFrame(act.team, preKind, hoop, idx);
-                            events.push({
-                                at: (atMin(clockSec + 3) / totalGameMinutes) * durationMs,
-                                period: q + 1, clock: fmtClock(clockSec + 3), clockSec: clockSec + 3,
-                                homeScore: scoreH, awayScore: scoreA,
-                                quarterScores: runningQ.map(x => ({ ...x })),
-                                team: act.team, points: 0, actionKind: preKind,
-                                description: `${teamNm} ${preKind === "ADVANCE" ? "wyprowadza szybki atak" : "krąży piłką i szuka czystej pozycji"}`,
-                                court: preFrame,
-                                box: JSON.parse(JSON.stringify(box))
-                            });
-                        }
+                const totalSteps = Math.max(1, qSteps.length);
+                qSteps.forEach((stItem, sIdx) => {
+                    const frac = (sIdx + 0.5) / totalSteps;
+                    const clockSec = Math.max(2, Math.round(periodSeconds * (1 - frac)));
+                    const atMs = qStartMs + frac * (qSpanMs - 400);
+                    const ti = stItem.team === "HOME" ? 0 : 1;
+                    const teamNm = stItem.team === "HOME" ? home : away;
+                    const oppNm = stItem.team === "HOME" ? away : home;
 
-                        if (act.team === "HOME") { scoreH += act.points; runningQ[q].home += act.points; }
-                        else { scoreA += act.points; runningQ[q].away += act.points; }
+                    if (stItem.isPrep) {
+                        const descMap = {
+                            ADVANCE: `${teamNm} spokojnie wyprowadza atak pozycyjny`,
+                            PASS: `${teamNm} wymienia podania na obwodzie`,
+                            SCREEN: `${teamNm} stawia zasłonę (pick & roll)`
+                        };
+                        events.push({
+                            at: atMs, period: q + 1, clock: fmtClock(clockSec), clockSec,
+                            homeScore: scoreH, awayScore: scoreA,
+                            quarterScores: runningQ.map(x => ({ ...x })),
+                            team: stItem.team, points: 0, actionKind: stItem.actionKind,
+                            description: descMap[stItem.actionKind] || `${teamNm} buduje akcję`,
+                            court: buildNBACourtFrame(stItem.team, stItem.actionKind, stItem.hoop, stItem.slot),
+                            box: JSON.parse(JSON.stringify(box))
+                        });
+                        return;
+                    }
+
+                    if (stItem.type === "SCORE") {
+                        if (stItem.team === "HOME") { scoreH += stItem.points; runningQ[q].home += stItem.points; }
+                        else { scoreA += stItem.points; runningQ[q].away += stItem.points; }
 
                         let kind = "SHOT_2_MAKE", desc = "";
-                        if (act.points === 3) {
+                        if (stItem.points === 3) {
                             kind = "SHOT_3_MAKE";
                             box.fg3M[ti]++; box.fg3A[ti]++;
-                            desc = `🎯 ${teamNm} trafia rzut za 3 pkt ${idx % 2 === 0 ? "z rogu boiska" : "sprzed łuku"}! (+3)`;
-                        } else if (act.points === 2) {
+                            desc = `🎯 ${teamNm} trafia rzut za 3 pkt ${stItem.slot % 2 === 0 ? "z rogu boiska" : "sprzed łuku"}! (+3)`;
+                        } else if (stItem.points === 2) {
                             kind = "SHOT_2_MAKE";
                             box.fg2M[ti]++; box.fg2A[ti]++;
-                            const v2 = idx % 3;
+                            const v2 = stItem.slot % 3;
                             desc = `🏀 ${teamNm} ${v2 === 0 ? "dynamicznym wejściem pod obręcz" : v2 === 1 ? "wsadem z powietrza" : "rzutem z półdystansu"} (+2)`;
                         } else {
                             kind = "FT_MAKE";
@@ -23354,52 +23645,36 @@
                             desc = `✨ ${teamNm} wykorzystuje rzut wolny (+1)`;
                         }
                         events.push({
-                            at: (atMin(clockSec) / totalGameMinutes) * durationMs,
-                            period: q + 1, clock: fmtClock(clockSec), clockSec,
+                            at: atMs, period: q + 1, clock: fmtClock(clockSec), clockSec,
                             homeScore: scoreH, awayScore: scoreA,
                             quarterScores: runningQ.map(x => ({ ...x })),
-                            team: act.team, points: act.points, actionKind: kind,
+                            team: stItem.team, points: stItem.points, actionKind: kind,
                             description: desc,
-                            court: buildNBACourtFrame(act.team, kind, hoop, idx),
+                            court: buildNBACourtFrame(stItem.team, kind, stItem.hoop, stItem.slot),
                             box: JSON.parse(JSON.stringify(box))
                         });
-                    } else if (act.type === "MISS_REB") {
-                        const is3 = idx % 2 === 0;
-                        if (clockSec + 4 < periodSeconds) {
-                            const missKind = is3 ? "MISS_3" : "MISS_2";
-                            events.push({
-                                at: (atMin(clockSec + 2) / totalGameMinutes) * durationMs,
-                                period: q + 1, clock: fmtClock(clockSec + 2), clockSec: clockSec + 2,
-                                homeScore: scoreH, awayScore: scoreA,
-                                quarterScores: runningQ.map(x => ({ ...x })),
-                                team: act.team, points: 0, actionKind: missKind,
-                                description: `${teamNm} składa się do rzutu ${is3 ? "za 3 pkt" : "pod koszem"}...`,
-                                court: buildNBACourtFrame(act.team, missKind, hoop, idx),
-                                box: JSON.parse(JSON.stringify(box))
-                            });
-                        }
+                    } else if (stItem.type === "MISS_REB") {
+                        const is3 = stItem.slot % 2 === 0;
                         if (is3) box.fg3A[ti]++; else box.fg2A[ti]++;
                         box.reb[1 - ti]++;
                         events.push({
-                            at: (atMin(clockSec) / totalGameMinutes) * durationMs,
-                            period: q + 1, clock: fmtClock(clockSec), clockSec,
+                            at: atMs, period: q + 1, clock: fmtClock(clockSec), clockSec,
                             homeScore: scoreH, awayScore: scoreA,
                             quarterScores: runningQ.map(x => ({ ...x })),
-                            team: act.team, points: 0, actionKind: "REBOUND",
+                            team: stItem.team, points: 0, actionKind: "REBOUND",
                             description: `🔁 Niecelny rzut (${is3 ? "za 3" : "z pomalowanego"}) ${teamNm} — zbiórka w obronie: ${oppNm}`,
-                            court: buildNBACourtFrame(act.team, "REBOUND", hoop, idx),
+                            court: buildNBACourtFrame(stItem.team, "REBOUND", stItem.hoop, stItem.slot),
                             box: JSON.parse(JSON.stringify(box))
                         });
-                    } else if (act.type === "TURNOVER") {
+                    } else if (stItem.type === "TURNOVER") {
                         box.to[ti]++;
                         events.push({
-                            at: (atMin(clockSec) / totalGameMinutes) * durationMs,
-                            period: q + 1, clock: fmtClock(clockSec), clockSec,
+                            at: atMs, period: q + 1, clock: fmtClock(clockSec), clockSec,
                             homeScore: scoreH, awayScore: scoreA,
                             quarterScores: runningQ.map(x => ({ ...x })),
-                            team: act.team, points: 0, actionKind: "TURNOVER",
+                            team: stItem.team, points: 0, actionKind: "TURNOVER",
                             description: `🛡️ Przechwyt! ${oppNm} odbiera piłkę po stracie ${teamNm}`,
-                            court: buildNBACourtFrame(act.team, "TURNOVER", hoop, idx),
+                            court: buildNBACourtFrame(stItem.team, "TURNOVER", stItem.hoop, stItem.slot),
                             box: JSON.parse(JSON.stringify(box))
                         });
                     }
@@ -23461,14 +23736,14 @@
                 rounds: { r32: [], r16: [], qf: [], sf: [], final: "" },
                 completed: false, champion: "", completedAt: null
             };
-            const base = now + 40_000;
-            // Fale po 4 mecze w 1/16, żeby zawsze działy się emocje bez wielogodzinnego czekania
+            const base = now + 25_000;
+            // Fale po 4 mecze w 1/16 z krótszymi przerwami, ale rozłożone co 12 s dla płynności silnika
             for (let i = 0; i < 16; i++) {
                 const pA = seeded[DARTS_BRACKET_SEED_ORDER[i * 2]];
                 const pB = seeded[DARTS_BRACKET_SEED_ORDER[i * 2 + 1]];
                 const wave = Math.floor(i / 4);
                 const slotInWave = i % 4;
-                const startMs = base + wave * 115_000 + slotInWave * 16_000;
+                const startMs = base + wave * 85_000 + slotInWave * 12_000;
                 const m = createSportMatch("darts", pA.name, pB.name, startMs,
                     { tournamentId: tournament.id, roundKey: "r32", bracketSlot: i });
                 tournament.rounds.r32.push(m.id);
@@ -23497,7 +23772,7 @@
                         const a = getDartsMatchWinner(prev[i * 2]), b = getDartsMatchWinner(prev[i * 2 + 1]);
                         const wave = Math.floor(i / waveSize);
                         const slot = i % waveSize;
-                        const m = createSportMatch("darts", a, b, base + wave * 115_000 + slot * 18_000,
+                        const m = createSportMatch("darts", a, b, base + wave * 85_000 + slot * 12_000,
                             { tournamentId: t.id, roundKey: nextKey, bracketSlot: i });
                         t.rounds[nextKey].push(m.id);
                         state.sportsMatches.push(m);
@@ -23510,15 +23785,15 @@
                 if (!Array.isArray(t.rounds.r16)) t.rounds.r16 = [];
                 if (!Array.isArray(t.rounds.qf)) t.rounds.qf = [];
                 if (!Array.isArray(t.rounds.sf)) t.rounds.sf = [];
-                spawnNextRound(t.rounds.r32, 16, "r16", 4, 45_000);
-                spawnNextRound(t.rounds.r16, 8, "qf", 4, 55_000);
+                spawnNextRound(t.rounds.r32, 16, "r16", 4, 22_000);
+                spawnNextRound(t.rounds.r16, 8, "qf", 4, 25_000);
             }
-            spawnNextRound(t.rounds?.qf, 4, "sf", 2, 65_000);
+            spawnNextRound(t.rounds?.qf, 4, "sf", 2, 25_000);
 
             const sf = getByIds(t.rounds?.sf);
             if (sf.length === 2 && sf.every(m => m && m.status === "FINISHED") && !t.rounds.final) {
                 const a = getDartsMatchWinner(sf[0]), b = getDartsMatchWinner(sf[1]);
-                const m = createSportMatch("darts", a, b, now + 75_000,
+                const m = createSportMatch("darts", a, b, now + 30_000,
                     { tournamentId: t.id, roundKey: "final", bracketSlot: 0 });
                 t.rounds.final = m.id;
                 state.sportsMatches.push(m);
@@ -23581,12 +23856,12 @@
                 };
             };
 
-            const base = now + 75_000;
+            const base = now + 45_000;
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * 150_000));
+                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * 75_000));
             });
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * 150_000));
+                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * 75_000));
             });
 
             state.nbaPlayoffs = {
@@ -23633,7 +23908,7 @@
                     const nextIdx = stageIdx + 1;
                     const nextStage = NBA_PLAYOFF_STAGES[nextIdx];
                     const nextTies = [];
-                    const base = now + 95_000;
+                    const base = now + 50_000;
                     for (let i = 0; i < curTies.length; i += 2) {
                         const a = curTies[i], b = curTies[i + 1];
                         const homeFirst = nextIdx === NBA_PLAYOFF_STAGES.length - 1 ? true : ((a.winnerSeed || 8) <= (b.winnerSeed || 8));
@@ -23642,7 +23917,7 @@
                         const hSeed = homeFirst ? a.winnerSeed : b.winnerSeed;
                         const aSeed = homeFirst ? b.winnerSeed : a.winnerSeed;
                         const confTag = nextIdx === NBA_PLAYOFF_STAGES.length - 1 ? "Finał NBA" : (a.conf || "NBA");
-                        const m = createSportMatch("basketball", hTeam, aTeam, base + (i / 2) * 165_000, {
+                        const m = createSportMatch("basketball", hTeam, aTeam, base + (i / 2) * 75_000, {
                             isPlayoff: true,
                             league: "NBA Play-offs",
                             nbaEdition: po.edition,
@@ -23692,6 +23967,10 @@
             ensureSportsHistoryState();
             let changed = false;
             if (advanceDartsTournament(now)) changed = true;
+            if (state.dartsTournament?.completed && Number(state.dartsTournament.nextTournamentAt || 0) > now + DARTS_TOURNAMENT_COOLDOWN_MS) {
+                state.dartsTournament.nextTournamentAt = now + DARTS_TOURNAMENT_COOLDOWN_MS;
+                changed = true;
+            }
             const activeDarts = state.dartsTournament && !state.dartsTournament.completed;
             if (!activeDarts && (!state.dartsTournament || now >= Number(state.dartsTournament.nextTournamentAt || 0))) {
                 createDartsTournament(now);
@@ -23700,6 +23979,10 @@
 
             if (advanceNBAPlayoffs(now)) changed = true;
             const po = state.nbaPlayoffs;
+            if (po && po.completed && Number(po.nextSeasonAt || 0) > now + NBA_PLAYOFF_COOLDOWN_MS) {
+                po.nextSeasonAt = now + NBA_PLAYOFF_COOLDOWN_MS;
+                changed = true;
+            }
             if (po && po.completed && now >= Number(po.nextSeasonAt || 0)) {
                 state.nbaScheduleMeta.seasonEdition = Number(state.nbaScheduleMeta.seasonEdition || 1) + 1;
                 state.nbaScheduleMeta.roundNo = 0;
@@ -23711,13 +23994,17 @@
 
             const activeNBA = state.sportsMatches.some(m => m.sport === "basketball" && m.status !== "FINISHED");
             const meta = state.nbaScheduleMeta;
+            if (!activeNBA && Number(meta.nextRoundAt || 0) > now + NBA_ROUND_INTERVAL_MS) {
+                meta.nextRoundAt = now + 35_000;
+                changed = true;
+            }
             const inPlayoffs = !!(state.nbaPlayoffs && Number(state.nbaPlayoffs.edition) === Number(meta.seasonEdition));
             if (!activeNBA && !inPlayoffs) {
                 if (Number(meta.roundNo || 0) >= NBA_REGULAR_SEASON_ROUNDS) {
                     if (createNBAPlayoffs(now)) changed = true;
                 } else if (!meta.nextRoundAt || now >= meta.nextRoundAt) {
                     const cursor = Number(meta.teamCursor || 0) % NBA_TEAMS.length;
-                    const base = now + 90_000;
+                    const base = now + 45_000;
                     const round = Number(meta.roundNo || 0) + 1;
                     for (let i = 0; i < 5; i++) {
                         const hi = (cursor + i * 2) % NBA_TEAMS.length;
@@ -25007,11 +25294,12 @@
 
         function renderBasketballCourt(match, courtUid = "main") {
             const live = match.liveState || {};
+            const isPre = match.status === "SCHEDULED";
             const court = live.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0);
             const hShort = getNBATeamShort(match.homeTeam);
             const aShort = getNBATeamShort(match.awayTeam);
             const drawGroup = (teamKey, pts, lbl, fill) => pts.map((p, i) => `
-                <g class="court-player" data-nba-p="${teamKey}${i}" transform="translate(${Math.round(p[0])},${Math.round(p[1])})">
+                <g class="court-player" data-nba-p="${teamKey}${i}" transform="translate(${Math.round(p[0])},${Math.round(p[1])})" style="${isPre ? "display:none;" : ""}">
                     <circle r="17" fill="${fill}" stroke="#ffffff" stroke-width="2.2"/>
                     <text y="4.5" text-anchor="middle" font-size="12" font-weight="900" fill="#ffffff">${i + 1}</text>
                     <text y="29" text-anchor="middle" font-size="8.5" font-weight="800" fill="#ffffff">${esc(lbl)}</text>
@@ -25019,17 +25307,21 @@
             const bx = Math.round(court.ball?.x ?? 450), by = Math.round(court.ball?.y ?? 235);
             const possTeam = court.possession === "AWAY" ? match.awayTeam : match.homeTeam;
             const arrow = court.hoopSide === "RIGHT" ? "➡️" : "⬅️";
+            const hudPoss = isPre
+                ? `🏀 <strong style="color:#fde047;">Oczekiwanie na rozpoczęcie meczu</strong>`
+                : `${arrow} Posiadanie: <strong style="color:#fde047;">${esc(possTeam)}</strong>`;
+            const hudZone = isPre ? "Czyste boisko przed pierwszym gwizdkiem" : (court.zone || "Gra pozycyjna");
             return `<div class="basketball-court-wrap" data-nba-court-wrap="${esc(courtUid)}">
                 <div class="nba-court-hud">
-                    <span data-nba-hud-poss="1">${arrow} Posiadanie: <strong style="color:#fde047;">${esc(possTeam)}</strong></span>
-                    <span class="badge badge-gold" data-nba-hud-zone="1">${esc(court.zone || "Gra pozycyjna")}</span>
+                    <span data-nba-hud-poss="1">${hudPoss}</span>
+                    <span class="badge badge-gold" data-nba-hud-zone="1">${esc(hudZone)}</span>
                 </div>
                 <svg class="basketball-court" viewBox="0 0 900 470" role="img" aria-label="Animowane boisko NBA z dwoma koszami">
                     ${getNBACourtStaticMarkup()}
-                    <g data-nba-action-overlay="1">${getNBACourtActionOverlayHTML(court)}</g>
+                    <g data-nba-action-overlay="1">${isPre ? "" : getNBACourtActionOverlayHTML(court)}</g>
                     ${drawGroup("h", court.h, hShort, "#eab308")}
                     ${drawGroup("a", court.a, aShort, "#2563eb")}
-                    <g class="court-ball-g" data-nba-ball="1" transform="translate(${bx},${by})">
+                    <g class="court-ball-g" data-nba-ball="1" transform="translate(${bx},${by})" style="${isPre ? "display:none;" : ""}">
                         <circle class="court-ball" cx="0" cy="0" r="10.5" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
                         <path d="M-9 0h18 M0 -9v18 M-6 -6q12 6 0 12" fill="none" stroke="#7c2d12" stroke-width="1.4"/>
                     </g>
@@ -25039,9 +25331,37 @@
 
         function patchNBACourtContainerDOM(wrapEl, match) {
             if (!wrapEl || !match) return false;
-            const court = match.liveState?.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0);
+            const isPre = match.status === "SCHEDULED";
             const possEl = wrapEl.querySelector('[data-nba-hud-poss="1"]');
             const zoneEl = wrapEl.querySelector('[data-nba-hud-zone="1"]');
+
+            if (isPre) {
+                const preHtml = `🏀 <strong style="color:#fde047;">Oczekiwanie na rozpoczęcie meczu</strong>`;
+                if (possEl && possEl.innerHTML !== preHtml) possEl.innerHTML = preHtml;
+                if (zoneEl && zoneEl.textContent !== "Czyste boisko przed pierwszym gwizdkiem") zoneEl.textContent = "Czyste boisko przed pierwszym gwizdkiem";
+                wrapEl.querySelectorAll("[data-nba-p]").forEach(el => { el.style.display = "none"; });
+                const ballG = wrapEl.querySelector('[data-nba-ball="1"]');
+                if (ballG) ballG.style.display = "none";
+                const overlay = wrapEl.querySelector('[data-nba-action-overlay="1"]');
+                if (overlay) overlay.innerHTML = "";
+                return true;
+            }
+
+            const now = Date.now();
+            const live = match.liveState || {};
+            const evCnt = Number(live.eventsSeen || 0);
+            const lastEvSig = `${match.status}:${evCnt}`;
+            const lastTs = Number(wrapEl.dataset.lastFrameTs || 0);
+            // Płynne tempo dla widza: nie nadpisuj klatki szybciej niż co ~900 ms (chyba że stan lub numer akcji zmienił się wyraźnie)
+            if (wrapEl.dataset.lastEvSig === lastEvSig) return true;
+            const hasPoints = live.latestEvent && live.latestEvent.points > 0;
+            if (!hasPoints && now - lastTs < 920 && wrapEl.dataset.lastStatus === match.status) return true;
+
+            wrapEl.dataset.lastFrameTs = String(now);
+            wrapEl.dataset.lastEvSig = lastEvSig;
+            wrapEl.dataset.lastStatus = match.status;
+
+            const court = live.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0);
             const possTeam = court.possession === "AWAY" ? match.awayTeam : match.homeTeam;
             const arrow = court.hoopSide === "RIGHT" ? "➡️" : "⬅️";
             const possHtml = `${arrow} Posiadanie: <strong style="color:#fde047;">${esc(possTeam)}</strong>`;
@@ -25050,20 +25370,29 @@
 
             (court.h || []).forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-nba-p="h${i}"]`);
-                const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
-                if (g && g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                if (g) {
+                    if (g.style.display === "none") g.style.display = "";
+                    const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
+                    if (g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                }
             });
             (court.a || []).forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-nba-p="a${i}"]`);
-                const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
-                if (g && g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                if (g) {
+                    if (g.style.display === "none") g.style.display = "";
+                    const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
+                    if (g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                }
             });
             const ballG = wrapEl.querySelector('[data-nba-ball="1"]');
-            const bTf = `translate(${Math.round(court.ball?.x ?? 450)},${Math.round(court.ball?.y ?? 235)})`;
-            if (ballG && ballG.getAttribute("transform") !== bTf) ballG.setAttribute("transform", bTf);
+            if (ballG) {
+                if (ballG.style.display === "none") ballG.style.display = "";
+                const bTf = `translate(${Math.round(court.ball?.x ?? 450)},${Math.round(court.ball?.y ?? 235)})`;
+                if (ballG.getAttribute("transform") !== bTf) ballG.setAttribute("transform", bTf);
+            }
             const overlay = wrapEl.querySelector('[data-nba-action-overlay="1"]');
             if (overlay) {
-                const oSig = `${court.ball?.kind}|${court.ball?.fromX}|${court.ball?.x}|${court.hoopSide}`;
+                const oSig = `${evCnt}|${court.ball?.kind}|${court.ball?.fromX}|${court.ball?.x}`;
                 if (overlay.dataset.sig !== oSig) {
                     overlay.dataset.sig = oSig;
                     overlay.innerHTML = getNBACourtActionOverlayHTML(court);
@@ -25152,14 +25481,14 @@
                 <p class="sports-live-disclaimer">Transmisja NBA w AurumBet: płynne animacje podań, wejść pod kosz, rzutów za 2/3, zbiórek i przechwytów w pełnej synchronizacji z play-by-play.</p>`;
         }
 
-        /* ---------- INTERAKTYWNE BOISKO PIŁKI NOŻNEJ 2D SYNCHRONIZOWANE Z AKCJAMI I STATYSTYKAMI ---------- */
+        /* ---------- TAKTYCZNA SYMULACJA 2D PIŁKI NOŻNEJ (STYL MENEDŻERSKI · AKCJE WIELOFAZOWE + 2 STROJE) ---------- */
         let cachedFootballPitchStaticMarkup = "";
         function getFootballPitchStaticMarkup() {
             if (cachedFootballPitchStaticMarkup) return cachedFootballPitchStaticMarkup;
-            const stripes = Array.from({ length: 10 }, (_, i) => {
-                const w = 824 / 10;
+            const stripes = Array.from({ length: 12 }, (_, i) => {
+                const w = 824 / 12;
                 const x = 38 + i * w;
-                return `<rect x="${x.toFixed(1)}" y="30" width="${w.toFixed(1)}" height="440" fill="${i % 2 === 0 ? "#166534" : "#15803d"}"/>`;
+                return `<rect x="${x.toFixed(1)}" y="30" width="${w.toFixed(1)}" height="440" fill="${i % 2 === 0 ? "#166534" : "#157a3b"}"/>`;
             }).join("");
             cachedFootballPitchStaticMarkup = `
                 <rect x="4" y="4" width="892" height="492" rx="12" fill="#0d4a26"/>
@@ -25173,13 +25502,13 @@
                 <rect x="38" y="188" width="46" height="124" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.9"/>
                 <circle cx="122" cy="250" r="3.5" fill="#f8fafc"/>
                 <path d="M164 198 A64 64 0 0 1 164 302" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.9"/>
-                <rect x="16" y="208" width="22" height="84" fill="rgba(255,255,255,0.12)" stroke="#e2e8f0" stroke-width="2.8"/>
+                <rect x="16" y="208" width="22" height="84" fill="rgba(255,255,255,0.14)" stroke="#e2e8f0" stroke-width="2.8"/>
                 <!-- Prawe pole karne & bramka -->
                 <rect x="736" y="138" width="126" height="224" fill="none" stroke="#f8fafc" stroke-width="2.4" opacity="0.9"/>
                 <rect x="816" y="188" width="46" height="124" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.9"/>
                 <circle cx="778" cy="250" r="3.5" fill="#f8fafc"/>
                 <path d="M736 198 A64 64 0 0 0 736 302" fill="none" stroke="#f8fafc" stroke-width="2.2" opacity="0.9"/>
-                <rect x="862" y="208" width="22" height="84" fill="rgba(255,255,255,0.12)" stroke="#e2e8f0" stroke-width="2.8"/>
+                <rect x="862" y="208" width="22" height="84" fill="rgba(255,255,255,0.14)" stroke="#e2e8f0" stroke-width="2.8"/>
                 <!-- Narożniki -->
                 <path d="M38 44 A14 14 0 0 0 52 30" fill="none" stroke="#f8fafc" stroke-width="2"/>
                 <path d="M38 456 A14 14 0 0 1 52 470" fill="none" stroke="#f8fafc" stroke-width="2"/>
@@ -25189,130 +25518,298 @@
             return cachedFootballPitchStaticMarkup;
         }
 
+        function createTacticalShape(ax, dx, shiftX = 0, shiftY = 0) {
+            const clampY = y => sportClamp(y, 50, 450);
+            const clampX = x => sportClamp(x, 60, 840);
+            // Atakujący (1-4-3-3 płynna formacja ze wsparciem bez piłki)
+            const att = [
+                [ax(72), 250],
+                [clampX(ax(255 + shiftX * 0.55)), clampY(90 + shiftY * 0.5)],
+                [clampX(ax(232 + shiftX * 0.5)), clampY(196 + shiftY * 0.4)],
+                [clampX(ax(232 + shiftX * 0.5)), clampY(304 + shiftY * 0.4)],
+                [clampX(ax(255 + shiftX * 0.55)), clampY(410 + shiftY * 0.5)],
+                [clampX(ax(415 + shiftX * 0.72)), clampY(155 + shiftY * 0.65)],
+                [clampX(ax(385 + shiftX * 0.7)), clampY(250 + shiftY * 0.6)],
+                [clampX(ax(415 + shiftX * 0.72)), clampY(345 + shiftY * 0.65)],
+                [clampX(ax(595 + shiftX * 0.85)), clampY(96 + shiftY * 0.5)],
+                [clampX(ax(635 + shiftX * 0.9)), clampY(250 + shiftY * 0.45)],
+                [clampX(ax(595 + shiftX * 0.85)), clampY(404 + shiftY * 0.5)]
+            ];
+            // Broniący (zwarta linia 1-4-4-2 / 1-4-3-3 przesuwająca strefowo za piłką)
+            const def = [
+                [dx(62), 250],
+                [clampX(dx(225 - shiftX * 0.45)), clampY(112 + shiftY * 0.5)],
+                [clampX(dx(208 - shiftX * 0.45)), clampY(205 + shiftY * 0.4)],
+                [clampX(dx(208 - shiftX * 0.45)), clampY(295 + shiftY * 0.4)],
+                [clampX(dx(225 - shiftX * 0.45)), clampY(388 + shiftY * 0.5)],
+                [clampX(dx(370 - shiftX * 0.58)), clampY(145 + shiftY * 0.6)],
+                [clampX(dx(355 - shiftX * 0.6)), clampY(250 + shiftY * 0.5)],
+                [clampX(dx(370 - shiftX * 0.58)), clampY(355 + shiftY * 0.6)],
+                [clampX(dx(515 - shiftX * 0.55)), clampY(140 + shiftY * 0.45)],
+                [clampX(dx(535 - shiftX * 0.55)), clampY(250 + shiftY * 0.45)],
+                [clampX(dx(515 - shiftX * 0.55)), clampY(360 + shiftY * 0.45)]
+            ];
+            return { att, def };
+        }
+
+        function buildFootballHighlightPhase(ev, phaseIdx, ax, dx, goalX, lineX) {
+            const topFlank = ((ev.minute || 1) % 2) === 0;
+            const flY = topFlank ? -1 : 1; // -1 = górne skrzydło, 1 = dolne skrzydło
+            const variant = (ev.minute || 3) % 2; // 0 = podanie prostopadłe środkiem, 1 = obieg skrzydłem
+
+            if (ev.type === "CORNER") {
+                const cy = topFlank ? 36 : 464;
+                const sh = createTacticalShape(ax, dx, 145, flY * 22);
+                sh.att[8] = [lineX, cy];
+                sh.att[2] = [ax(748), 225]; sh.att[3] = [ax(755), 275];
+                sh.att[9] = [ax(795), 245]; sh.att[10] = [ax(782), 285];
+                sh.att[7] = [ax(718), 252];
+                sh.def[0] = [dx(50), 250];
+                sh.def[2] = [dx(88), 232]; sh.def[3] = [dx(88), 270];
+                sh.def[1] = [dx(105), topFlank ? 185 : 315];
+                sh.def[6] = [dx(145), 248];
+                if (phaseIdx <= 1) {
+                    return {
+                        ...sh,
+                        phaseText: `${ev.minute}' · Stały fragment: ustawienie w polu karnym przy rożnym`,
+                        ball: { x: lineX, y: cy, fromX: lineX, fromY: cy, kind: "BUILD" }
+                    };
+                }
+                if (phaseIdx <= 3) {
+                    sh.att[9] = [ax(812), 242];
+                    return {
+                        ...sh,
+                        phaseText: `${ev.minute}' · Dośrodkowanie z narożnika na 6. metr!`,
+                        ball: { x: sh.att[9][0], y: sh.att[9][1], fromX: lineX, fromY: cy, kind: "PASS" }
+                    };
+                }
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · Główka i piąstkowanie bramkarza za pole karne`,
+                    ball: { x: ax(705), y: 250 + flY * 55, fromX: ax(812), fromY: 242, kind: "SAVE" }
+                };
+            }
+
+            if (ev.type === "PEN_MISS") {
+                const sh = createTacticalShape(ax, dx, 120, 0);
+                sh.att.forEach((p, i) => { if (i > 0 && i !== 9) p[0] = ax(705); });
+                sh.def.forEach((p, i) => { if (i > 0) p[0] = dx(195); });
+                sh.att[9] = [ax(778), 250];
+                sh.def[0] = [dx(44), 250];
+                if (phaseIdx <= 2) {
+                    return {
+                        ...sh,
+                        phaseText: `${ev.minute}' · Rzut karny! Strzelec na 11. metrze`,
+                        ball: { x: ax(778), y: 250, fromX: ax(778), fromY: 250, kind: "BUILD" }
+                    };
+                }
+                sh.def[0] = [dx(50), 215];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · ❌ Kapitalna obrona bramkarza po strzale z wapna!`,
+                    ball: { x: ax(838), y: 204, fromX: ax(778), fromY: 250, kind: "SAVE" }
+                };
+            }
+
+            if (ev.type === "YELLOW" || ev.type === "RED") {
+                const sh = createTacticalShape(ax, dx, 25, flY * 45);
+                const fx = ax(480), fy = 250 + flY * 72;
+                sh.att[6] = [fx - (ax(10) - ax(0)), fy];
+                sh.def[6] = [fx + (ax(10) - ax(0)), fy + 8];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · ${ev.label} po ostrym starciu w środku pola`,
+                    ball: { x: fx, y: fy, fromX: fx, fromY: fy, kind: ev.type }
+                };
+            }
+
+            // Akcje bramkowe, strzały, słupki i szybkie wyjścia (rozpisane na 5 czytelnych faz taktycznych!)
+            if (phaseIdx === 0) {
+                const sh = createTacticalShape(ax, dx, -55, flY * 25);
+                // Faza 0: Wyjście spod wysokiego pressingu od stoperów do pivota #6
+                sh.def[8] = [ax(265), 205]; sh.def[9] = [ax(285), 275]; sh.def[10] = [ax(265), 335];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · Faza 1/4: Wyjście spod wysokiego pressingu od obrony`,
+                    ball: { x: sh.att[6][0], y: sh.att[6][1], fromX: sh.att[2][0], fromY: sh.att[2][1], kind: "PASS" }
+                };
+            }
+            if (phaseIdx === 1) {
+                const sh = createTacticalShape(ax, dx, 20, flY * 48);
+                // Faza 1: Podanie między linie i ruch skrzydłowego/bocznego obrońcy bez piłki
+                if (variant === 1) {
+                    const wingIdx = topFlank ? 8 : 10;
+                    const fbIdx = topFlank ? 1 : 4;
+                    sh.att[fbIdx] = [ax(545), topFlank ? 52 : 448]; // obieg bocznego obrońcy!
+                    sh.att[9] = [ax(680), 250];
+                    return {
+                        ...sh,
+                        phaseText: `${ev.minute}' · Faza 2/4: Przerzut na skrzydło i obieg bocznego obrońcy`,
+                        ball: { x: sh.att[wingIdx][0], y: sh.att[wingIdx][1], fromX: sh.att[6][0], fromY: sh.att[6][1], kind: "PASS" }
+                    };
+                }
+                sh.att[7] = [ax(535), 250 + flY * 45];
+                sh.att[9] = [ax(705), 235]; // napastnik na linii spalonego
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · Faza 2/4: Rozgrywanie w półprzestrzeni i ruch napastników`,
+                    ball: { x: sh.att[7][0], y: sh.att[7][1], fromX: sh.att[6][0], fromY: sh.att[6][1], kind: "PASS" }
+                };
+            }
+            if (phaseIdx === 2) {
+                const sh = createTacticalShape(ax, dx, 85, flY * 32);
+                if (variant === 1) {
+                    const wingIdx = topFlank ? 8 : 10;
+                    sh.att[wingIdx] = [ax(735), topFlank ? 78 : 422];
+                    sh.att[9] = [ax(765), 245];
+                    sh.att[7] = [ax(720), 282];
+                    sh.def[0] = [dx(52), 245];
+                    return {
+                        ...sh,
+                        phaseText: `${ev.minute}' · Faza 3/4: Wrzutka / wycofanie spod linii końcowej w pole karne!`,
+                        ball: { x: sh.att[9][0], y: sh.att[9][1], fromX: sh.att[wingIdx][0], fromY: sh.att[wingIdx][1], kind: "PASS" }
+                    };
+                }
+                sh.att[9] = [ax(758), 242 + flY * 18];
+                sh.att[8] = [ax(730), 152]; sh.att[10] = [ax(730), 348];
+                sh.def[0] = [dx(56), 250];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · Faza 3/4: Podanie prostopadłe za plecy obrońców!`,
+                    ball: { x: sh.att[9][0], y: sh.att[9][1], fromX: sh.att[7][0], fromY: sh.att[7][1], kind: "PASS" }
+                };
+            }
+            // Faza 3/4: Finał akcji (GOL / SŁUPEK / OBRONA / ATAK)
+            const sh = createTacticalShape(ax, dx, 115, 0);
+            const gy = 232 + ((ev.minute || 11) % 36);
+            sh.att[9] = [ax(782), gy];
+            sh.att[8] = [ax(742), 148];
+            sh.att[10] = [ax(742), 352];
+            sh.att[7] = [ax(680), 250];
+            if (ev.type === "GOAL") {
+                sh.def[0] = [dx(50), gy > 250 ? 228 : 272];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · ⚽ GOL! Piłka w siatce — ${ev.label || "świetne wykończenie"}!`,
+                    ball: { x: goalX, y: gy, fromX: sh.att[9][0], fromY: sh.att[9][1], kind: "GOAL" },
+                    isGoal: true
+                };
+            }
+            if (ev.type === "POST") {
+                sh.def[0] = [dx(52), 236];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · 🥅 SŁUPEK / POPRZECZKA! Zabrakło centymetrów!`,
+                    ball: { x: lineX, y: 212, fromX: sh.att[9][0], fromY: sh.att[9][1], kind: "POST" }
+                };
+            }
+            if (ev.type === "SAVE") {
+                sh.def[0] = [dx(50), 248];
+                return {
+                    ...sh,
+                    phaseText: `${ev.minute}' · 🧤 Mocny strzał i świetna parada bramkarza!`,
+                    ball: { x: sh.def[0][0], y: sh.def[0][1], fromX: sh.att[9][0], fromY: sh.att[9][1], kind: "SAVE" }
+                };
+            }
+            return {
+                ...sh,
+                phaseText: `${ev.minute}' · ⚡ Przejęcie w bocznym sektorze i groźne wejście w szesnastkę`,
+                ball: { x: ax(748), y: 250, fromX: sh.att[7][0], fromY: sh.att[7][1], kind: "PASS" }
+            };
+        }
+
         function buildFootballPitchFrame(match, nowMs = Date.now()) {
+            if (match.status === "SCHEDULED") {
+                return {
+                    empty: true,
+                    h: [], a: [],
+                    ball: null,
+                    possession: "H",
+                    secondHalf: false,
+                    actionKind: "PRE",
+                    zone: "Boisko gotowe · Rozpoczęcie wkrótce",
+                    isGoal: false
+                };
+            }
             const min = clampNum(match.liveMinute || 1, 1, 90);
             const secondHalf = min > 45;
             const tl = Array.isArray(match.simPlan?.timeline) ? match.simPlan.timeline : (match.simPlan?.goalEvents || []);
-            const vis = tl.filter(e => e.minute <= min);
-            const latest = vis[vis.length - 1] || null;
-            const recentEvent = latest && (min - latest.minute <= 2) ? latest : null;
             const possH = match.simPlan?.finalStats?.possH || 50;
-            const phaseTick = Math.floor(nowMs / 1050);
-
-            let activeTeam = "H";
-            let actionKind = "FLOW";
-            let zone = "Walka o kontrolę w środku pola";
+            const homeAttacksRight = !secondHalf; // 1. połowa: H->Prawo | 2. połowa: zamiana stron (H->Lewo)
 
             if (match.status === "FINISHED") {
-                actionKind = "FT";
-                zone = `Koniec meczu · ${match.homeScore}:${match.awayScore}`;
-            } else if (match.status === "SCHEDULED") {
-                actionKind = "PRE";
-                zone = "Rozgrzewka przed pierwszym gwizdkiem";
-            } else if (recentEvent) {
-                activeTeam = recentEvent.team || "H";
-                actionKind = recentEvent.type || "ATTACK";
-                zone = `${recentEvent.minute}' · ${recentEvent.label || "Groźna akcja"} (${activeTeam === "H" ? match.homeTeam : match.awayTeam})`;
-            } else {
-                const cycle = ((phaseTick + min) % 100);
-                activeTeam = cycle < possH ? "H" : "A";
-                const step = phaseTick % 4;
-                actionKind = step === 0 ? "BUILD" : step === 1 ? "PASS" : step === 2 ? "WING" : "PRESS";
-                zone = step === 0 ? "Rozprowadzenie akcji od obrony"
-                    : step === 1 ? "Wymiana podań w środku pola"
-                        : step === 2 ? "Wyjście skrzydłem w okolice pola karnego"
-                            : "Atak pozycyjny przed szesnastką";
+                const last = tl[tl.length - 1];
+                const finH = homeAttacksRight;
+                const axF = x => (finH ? x : 900 - x);
+                const dxF = x => (finH ? 900 - x : x);
+                const sh = createTacticalShape(axF, dxF, 0, 0);
+                return {
+                    h: sh.att, a: sh.def,
+                    ball: { x: 450, y: 250, fromX: 450, fromY: 250, kind: "FT" },
+                    possession: "H",
+                    secondHalf,
+                    actionKind: "FT",
+                    zone: `Koniec meczu (${match.homeScore}:${match.awayScore})${last ? ` · Ost. akcja ${last.minute}'` : ""}`,
+                    isGoal: false
+                };
             }
 
-            const homeAttacksRight = !secondHalf;
+            // Znajdź aktywną najciekawszą akcję w bieżącym oknie (start na ok. 1.8 min przed wpisem na osi)
+            const elapsed = Math.max(0, nowMs - (match.actualStartMs || new Date(match.startTime).getTime()));
+            const exactGameMin = clampNum((elapsed / MATCH_LIVE_DURATION_MS) * 90, 0.5, 90);
+            const activeEv = tl.find(ev => exactGameMin >= Math.max(0.5, ev.minute - 1.9) && exactGameMin <= ev.minute + 1.1);
+
+            if (activeEv) {
+                const activeTeam = activeEv.team || "H";
+                const attAttacksRight = activeTeam === "H" ? homeAttacksRight : !homeAttacksRight;
+                const ax = x => (attAttacksRight ? x : 900 - x);
+                const dx = x => (attAttacksRight ? 900 - x : x);
+                const goalX = attAttacksRight ? 872 : 28;
+                const lineX = attAttacksRight ? 862 : 38;
+                const spanStart = Math.max(0.5, activeEv.minute - 1.9);
+                const prog = clampNum((exactGameMin - spanStart) / 2.9, 0, 0.999);
+                const phaseIdx = Math.min(3, Math.floor(prog * 4));
+                const seq = buildFootballHighlightPhase(activeEv, phaseIdx, ax, dx, goalX, lineX);
+                return {
+                    h: activeTeam === "H" ? seq.att : seq.def,
+                    a: activeTeam === "H" ? seq.def : seq.att,
+                    ball: seq.ball,
+                    possession: activeTeam,
+                    secondHalf,
+                    actionKind: activeEv.type || "ATTACK",
+                    zone: seq.phaseText,
+                    isGoal: !!seq.isGoal
+                };
+            }
+
+            // Pomiędzy najciekawszymi akcjami: uporządkowana wymiana pozycji w formacjach bez chaotycznego drgania
+            const phaseTick = Math.floor(nowMs / 1350);
+            const cycle = (Math.floor(exactGameMin * 4) + phaseTick) % 100;
+            const activeTeam = cycle < possH ? "H" : "A";
             const attAttacksRight = activeTeam === "H" ? homeAttacksRight : !homeAttacksRight;
             const ax = x => (attAttacksRight ? x : 900 - x);
             const dx = x => (attAttacksRight ? 900 - x : x);
-            const goalX = attAttacksRight ? 872 : 28;
-            const lineX = attAttacksRight ? 862 : 38;
-            const stepSub = phaseTick % 4;
-
-            let att = [
-                [ax(72), 250],
-                [ax(265), 88], [ax(245), 192], [ax(245), 308], [ax(265), 412],
-                [ax(455), 152], [ax(430), 250], [ax(465), 350],
-                [ax(625), 94], [ax(665), 250], [ax(625), 404]
+            const step = phaseTick % 4;
+            const shiftX = step === 0 ? -35 : step === 1 ? 0 : step === 2 ? 42 : 20;
+            const shiftY = step === 0 ? -24 : step === 1 ? 18 : step === 2 ? -35 : 32;
+            const sh = createTacticalShape(ax, dx, shiftX, shiftY);
+            const fromP = step === 0 ? sh.att[2] : step === 1 ? sh.att[6] : step === 2 ? sh.att[7] : sh.att[5];
+            const toP = step === 0 ? sh.att[6] : step === 1 ? sh.att[7] : step === 2 ? sh.att[8] : sh.att[10];
+            const zoneNames = [
+                "Kontrola tempa w linii obrony",
+                "Krążenie piłki w trójkącie pomocy",
+                "Przerzut i wsparcie na lewym skrzydle",
+                "Zmiana ciężaru gry na prawą stronę"
             ];
-            let def = [
-                [dx(66), 250],
-                [dx(215), 96], [dx(198), 194], [dx(198), 306], [dx(215), 404],
-                [dx(365), 156], [dx(350), 250], [dx(365), 344],
-                [dx(525), 124], [dx(540), 250], [dx(525), 376]
-            ];
-
-            let ball = { x: 450, y: 250, fromX: 450, fromY: 250, kind: actionKind };
-            if (actionKind === "PRE" || actionKind === "FT") {
-                att[9] = [ax(438), 250];
-                def[9] = [dx(438), 250];
-                ball = { x: 450, y: 250, fromX: 450, fromY: 250, kind: actionKind };
-            } else if (actionKind === "GOAL") {
-                const gy = 232 + ((latest?.minute || 15) % 36);
-                att[9] = [ax(778), gy];
-                att[8] = [ax(735), 152];
-                att[10] = [ax(740), 348];
-                att[6] = [ax(655), 250];
-                def[0] = [dx(52), 266];
-                ball = { x: goalX, y: gy, fromX: att[9][0], fromY: att[9][1], kind: "GOAL" };
-            } else if (actionKind === "PEN_MISS") {
-                att[9] = [ax(778), 250];
-                def[0] = [dx(44), 250];
-                ball = { x: ax(842), y: 196, fromX: ax(778), fromY: 250, kind: "SAVE" };
-            } else if (actionKind === "POST") {
-                att[9] = [ax(738), 210];
-                att[8] = [ax(710), 128];
-                def[0] = [dx(56), 232];
-                ball = { x: lineX, y: 210, fromX: att[9][0], fromY: att[9][1], kind: "POST" };
-            } else if (actionKind === "CORNER") {
-                const topCorner = ((latest?.minute || 1) % 2) === 0;
-                const cy = topCorner ? 34 : 466;
-                att[8] = [lineX, cy];
-                att[9] = [ax(798), 238];
-                att[10] = [ax(792), 278];
-                att[2] = [ax(770), 250];
-                def[0] = [dx(54), 250];
-                def[2] = [dx(94), 235];
-                def[3] = [dx(94), 268];
-                ball = { x: ax(798), y: 248, fromX: lineX, fromY: cy, kind: "PASS" };
-            } else if (actionKind === "SAVE") {
-                att[9] = [ax(740), 266];
-                att[10] = [ax(680), 360];
-                def[0] = [dx(52), 256];
-                ball = { x: def[0][0], y: def[0][1], fromX: att[9][0], fromY: att[9][1], kind: "SAVE" };
-            } else if (actionKind === "ATTACK" || actionKind === "PRESS") {
-                const wing = stepSub % 2 === 0 ? 8 : 10;
-                att[wing] = [ax(720), wing === 8 ? 105 : 395];
-                att[9] = [ax(750), 250];
-                ball = { x: att[9][0], y: att[9][1], fromX: att[wing][0], fromY: att[wing][1], kind: "PASS" };
-            } else if (actionKind === "YELLOW" || actionKind === "RED") {
-                att[6] = [ax(515), 215];
-                def[6] = [dx(375), 220];
-                ball = { x: att[6][0], y: att[6][1], fromX: att[6][0], fromY: att[6][1], kind: actionKind };
-            } else if (actionKind === "BUILD") {
-                att[2] = [ax(280), 178];
-                ball = { x: att[6][0], y: att[6][1], fromX: att[2][0], fromY: att[2][1], kind: "PASS" };
-            } else if (actionKind === "PASS") {
-                ball = { x: att[7][0], y: att[7][1], fromX: att[6][0], fromY: att[6][1], kind: "PASS" };
-            } else {
-                const target = stepSub % 2 === 0 ? att[8] : att[10];
-                att[8] = [ax(685), 92];
-                att[10] = [ax(685), 408];
-                ball = { x: target[0], y: target[1], fromX: att[7][0], fromY: att[7][1], kind: "PASS" };
-            }
-
             return {
-                h: activeTeam === "H" ? att : def,
-                a: activeTeam === "H" ? def : att,
-                ball,
+                h: activeTeam === "H" ? sh.att : sh.def,
+                a: activeTeam === "H" ? sh.def : sh.att,
+                ball: { x: toP[0], y: toP[1], fromX: fromP[0], fromY: fromP[1], kind: "PASS" },
                 possession: activeTeam,
                 secondHalf,
-                actionKind,
-                zone,
-                isGoal: actionKind === "GOAL"
+                actionKind: "PASS",
+                zone: zoneNames[step],
+                isGoal: false
             };
         }
 
@@ -25337,58 +25834,94 @@
 
         function renderFootballPitch(match, pitchUid = "main") {
             const frame = buildFootballPitchFrame(match, Date.now());
+            const kits = resolveMatchKits(match.homeTeam, match.awayTeam);
             const possTeam = frame.possession === "AWAY" || frame.possession === "A" ? match.awayTeam : match.homeTeam;
-            const drawXI = (key, pts, fill, strokeCol) => pts.map((p, i) => `
+            const dirTxt = frame.secondHalf ? "🔄 2. połowa (zamiana stron)" : "1. połowa";
+            const drawXI = (key, pts, kit, gkColor) => (pts || []).map((p, i) => `
                 <g class="fb-player" data-fb-p="${key}${i}" transform="translate(${Math.round(p[0])},${Math.round(p[1])})">
-                    <circle r="${i === 0 ? 13 : 14.5}" fill="${i === 0 ? "#111827" : fill}" stroke="${i === 0 ? "#facc15" : strokeCol}" stroke-width="2.2"/>
-                    <text y="4" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">${i === 0 ? "GK" : (i + 1)}</text>
+                    <circle r="${i === 0 ? 13 : 14.5}" fill="${i === 0 ? gkColor : kit.bg}" stroke="${i === 0 ? "#ffffff" : kit.trim}" stroke-width="2.2"/>
+                    <text y="4" text-anchor="middle" font-size="10.2" font-weight="900" fill="${i === 0 ? "#ffffff" : kit.num}">${i === 0 ? "GK" : (i + 1)}</text>
                 </g>`).join("");
+            const emptyShape = createTacticalShape(x => x, x => 900 - x, 0, 0);
+            const emptyPlayers = drawXI("h", emptyShape.att, kits.home, kits.gkH).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"')
+                + drawXI("a", emptyShape.def, kits.away, kits.gkA).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"');
+            const kitBar = `<div class="fb-kits-bar">
+                <span class="fb-kit-pill"><span class="fb-kit-swatch" style="background:${kits.home.bg}; border-color:${kits.home.trim};"></span>${esc(match.homeTeam)} (${esc(kits.home.set)})</span>
+                <span class="muted">4-3-3 vs 4-3-3</span>
+                <span class="fb-kit-pill"><span class="fb-kit-swatch" style="background:${kits.away.bg}; border-color:${kits.away.trim};"></span>${esc(match.awayTeam)} (${esc(kits.away.set)})</span>
+            </div>`;
+            const ballHtml = frame.ball
+                ? `<g class="fb-ball-g" data-fb-ball="1" transform="translate(${Math.round(frame.ball.x)},${Math.round(frame.ball.y)})"><circle cx="0" cy="0" r="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="0" cy="0" r="3.5" fill="#0f172a"/></g>`
+                : `<g class="fb-ball-g" data-fb-ball="1" style="display:none;"><circle cx="0" cy="0" r="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/><circle cx="0" cy="0" r="3.5" fill="#0f172a"/></g>`;
+
             return `<div class="football-pitch-wrap ${frame.isGoal ? "is-goal" : ""}" data-fb-pitch-wrap="${esc(pitchUid)}">
+                ${kitBar}
                 <div class="nba-court-hud">
-                    <span data-fb-hud-poss="1">${frame.secondHalf ? "🔄 2. połowa" : "1. połowa"} · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong></span>
+                    <span data-fb-hud-poss="1">${dirTxt}${frame.empty ? "" : ` · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`}</span>
                     <span class="badge ${frame.isGoal ? "badge-green" : "badge-gold"}" data-fb-hud-zone="1">${esc(frame.zone)}</span>
                 </div>
-                <svg class="football-pitch" viewBox="0 0 900 500" role="img" aria-label="Interaktywne boisko piłkarskie LIVE">
+                <svg class="football-pitch" viewBox="0 0 900 500" role="img" aria-label="Taktyczna transmisja 2D Piłki Nożnej">
                     ${getFootballPitchStaticMarkup()}
                     <g data-fb-overlay="1">${getFootballPitchActionOverlayHTML(frame)}</g>
-                    ${drawXI("h", frame.h, "#eab308", "#ffffff")}
-                    ${drawXI("a", frame.a, "#2563eb", "#ffffff")}
-                    <g class="fb-ball-g" data-fb-ball="1" transform="translate(${Math.round(frame.ball.x)},${Math.round(frame.ball.y)})">
-                        <circle cx="0" cy="0" r="9.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
-                        <circle cx="0" cy="0" r="3.5" fill="#0f172a"/>
-                    </g>
+                    ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH) + drawXI("a", frame.a, kits.away, kits.gkA))}
+                    ${ballHtml}
                 </svg>
             </div>`;
         }
 
         function patchFootballPitchContainerDOM(wrapEl, match) {
             if (!wrapEl || !match) return false;
-            const frame = buildFootballPitchFrame(match, Date.now());
+            const now = Date.now();
+            const frame = buildFootballPitchFrame(match, now);
+            const lastTs = Number(wrapEl.dataset.lastFrameTs || 0);
+            if (!frame.isGoal && !frame.empty && now - lastTs < 820 && wrapEl.dataset.lastStatus === match.status) {
+                return true;
+            }
+            wrapEl.dataset.lastFrameTs = String(now);
+            wrapEl.dataset.lastStatus = match.status;
             wrapEl.classList.toggle("is-goal", !!frame.isGoal);
             const possEl = wrapEl.querySelector('[data-fb-hud-poss="1"]');
             const zoneEl = wrapEl.querySelector('[data-fb-hud-zone="1"]');
             const possTeam = frame.possession === "AWAY" || frame.possession === "A" ? match.awayTeam : match.homeTeam;
-            const possHtml = `${frame.secondHalf ? "🔄 2. połowa" : "1. połowa"} · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`;
+            const dirTxt = frame.secondHalf ? "🔄 2. połowa (zamiana stron)" : "1. połowa";
+            const possHtml = `${dirTxt}${frame.empty ? "" : ` · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`}`;
             if (possEl && possEl.innerHTML !== possHtml) possEl.innerHTML = possHtml;
             if (zoneEl) {
                 if (zoneEl.textContent !== frame.zone) zoneEl.textContent = frame.zone;
                 zoneEl.className = `badge ${frame.isGoal ? "badge-green" : "badge-gold"}`;
             }
+            if (frame.empty) {
+                wrapEl.querySelectorAll("[data-fb-p]").forEach(el => { el.style.display = "none"; });
+                const ballG = wrapEl.querySelector('[data-fb-ball="1"]');
+                if (ballG) ballG.style.display = "none";
+                const ov = wrapEl.querySelector('[data-fb-overlay="1"]');
+                if (ov) ov.innerHTML = "";
+                return true;
+            }
             frame.h.forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-fb-p="h${i}"]`);
-                const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
-                if (g && g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                if (g) {
+                    if (g.style.display === "none") g.style.display = "";
+                    const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
+                    if (g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                }
             });
             frame.a.forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-fb-p="a${i}"]`);
-                const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
-                if (g && g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                if (g) {
+                    if (g.style.display === "none") g.style.display = "";
+                    const tf = `translate(${Math.round(p[0])},${Math.round(p[1])})`;
+                    if (g.getAttribute("transform") !== tf) g.setAttribute("transform", tf);
+                }
             });
             const ballG = wrapEl.querySelector('[data-fb-ball="1"]');
-            const bTf = `translate(${Math.round(frame.ball.x)},${Math.round(frame.ball.y)})`;
-            if (ballG && ballG.getAttribute("transform") !== bTf) ballG.setAttribute("transform", bTf);
+            if (ballG && frame.ball) {
+                if (ballG.style.display === "none") ballG.style.display = "";
+                const bTf = `translate(${Math.round(frame.ball.x)},${Math.round(frame.ball.y)})`;
+                if (ballG.getAttribute("transform") !== bTf) ballG.setAttribute("transform", bTf);
+            }
             const ov = wrapEl.querySelector('[data-fb-overlay="1"]');
-            if (ov) {
+            if (ov && frame.ball) {
                 const oSig = `${frame.ball.kind}|${Math.round(frame.ball.fromX)}|${Math.round(frame.ball.x)}|${Math.round(frame.ball.y)}`;
                 if (ov.dataset.sig !== oSig) {
                     ov.dataset.sig = oSig;
