@@ -5861,7 +5861,10 @@
         .sports-bracket-scroll { overflow-x:auto; overflow-y:visible; padding-bottom:10px; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; touch-action:pan-x pan-y; }
 
         /* Boisko Piłki Nożnej (płynna transmisja telewizyjna 2D · 60fps) */
-        .football-pitch-wrap { background:linear-gradient(135deg,#0d331d,#082012); border-radius:16px; border:2px solid rgba(255,255,255,.22); overflow:hidden; padding:8px; transition:border-color .25s ease; }
+        .football-pitch-wrap { position:relative; background:linear-gradient(135deg,#0d331d,#082012); border-radius:16px; border:2px solid rgba(255,255,255,.22); overflow:hidden; padding:8px; transition:border-color .25s ease; }
+        .tv-stage-box { position:relative; border-radius:10px; overflow:hidden; }
+        .tv-cut-curtain { position:absolute; inset:0; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:0; background:radial-gradient(circle at center, rgba(15,23,42,.92), rgba(5,10,20,.97)); will-change:opacity; }
+        .tv-cut-pill { padding:8px 16px; border-radius:999px; background:linear-gradient(135deg, rgba(234,179,8,.22), rgba(16,185,129,.22)); border:1.5px solid rgba(250,204,21,.68); color:#fef08a; font-weight:900; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 8px 24px rgba(0,0,0,.45); text-align:center; }
         .football-pitch { width:100%; height:auto; display:block; }
         .fb-player, .fb-ball-g, .fb-ball-shadow, .fb-carrier-ring { will-change:transform; }
         @keyframes fbGoalPulse { 0%,100% { filter:drop-shadow(0 0 0 rgba(74,222,128,0)); } 50% { filter:drop-shadow(0 0 20px rgba(74,222,128,.9)); } }
@@ -5912,7 +5915,7 @@
         .dart-stat { padding:9px 10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); }
         .dart-stat b { display:block; font-size:1.08rem; color:var(--gold); font-variant-numeric:tabular-nums; }
         .basketball-live-layout { display:grid; grid-template-columns:minmax(0,1.42fr) minmax(260px,.85fr); gap:14px; align-items:start; }
-        .basketball-court-wrap { background:linear-gradient(135deg,#0f2920,#091914); border-radius:16px; border:2px solid rgba(255,255,255,.2); overflow:hidden; padding:8px; transition:border-color .25s ease, box-shadow .25s ease; }
+        .basketball-court-wrap { position:relative; background:linear-gradient(135deg,#0f2920,#091914); border-radius:16px; border:2px solid rgba(255,255,255,.2); overflow:hidden; padding:8px; transition:border-color .25s ease, box-shadow .25s ease; }
         .basketball-court-wrap.is-score { border-color:#4ade80; box-shadow:0 0 18px rgba(74,222,128,.35); }
         .nba-court-hud { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px; padding:6px 10px; margin-bottom:6px; border-radius:10px; background:rgba(0,0,0,.38); color:#f8fafc; font-size:.74rem; border:1px solid rgba(255,255,255,.1); }
         .basketball-court { width:100%; height:auto; display:block; }
@@ -25721,11 +25724,67 @@
             }
         }
 
+        function applyTransitionCurtainDOM(wrapEl, tr) {
+            const cur = wrapEl?.querySelector('[data-tv-curtain="1"]');
+            if (!cur) return;
+            if (!tr || !tr.active || !(tr.alpha > 0.01)) {
+                if (cur.style.opacity !== "0") cur.style.opacity = "0";
+                return;
+            }
+            cur.style.opacity = tr.alpha.toFixed(3);
+            const pill = cur.querySelector('[data-tv-cut-pill="1"]');
+            if (pill && tr.label && pill.textContent !== tr.label) {
+                pill.textContent = tr.label;
+            }
+        }
+
+        function computeCutTransitionState(cutT, snapKey, label) {
+            // cutT ∈ [0..1]: 0..0.44 = zasłonięcie starej pozy, 0.44..0.58 = snap za kurtyną, 0.58..1 = odsłonięcie nowej akcji
+            const CLOSE_END = 0.44;
+            const HOLD_END = 0.58;
+            if (cutT < CLOSE_END) {
+                return {
+                    freezePose: true,
+                    cutSnapKey: "",
+                    transition: { active: true, alpha: tvSmoothstep(cutT / CLOSE_END) * 0.96, label, phase: "IN" }
+                };
+            }
+            const alpha = cutT < HOLD_END ? 0.96 : 0.96 * (1 - tvSmoothstep((cutT - HOLD_END) / (1 - HOLD_END)));
+            return {
+                freezePose: false,
+                cutSnapKey: snapKey,
+                transition: { active: alpha > 0.01, alpha, label, phase: "OUT" }
+            };
+        }
+
         function evalWaypointTimeline(kfs, u, ballDribblePhase = 0) {
             if (!kfs || !kfs.length) return null;
-            if (u <= kfs[0].t) return kfs[0];
+            if (u <= kfs[0].t) {
+                const kf0 = kfs[0];
+                return {
+                    att: kf0.att, def: kf0.def,
+                    bx: kf0.bx, by: kf0.by, bz: kf0.bz || 0,
+                    carrier: kf0.carrier ?? -1,
+                    trailKind: "", trailFromX: kf0.bx, trailFromY: kf0.by, trailProgress: 0,
+                    fastBall: false, phaseText: kf0.phaseText || "",
+                    isGoal: !!kf0.isGoal, isScoreFlash: !!kf0.isScoreFlash,
+                    cardKind: kf0.cardKind || "", cardX: kf0.cardX ?? kf0.bx, cardY: kf0.cardY ?? kf0.by,
+                    postShock: !!kf0.postShock, blockFlash: false
+                };
+            }
             const last = kfs[kfs.length - 1];
-            if (u >= last.t) return last;
+            if (u >= last.t) {
+                return {
+                    att: last.att, def: last.def,
+                    bx: last.bx, by: last.by, bz: last.bz || 0,
+                    carrier: last.carrier ?? -1,
+                    trailKind: last.trailKind || "", trailFromX: last.bx, trailFromY: last.by, trailProgress: 1,
+                    fastBall: false, phaseText: last.phaseText || "",
+                    isGoal: !!last.isGoal, isScoreFlash: !!last.isScoreFlash,
+                    cardKind: last.cardKind || "", cardX: last.cardX ?? last.bx, cardY: last.cardY ?? last.by,
+                    postShock: !!last.postShock, blockFlash: !!last.blockFlash
+                };
+            }
             let idx = 0;
             for (let i = 0; i < kfs.length - 1; i++) {
                 if (u >= kfs[i].t && u <= kfs[i + 1].t) { idx = i; break; }
@@ -25733,7 +25792,6 @@
             const k0 = kfs[idx], k1 = kfs[idx + 1];
             const span = Math.max(0.0001, k1.t - k0.t);
             const rawT = sportClamp((u - k0.t) / span, 0, 1);
-            // Wolniejsze, pełne napięcia przygotowanie lub dynamiczny finisz
             const pEase = k1.isTension ? (0.5 - 0.5 * Math.cos(Math.pow(rawT, 0.85) * Math.PI)) : tvSmoothstep(rawT);
             const bMode = k1.ballEase || "smooth";
             const bEase = bMode === "linear" ? rawT : bMode === "fast" ? (1 - Math.pow(1 - rawT, 1.85)) : pEase;
@@ -25745,11 +25803,9 @@
             let bx = tvLerp(k0.bx, k1.bx, bEase);
             let by = tvLerp(k0.by, k1.by, bEase);
 
-            // Krzywizna podania / strzału po łuku (lob, wrzutka, podkręcony strzał, rzut wolny nad murem)
             if (k1.curveY) by += Math.sin(rawT * Math.PI) * k1.curveY;
             if (k1.curveX) bx += Math.sin(rawT * Math.PI) * k1.curveX;
 
-            // Spokojne, rytmiczne prowadzenie piłki przy nodze / koźle (zero nerwowego drgania)
             if (k1.dribbleAmp && ballDribblePhase >= 0) {
                 const amp = Math.min(3.0, k1.dribbleAmp);
                 const env = Math.sin(rawT * Math.PI);
@@ -25760,7 +25816,6 @@
             const arcZ = k1.arcZ ? 4 * k1.arcZ * rawT * (1 - rawT) : 0;
             const bz = Math.max(0, tvLerp(k0.bz || 0, k1.bz || 0, bEase) + arcZ);
 
-            // Ślad lotu piłki tylko podczas faktycznego podania / strzału w locie
             const showTrail = !!k1.trailKind;
             const trailFromX = k0.bx;
             const trailFromY = k0.by;
@@ -25768,7 +25823,7 @@
             return {
                 att, def,
                 bx, by, bz,
-                carrier: showTrail ? (rawT > 0.86 ? (k1.carrier ?? -1) : -1) : (rawT < 0.48 ? (k0.carrier ?? -1) : (k1.carrier ?? -1)),
+                carrier: showTrail ? (rawT > 0.90 ? (k1.carrier ?? -1) : -1) : (rawT < 0.48 ? (k0.carrier ?? -1) : (k1.carrier ?? -1)),
                 trailKind: showTrail ? k1.trailKind : "",
                 trailFromX, trailFromY,
                 trailProgress: rawT,
@@ -25787,11 +25842,26 @@
         function smoothDampContainerFrame(cacheMap, wrapEl, target, nowMs, kind) {
             let st = cacheMap.get(wrapEl);
             const curHalf = !!target.secondHalf;
-            if (!st || st.wasEmpty || target.empty || st.lastStatus !== target.status || (kind === "fb" && st.lastHalf !== curHalf)) {
+            const snapKey = target.cutSnapKey || "";
+            const isHardSnap = !!snapKey && st && st.cutSnappedKey !== snapKey;
+
+            // Zamroź bieżące pozycje podczas opadania kurtyny przejściowej (zero teleports przed zakryciem sceny!)
+            if (target.freezePose && st && !st.wasEmpty) {
+                st.lastNow = nowMs;
+                return {
+                    ...target,
+                    h: st.h,
+                    a: st.a,
+                    ball: target.ball ? { ...target.ball, x: st.bx, y: st.by, z: st.bz } : null
+                };
+            }
+
+            if (!st || st.wasEmpty || target.empty || st.lastStatus !== target.status || (kind === "fb" && st.lastHalf !== curHalf) || isHardSnap) {
                 st = {
                     lastNow: nowMs,
                     lastStatus: target.status,
                     lastHalf: curHalf,
+                    cutSnappedKey: snapKey,
                     wasEmpty: !!target.empty,
                     h: target.h.map(p => [p[0], p[1]]),
                     a: target.a.map(p => [p[0], p[1]]),
@@ -25815,12 +25885,12 @@
             st.lastStatus = target.status;
             st.lastHalf = curHalf;
 
-            // Bardziej przemyślane, miękkie tłumienie + ograniczenie maksymalnej prędkości na klatkę (brak gwałtownych szarpnięć)
+            // Spójne, bez-lagowe śledzenie (zapobiega opóźnianiu zawodnika względem piłki w locie!)
             const paceMul = Number.isFinite(target.paceMul) ? target.paceMul : 1.0;
-            const pAlpha = 1 - Math.exp(-dt * (kind === "nba" ? 7.6 : 6.4) * paceMul);
-            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 15.5)) : (1 - Math.exp(-dt * 10.5));
-            const maxPStep = (kind === "nba" ? 280 : 225) * paceMul * dt;
-            const maxBStep = (target.fastBall ? 720 : 440) * dt;
+            const pAlpha = 1 - Math.exp(-dt * (kind === "nba" ? 17.0 : 15.0) * paceMul);
+            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 22.0)) : (1 - Math.exp(-dt * 16.5));
+            const maxPStep = (kind === "nba" ? 440 : 380) * paceMul * dt;
+            const maxBStep = (target.fastBall ? 880 : 520) * dt;
 
             for (let i = 0; i < target.h.length; i++) {
                 dampPointToward(st.h[i], target.h[i][0], target.h[i][1], pAlpha, maxPStep);
@@ -25829,10 +25899,28 @@
                 dampPointToward(st.a[i], target.a[i][0], target.a[i][1], pAlpha, maxPStep);
             }
             if (target.ball) {
-                const bPt = [st.bx, st.by];
-                dampPointToward(bPt, target.ball.x, target.ball.y, bAlpha, maxBStep);
-                st.bx = bPt[0];
-                st.by = bPt[1];
+                const activeFly = target.ball.kind && ["PASS", "GOAL", "SAVE", "POST", "SHOT_MAKE", "SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE", "MISS", "REBOUND", "TURNOVER"].includes(target.ball.kind)
+                    && (target.ball.progress ?? 1) < 0.90;
+                const cTeam = (target.carrierSide === "H" || target.carrierSide === "HOME") ? "h"
+                    : (target.carrierSide === "A" || target.carrierSide === "AWAY") ? "a" : "";
+                const cIdx = typeof target.carrierIdx === "number" ? target.carrierIdx : -1;
+                if (!activeFly && cTeam && cIdx >= 0 && st[cTeam]?.[cIdx] && target[cTeam]?.[cIdx]) {
+                    // Kotwica piłki do faktycznej pozycji nosiciela + zachowany mikro-drybling (nigdy nie wyprzedza zawodnika!)
+                    const offX = target.ball.x - target[cTeam][cIdx][0];
+                    const offY = target.ball.y - target[cTeam][cIdx][1];
+                    const ancX = st[cTeam][cIdx][0] + offX;
+                    const ancY = st[cTeam][cIdx][1] + offY;
+                    dampPointToward([st.bx, st.by], ancX, ancY, bAlpha, maxBStep);
+                    const pTmp = [st.bx, st.by];
+                    dampPointToward(pTmp, ancX, ancY, 0.72, maxBStep);
+                    st.bx = pTmp[0];
+                    st.by = pTmp[1];
+                } else {
+                    const bPt = [st.bx, st.by];
+                    dampPointToward(bPt, target.ball.x, target.ball.y, bAlpha, maxBStep);
+                    st.bx = bPt[0];
+                    st.by = bPt[1];
+                }
                 st.bz = tvLerp(st.bz, target.ball.z || 0, Math.min(1, bAlpha * 1.15));
             }
 
@@ -25909,8 +25997,8 @@
                 const d2 = shiftDefHelp(setDef, s2[0][0], s2[0][1], s2);
                 kfs = [
                     { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Wyprowadzenie ataku spod własnego kosza` },
-                    { t: 0.56, att: s1, def: setDef, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, dribbleAmp: 2.5, arcZ: 0.12, phaseText: "⚡ Przejście przez połowę — spokojne ustawienie piątki" },
-                    { t: 1.0, att: s2, def: d2, bx: s2[0][0], by: s2[0][1], bz: 0, carrier: 0, dribbleAmp: 2, isTension: true, phaseText: "🏀 Rozpoznanie obrony z góry łuku" }
+                    { t: 0.56, att: s1, def: setDef, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, dribbleAmp: 2.2, arcZ: 0.12, phaseText: "⚡ Przejście przez połowę — spokojne ustawienie piątki" },
+                    { t: 1.0, att: s2, def: d2, bx: s2[0][0], by: s2[0][1], bz: 0, carrier: 0, dribbleAmp: 1.8, isTension: true, phaseText: "🏀 Rozpoznanie obrony z góry łuku" }
                 ];
             } else if (kind === "PASS") {
                 const rIdx = (seed % 2) + 1;
@@ -25924,34 +26012,39 @@
                 const d2 = shiftDefHelp(setDef, s2[3][0], s2[3][1], s2);
                 kfs = [
                     { t: 0.0, att: setOff, def: setDef, bx: setOff[0][0], by: setOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🔁 Atak pozycyjny — czytanie rotacji obrony` },
-                    { t: 0.36, att: s1, def: d1, bx: s1[rIdx][0], by: s1[rIdx][1], bz: 0, carrier: rIdx, trailKind: "PASS", arcZ: 0.22, phaseText: "🔁 Podanie na skrzydło i wyjście w wolną strefę" },
-                    { t: 0.70, att: s1, def: d1, bx: s1[4][0], by: s1[4][1], bz: 0, carrier: 4, trailKind: "PASS", arcZ: 0.18, phaseText: "🔄 Otwarcie gry przez wysoki półdystans (High Post)" },
+                    { t: 0.24, att: s1, def: d1, bx: setOff[0][0], by: setOff[0][1], bz: 0, carrier: 0, phaseText: "🔁 Wyjście na skrzydło — przygotowanie linii podania" },
+                    { t: 0.48, att: s1, def: d1, bx: s1[rIdx][0], by: s1[rIdx][1], bz: 0, carrier: rIdx, trailKind: "PASS", arcZ: 0.22, phaseText: "🔁 Podanie na skrzydło" },
+                    { t: 0.72, att: s2, def: d2, bx: s2[4][0], by: s2[4][1], bz: 0, carrier: 4, trailKind: "PASS", arcZ: 0.18, phaseText: "🔄 Otwarcie gry przez High Post — strzelec ustawia róg" },
                     { t: 1.0, att: s2, def: d2, bx: s2[3][0], by: s2[3][1], bz: 0, carrier: 3, trailKind: "PASS", arcZ: 0.28, isTension: true, phaseText: "🔁 Przerzut na słabą stronę po serii podań!" }
                 ];
             } else if (kind === "SCREEN") {
-                const s1 = setOff.map(p => [...p]);
-                s1[4] = [sx(576), 235 - topSide * 18];
-                s1[0] = [sx(536), 235 + topSide * 22];
-                const d1 = shiftDefHelp(setDef, s1[0][0], s1[0][1], s1);
-                const s2 = s1.map(p => [...p]);
-                s2[0] = [sx(618), 235 - topSide * 44];
-                s2[4] = [sx(702), 235 + topSide * 12];
-                const d2 = shiftDefHelp(setDef, s2[0][0], s2[0][1], s2);
-                d2[0] = [sx(642), 235 - topSide * 28];
-                d2[4] = [sx(734), 235];
+                const sScr = setOff.map(p => [...p]);
+                sScr[4] = [sx(576), 235 - topSide * 18];
+                sScr[0] = [sx(536), 235 + topSide * 22];
+                const dScr = shiftDefHelp(setDef, sScr[0][0], sScr[0][1], sScr);
+                const sDrive = sScr.map(p => [...p]);
+                sDrive[0] = [sx(618), 235 - topSide * 44];
+                const dDrive = shiftDefHelp(setDef, sDrive[0][0], sDrive[0][1], sDrive);
+                dDrive[0] = [sx(642), 235 - topSide * 28];
+                const sRoll = sDrive.map(p => [...p]);
+                sRoll[4] = [sx(702), 235 + topSide * 12];
+                const dRoll = dDrive.map(p => [...p]);
+                dRoll[4] = [sx(734), 235];
                 kfs = [
                     { t: 0.0, att: setOff, def: setDef, bx: setOff[0][0], by: setOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🔄 Przywołanie zasłony na górze łuku` },
-                    { t: 0.45, att: s1, def: d1, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, dribbleAmp: 2.5, phaseText: "🔄 Twarda zasłona Pick & Roll — obrońca zahaczony!" },
-                    { t: 1.0, att: s2, def: d2, bx: s2[0][0], by: s2[0][1], bz: 0, carrier: 0, dribbleAmp: 2.5, isTension: true, phaseText: "⚡ Wyjście zza zasłony i ścięcie centra pod obręcz" }
+                    { t: 0.36, att: sScr, def: dScr, bx: sScr[0][0], by: sScr[0][1], bz: 0, carrier: 0, dribbleAmp: 1.8, phaseText: "🔄 Center stawia twardą zasłonę Pick & Roll" },
+                    { t: 0.72, att: sDrive, def: dDrive, bx: sDrive[0][0], by: sDrive[0][1], bz: 0, carrier: 0, dribbleAmp: 2.2, phaseText: "⚡ Wyjście kozłującego ciasno po postawionej zasłonie!" },
+                    { t: 1.0, att: sRoll, def: dRoll, bx: sRoll[0][0], by: sRoll[0][1], bz: 0, carrier: 0, dribbleAmp: 1.8, isTension: true, phaseText: "⚡ Ścięcie centra pod obręcz — szukanie podania" }
                 ];
             } else if (kind === "FT_MAKE") {
                 const ftX = sx(695);
                 const ftOff = [[sx(560), 235], [ftX, 235], [sx(752), 146], [sx(788), 324], [sx(752), 324]];
                 const ftDef = [[sx(560), 185], [sx(788), 146], [sx(820), 146], [sx(820), 324], [sx(748), 146]];
-                const ftPrep = ftOff.map((p, i) => i === 1 ? [sx(677), 235] : p);
+                const ftPrep = ftOff.map((p, i) => i === 1 ? [sx(684), 235] : p);
                 kfs = [
-                    { t: 0.0, att: ftPrep, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}✨ Przygotowanie na linii rzutów wolnych` },
-                    { t: 0.56, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, dribbleAmp: 1.5, arcZ: 0.14, phaseText: "⏳ Chwila skupienia na linii — oddech strzelca..." },
+                    { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}✨ Przygotowanie na linii rzutów wolnych` },
+                    { t: 0.32, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, dribbleAmp: 1.2, phaseText: "✨ Ustawienie stóp na linii rzutów wolnych" },
+                    { t: 0.58, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Chwila skupienia na linii — oddech strzelca..." },
                     { t: 0.96, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.72, curveY: -22, phaseText: "✨ Celny rzut wolny (+1)!" },
                     { t: 1.0, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "✨ Rzut wolny w koszu (+1)!" }
                 ];
@@ -25968,9 +26061,10 @@
                     const p3Def = shiftDefHelp(setDef, p3Off[2][0], p3Off[2][1], p3Off);
                     kfs = [
                         { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Rozpoczęcie ataku z obwodu` },
-                        { t: 0.22, att: p1Off, def: setDef, bx: p1Off[1][0], by: p1Off[1][1], bz: 0, carrier: 1, trailKind: "PASS", phaseText: "🔁 Zagranie na skrzydło — obwodzenie obrony" },
-                        { t: 0.44, att: p2Off, def: p2Def, bx: p2Off[0][0], by: p2Off[0][1], bz: 0, carrier: 0, trailKind: "PASS", dribbleAmp: 2.8, phaseText: "⚡ Wjazd w pomalowane — pomoc zbiega do środka!" },
-                        { t: 0.62, att: p3Off, def: p3Def, bx: p3Off[2][0], by: p3Off[2][1], bz: 0, carrier: 2, trailKind: "PASS", arcZ: 0.25, phaseText: "🔁 Wyrzut na obwód — szybka rotacja piłki!" },
+                        { t: 0.20, att: p1Off, def: setDef, bx: p1Off[0][0], by: p1Off[0][1], bz: 0, carrier: 0, phaseText: "🔁 Ustawienie piątki 4-out na połowie rywala" },
+                        { t: 0.36, att: p1Off, def: setDef, bx: p1Off[1][0], by: p1Off[1][1], bz: 0, carrier: 1, trailKind: "PASS", phaseText: "🔁 Zagranie na skrzydło — obwodzenie obrony" },
+                        { t: 0.54, att: p2Off, def: p2Def, bx: p2Off[0][0], by: p2Off[0][1], bz: 0, carrier: 0, trailKind: "PASS", dribbleAmp: 2.2, phaseText: "⚡ Wjazd w pomalowane — pomoc zbiega do środka!" },
+                        { t: 0.66, att: p3Off, def: p3Def, bx: p3Off[2][0], by: p3Off[2][1], bz: 0, carrier: 2, trailKind: "PASS", arcZ: 0.24, phaseText: "🔁 Wyrzut na obwód — szybka rotacja piłki!" },
                         { t: 0.78, att: p3Off, def: p3Def, bx: p3Off[3][0], by: p3Off[3][1], bz: 0, carrier: 3, trailKind: "PASS", isTension: true, arcZ: 0.22, phaseText: `${clutchNote}⏳ Extra pass w róg — strzelec łapie rytm przed trójką...` },
                         { t: 0.96, att: p3Off, def: p3Def, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.96, curveY: -26, phaseText: "🎯 Rzut za 3 z rogu — wysoki łuk nad ręką!" },
                         { t: 1.0, att: p3Off, def: p3Def, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 CZYSTA TRÓJKA (+3)!" }
@@ -25990,10 +26084,11 @@
                     stepDef[shIdx] = [sx(668), oppWingY - topSide * 44];
                     kfs = [
                         { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Rozstawienie 4-out na obwodzie` },
-                        { t: 0.24, att: isoOff, def: isoDef, bx: isoOff[shIdx][0], by: isoOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", phaseText: "🎭 Czyszczenie strony do pojedynku 1v1" },
-                        { t: 0.46, att: probeOff, def: isoDef, bx: probeOff[shIdx][0], by: probeOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 3.0, phaseText: "⚡ Zwód crossover — obrońca cofa na piętach!" },
-                        { t: 0.66, att: stepOff, def: stepDef, bx: stepOff[shIdx][0], by: stepOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 2.0, phaseText: "🎭 Twardy step-back za linię 3 punktów" },
-                        { t: 0.78, att: stepOff, def: stepDef, bx: stepOff[shIdx][0], by: stepOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Wyskoki nad obrońcą — pełne napięcie przed wypuszczeniem...` },
+                        { t: 0.22, att: isoOff, def: isoDef, bx: isoOff[0][0], by: isoOff[0][1], bz: 0, carrier: 0, phaseText: "🎭 Czyszczenie strony przed izolacją" },
+                        { t: 0.36, att: isoOff, def: isoDef, bx: isoOff[shIdx][0], by: isoOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", phaseText: "🎭 Podanie na izolację 1v1" },
+                        { t: 0.54, att: probeOff, def: isoDef, bx: probeOff[shIdx][0], by: probeOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 2.8, phaseText: "⚡ Zwód crossover — obrońca cofa na piętach!" },
+                        { t: 0.68, att: stepOff, def: stepDef, bx: stepOff[shIdx][0], by: stepOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 1.8, phaseText: "🎭 Twardy step-back za linię 3 punktów" },
+                        { t: 0.80, att: stepOff, def: stepDef, bx: stepOff[shIdx][0], by: stepOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Wyskok nad obrońcą — pełne napięcie przed wypuszczeniem...` },
                         { t: 0.96, att: stepOff, def: stepDef, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 1.0, curveY: -24, phaseText: "🎯 Step-back za 3 w powietrzu!" },
                         { t: 1.0, att: stepOff, def: stepDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 STEP-BACK ZA 3 W SIATCE (+3)!" }
                     ];
@@ -26007,9 +26102,11 @@
                     d2[1] = [sx(692), wingY + (topSide < 0 ? 52 : -52)];
                     kfs = [
                         { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Wyprowadzenie akcji kombinacyjnej` },
-                        { t: 0.28, att: s1, def: d1, bx: s1[4][0], by: s1[4][1], bz: 0, carrier: 4, trailKind: "PASS", phaseText: "🔄 Podanie do wysokiego — pod koszem podwójna zasłona!" },
-                        { t: 0.56, att: s2, def: d2, bx: s2[1][0], by: s2[1][1], bz: 0, carrier: 1, trailKind: "PASS", arcZ: 0.28, phaseText: "🚀 Wyjście strzelca zza zasłony bez piłki i podanie w tempo!" },
-                        { t: 0.78, att: s2, def: d2, bx: s2[1][0], by: s2[1][1], bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Chwila na złapanie równowagi — obrońca spóźniony na zasłonie..." },
+                        { t: 0.22, att: s1, def: d1, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, phaseText: "🔄 Wysocy zajmują miejsca do podwójnej zasłony (Pin-Down)" },
+                        { t: 0.36, att: s1, def: d1, bx: s1[4][0], by: s1[4][1], bz: 0, carrier: 4, trailKind: "PASS", phaseText: "🔄 Podanie do wysokiego — strzelec rusza zza zasłony!" },
+                        { t: 0.56, att: s2, def: d2, bx: s2[4][0], by: s2[4][1], bz: 0, carrier: 4, phaseText: "🚀 Wyjście strzelca na skrzydło zanim poleci podanie" },
+                        { t: 0.70, att: s2, def: d2, bx: s2[1][0], by: s2[1][1], bz: 0, carrier: 1, trailKind: "PASS", arcZ: 0.26, phaseText: "🎯 Podanie w tempo na otwarte skrzydło!" },
+                        { t: 0.80, att: s2, def: d2, bx: s2[1][0], by: s2[1][1], bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Chwila na złapanie równowagi — obrońca spóźniony na zasłonie..." },
                         { t: 0.96, att: s2, def: d2, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.95, curveY: -22, phaseText: "🎯 Czysty rzut po zasłonie (catch & shoot)!" },
                         { t: 1.0, att: s2, def: d2, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 CELNA TRÓJKA PO ZASŁONIE (+3)!" }
                     ];
@@ -26024,10 +26121,11 @@
                     const d2 = shiftDefHelp(setDef, s2[shIdx][0], s2[shIdx][1], s2);
                     kfs = [
                         { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Atak z obwodu` },
-                        { t: 0.26, att: setOff, def: setDef, bx: setOff[1][0], by: setOff[1][1], bz: 0, carrier: 1, trailKind: "PASS", phaseText: "🔁 Przerzut na skrzydło — zmiana kąta ataku" },
-                        { t: 0.48, att: s1, def: d1, bx: s1[isPost ? 4 : 0][0], by: s1[isPost ? 4 : 0][1], bz: 0, carrier: isPost ? 4 : 0, trailKind: "PASS", dribbleAmp: 2.2, phaseText: isPost ? "🧱 Podanie pod kosz — podwojenie wymusza wyrzut!" : "🔄 Pick & Pop — obaj obrońcy idą na kozłującego!" },
-                        { t: 0.66, att: s2, def: d2, bx: s2[shIdx][0], by: s2[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", arcZ: 0.30, phaseText: "🎯 Odegranie na czystą pozycję za łukiem!" },
-                        { t: 0.78, att: s2, def: d2, bx: s2[shIdx][0], by: s2[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Strzelec celuje zza linii — obrona biegnie do bloku...` },
+                        { t: 0.22, att: setOff, def: setDef, bx: setOff[0][0], by: setOff[0][1], bz: 0, carrier: 0, phaseText: "🔁 Ustawienie piątki na obwodzie" },
+                        { t: 0.36, att: setOff, def: setDef, bx: setOff[1][0], by: setOff[1][1], bz: 0, carrier: 1, trailKind: "PASS", phaseText: "🔁 Przerzut na skrzydło — zmiana kąta ataku" },
+                        { t: 0.54, att: s1, def: d1, bx: s1[isPost ? 4 : 0][0], by: s1[isPost ? 4 : 0][1], bz: 0, carrier: isPost ? 4 : 0, trailKind: "PASS", dribbleAmp: 2.0, phaseText: isPost ? "🧱 Podanie pod kosz — podwojenie wymusza wyrzut!" : "🔄 Pick & Pop — obaj obrońcy idą na kozłującego!" },
+                        { t: 0.68, att: s2, def: d2, bx: s2[shIdx][0], by: s2[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", arcZ: 0.30, phaseText: "🎯 Odegranie na czystą pozycję za łukiem!" },
+                        { t: 0.80, att: s2, def: d2, bx: s2[shIdx][0], by: s2[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Strzelec celuje zza linii — obrona biegnie do bloku...` },
                         { t: 0.96, att: s2, def: d2, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 1.0, curveY: -20, phaseText: "🎯 Daleki rzut za 3 z pełną rotacją!" },
                         { t: 1.0, att: s2, def: d2, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 CELNA TRÓJKA (+3)!" }
                     ];
@@ -26037,9 +26135,9 @@
                     const d1 = setDef.map(p => [tvLerp(p[0], basketX, 0.25), tvLerp(p[1], 235, 0.25)]);
                     kfs = [
                         { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}⚡ Pchnięcie kontry po obronie` },
-                        { t: 0.34, att: s1, def: d1, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, dribbleAmp: 2.8, phaseText: "🔥 Obrona cofa głęboko w pole trzech sekund!" },
-                        { t: 0.58, att: s1, def: d1, bx: s1[2][0], by: s1[2][1], bz: 0, carrier: 2, trailKind: "PASS", arcZ: 0.22, phaseText: "🎯 Wycofanie do wbiegającego z drugiej fali (Trail 3)" },
-                        { t: 0.77, att: s1, def: d1, bx: s1[2][0], by: s1[2][1], bz: 0, carrier: 2, isTension: true, phaseText: "⏳ Chwila namierzenia obręczy w pełnym biegu..." },
+                        { t: 0.34, att: s1, def: d1, bx: s1[0][0], by: s1[0][1], bz: 0, carrier: 0, dribbleAmp: 2.4, phaseText: "🔥 Obrona cofa głęboko — #3 wbiegający z drugiej fali gotowy!" },
+                        { t: 0.60, att: s1, def: d1, bx: s1[2][0], by: s1[2][1], bz: 0, carrier: 2, trailKind: "PASS", arcZ: 0.22, phaseText: "🎯 Wycofanie do wbiegającego z drugiej fali (Trail 3)" },
+                        { t: 0.78, att: s1, def: d1, bx: s1[2][0], by: s1[2][1], bz: 0, carrier: 2, isTension: true, phaseText: "⏳ Chwila namierzenia obręczy..." },
                         { t: 0.96, att: s1, def: d1, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.98, curveY: -22, phaseText: "🎯 Rzut z kontry za 3 punkty!" },
                         { t: 1.0, att: s1, def: d1, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 TRÓJKA Z KONTRY W KOSZU (+3)!" }
                     ];
@@ -26063,18 +26161,20 @@
                     if (v === 5 || v === 1) {
                         const isAlley = v === 1;
                         const runnerIdx = isAlley ? 4 : 1;
-                        const midOff = setOff.map(p => [...p]);
+                        const scrPrep = setOff.map(p => [...p]);
+                        if (isAlley) scrPrep[4] = [sx(586), elbowY];
+                        const midOff = scrPrep.map(p => [...p]);
                         midOff[0] = [sx(595), 235];
                         midOff[runnerIdx] = [sx(726), isAlley ? 158 : 235];
                         const midDef = shiftDefHelp(setDef, midOff[0][0], midOff[0][1], midOff);
                         const finOff = midOff.map(p => [...p]);
-                        finOff[runnerIdx] = [sx(812), 235];
+                        finOff[runnerIdx] = [sx(810), 235];
                         kfs = [
                             { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}${isAlley ? "⚡ Rozegranie Pick & Roll" : "🔥 SZYBKA KONTRA!"}` },
-                            { t: 0.28, att: setOff, def: setDef, bx: setOff[1][0], by: setOff[1][1], bz: 0, carrier: 1, trailKind: "PASS", phaseText: "🔁 Przerzut otwierający linię podania" },
-                            { t: 0.52, att: midOff, def: midDef, bx: midOff[0][0], by: midOff[0][1], bz: 0, carrier: 0, trailKind: "PASS", dribbleAmp: 2.5, phaseText: isAlley ? "🚀 Ścięcie centra za plecy obrońcy!" : "🔥 Atak w przewadze 3v2!" },
-                            { t: 0.72, att: midOff, def: midDef, bx: midOff[0][0], by: midOff[0][1], bz: 0.1, carrier: 0, isTension: true, phaseText: isAlley ? "⏳ Oko na centra lecącego w górę nad obręczą..." : "⏳ Decydujący krok przed podaniem w tempo!" },
-                            { t: 0.84, att: finOff, def: midDef, bx: finOff[runnerIdx][0], by: finOff[runnerIdx][1], bz: 0.45, carrier: runnerIdx, trailKind: "PASS", ballEase: "fast", arcZ: isAlley ? 0.88 : 0.32, phaseText: isAlley ? "🚀 LOB ALLEY-OOP W POWIETRZE!" : "⚡ Ostatnie podanie na wolne pole!" },
+                            { t: 0.22, att: scrPrep, def: setDef, bx: scrPrep[0][0], by: scrPrep[0][1], bz: 0, carrier: 0, phaseText: isAlley ? "🔄 Zasłona wysokiego przed ścięciem pod obręcz" : "🔥 Przejście do ataku w przewadze 3v2" },
+                            { t: 0.44, att: midOff, def: midDef, bx: midOff[0][0], by: midOff[0][1], bz: 0, carrier: 0, dribbleAmp: 2.2, phaseText: isAlley ? "🚀 Rozgrywający mija zasłonę, a center wbiega pod kosz!" : "🔥 Skrzydłowy wyprzedza obronę w polu trzech sekund!" },
+                            { t: 0.64, att: finOff, def: midDef, bx: midOff[0][0], by: midOff[0][1], bz: 0.08, carrier: 0, isTension: true, phaseText: isAlley ? "⏳ Oko na centra wbiegającego pod obręcz..." : "⏳ Decydujący krok przed podaniem w tempo!" },
+                            { t: 0.82, att: finOff, def: midDef, bx: finOff[runnerIdx][0], by: finOff[runnerIdx][1], bz: 0.42, carrier: runnerIdx, trailKind: "PASS", ballEase: "fast", arcZ: isAlley ? 0.88 : 0.30, phaseText: isAlley ? "🚀 LOB ALLEY-OOP W POWIETRZE!" : "⚡ Ostatnie podanie na wolne pole!" },
                             { t: 0.96, att: finOff, def: midDef, bx: basketX, by: basketY, bz: 0.12, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.40, phaseText: "💥 WSAD NAD OBRĘCZĄ!" },
                             { t: 1.0, att: finOff, def: midDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🏀 PUNKTY Z POMALOWANEGO (+2)!" }
                         ];
@@ -26089,8 +26189,9 @@
                         const d2 = shiftDefHelp(setDef, p2Off[4][0], p2Off[4][1], p2Off);
                         kfs = [
                             { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Ustawienie w ataku pozycyjnym` },
-                            { t: 0.28, att: p1Off, def: setDef, bx: p1Off[4][0], by: p1Off[4][1], bz: 0, carrier: 4, trailKind: "PASS", phaseText: "🔁 Wejście piłki na wysoki łokieć (Elbow)" },
-                            { t: 0.56, att: p2Off, def: d2, bx: p2Off[4][0], by: p2Off[4][1], bz: 0, carrier: 4, isTension: true, phaseText: "🎭 Zmyłka przekazania (Fake DHO) — skrzydłowy rusza za plecy!" },
+                            { t: 0.22, att: p1Off, def: setDef, bx: p1Off[0][0], by: p1Off[0][1], bz: 0, carrier: 0, phaseText: "🔁 Center ustawia się na wysokim łokciu" },
+                            { t: 0.36, att: p1Off, def: setDef, bx: p1Off[4][0], by: p1Off[4][1], bz: 0, carrier: 4, trailKind: "PASS", phaseText: "🔁 Podanie na Elbow — przygotowanie ścięcia" },
+                            { t: 0.56, att: p3Off, def: d2, bx: p2Off[4][0], by: p2Off[4][1], bz: 0, carrier: 4, isTension: true, phaseText: "🎭 Zmyłka przekazania (Fake DHO) — skrzydłowy wbiegł wzdłuż linii!" },
                             { t: 0.78, att: p3Off, def: d2, bx: p3Off[3][0], by: p3Off[3][1], bz: 0, carrier: 3, trailKind: "PASS", ballEase: "fast", arcZ: 0.16, phaseText: "🎯 Podanie kozłem do ścinającego backdoor!" },
                             { t: 0.96, att: p3Off, def: d2, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.34, phaseText: "🏀 Odwrotny layup o tablicę!" },
                             { t: 1.0, att: p3Off, def: d2, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🏀 CELNY BACKDOOR LAYUP (+2)!" }
@@ -26109,10 +26210,11 @@
                         finDef[shIdx] = isFade ? [sx(748), elbowY + 12] : [sx(788), 250];
                         kfs = [
                             { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Budowanie akcji z serią podań` },
-                            { t: 0.24, att: p1Off, def: setDef, bx: p1Off[2][0], by: p1Off[2][1], bz: 0, carrier: 2, trailKind: "PASS", phaseText: "🔁 Przerzut na skrzydło — szukanie luki" },
-                            { t: 0.48, att: midOff, def: midDef, bx: midOff[shIdx][0], by: midOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", dribbleAmp: 2.5, phaseText: isFade ? "🎭 Wejście na półdystans 1v1" : "⚡ Mijanie pierwszej linii obrony!" },
-                            { t: 0.68, att: finOff, def: finDef, bx: finOff[shIdx][0], by: finOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 1.8, phaseText: isFade ? "🎯 Zwód ciałem na półdystansie..." : isFloater ? "🎯 Wysoka pompka przed blokiem..." : "⚡ Euro-step przy obręczy!" },
-                            { t: 0.79, att: finOff, def: finDef, bx: finOff[shIdx][0], by: finOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Chwila w zawisie przed wypuszczeniem rzutu...` },
+                            { t: 0.20, att: p1Off, def: setDef, bx: p1Off[0][0], by: p1Off[0][1], bz: 0, carrier: 0, phaseText: "🔁 Ustawienie ataku pozycyjnego" },
+                            { t: 0.34, att: p1Off, def: setDef, bx: p1Off[2][0], by: p1Off[2][1], bz: 0, carrier: 2, trailKind: "PASS", phaseText: "🔁 Przerzut na skrzydło — szukanie luki" },
+                            { t: 0.50, att: midOff, def: midDef, bx: midOff[shIdx][0], by: midOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", dribbleAmp: 2.2, phaseText: isFade ? "🎭 Wejście na półdystans 1v1" : "⚡ Mijanie pierwszej linii obrony!" },
+                            { t: 0.68, att: finOff, def: finDef, bx: finOff[shIdx][0], by: finOff[shIdx][1], bz: 0, carrier: shIdx, dribbleAmp: 1.5, phaseText: isFade ? "🎯 Zwód ciałem na półdystansie..." : isFloater ? "🎯 Wysoka pompka przed blokiem..." : "⚡ Euro-step przy obręczy!" },
+                            { t: 0.80, att: finOff, def: finDef, bx: finOff[shIdx][0], by: finOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: `${clutchNote}⏳ Chwila w zawisie przed wypuszczeniem rzutu...` },
                             { t: 0.96, att: finOff, def: finDef, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: isFloater ? 0.78 : isFade ? 0.65 : 0.36, phaseText: "🏀 Piłka leci do obręczy!" },
                             { t: 1.0, att: finOff, def: finDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🏀 CELNY RZUT ZA 2 (+2)!" }
                         ];
@@ -26132,9 +26234,10 @@
                 rebOff[4] = [sx(794), 216]; rebDef[4] = [sx(810), 246];
                 kfs = [
                     { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Rozgrywanie ataku po obwodzie` },
-                    { t: 0.26, att: setOff, def: setDef, bx: setOff[3][0], by: setOff[3][1], bz: 0, carrier: 3, trailKind: "PASS", phaseText: "🔁 Zmyłka na rogu i przerzut" },
-                    { t: 0.48, att: shOff, def: shDef, bx: shOff[shIdx][0], by: shOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", phaseText: isBlock ? "⚡ Agresywny wjazd pod obręcz..." : "🎯 Składanie się do trudnego rzutu pod kryciem..." },
-                    { t: 0.62, att: shOff, def: shDef, bx: shOff[shIdx][0], by: shOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: isBlock ? "⏳ Wyskoki pod samą obręczą..." : "⏳ Ręka obrońcy tuż przed twarzą strzelca!" },
+                    { t: 0.22, att: setOff, def: setDef, bx: setOff[0][0], by: setOff[0][1], bz: 0, carrier: 0, phaseText: "🔁 Rozciągnięcie gry" },
+                    { t: 0.34, att: setOff, def: setDef, bx: setOff[3][0], by: setOff[3][1], bz: 0, carrier: 3, trailKind: "PASS", phaseText: "🔁 Zmyłka na rogu i przerzut" },
+                    { t: 0.50, att: shOff, def: shDef, bx: shOff[shIdx][0], by: shOff[shIdx][1], bz: 0, carrier: shIdx, trailKind: "PASS", phaseText: isBlock ? "⚡ Wjazd pod kosz — obrońca staje na linii bloku!" : "🎯 Przygotowanie rzutu pod ścisłym kryciem..." },
+                    { t: 0.64, att: shOff, def: shDef, bx: shOff[shIdx][0], by: shOff[shIdx][1], bz: 0, carrier: shIdx, isTension: true, phaseText: isBlock ? "⏳ Wyskoki pod samą obręczą — styk rąk..." : "⏳ Ręka obrońcy tuż przed twarzą strzelca!" },
                     isBlock
                         ? { t: 0.80, att: shOff, def: shDef, bx: sx(792), by: 235, bz: 0.45, carrier: -1, trailKind: "REBOUND", ballEase: "linear", blockFlash: true, phaseText: "🛡️ POTĘŻNY BLOK W OBRONIE!" }
                         : { t: 0.80, att: rebOff, def: rebDef, bx: basketX, by: basketY, bz: 0.25, carrier: -1, trailKind: "MISS", ballEase: "linear", arcZ: isMiss3 ? 0.92 : 0.58, phaseText: "💥 Rykoszet od obręczy — walka o zbiórkę!" },
@@ -26151,15 +26254,75 @@
                 stealDef[1] = [sx(495), 212];
                 kfs = [
                     { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Atak pod wysoką presją` },
-                    { t: 0.42, att: trOff, def: trDef, bx: trOff[0][0], by: trOff[0][1], bz: 0, carrier: 0, isTension: true, dribbleAmp: 2.5, phaseText: "🧱 Podwojenie na obwodzie — obrońcy zamykają linię podania!" },
+                    { t: 0.42, att: trOff, def: trDef, bx: trOff[0][0], by: trOff[0][1], bz: 0, carrier: 0, isTension: true, dribbleAmp: 2.2, phaseText: "🧱 Podwojenie na obwodzie — obrońcy zamykają linię podania!" },
                     { t: 0.72, att: trOff, def: trDef, bx: trDef[1][0], by: trDef[1][1], bz: 0.1, carrier: 6, trailKind: "TURNOVER", ballEase: "fast", arcZ: 0.2, phaseText: "🛡️ PRZECHWYT! Czytane podanie!" },
-                    { t: 1.0, att: trOff, def: stealDef, bx: stealDef[1][0], by: stealDef[1][1], bz: 0, carrier: 6, dribbleAmp: 2.5, phaseText: "⚡ Przejście obrony do kontry!" }
+                    { t: 1.0, att: trOff, def: stealDef, bx: stealDef[1][0], by: stealDef[1][1], bz: 0, carrier: 6, dribbleAmp: 2.2, phaseText: "⚡ Przejście obrony do kontry!" }
                 ];
             }
             return { kfs, seed, kind };
         }
 
-        function buildNBAPossessionChoreo(match, prevEv, nextEv, evIdx, isHomeOff, hoopSide, u) {
+        function getNBAEventEndInfo(ev) {
+            if (!ev) return { endTeam: "HOME", endCarrierIdx: 0 };
+            const opp = ev.team === "HOME" ? "AWAY" : "HOME";
+            if (ev.actionKind === "REBOUND") {
+                return { endTeam: ev.isOffReb ? ev.team : opp, endCarrierIdx: 4 };
+            }
+            if (ev.actionKind === "TURNOVER") {
+                return { endTeam: opp, endCarrierIdx: 1 };
+            }
+            return { endTeam: ev.team || "HOME", endCarrierIdx: 0 };
+        }
+
+        function checkNBASeamContinuity(match, prevEv, nextEv, evIdx) {
+            if (!prevEv || evIdx <= 0) return { needsCut: false, pLast: null, prevCarrier: 0 };
+            if (prevEv.period !== nextEv.period || (prevEv.period <= 2 && nextEv.period > 2)) {
+                return { needsCut: true, label: `⏱️ NOWA KWARTA · Q${nextEv.period}` };
+            }
+            if (nextEv.actionKind === "FT_MAKE") {
+                return { needsCut: true, label: `⚖️ RZUT WOLNY · ${getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam)}` };
+            }
+            if (prevEv.actionKind === "FT_MAKE") {
+                return { needsCut: true, label: `🏀 WZNOWIENIE GRY` };
+            }
+            const isPrevScore = ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind);
+            const endInfo = getNBAEventEndInfo(prevEv);
+            const nextTeamNm = getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam);
+            if (isPrevScore) {
+                return { needsCut: true, label: `🏀 PO KOSZU · ${nextTeamNm}` };
+            }
+            if (endInfo.endTeam !== nextEv.team) {
+                return { needsCut: true, label: `🔄 ZMIANA POSIADANIA · ${nextTeamNm}` };
+            }
+
+            const prevToRight = (prevEv.court?.hoopSide || (prevEv.period <= 2 ? (prevEv.team === "HOME" ? "RIGHT" : "LEFT") : (prevEv.team === "HOME" ? "LEFT" : "RIGHT"))) === "RIGHT";
+            const psx = x => (prevToRight ? x : 900 - x);
+            const prevBuilt = buildNBAChoreoKeyframes(match, prevEv, evIdx - 1, psx, prevToRight ? 832 : 68, 235);
+            const pLast = prevBuilt.kfs[prevBuilt.kfs.length - 1];
+            const hoopSide = nextEv.court?.hoopSide || (nextEv.period <= 2 ? (nextEv.team === "HOME" ? "RIGHT" : "LEFT") : (nextEv.team === "HOME" ? "LEFT" : "RIGHT"));
+            const curToRight = hoopSide === "RIGHT";
+            const csx = x => (curToRight ? x : 900 - x);
+            const curBuilt = buildNBAChoreoKeyframes(match, nextEv, evIdx, csx, curToRight ? 832 : 68, 235);
+            const kNextTarget = curBuilt.kfs[Math.min(1, curBuilt.kfs.length - 1)];
+
+            if (!pLast || !kNextTarget) return { needsCut: true, label: `🎬 NOWA AKCJA · ${nextTeamNm}` };
+
+            // Sprawdź czy dystans z pozycji końca prevEv do klatki docelowej kfs[1] nie zmusza zawodników do nierealnego sprintu przez cały parkiet
+            const prevHomeOff = prevEv.team === "HOME";
+            const curHomeOff = nextEv.team === "HOME";
+            const pAtt = (curHomeOff === prevHomeOff) ? pLast.att : pLast.def;
+            let maxDisp = 0;
+            for (let i = 0; i < 5; i++) {
+                const d = Math.hypot(pAtt[i][0] - kNextTarget.att[i][0], pAtt[i][1] - kNextTarget.att[i][1]);
+                if (d > maxDisp) maxDisp = d;
+            }
+            if (maxDisp > 220) {
+                return { needsCut: true, label: `⚡ PRZEJŚCIE DO ATAKU · ${nextTeamNm}` };
+            }
+            return { needsCut: false, pLast, prevCarrier: endInfo.endCarrierIdx, maxDisp };
+        }
+
+        function buildNBAPossessionChoreo(match, prevEv, nextEv, evIdx, isHomeOff, hoopSide, u, seamlessInfo = null) {
             const toRight = hoopSide === "RIGHT";
             const sx = x => (toRight ? x : 900 - x);
             const basketX = toRight ? 832 : 68;
@@ -26167,37 +26330,26 @@
             const built = buildNBAChoreoKeyframes(match, nextEv, evIdx, sx, basketX, basketY);
             const kfs = built.kfs.map(k => ({ ...k, att: k.att.map(p => [...p]), def: k.def.map(p => [...p]) }));
 
-            // Płynne przejęcie pozycji końcowej z poprzedniego zdarzenia (zero teleportów i resetów jak NPC!)
-            if (prevEv && evIdx > 0 && kfs.length >= 2 && nextEv.actionKind !== "FT_MAKE" && !(prevEv.period <= 2 && nextEv.period > 2)) {
-                const prevToRight = (prevEv.court?.hoopSide || (prevEv.period <= 2 ? (prevEv.team === "HOME" ? "RIGHT" : "LEFT") : (prevEv.team === "HOME" ? "LEFT" : "RIGHT"))) === "RIGHT";
-                const psx = x => (prevToRight ? x : 900 - x);
-                const prevBuilt = buildNBAChoreoKeyframes(match, prevEv, evIdx - 1, psx, prevToRight ? 832 : 68, 235);
-                const pLast = prevBuilt.kfs[prevBuilt.kfs.length - 1];
-                if (pLast) {
-                    const prevHomeOff = prevEv.team === "HOME";
-                    const prevEndH = prevHomeOff ? pLast.att : pLast.def;
-                    const prevEndA = prevHomeOff ? pLast.def : pLast.att;
-                    const sameTeam = prevEv.team === nextEv.team;
-                    const isPrevScore = ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind);
-
-                    if (sameTeam || prevEv.actionKind === "TURNOVER" || prevEv.actionKind === "REBOUND") {
-                        kfs[0].att = (isHomeOff ? prevEndH : prevEndA).map(p => [...p]);
-                        kfs[0].def = (isHomeOff ? prevEndA : prevEndH).map(p => [...p]);
-                        kfs[0].bx = pLast.bx;
-                        kfs[0].by = pLast.by;
-                        kfs[0].bz = pLast.bz || 0;
-                    } else if (isPrevScore) {
-                        // Wybicie zza linii końcowej po celnym rzucie rywala
-                        const oppBasketX = toRight ? 48 : 852;
-                        kfs[0].att = kfs[0].att.map((p, i) => i === 4 ? [oppBasketX, 210] : p);
-                        kfs[0].bx = oppBasketX;
-                        kfs[0].by = 210;
+            if (seamlessInfo && !seamlessInfo.needsCut && seamlessInfo.pLast && kfs.length >= 2) {
+                const pLast = seamlessInfo.pLast;
+                const prevHomeOff = prevEv.team === "HOME";
+                const prevEndH = prevHomeOff ? pLast.att : pLast.def;
+                const prevEndA = prevHomeOff ? pLast.def : pLast.att;
+                kfs[0].att = (isHomeOff ? prevEndH : prevEndA).map(p => [...p]);
+                kfs[0].def = (isHomeOff ? prevEndA : prevEndH).map(p => [...p]);
+                kfs[0].bx = pLast.bx;
+                kfs[0].by = pLast.by;
+                kfs[0].bz = pLast.bz || 0;
+                if (typeof seamlessInfo.prevCarrier === "number") {
+                    kfs[0].carrier = seamlessInfo.prevCarrier;
+                    if (kfs[1].carrier !== kfs[0].carrier && !kfs[1].trailKind && Math.hypot(kfs[1].bx - kfs[0].bx, kfs[1].by - kfs[0].by) > 18) {
+                        kfs[1].trailKind = "PASS";
                     }
                 }
             }
 
             const f = evalWaypointTimeline(kfs, u, evIdx);
-            const isScoreWindow = f.isScoreFlash || (prevEv && ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind) && u < 0.18);
+            const isScoreWindow = f.isScoreFlash || (prevEv && ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind) && u < 0.16 && (!seamlessInfo || !seamlessInfo.needsCut));
             const baseZone = f.phaseText || "Akcja NBA";
             const finalZone = nextEv?.isClutch && !baseZone.includes("CLUTCH") ? `🔥 CLUTCH · ${baseZone}` : baseZone;
             return {
@@ -26226,7 +26378,7 @@
                     empty: true, status: "SCHEDULED",
                     h: [], a: [], ball: null, hoopSide: "RIGHT",
                     possession: "HOME", zone: "Czyste boisko przed pierwszym gwizdkiem",
-                    quarter: 1, clock: "12:00", shotClock: 24, isScoreFlash: false
+                    quarter: 1, clock: "12:00", shotClock: 24, isScoreFlash: false, transition: null
                 };
             }
             const plan = match.simPlan;
@@ -26243,7 +26395,8 @@
                     quarter: live.quarter || 4,
                     clock: match.status === "FINISHED" ? "00:00" : (live.clock || "12:00"),
                     shotClock: 0,
-                    isScoreFlash: false
+                    isScoreFlash: false,
+                    transition: null
                 };
             }
 
@@ -26272,13 +26425,34 @@
 
             const side = nextEv.team || "HOME";
             const hoopSide = nextEv.court?.hoopSide || (quarter <= 2 ? (side === "HOME" ? "RIGHT" : "LEFT") : (side === "HOME" ? "LEFT" : "RIGHT"));
-            const frame = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, u);
+            const seam = checkNBASeamContinuity(match, prevEv, nextEv, nextIdx);
+            const isSet = nextEv.actionKind === "ADVANCE" || nextEv.actionKind === "PASS";
+            const paceMul = nextEv.isClutch ? 0.92 : isSet ? 0.80 : 0.94;
             const shotClock = nextEv.isClutch
                 ? Math.max(1, Math.min(24, Math.ceil(14 * (1 - u * 0.90))))
                 : Math.max(1, Math.min(24, Math.ceil(24 * (1 - u * 0.85))));
-            const isSet = nextEv.actionKind === "ADVANCE" || nextEv.actionKind === "PASS";
-            const paceMul = nextEv.isClutch ? 0.92 : isSet ? 0.80 : 0.94;
 
+            if (seam.needsCut) {
+                const cutFrac = sportClamp(410 / Math.max(850, tEnd - tStart), 0.16, 0.28);
+                const snapKey = `nba:${nextIdx}:q${quarter}`;
+                if (u < cutFrac) {
+                    const cutT = u / cutFrac;
+                    const tr = computeCutTransitionState(cutT, snapKey, seam.label);
+                    if (tr.freezePose && prevEv) {
+                        const prevSide = prevEv.team || "HOME";
+                        const prevHoop = prevEv.court?.hoopSide || (prevEv.period <= 2 ? (prevSide === "HOME" ? "RIGHT" : "LEFT") : (prevSide === "HOME" ? "LEFT" : "RIGHT"));
+                        const prevPose = buildNBAPossessionChoreo(match, nextIdx > 1 ? events[nextIdx - 2] : null, prevEv, nextIdx - 1, prevSide === "HOME", prevHoop, 1.0, null);
+                        return { ...prevPose, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
+                    }
+                    const startPose = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, 0.0, seam);
+                    return { ...startPose, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
+                }
+                const uPlay = (u - cutFrac) / (1 - cutFrac);
+                const frame = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, uPlay, seam);
+                return { ...frame, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, cutSnapKey: snapKey, transition: null };
+            }
+
+            const frame = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, u, seam);
             return {
                 ...frame,
                 empty: false,
@@ -26286,7 +26460,8 @@
                 quarter,
                 clock: clockStr,
                 shotClock,
-                paceMul
+                paceMul,
+                transition: null
             };
         }
 
@@ -26386,18 +26561,21 @@
                     <span data-nba-hud-poss="1">${hudPoss}</span>
                     <span class="badge ${frame.isScoreFlash ? "badge-green" : "badge-gold"}" data-nba-hud-zone="1">${esc(hudZone)}</span>
                 </div>
-                <svg class="basketball-court" viewBox="0 0 900 470" role="img" aria-label="Płynna transmisja 2D boiska NBA">
-                    ${getNBACourtStaticMarkup()}
-                    <g data-nba-action-overlay="1">${isPre ? "" : getNBACourtActionOverlayHTML(frame)}</g>
-                    <circle class="nba-carrier-ring" data-nba-carrier-ring="1" cx="0" cy="0" r="23" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.88" style="display:none;"/>
-                    ${drawGroup("h", ptsH, hShort, "#eab308")}
-                    ${drawGroup("a", ptsA, aShort, "#2563eb")}
-                    <ellipse class="nba-ball-shadow" data-nba-ball-shadow="1" cx="${bx.toFixed(1)}" cy="${(by + 6 + bz * 14).toFixed(1)}" rx="${(9 * (1 - bz * 0.25)).toFixed(1)}" ry="${(4.5 * (1 - bz * 0.25)).toFixed(1)}" fill="rgba(0,0,0,0.42)" style="${isPre ? "display:none;" : ""}"/>
-                    <g class="court-ball-g" data-nba-ball="1" transform="translate(${bx.toFixed(1)},${(by - bz * 18).toFixed(1)}) scale(${bScale})" style="${isPre ? "display:none;" : ""}">
-                        <circle class="court-ball" cx="0" cy="0" r="10.5" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
-                        <path d="M-9 0h18 M0 -9v18 M-6 -6q12 6 0 12" fill="none" stroke="#7c2d12" stroke-width="1.4"/>
-                    </g>
-                </svg>
+                <div class="tv-stage-box">
+                    <svg class="basketball-court" viewBox="0 0 900 470" role="img" aria-label="Płynna transmisja 2D boiska NBA">
+                        ${getNBACourtStaticMarkup()}
+                        <g data-nba-action-overlay="1">${isPre ? "" : getNBACourtActionOverlayHTML(frame)}</g>
+                        <circle class="nba-carrier-ring" data-nba-carrier-ring="1" cx="0" cy="0" r="23" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.88" style="display:none;"/>
+                        ${drawGroup("h", ptsH, hShort, "#eab308")}
+                        ${drawGroup("a", ptsA, aShort, "#2563eb")}
+                        <ellipse class="nba-ball-shadow" data-nba-ball-shadow="1" cx="${bx.toFixed(1)}" cy="${(by + 6 + bz * 14).toFixed(1)}" rx="${(9 * (1 - bz * 0.25)).toFixed(1)}" ry="${(4.5 * (1 - bz * 0.25)).toFixed(1)}" fill="rgba(0,0,0,0.42)" style="${isPre ? "display:none;" : ""}"/>
+                        <g class="court-ball-g" data-nba-ball="1" transform="translate(${bx.toFixed(1)},${(by - bz * 18).toFixed(1)}) scale(${bScale})" style="${isPre ? "display:none;" : ""}">
+                            <circle class="court-ball" cx="0" cy="0" r="10.5" fill="#f97316" stroke="#ffffff" stroke-width="2"/>
+                            <path d="M-9 0h18 M0 -9v18 M-6 -6q12 6 0 12" fill="none" stroke="#7c2d12" stroke-width="1.4"/>
+                        </g>
+                    </svg>
+                    <div class="tv-cut-curtain" data-tv-curtain="1" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><div class="tv-cut-pill" data-tv-cut-pill="1">${esc(frame.transition?.label || "🎬 NOWA AKCJA")}</div></div>
+                </div>
             </div>`;
         }
 
@@ -26411,6 +26589,7 @@
             if (rawFrame.empty) {
                 nbaSmoothStateMap.delete(wrapEl);
                 wrapEl.classList.remove("is-score");
+                applyTransitionCurtainDOM(wrapEl, null);
                 const preHtml = `🏀 <strong style="color:#fde047;">Oczekiwanie na rozpoczęcie meczu</strong>`;
                 if (possEl && possEl.innerHTML !== preHtml) possEl.innerHTML = preHtml;
                 if (zoneEl && zoneEl.textContent !== "Czyste boisko przed pierwszym gwizdkiem") zoneEl.textContent = "Czyste boisko przed pierwszym gwizdkiem";
@@ -26486,6 +26665,7 @@
                 const ovHtml = getNBACourtActionOverlayHTML(frame);
                 if (overlay.innerHTML !== ovHtml) overlay.innerHTML = ovHtml;
             }
+            applyTransitionCurtainDOM(wrapEl, frame.transition);
             return true;
         }
 
@@ -26902,18 +27082,42 @@
             const prio = { GOAL: 0, PEN_MISS: 1, POST: 2, RED: 3, SAVE: 4, CORNER: 5, ATTACK: 6, YELLOW: 7 };
             const sorted = [...tl].sort((a, b) => (a.minute - b.minute) || ((prio[a.type] ?? 9) - (prio[b.type] ?? 9)));
             const windows = [];
-            let prevEnd = 1.0;
+            let prevEnd = 1.05;
 
             for (let i = 0; i < sorted.length; i++) {
                 const ev = sorted[i];
-                const climaxMin = sportClamp(ev.minute, 1.5, 89.6);
-                // Dłuższe, spokojniejsze budowanie akcji i napięcia (~5.0–6.8s czasu rzeczywistego na pełną sekwencję)
-                const leadSpan = (ev.type === "YELLOW" || ev.type === "RED") ? 1.95 : 3.25;
-                const tailSpan = ev.type === "GOAL" ? 1.15 : (ev.type === "YELLOW" || ev.type === "RED") ? 0.65 : 0.85;
-                const startMin = Math.max(prevEnd + 0.08, climaxMin - leadSpan);
-                const nextClimax = i + 1 < sorted.length ? sportClamp(sorted[i + 1].minute, 1.5, 89.6) : 90.0;
-                const endMin = Math.max(climaxMin + 0.16, Math.min(climaxMin + tailSpan, nextClimax - 0.35));
-                windows.push({ ev, startMin, climaxMin, endMin, seed: hashStringToSeed32(`${match.id}|ev|${i}|${ev.minute}|${ev.type}|${ev.label || ""}`) });
+                const climaxMin = sportClamp(ev.minute, 1.8, 89.45);
+                const leadSpan = (ev.type === "YELLOW" || ev.type === "RED") ? 2.15 : 3.55;
+                const nextClimax = i + 1 < sorted.length ? sportClamp(sorted[i + 1].minute, 1.8, 89.45) : 90.0;
+                const rawStart = Math.max(prevEnd + 0.12, climaxMin - leadSpan);
+                // Unikaj przecięcia z cięciem przerwy (44.86..45.24)
+                const startMin = (rawStart < 45.26 && climaxMin > 45.0) ? Math.max(rawStart, 45.26) : rawStart;
+                const inCutDur = sportClamp((climaxMin - startMin) * 0.16, 0.18, 0.32);
+                const inCutEndMin = Math.min(climaxMin - 0.32, startMin + inCutDur);
+
+                const baseTail = ev.type === "GOAL" ? 1.15 : (ev.type === "YELLOW" || ev.type === "RED") ? 0.65 : 0.85;
+                const maxAvailAfter = Math.max(0.28, (nextClimax - climaxMin) - 0.72);
+                const playEndMin = Math.min(89.62, Math.max(climaxMin + 0.16, Math.min(climaxMin + baseTail, climaxMin + maxAvailAfter)));
+                const outCutDur = (ev.type === "YELLOW" || ev.type === "RED") ? 0.24 : 0.28;
+                const endMin = Math.min(89.92, playEndMin + outCutDur);
+
+                const lblLo = String(ev.label || "").toLowerCase();
+                let cutInLabel = "🎬 KLUCZOWA AKCJA";
+                if (ev.type === "CORNER") cutInLabel = "🚩 RZUT ROŻNY";
+                else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLo.includes("karny"))) cutInLabel = "⚖️ RZUT KARNY";
+                else if (lblLo.includes("woln")) cutInLabel = "🎯 RZUT WOLNY";
+                else if (lblLo.includes("kontr")) cutInLabel = "⚡ SZYBKA KONTRA";
+                else if (ev.type === "YELLOW" || ev.type === "RED") cutInLabel = ev.type === "RED" ? "🟥 SPORNA SYTUACJA" : "🟨 OSTRE STARCIE";
+                else if (ev.type === "GOAL") cutInLabel = "⚽ GROŹNA SYTUACJA";
+                const cutOutLabel = ev.type === "GOAL" ? "⚽ WZNOWIENIE ZE ŚRODKA" : "🔄 POWRÓT DO GRY";
+
+                windows.push({
+                    ev, startMin, inCutEndMin, climaxMin, playEndMin, endMin,
+                    sceneKey: `fb:win:${i}:${ev.minute}:${ev.type}`,
+                    outSceneKey: `fb:open:${i}:${Math.round(endMin * 10)}`,
+                    cutInLabel, cutOutLabel,
+                    seed: hashStringToSeed32(`${match.id}|ev|${i}|${ev.minute}|${ev.type}|${ev.label || ""}`)
+                });
                 prevEnd = endMin;
             }
             if (fbChoreoCache.size > 80) fbChoreoCache.clear();
@@ -26921,8 +27125,8 @@
             return windows;
         }
 
-        function buildFootballHighlightFrame(win, exactDisplayMin, homeAttacksRight) {
-            const { ev, startMin, climaxMin, endMin, seed } = win;
+        function buildFootballHighlightFrame(win, exactDisplayMin, homeAttacksRight, forcedU = null) {
+            const { ev, startMin, inCutEndMin, climaxMin, playEndMin, endMin, seed } = win;
             const activeTeam = ev.team || "H";
             const attAttacksRight = activeTeam === "H" ? homeAttacksRight : !homeAttacksRight;
             const ax = x => (attAttacksRight ? x : 900 - x);
@@ -26933,10 +27137,14 @@
             const flY = topFlank ? -1 : 1;
             const lblLow = String(ev.label || "").toLowerCase();
 
-            // Zsynchronizowany parametr u: [0..0.78] = wielopodaniowe budowanie do kulminacji w ev.minute, [0.78..1.0] = dobitka / celebracja / reset
-            const u = exactDisplayMin <= climaxMin
-                ? 0.78 * sportClamp((exactDisplayMin - startMin) / Math.max(0.25, climaxMin - startMin), 0, 1)
-                : 0.78 + 0.22 * sportClamp((exactDisplayMin - climaxMin) / Math.max(0.1, endMin - climaxMin), 0, 1);
+            // Zsynchronizowany parametr u: [0..0.84] = fazy od inCutEndMin aż do kulminacji w climaxMin (ev.minute), [0.84..1.0] = follow-through przed exit cutem
+            const pStart = inCutEndMin || startMin;
+            const pEnd = playEndMin || endMin;
+            const u = forcedU !== null
+                ? sportClamp(forcedU, 0, 1)
+                : exactDisplayMin <= climaxMin
+                    ? 0.84 * sportClamp((exactDisplayMin - pStart) / Math.max(0.25, climaxMin - pStart), 0, 1)
+                    : 0.84 + 0.16 * sportClamp((exactDisplayMin - climaxMin) / Math.max(0.1, pEnd - climaxMin), 0, 1);
 
             const snapShape = (sx, sy, carrier = -1, ov = {}) => {
                 const s = createTacticalShape(ax, dx, sx, sy, { carrier, ...ov });
@@ -26953,60 +27161,70 @@
                 const isCornerVolley = lblLow.includes("wolej") || (!isShortCorner && (seed % 4 === 2));
                 const sh0 = snapShape(125, flY * 22, 8);
                 sh0.att[8] = [lineX, cy];
-                sh0.att[2] = [ax(746), 222]; sh0.att[3] = [ax(754), 278];
-                sh0.att[9] = [ax(782), 248]; sh0.att[10] = [ax(772), 286];
-                sh0.att[7] = [ax(718), 250 + flY * 95];
+                sh0.att[2] = [ax(744), 224]; sh0.att[3] = [ax(752), 278];
+                sh0.att[9] = [ax(772), 250]; sh0.att[10] = [ax(766), 288];
+                sh0.att[7] = [ax(718), 250 + flY * 110];
+                sh0.att[6] = [ax(668), 250 + flY * 26];
                 sh0.def[0] = [dx(48), 250];
                 sh0.def[2] = [dx(88), 230]; sh0.def[3] = [dx(88), 272];
                 sh0.def[1] = [dx(108), topFlank ? 182 : 318];
                 sh0.def[6] = [dx(145), 248];
 
                 if (isShortCorner) {
-                    const sh1 = snapShape(125, flY * 38, 7);
-                    sh1.att[8] = [ax(824), topFlank ? 72 : 428];
-                    sh1.att[7] = [ax(760), topFlank ? 112 : 388];
-                    sh1.def[1] = [dx(108), topFlank ? 132 : 368];
-                    const sh2 = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
-                    sh2.att[8] = [ax(752), topFlank ? 138 : 362];
-                    sh2.att[9] = [ax(798), 244];
-                    sh2.def[0] = [dx(52), 242];
-                    const shTen = { att: sh2.att.map(p => [...p]), def: sh2.def.map(p => [...p]) };
-                    shTen.att[8] = [ax(744), topFlank ? 148 : 352];
+                    // Krok 1: #7 podchodzi do krótkiego wsparcia ZANIM piłka zostanie zagrana!
+                    const shReady = snapShape(125, flY * 30, 8);
+                    shReady.att[8] = [lineX, cy];
+                    shReady.att[7] = [ax(820), topFlank ? 96 : 404];
+                    shReady.def[1] = [dx(108), topFlank ? 132 : 368];
+                    const shPass1 = { att: shReady.att.map(p => [...p]), def: shReady.def.map(p => [...p]) };
+                    shPass1.att[8] = [ax(826), topFlank ? 68 : 432];
+                    const shWall = { att: shPass1.att.map(p => [...p]), def: shPass1.def.map(p => [...p]) };
+                    shWall.att[8] = [ax(762), topFlank ? 134 : 366];
+                    shWall.att[9] = [ax(798), 244];
+                    shWall.def[0] = [dx(52), 242];
+                    const shTen = { att: shWall.att.map(p => [...p]), def: shWall.def.map(p => [...p]) };
+                    shTen.att[8] = [ax(750), topFlank ? 148 : 352];
                     shTen.def[1] = [dx(126), topFlank ? 156 : 344];
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${clutchPfx}${ev.minute}' · Krótki rzut rożny — wsparcie na skrzydle` },
-                        { t: 0.28, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", arcZ: 0.1, phaseText: `${ev.minute}' · Klepka na ścianę w narożniku pola karnego` },
-                        { t: 0.54, att: sh2.att, def: sh2.def, bx: sh2.att[8][0], by: sh2.att[8][1], bz: 0, carrier: 8, trailKind: "PASS", dribbleAmp: 2.5, phaseText: `${ev.minute}' · Skrzydłowy łamie akcję do środka...` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${ev.minute}' · Krótki rzut rożny — ustawienie przy chorągiewce` },
+                        { t: 0.22, att: shReady.att, def: shReady.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${ev.minute}' · Pomocnik podchodzi po krótkie podanie` },
+                        { t: 0.40, att: shPass1.att, def: shPass1.def, bx: shReady.att[7][0], by: shReady.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", arcZ: 0.1, phaseText: `${ev.minute}' · Szybkie rozegranie z narożnika!` },
+                        { t: 0.58, att: shWall.att, def: shWall.def, bx: shWall.att[8][0], by: shWall.att[8][1], bz: 0, carrier: 8, trailKind: "PASS", dribbleAmp: 2.0, phaseText: `${ev.minute}' · Klepka na ścianę i wejście w pole karne!` },
                         { t: 0.72, att: shTen.att, def: shTen.def, bx: shTen.att[8][0], by: shTen.att[8][1], bz: 0, carrier: 8, isTension: true, phaseText: `${ev.minute}' · ⏳ Szuka kąta do strzału przez gąszcz nóg...` },
                         { t: 0.85, att: shTen.att, def: shTen.def, bx: shTen.def[0][0], by: shTen.def[0][1], bz: 0.22, carrier: 11, trailKind: "SAVE", ballEase: "linear", arcZ: 0.30, curveY: -flY * 14, phaseText: `${ev.minute}' · 🧤 Dokręcony strzał w róg — paruje bramkarz!` },
                         { t: 1.0, att: shTen.att, def: shTen.def, bx: ax(668), by: 250 + flY * 72, bz: 0, carrier: -1, trailKind: "PASS", arcZ: 0.45, phaseText: `${ev.minute}' · Obrona oddala niebezpieczeństwo` }
                     ];
                 } else if (isCornerVolley) {
-                    const sh1 = { att: sh0.att.map(p => [...p]), def: sh0.def.map(p => [...p]) };
-                    sh1.def[3] = [ax(770), 255];
-                    sh1.att[6] = [ax(672), 250 + flY * 18];
-                    const shTen = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
-                    shTen.att[6] = [ax(682), 250 + flY * 14];
+                    // Krok 1: Ustawienie skoczków w piątce + #6 cofa na 18. metr ZANIM poleci wrzutka!
+                    const shReady = { att: sh0.att.map(p => [...p]), def: sh0.def.map(p => [...p]) };
+                    shReady.att[6] = [ax(676), 250 + flY * 16];
+                    shReady.att[9] = [ax(798), 246];
+                    shReady.def[3] = [ax(772), 255];
+                    const shTen = { att: shReady.att.map(p => [...p]), def: shReady.def.map(p => [...p]) };
+                    shTen.att[6] = [ax(682), 250 + flY * 12];
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${clutchPfx}${ev.minute}' · Rzut rożny — wysokie ustawienie w polu karnym` },
-                        { t: 0.32, att: sh1.att, def: sh1.def, bx: sh1.def[3][0], by: sh1.def[3][1], bz: 0.32, carrier: -1, trailKind: "PASS", arcZ: 0.92, curveX: attAttacksRight ? 16 : -16, phaseText: `${ev.minute}' · 🚩 Wrzutka z rożnego i wybicie głową przed szesnastkę!` },
-                        { t: 0.56, att: sh1.att, def: sh1.def, bx: sh1.att[6][0], by: sh1.att[6][1], bz: 0.14, carrier: 6, trailKind: "PASS", arcZ: 0.48, phaseText: `${ev.minute}' · Piłka spada przed pole karne — pomocnik składa się do woleja!` },
-                        { t: 0.72, att: shTen.att, def: shTen.def, bx: shTen.att[6][0], by: shTen.att[6][1], bz: 0.08, carrier: 6, isTension: true, phaseText: `${ev.minute}' · ⏳ Wstrzymany oddech — uderzenie z pierwszej piłki...` },
-                        { t: 0.85, att: shTen.att, def: shTen.def, bx: shTen.def[0][0], by: 242, bz: 0.2, carrier: 11, trailKind: "SAVE", ballEase: "linear", arcZ: 0.28, phaseText: `${ev.minute}' · 🧤 Potężny wolej — bramkarz odbija instynktownie!` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${ev.minute}' · Rzut rożny — wysokie ustawienie w polu karnym` },
+                        { t: 0.22, att: shReady.att, def: shReady.def, bx: lineX, by: cy, bz: 0, carrier: 8, isTension: true, phaseText: `${ev.minute}' · Sygnał wykonawcy — pomocnik zabezpiecza przedpole` },
+                        { t: 0.46, att: shReady.att, def: shReady.def, bx: shReady.def[3][0], by: shReady.def[3][1], bz: 0.30, carrier: -1, trailKind: "PASS", arcZ: 0.92, curveX: attAttacksRight ? 16 : -16, phaseText: `${ev.minute}' · 🚩 Wrzutka z rożnego i wybicie głową przed szesnastkę!` },
+                        { t: 0.64, att: shReady.att, def: shReady.def, bx: shReady.att[6][0], by: shReady.att[6][1], bz: 0.14, carrier: 6, trailKind: "PASS", arcZ: 0.48, phaseText: `${ev.minute}' · Piłka spada przed pole karne — pomocnik składa się do woleja!` },
+                        { t: 0.74, att: shTen.att, def: shTen.def, bx: shTen.att[6][0], by: shTen.att[6][1], bz: 0.08, carrier: 6, isTension: true, phaseText: `${ev.minute}' · ⏳ Wstrzymany oddech — uderzenie z pierwszej piłki...` },
+                        { t: 0.86, att: shTen.att, def: shTen.def, bx: shTen.def[0][0], by: 242, bz: 0.2, carrier: 11, trailKind: "SAVE", ballEase: "linear", arcZ: 0.28, phaseText: `${ev.minute}' · 🧤 Potężny wolej — bramkarz odbija instynktownie!` },
                         { t: 1.0, att: shTen.att, def: shTen.def, bx: ax(665), by: 250 - flY * 60, bz: 0, carrier: -1, trailKind: "PASS", arcZ: 0.42, phaseText: `${ev.minute}' · Wybicie za linię końcową` }
                     ];
                 } else {
-                    const sh1 = { att: sh0.att.map(p => [...p]), def: sh0.def.map(p => [...p]) };
-                    sh1.att[9] = [ax(814), 242]; sh1.att[10] = [ax(802), 278]; sh1.att[2] = [ax(778), 228];
-                    sh1.def[0] = [dx(56), 244];
-                    const sh2 = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
-                    sh2.att[5] = [ax(690), 232];
+                    // Krok 1: Faza ustawienia w szesnastce ZANIM piłka opuści narożnik!
+                    const shReady = { att: sh0.att.map(p => [...p]), def: sh0.def.map(p => [...p]) };
+                    shReady.att[9] = [ax(810), 244]; shReady.att[10] = [ax(798), 278]; shReady.att[2] = [ax(776), 226];
+                    shReady.def[0] = [dx(54), 244];
+                    const shJump = { att: shReady.att.map(p => [...p]), def: shReady.def.map(p => [...p]) };
+                    shJump.att[9] = [ax(816), 242];
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${clutchPfx}${ev.minute}' · Rzut rożny — walka o pozycję w polu karnym` },
-                        { t: 0.28, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, isTension: true, phaseText: `${ev.minute}' · ⏳ Sygnał z narożnika — nabieg na bliższy słupek...` },
-                        { t: 0.56, att: sh1.att, def: sh1.def, bx: sh1.att[9][0], by: sh1.att[9][1], bz: 0.18, carrier: 9, trailKind: "PASS", arcZ: 0.95, curveX: attAttacksRight ? 18 : -18, phaseText: `${ev.minute}' · 🚩 Wysoka wrzutka z narożnika w tłok przed bramką!` },
-                        { t: 0.84, att: sh1.att, def: sh1.def, bx: sh1.def[0][0], by: sh1.def[0][1], bz: 0.25, carrier: 11, trailKind: "SAVE", ballEase: "fast", arcZ: 0.32, phaseText: `${ev.minute}' · 🧤 Główka i piąstkowanie bramkarza pod presją!` },
-                        { t: 1.0, att: sh2.att, def: sh2.def, bx: ax(674), by: 250 + flY * 68, bz: 0, carrier: -1, trailKind: "PASS", arcZ: 0.55, phaseText: `${ev.minute}' · Oddalenie zagrożenia za szesnastkę` }
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${ev.minute}' · Rzut rożny — walka o pozycję w polu karnym` },
+                        { t: 0.24, att: shReady.att, def: shReady.def, bx: lineX, by: cy, bz: 0, carrier: 8, phaseText: `${ev.minute}' · Zawodnicy zajmują pozycje w piątce przed wrzutką` },
+                        { t: 0.38, att: shReady.att, def: shReady.def, bx: lineX, by: cy, bz: 0, carrier: 8, isTension: true, phaseText: `${ev.minute}' · ⏳ Sygnał z narożnika — dośrodkowanie na bliższy słupek...` },
+                        { t: 0.64, att: shJump.att, def: shJump.def, bx: shJump.att[9][0], by: shJump.att[9][1], bz: 0.18, carrier: 9, trailKind: "PASS", arcZ: 0.95, curveX: attAttacksRight ? 18 : -18, phaseText: `${ev.minute}' · 🚩 Wysoka wrzutka z narożnika w tłok przed bramką!` },
+                        { t: 0.85, att: shJump.att, def: shJump.def, bx: shJump.def[0][0], by: shJump.def[0][1], bz: 0.25, carrier: 11, trailKind: "SAVE", ballEase: "fast", arcZ: 0.32, phaseText: `${ev.minute}' · 🧤 Główka i piąstkowanie bramkarza pod presją!` },
+                        { t: 1.0, att: shJump.att, def: shJump.def, bx: ax(674), by: 250 + flY * 68, bz: 0, carrier: -1, trailKind: "PASS", arcZ: 0.55, phaseText: `${ev.minute}' · Oddalenie zagrożenia za szesnastkę` }
                     ];
                 }
             } else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLow.includes("karny"))) {
@@ -27023,16 +27241,15 @@
                 const shFin = { att: shRun.att.map(p => [...p]), def: shRun.def.map(p => [...p]) };
                 shFin.def[0] = isPenGoal ? [dx(48), gy > 250 ? 222 : 278] : [dx(52), gy];
                 kfs = [
-                    { t: 0.0, att: sh0.att, def: sh0.def, bx: ax(778), by: 250, bz: 0, carrier: -1, phaseText: `${clutchPfx}${ev.minute}' · ⚖️ Rzut karny! Cisza na trybunach...` },
-                    { t: 0.34, att: sh0.att, def: sh0.def, bx: ax(778), by: 250, bz: 0, carrier: -1, isTension: true, phaseText: `${ev.minute}' · ⏳ Głęboki wdech strzelca — napięcie na 11. metrze` },
+                    { t: 0.0, att: sh0.att, def: sh0.def, bx: ax(778), by: 250, bz: 0, carrier: -1, phaseText: `${ev.minute}' · ⚖️ Rzut karny! Strzelec ustawia piłkę` },
+                    { t: 0.36, att: sh0.att, def: sh0.def, bx: ax(778), by: 250, bz: 0, carrier: -1, isTension: true, phaseText: `${ev.minute}' · ⏳ Głęboki wdech strzelca — napięcie na 11. metrze` },
                     { t: 0.66, att: shRun.att, def: shRun.def, bx: ax(778), by: 250, bz: 0, carrier: 9, phaseText: `${ev.minute}' · Rozbieg i zwolnienie tempa przed uderzeniem...` },
                     isPenGoal
-                        ? { t: 0.84, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.15, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.25, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL Z RZUTU KARNEGO!` }
-                        : { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", arcZ: 0.2, phaseText: `${ev.minute}' · ❌ BRAMKARZ WYCZUŁ INTENCJĘ STRZELCA!` },
+                        ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.15, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.25, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL Z RZUTU KARNEGO!` }
+                        : { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", arcZ: 0.2, phaseText: `${ev.minute}' · ❌ BRAMKARZ WYCZUŁ INTENCJĘ STRZELCA!` },
                     { t: 1.0, att: shFin.att, def: shFin.def, bx: isPenGoal ? goalX : ax(792), by: isPenGoal ? gy : gy + flY * 45, bz: 0, carrier: -1, isGoal: isPenGoal, phaseText: isPenGoal ? `${ev.minute}' · ⚽ Piłka w siatce po pewnym karnym!` : `${ev.minute}' · ❌ Obrońca wybija odbitą piłkę!` }
                 ];
             } else if (lblLow.includes("woln")) {
-                // Rzut wolny bezpośredni sprzed pola karnego (mur + napięcie + podkręcony strzał!)
                 const fkX = ax(682), fkY = 250 + flY * 42;
                 const sh0 = snapShape(82, flY * 18, 7);
                 sh0.att[7] = [fkX - (attAttacksRight ? 26 : -26), fkY];
@@ -27047,8 +27264,8 @@
                 const shFin = { att: shRun.att.map(p => [...p]), def: shRun.def.map(p => [...p]) };
                 shFin.def[0] = [dx(50), ev.type === "GOAL" ? (250 + flY * 10) : gy];
                 kfs = [
-                    { t: 0.0, att: sh0.att, def: sh0.def, bx: fkX, by: fkY, bz: 0, carrier: -1, phaseText: `${clutchPfx}${ev.minute}' · 🎯 Rzut wolny z 21 metrów — rywale ustawiają 3-osobowy mur` },
-                    { t: 0.42, att: sh0.att, def: sh0.def, bx: fkX, by: fkY, bz: 0, carrier: -1, isTension: true, phaseText: `${ev.minute}' · ⏳ Chwila ciszy — strzelec mierzy nad murem...` },
+                    { t: 0.0, att: sh0.att, def: sh0.def, bx: fkX, by: fkY, bz: 0, carrier: -1, phaseText: `${ev.minute}' · 🎯 Rzut wolny z 21 metrów — rywale ustawiają 3-osobowy mur` },
+                    { t: 0.40, att: sh0.att, def: sh0.def, bx: fkX, by: fkY, bz: 0, carrier: -1, isTension: true, phaseText: `${ev.minute}' · ⏳ Chwila ciszy — strzelec mierzy nad murem...` },
                     { t: 0.66, att: shRun.att, def: shRun.def, bx: fkX, by: fkY, bz: 0, carrier: 7, phaseText: `${ev.minute}' · Rozbieg i potężne dokręcenie zewnętrzną częścią stopy!` },
                     ev.type === "GOAL"
                         ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.16, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.62, curveY: flY * -26, isGoal: true, phaseText: `${ev.minute}' · 🎯⚽ GOL Z RZUTU WOLNEGO W OKIENKO!` }
@@ -27059,19 +27276,20 @@
                 ];
             } else if (ev.type === "YELLOW" || ev.type === "RED") {
                 const sh0 = snapShape(12, flY * 28, 5);
-                const sh1 = snapShape(28, flY * 36, 7);
+                const sh1 = snapShape(28, flY * 32, 7);
+                sh1.att[7] = [ax(476), 250 + flY * 62];
                 const fx = ax(488 + ((seed % 110) - 55)), fy = 250 + flY * 68;
                 const sh2 = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
                 sh2.att[7] = [fx - (attAttacksRight ? 10 : -10), fy];
                 sh2.def[6] = [fx + (attAttacksRight ? 10 : -10), fy + 6];
                 kfs = [
-                    { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[5][0], by: sh0.att[5][1], bz: 0, carrier: 5, phaseText: `${ev.minute}' · Zagęszczenie środka — próba wyjścia pod pressingiem` },
-                    { t: 0.36, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", dribbleAmp: 2.5, phaseText: `${ev.minute}' · Starcie bark w bark i spóźniony wślizg!` },
-                    { t: 0.68, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, isTension: true, phaseText: `${ev.minute}' · Gwizdek sędziego — przerwanie akcji!` },
+                    { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[5][0], by: sh0.att[5][1], bz: 0, carrier: 5, phaseText: `${ev.minute}' · Zagęszczenie środka — wyjście pod pressingiem` },
+                    { t: 0.28, att: sh0.att, def: sh0.def, bx: sh0.att[7][0], by: sh0.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", phaseText: `${ev.minute}' · Zagranie na drugiego pomocnika w środkowej strefie` },
+                    { t: 0.52, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, dribbleAmp: 2.2, phaseText: `${ev.minute}' · Prowadzenie piłki — obrońca doskakuje z pressingu` },
+                    { t: 0.70, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, isTension: true, phaseText: `${ev.minute}' · Spóźniony wślizg — gwizdek sędziego!` },
                     { t: 1.0, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${ev.label}` }
                 ];
             } else {
-                // Klasyfikacja wariantu spójna 1:1 z treścią Play-by-Play i typem akcji
                 const isReboundPlay = lblLow.includes("dobit") || ((ev.type === "GOAL" || ev.type === "SAVE") && seed % 7 === 0);
                 const isCounter = !isReboundPlay && (lblLow.includes("kontr") || ((ev.type === "GOAL" || ev.type === "ATTACK") && (seed % 6 === 1)));
                 const isRicochet = !isReboundPlay && (lblLow.includes("rykoszet") || (ev.type === "GOAL" && !isCounter && (seed % 6 === 2)));
@@ -27085,25 +27303,29 @@
                 if (isReboundPlay) {
                     const wingerIdx = topFlank ? 8 : 10;
                     const sh0 = snapShape(-10, flY * 18, 6);
-                    const sh1 = snapShape(48, flY * 26, 7);
-                    const sh2 = snapShape(95, flY * 10, 9);
-                    sh2.att[9] = [ax(744), 250 - flY * 24];
-                    sh2.att[wingerIdx] = [ax(768), 250 + flY * 48];
-                    const parryX = ax(802), parryY = 250 + flY * 32;
-                    const shParry = { att: sh2.att.map(p => [...p]), def: sh2.def.map(p => [...p]) };
+                    const sh1 = snapShape(42, flY * 22, 7);
+                    sh1.att[9] = [ax(726), 250 - flY * 22];
+                    sh1.att[wingerIdx] = [ax(758), 250 + flY * 46];
+                    const shShot = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
+                    shShot.att[9] = [ax(744), 250 - flY * 24];
+                    shShot.att[wingerIdx] = [ax(778), 250 + flY * 36];
+                    const parryX = ax(804), parryY = 250 + flY * 30;
+                    const shParry = { att: shShot.att.map(p => [...p]), def: shShot.def.map(p => [...p]) };
                     shParry.def[0] = [dx(48), parryY];
-                    shParry.att[wingerIdx] = [ax(792), parryY + flY * 14];
+                    shParry.att[wingerIdx] = [ax(794), parryY + flY * 10];
                     const shFin = { att: shParry.att.map(p => [...p]), def: shParry.def.map(p => [...p]) };
                     shFin.def[0] = [dx(52), ev.type === "SAVE" ? gy : defSaveY];
 
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${clutchPfx}${ev.minute}' · Spokojne otwarcie przez drugą linię` },
-                        { t: 0.24, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", phaseText: `${ev.minute}' · Podanie między linie przed szesnastkę` },
-                        { t: 0.44, att: sh2.att, def: sh2.def, bx: sh2.att[9][0], by: sh2.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", isTension: true, phaseText: `${ev.minute}' · ⏳ Napastnik odwraca się z obrońcą na plecach...` },
-                        { t: 0.64, att: shParry.att, def: shParry.def, bx: parryX, by: parryY, bz: 0.14, carrier: 11, trailKind: "SAVE", ballEase: "fast", phaseText: `${ev.minute}' · 🧤 Strzał! Bramkarz odbija w bok — piłka wolna w piątce!` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${ev.minute}' · Spokojne otwarcie przez drugą linię` },
+                        { t: 0.20, att: sh0.att, def: sh0.def, bx: sh0.att[7][0], by: sh0.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", phaseText: `${ev.minute}' · Podanie przed szesnastkę — napastnik schodzi po piłkę` },
+                        { t: 0.34, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, phaseText: `${ev.minute}' · Napastnik i skrzydłowy zajmują pozycje pod szesnastką` },
+                        { t: 0.48, att: sh1.att, def: sh1.def, bx: sh1.att[9][0], by: sh1.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", phaseText: `${ev.minute}' · Ostre podanie na dziewiątkę!` },
+                        { t: 0.58, att: shShot.att, def: shShot.def, bx: shShot.att[9][0], by: shShot.att[9][1], bz: 0, carrier: 9, isTension: true, phaseText: `${ev.minute}' · ⏳ Obrót napastnika i przygotowanie strzału...` },
+                        { t: 0.72, att: shParry.att, def: shParry.def, bx: parryX, by: parryY, bz: 0.14, carrier: 11, trailKind: "SAVE", ballEase: "fast", phaseText: `${ev.minute}' · 🧤 Pierwszy strzał obroniony — piłka spada pod nogę wbiegającego!` },
                         ev.type === "GOAL"
-                            ? { t: 0.84, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL PO DOBITCE! Błyskawiczna reakcja!` }
-                            : { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 NIESAMOWITA PODWÓJNA INTERWENCJA NA LINII!` },
+                            ? { t: 0.86, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL PO DOBITCE! Błyskawiczna reakcja!` }
+                            : { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 NIESAMOWITA PODWÓJNA INTERWENCJA NA LINII!` },
                         { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(712), by: ev.type === "GOAL" ? gy : 250 - flY * 52, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ Piłka w siatce po dobitce!` : `${ev.minute}' · Obrońca wybija spod bramki` }
                     ];
                 } else if (isCounter) {
@@ -27111,128 +27333,125 @@
                     const fbIdx = topFlank ? 1 : 4;
                     const sh0 = snapShape(-130, flY * 18, 2);
                     sh0.def.forEach((p, i) => { if (i > 0) p[0] = ax(495 - (i > 7 ? 145 : 35)); });
-                    const sh1 = snapShape(-45, flY * 26, 6);
-                    sh1.att[wingIdx] = [ax(595), topFlank ? 76 : 424];
-                    sh1.att[9] = [ax(625), 245];
-                    const sh2 = snapShape(45, flY * 32, wingIdx);
-                    sh2.att[wingIdx] = [ax(718), topFlank ? 105 : 395];
-                    sh2.att[fbIdx] = [ax(675), topFlank ? 62 : 438];
-                    sh2.att[9] = [ax(755), 242];
-                    const sh3 = snapShape(118, flY * 14, 9);
-                    sh3.att[9] = [ax(790), 248];
-                    sh3.def[0] = [dx(52), 244];
-                    const shTen = { att: sh3.att.map(p => [...p]), def: sh3.def.map(p => [...p]) };
-                    shTen.att[9] = [ax(798), 248];
+                    const shMid = snapShape(-42, flY * 22, 6);
+                    shMid.att[wingIdx] = [ax(628), topFlank ? 82 : 418];
+                    shMid.att[9] = [ax(620), 245];
+                    const shWingDone = snapShape(48, flY * 26, wingIdx);
+                    shWingDone.att[wingIdx] = [ax(718), topFlank ? 102 : 398];
+                    shWingDone.att[fbIdx] = [ax(672), topFlank ? 62 : 438];
+                    shWingDone.att[9] = [ax(760), 244];
+                    const shTen = snapShape(118, flY * 12, 9);
+                    shTen.att[9] = [ax(792), 248];
+                    shTen.def[0] = [dx(52), 244];
                     const shFin = { att: shTen.att.map(p => [...p]), def: shTen.def.map(p => [...p]) };
                     shFin.def[0] = [dx(50), ev.type === "SAVE" ? gy : defSaveY];
 
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[2][0], by: sh0.att[2][1], bz: 0, carrier: 2, phaseText: `${clutchPfx}${ev.minute}' · ⚡ Przechwyt i wyjście z pressingu!` },
-                        { t: 0.22, att: sh1.att, def: sh1.def, bx: sh1.att[6][0], by: sh1.att[6][1], bz: 0, carrier: 6, trailKind: "PASS", phaseText: `${ev.minute}' · Szybkie zgranie w środku — kontra 3v2 nabiera tempa` },
-                        { t: 0.44, att: sh2.att, def: sh2.def, bx: sh2.att[wingIdx][0], by: sh2.att[wingIdx][1], bz: 0.14, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", arcZ: 0.45, dribbleAmp: 2.5, phaseText: `${ev.minute}' · Długa piłka na wolne skrzydło za plecy obrony!` },
-                        { t: 0.62, att: sh3.att, def: sh3.def, bx: sh3.att[9][0], by: sh3.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", arcZ: 0.16, phaseText: `${ev.minute}' · Zgranie w tempo przed bramkę!` },
-                        { t: 0.72, att: shTen.att, def: shTen.def, bx: shTen.att[9][0], by: shTen.att[9][1], bz: 0, carrier: 9, isTension: true, phaseText: `${ev.minute}' · ⏳ Sam na sam z bramkarzem — ułamek sekundy wahania...` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[2][0], by: sh0.att[2][1], bz: 0, carrier: 2, phaseText: `${ev.minute}' · ⚡ Przechwyt i błyskawiczny start z obrony!` },
+                        { t: 0.18, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, trailKind: "PASS", phaseText: `${ev.minute}' · Szybkie zgranie do pivota — skrzydłowy startuje do sprintu!` },
+                        { t: 0.36, att: shMid.att, def: shMid.def, bx: shMid.att[6][0], by: shMid.att[6][1], bz: 0, carrier: 6, dribbleAmp: 2.0, phaseText: `${ev.minute}' · Pomocnik czeka aż skrzydłowy wejdzie w korytarz za obrońcą` },
+                        { t: 0.52, att: shMid.att, def: shMid.def, bx: shMid.att[wingIdx][0], by: shMid.att[wingIdx][1], bz: 0.14, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", arcZ: 0.45, phaseText: `${ev.minute}' · Długa piłka w wolną przestrzeń na skrzydło!` },
+                        { t: 0.64, att: shWingDone.att, def: shWingDone.def, bx: shWingDone.att[wingIdx][0], by: shWingDone.att[wingIdx][1], bz: 0, carrier: wingIdx, dribbleAmp: 2.2, phaseText: `${ev.minute}' · Skrzydłowy dobiega na wysokość szesnastki — #9 już w polu karnym` },
+                        { t: 0.74, att: shTen.att, def: shTen.def, bx: shTen.att[9][0], by: shTen.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", isTension: true, phaseText: `${ev.minute}' · ⏳ Zagranie przed bramkę i ułamek sekundy oko w oko z GK...` },
                         ev.type === "GOAL"
-                            ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.1, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.22, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL Z KONTRY!` }
+                            ? { t: 0.86, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.1, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.22, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL Z KONTRY!` }
                             : ev.type === "POST"
-                                ? { t: 0.85, att: shFin.att, def: shFin.def, bx: lineX, by: 212, bz: 0.15, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 SŁUPEK PO KONTRZE!` }
+                                ? { t: 0.86, att: shFin.att, def: shFin.def, bx: lineX, by: 212, bz: 0.15, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 SŁUPEK PO KONTRZE!` }
                                 : ev.type === "SAVE"
-                                    ? { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Kapitalna interwencja bramkarza sam na sam!` }
-                                    : { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[2][0], by: shFin.def[2][1], bz: 0, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Ostatni wślizg obrońcy przerywa kontrę!` },
+                                    ? { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Kapitalna interwencja bramkarza sam na sam!` }
+                                    : { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[2][0], by: shFin.def[2][1], bz: 0, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Ostatni wślizg obrońcy przerywa kontrę!` },
                         { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(718), by: ev.type === "GOAL" ? gy : 250 + flY * 60, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Powrót do ustawienia` }
                     ];
                 } else if (isRicochet || isLongShot) {
                     const isRic = isRicochet && ev.type === "GOAL";
                     const sh0 = snapShape(-15, -flY * 32, 1);
-                    const sh1 = snapShape(25, flY * 18, 6);
-                    const sh2 = snapShape(78, flY * 12, 7);
-                    sh2.att[7] = [ax(668), 250 + flY * 28];
-                    sh2.def[6] = [dx(196), 250 + flY * 14];
-                    const shTen = { att: sh2.att.map(p => [...p]), def: sh2.def.map(p => [...p]) };
-                    shTen.att[7] = [ax(678), 250 + flY * 22];
+                    const sh1 = snapShape(25, flY * 14, 6);
+                    sh1.att[7] = [ax(664), 250 + flY * 26];
+                    sh1.def[6] = [dx(196), 250 + flY * 14];
+                    const shTen = { att: sh1.att.map(p => [...p]), def: sh1.def.map(p => [...p]) };
+                    shTen.att[7] = [ax(676), 250 + flY * 22];
                     const defX = ax(756), defY = 250 + flY * 12;
                     const ricY = 250 - flY * 28;
                     const shFin = { att: shTen.att.map(p => [...p]), def: shTen.def.map(p => [...p]) };
                     shFin.def[0] = [dx(50), isRic ? (250 + flY * 28) : (ev.type === "SAVE" ? gy : defSaveY)];
 
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[1][0], by: sh0.att[1][1], bz: 0, carrier: 1, phaseText: `${clutchPfx}${ev.minute}' · Rozciągnięcie gry po zmianie strony` },
-                        { t: 0.22, att: sh1.att, def: sh1.def, bx: sh1.att[6][0], by: sh1.att[6][1], bz: 0, carrier: 6, trailKind: "PASS", phaseText: `${ev.minute}' · Zagęszczony środek — zgranie na drugą linię` },
-                        { t: 0.44, att: sh2.att, def: sh2.def, bx: sh2.att[7][0], by: sh2.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", phaseText: `${ev.minute}' · Zawodnik ma wolne przedpole na 23. metrze...` },
-                        { t: 0.58, att: shTen.att, def: shTen.def, bx: shTen.att[7][0], by: shTen.att[7][1], bz: 0, carrier: 7, isTension: true, phaseText: `${ev.minute}' · ⏳ Zamach nogi przed bombą z dystansu...` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[1][0], by: sh0.att[1][1], bz: 0, carrier: 1, phaseText: `${ev.minute}' · Rozciągnięcie gry po zmianie strony` },
+                        { t: 0.18, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, trailKind: "PASS", phaseText: `${ev.minute}' · Zgranie do środka — #10 ustawia się na 23. metrze` },
+                        { t: 0.34, att: sh1.att, def: sh1.def, bx: sh1.att[6][0], by: sh1.att[6][1], bz: 0, carrier: 6, phaseText: `${ev.minute}' · Pomocnik zwalnia akcję, czekając aż #10 zajmie wolne przedpole` },
+                        { t: 0.48, att: sh1.att, def: sh1.def, bx: sh1.att[7][0], by: sh1.att[7][1], bz: 0, carrier: 7, trailKind: "PASS", phaseText: `${ev.minute}' · Podanie na linię strzału przed pole karne!` },
+                        { t: 0.60, att: shTen.att, def: shTen.def, bx: shTen.att[7][0], by: shTen.att[7][1], bz: 0, carrier: 7, isTension: true, phaseText: `${ev.minute}' · ⏳ Zamach nogi przed bombą z dystansu...` },
                         isRic
-                            ? { t: 0.72, att: shTen.att, def: shTen.def, bx: defX, by: defY, bz: 0.22, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🔀 RYKOSZET! Piłka odbija się od nogi obrońcy!` }
-                            : { t: 0.72, att: shTen.att, def: shTen.def, bx: ax(764), by: 250 + flY * 8, bz: 0.34, carrier: -1, trailKind: ev.type === "GOAL" ? "GOAL" : "SAVE", ballEase: "linear", curveY: -flY * 14, phaseText: `${ev.minute}' · 🚀 Potężny podkręcony strzał leci pod poprzeczkę!` },
+                            ? { t: 0.73, att: shTen.att, def: shTen.def, bx: defX, by: defY, bz: 0.22, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🔀 RYKOSZET! Piłka odbija się od nogi obrońcy!` }
+                            : { t: 0.73, att: shTen.att, def: shTen.def, bx: ax(764), by: 250 + flY * 8, bz: 0.34, carrier: -1, trailKind: ev.type === "GOAL" ? "GOAL" : "SAVE", ballEase: "linear", curveY: -flY * 14, phaseText: `${ev.minute}' · 🚀 Potężny podkręcony strzał leci pod poprzeczkę!` },
                         ev.type === "GOAL"
-                            ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: isRic ? ricY : gy, bz: 0.14, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: isRic ? `${ev.minute}' · ⚽ GOL PO RYKOSZECIE! Bramkarz zmylony!` : `${ev.minute}' · ⚽ FENOMENALNY GOL Z DYSTANSU!` }
+                            ? { t: 0.86, att: shFin.att, def: shFin.def, bx: goalX, by: isRic ? ricY : gy, bz: 0.14, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: isRic ? `${ev.minute}' · ⚽ GOL PO RYKOSZECIE! Bramkarz zmylony!` : `${ev.minute}' · ⚽ FENOMENALNY GOL Z DYSTANSU!` }
                             : ev.type === "POST"
-                                ? { t: 0.85, att: shFin.att, def: shFin.def, bx: lineX, by: 204, bz: 0.22, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 HUKNĘŁO W POPRZECZKĘ!` }
-                                : { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.16, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Parada koniuszkami palców na rzut rożny!` },
+                                ? { t: 0.86, att: shFin.att, def: shFin.def, bx: lineX, by: 204, bz: 0.22, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 HUKNĘŁO W POPRZECZKĘ!` }
+                                : { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.16, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Parada koniuszkami palców na rzut rożny!` },
                         { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(732), by: ev.type === "GOAL" ? (isRic ? ricY : gy) : 250 + flY * 70, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Wznowienie gry` }
                     ];
                 } else if (isHeader) {
                     const wingIdx = topFlank ? 8 : 10;
                     const fbIdx = topFlank ? 1 : 4;
-                    const sh0 = snapShape(0, -flY * 30, 6);
-                    const sh1 = snapShape(45, flY * 32, wingIdx);
-                    sh1.att[wingIdx] = [ax(680), topFlank ? 115 : 385];
-                    sh1.att[fbIdx] = [ax(710), topFlank ? 52 : 448];
-                    const sh2 = snapShape(102, flY * 38, fbIdx);
-                    sh2.att[fbIdx] = [ax(790), topFlank ? 54 : 446];
-                    sh2.att[9] = [ax(772), 248];
-                    sh2.att[wingIdx] = [ax(748), 250 - flY * 65];
-                    const shTen = { att: sh2.att.map(p => [...p]), def: sh2.def.map(p => [...p]) };
-                    shTen.att[9] = [ax(792), 245];
-                    const sh3 = { att: shTen.att.map(p => [...p]), def: shTen.def.map(p => [...p]) };
-                    sh3.att[9] = [ax(808), 242];
-                    const shFin = { att: sh3.att.map(p => [...p]), def: sh3.def.map(p => [...p]) };
-                    shFin.def[0] = [dx(50), ev.type === "SAVE" ? gy : defSaveY];
-
-                    kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${clutchPfx}${ev.minute}' · Spokojna zmiana strony w budowaniu ataku` },
-                        { t: 0.22, att: sh1.att, def: sh1.def, bx: sh1.att[wingIdx][0], by: sh1.att[wingIdx][1], bz: 0.1, carrier: wingIdx, trailKind: "PASS", arcZ: 0.42, phaseText: `${ev.minute}' · Skrzydłowy wiąże rywala — boczny obrońca rusza na obieg!` },
-                        { t: 0.44, att: sh2.att, def: sh2.def, bx: sh2.att[fbIdx][0], by: sh2.att[fbIdx][1], bz: 0, carrier: fbIdx, trailKind: "PASS", phaseText: `${ev.minute}' · Podanie na obieg przy samej linii bocznej` },
-                        { t: 0.56, att: shTen.att, def: shTen.def, bx: shTen.att[fbIdx][0], by: shTen.att[fbIdx][1], bz: 0, carrier: fbIdx, isTension: true, phaseText: `${ev.minute}' · ⏳ Rzut oka w szesnastkę — napastnicy wbiegają w światło bramki...` },
-                        { t: 0.72, att: sh3.att, def: sh3.def, bx: sh3.att[9][0], by: sh3.att[9][1], bz: 0.40, carrier: 9, trailKind: "PASS", arcZ: 1.0, curveX: attAttacksRight ? 16 : -16, phaseText: `${ev.minute}' · 🪽 Precyzyjne dośrodkowanie na głowę napastnika!` },
-                        ev.type === "GOAL"
-                            ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.1, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.2, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL GŁÓWKĄ W OKIENKO!` }
-                            : ev.type === "POST"
-                                ? { t: 0.85, att: shFin.att, def: shFin.def, bx: lineX, by: 208, bz: 0.2, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 Główka uderza w poprzeczkę!` }
-                                : ev.type === "SAVE"
-                                    ? { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Refleksyjna parada bramkarza po główce!` }
-                                    : { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[2][0], by: shFin.def[2][1], bz: 0.2, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Stoper wybija piłkę głową z linii piątki!` },
-                        { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(712), by: ev.type === "GOAL" ? gy : 250 + flY * 65, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Wybicie z pola karnego` }
-                    ];
-                } else {
-                    // Klepka / ściana 1-2 z #9 -> prostopadłe podanie ALBO zmyłka 1v1 z wyraźnym budowaniem napięcia
-                    const sh0 = snapShape(-25, flY * 22, 6);
-                    const sh1 = snapShape(32, -flY * 26, 5);
-                    const sh2 = snapShape(64, flY * 18, 9);
-                    sh2.att[9] = [ax(680), 250];
-                    sh2.att[7] = [ax(710), 250 + flY * 46];
-                    const finCarrier = isTikiTaka ? 8 : 9;
-                    const sh3 = snapShape(112, flY * 12, finCarrier);
-                    sh3.att[finCarrier] = [ax(isTikiTaka ? 782 : 758), 250 + flY * (isTikiTaka ? -16 : 24)];
-                    sh3.def[2] = [dx(138), 250 - flY * 28];
-                    sh3.def[0] = [dx(54), 248];
-                    const shTen = { att: sh3.att.map(p => [...p]), def: sh3.def.map(p => [...p]) };
-                    shTen.att[finCarrier] = [ax(isTikiTaka ? 792 : 770), 250 + flY * (isTikiTaka ? -14 : 20)];
+                    const sh0 = snapShape(0, -flY * 26, 6);
+                    sh0.att[wingIdx] = [ax(668), topFlank ? 115 : 385];
+                    const shOverlap = snapShape(52, flY * 32, wingIdx);
+                    shOverlap.att[wingIdx] = [ax(680), topFlank ? 115 : 385];
+                    shOverlap.att[fbIdx] = [ax(784), topFlank ? 54 : 446];
+                    shOverlap.att[9] = [ax(798), 244];
+                    const shTen = { att: shOverlap.att.map(p => [...p]), def: shOverlap.def.map(p => [...p]) };
+                    shTen.att[9] = [ax(806), 242];
                     const shFin = { att: shTen.att.map(p => [...p]), def: shTen.def.map(p => [...p]) };
                     shFin.def[0] = [dx(50), ev.type === "SAVE" ? gy : defSaveY];
 
                     kfs = [
-                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${clutchPfx}${ev.minute}' · Spokojne wyjście spod pressingu podaniami` },
-                        { t: 0.20, att: sh1.att, def: sh1.def, bx: sh1.att[5][0], by: sh1.att[5][1], bz: 0, carrier: 5, trailKind: "PASS", phaseText: `${ev.minute}' · Zagranie w trójkącie do drugiej linii` },
-                        { t: 0.40, att: sh2.att, def: sh2.def, bx: sh2.att[9][0], by: sh2.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", phaseText: isTikiTaka ? `${ev.minute}' · Klepka na ścianę z napastnikiem!` : `${ev.minute}' · Napastnik zastawia się i odgrywa do pomocy!` },
-                        { t: 0.58, att: sh3.att, def: sh3.def, bx: sh3.att[finCarrier][0], by: sh3.att[finCarrier][1], bz: 0, carrier: finCarrier, trailKind: "PASS", ballEase: "fast", phaseText: isTikiTaka ? `${ev.minute}' · 🎯 Prostopadłe podanie w uliczkę między stoperów!` : `${ev.minute}' · 🎭 Zmyłka 1v1 i wejście na linię pola karnego!` },
-                        { t: 0.72, att: shTen.att, def: shTen.def, bx: shTen.att[finCarrier][0], by: shTen.att[finCarrier][1], bz: 0, carrier: finCarrier, isTension: true, phaseText: `${ev.minute}' · ⏳ Wstrzymanie przed strzałem — obrońca próbuje zablokować kąt...` },
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${ev.minute}' · Zmiana strony w budowaniu ataku` },
+                        { t: 0.18, att: sh0.att, def: sh0.def, bx: sh0.att[wingIdx][0], by: sh0.att[wingIdx][1], bz: 0.08, carrier: wingIdx, trailKind: "PASS", arcZ: 0.35, phaseText: `${ev.minute}' · Przerzut do skrzydłowego — boczny obrońca rusza na obieg` },
+                        { t: 0.36, att: shOverlap.att, def: shOverlap.def, bx: shOverlap.att[wingIdx][0], by: shOverlap.att[wingIdx][1], bz: 0, carrier: wingIdx, dribbleAmp: 1.8, phaseText: `${ev.minute}' · Skrzydłowy przetrzymuje piłkę, czekając aż obrońca obiegnie!` },
+                        { t: 0.48, att: shOverlap.att, def: shOverlap.def, bx: shOverlap.att[fbIdx][0], by: shOverlap.att[fbIdx][1], bz: 0, carrier: fbIdx, trailKind: "PASS", phaseText: `${ev.minute}' · Podanie na obieg przy linii — #9 wbiega w piątkę!` },
+                        { t: 0.58, att: shTen.att, def: shTen.def, bx: shTen.att[fbIdx][0], by: shTen.att[fbIdx][1], bz: 0, carrier: fbIdx, isTension: true, phaseText: `${ev.minute}' · ⏳ Rzut oka w szesnastkę — napastnik gotowy na bliższym słupku...` },
+                        { t: 0.74, att: shTen.att, def: shTen.def, bx: shTen.att[9][0], by: shTen.att[9][1], bz: 0.38, carrier: 9, trailKind: "PASS", arcZ: 1.0, curveX: attAttacksRight ? 16 : -16, phaseText: `${ev.minute}' · 🪽 Precyzyjne dośrodkowanie na głowę napastnika!` },
                         ev.type === "GOAL"
-                            ? { t: 0.85, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.25, curveY: flY * -14, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL! Precyzyjne wykończenie po kombinacji!` }
+                            ? { t: 0.86, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.1, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.2, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL GŁÓWKĄ W OKIENKO!` }
                             : ev.type === "POST"
-                                ? { t: 0.85, att: shFin.att, def: shFin.def, bx: lineX, by: 290, bz: 0.15, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 SŁUPEK! Zabrakło centymetrów!` }
+                                ? { t: 0.86, att: shFin.att, def: shFin.def, bx: lineX, by: 208, bz: 0.2, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 Główka uderza w poprzeczkę!` }
                                 : ev.type === "SAVE"
-                                    ? { t: 0.85, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Świetna parada bramkarza na linii!` }
-                                    : { t: 0.85, att: shFin.att, def: shFin.def, bx: ax(748), by: 250 + flY * 36, bz: 0, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Zablokowane uderzenie w polu karnym!` },
+                                    ? { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Refleksyjna parada bramkarza po główce!` }
+                                    : { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[2][0], by: shFin.def[2][1], bz: 0.2, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Stoper wybija piłkę głową z linii piątki!` },
+                        { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(712), by: ev.type === "GOAL" ? gy : 250 + flY * 65, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Wybicie z pola karnego` }
+                    ];
+                } else {
+                    const sh0 = snapShape(-25, flY * 22, 6);
+                    sh0.att[5] = [ax(470), 250 - flY * 45];
+                    sh0.att[9] = [ax(680), 250];
+                    const finCarrier = isTikiTaka ? 8 : 9;
+                    const shPocket = snapShape(42, flY * 14, 9);
+                    shPocket.att[9] = [ax(680), 250];
+                    shPocket.att[8] = [ax(778), 250 - flY * 18];
+                    shPocket.def[2] = [dx(138), 250 - flY * 28];
+                    shPocket.def[0] = [dx(54), 248];
+                    const shFinSpot = { att: shPocket.att.map(p => [...p]), def: shPocket.def.map(p => [...p]) };
+                    if (!isTikiTaka) shFinSpot.att[9] = [ax(766), 250 + flY * 22];
+                    const shFin = { att: shFinSpot.att.map(p => [...p]), def: shFinSpot.def.map(p => [...p]) };
+                    shFin.def[0] = [dx(50), ev.type === "SAVE" ? gy : defSaveY];
+
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[6][0], by: sh0.att[6][1], bz: 0, carrier: 6, phaseText: `${ev.minute}' · Spokojne wyjście spod pressingu podaniami` },
+                        { t: 0.18, att: sh0.att, def: sh0.def, bx: sh0.att[5][0], by: sh0.att[5][1], bz: 0, carrier: 5, trailKind: "PASS", phaseText: `${ev.minute}' · Zagranie w trójkącie do drugiej linii` },
+                        { t: 0.34, att: sh0.att, def: sh0.def, bx: sh0.att[9][0], by: sh0.att[9][1], bz: 0, carrier: 9, trailKind: "PASS", phaseText: `${ev.minute}' · Zgranie na ścianę do napastnika!` },
+                        { t: 0.48, att: shPocket.att, def: shPocket.def, bx: shPocket.att[9][0], by: shPocket.att[9][1], bz: 0, carrier: 9, dribbleAmp: 2.0, phaseText: isTikiTaka ? `${ev.minute}' · #9 przytrzymuje piłkę aż skrzydłowy wejdzie w uliczkę` : `${ev.minute}' · Napastnik zastawia się przed stoperem` },
+                        isTikiTaka
+                            ? { t: 0.62, att: shPocket.att, def: shPocket.def, bx: shPocket.att[8][0], by: shPocket.att[8][1], bz: 0, carrier: 8, trailKind: "PASS", ballEase: "fast", phaseText: `${ev.minute}' · 🎯 Prostopadłe podanie w uliczkę między stoperów!` }
+                            : { t: 0.62, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[9][0], by: shFinSpot.att[9][1], bz: 0, carrier: 9, dribbleAmp: 2.8, phaseText: `${ev.minute}' · 🎭 Zmyłka 1v1 i wyjście na pozycję strzelecką!` },
+                        { t: 0.74, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[finCarrier][0], by: shFinSpot.att[finCarrier][1], bz: 0, carrier: finCarrier, isTension: true, phaseText: `${ev.minute}' · ⏳ Wstrzymanie przed strzałem — obrońca próbuje zablokować kąt...` },
+                        ev.type === "GOAL"
+                            ? { t: 0.86, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.25, curveY: flY * -14, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL! Precyzyjne wykończenie po kombinacji!` }
+                            : ev.type === "POST"
+                                ? { t: 0.86, att: shFin.att, def: shFin.def, bx: lineX, by: 290, bz: 0.15, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 SŁUPEK! Zabrakło centymetrów!` }
+                                : ev.type === "SAVE"
+                                    ? { t: 0.86, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.1, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Świetna parada bramkarza na linii!` }
+                                    : { t: 0.86, att: shFin.att, def: shFin.def, bx: ax(748), by: 250 + flY * 36, bz: 0, carrier: 13, trailKind: "PASS", phaseText: `${ev.minute}' · ⚡ Zablokowane uderzenie w polu karnym!` },
                         { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(705), by: ev.type === "GOAL" ? gy : 250 - flY * 55, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Obrona oddala piłkę` }
                     ];
                 }
@@ -27261,7 +27480,6 @@
         }
 
         function getFootballOpenAnchor(match, segIdx, homeAttacksRight, possH) {
-            // Zachowane jako kompatybilny fallback odwołujący się do ciągłego łańcucha posiadań
             const seq = getFootballOpenSequence(match, possH);
             const beat = seq[Math.abs(segIdx) % seq.length];
             const s = beat.endSnap;
@@ -27310,31 +27528,56 @@
                 };
             }
 
-            // 1. Sprawdź czy trwa płynna wielofazowa akcja z timeline + łagodne przejście wejścia/wyjścia z otwartą grą
+            // 1. Przerwa 45' (krótka kurtyna zmiany stron — bez teleportu 22 graczy przez środek)
+            if (exactDisplayMin >= 44.86 && exactDisplayMin <= 45.24) {
+                const htT = sportClamp((exactDisplayMin - 44.86) / (45.24 - 44.86), 0, 1);
+                const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 PRZERWA · 2. POŁOWA · ZMIANA STRON");
+                const pose = htT < 0.44
+                    ? { ...evalFootballOpenPlay(match, 44.86, possH), secondHalf: false }
+                    : { ...evalFootballOpenPlay(match, 45.24, possH), secondHalf: true };
+                return {
+                    ...pose,
+                    empty: false,
+                    status: match.status,
+                    ...tr
+                };
+            }
+
+            // 2. Wybrane akcje z timeline: pełne cięcie TV na wejściu (setup za kurtyną) i na wyjściu!
             const windows = getFootballChoreographyWindows(match);
             const activeWin = windows.find(w => exactDisplayMin >= w.startMin && exactDisplayMin <= w.endMin);
             if (activeWin) {
-                let hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight);
-                const blendInSpan = 0.30;
-                const blendOutSpan = activeWin.ev.type === "GOAL" ? 0.14 : 0.24;
-                const lblLo = String(activeWin.ev.label || "").toLowerCase();
-                const isSetPiece = activeWin.ev.type === "CORNER" || activeWin.ev.type === "PEN_MISS" || lblLo.includes("karny") || lblLo.includes("woln");
-                if (!isSetPiece && exactDisplayMin < activeWin.startMin + blendInSpan) {
-                    const fOpen = evalFootballOpenPlay(match, activeWin.startMin, possH);
-                    if (fOpen.secondHalf === secondHalf) {
-                        hf = tvBlendFrames(fOpen, hf, (exactDisplayMin - activeWin.startMin) / blendInSpan);
+                // Faza A: Krótka kurtyna przejściowa przed startem akcji (zawodnicy i piłka ustawiają się dopiero za kurtyną)
+                if (exactDisplayMin < activeWin.inCutEndMin) {
+                    const cutT = sportClamp((exactDisplayMin - activeWin.startMin) / Math.max(0.05, activeWin.inCutEndMin - activeWin.startMin), 0, 1);
+                    const tr = computeCutTransitionState(cutT, activeWin.sceneKey, activeWin.cutInLabel);
+                    if (tr.freezePose) {
+                        const prePose = evalFootballOpenPlay(match, activeWin.startMin, possH);
+                        return { ...prePose, empty: false, status: match.status, secondHalf, ...tr };
                     }
-                } else if (exactDisplayMin > activeWin.endMin - blendOutSpan && !hf.isGoal) {
-                    const fOut = evalFootballOpenPlay(match, activeWin.endMin + 0.03, possH);
-                    if (fOut.secondHalf === secondHalf) {
-                        hf = tvBlendFrames(hf, fOut, 1 - (activeWin.endMin - exactDisplayMin) / blendOutSpan);
-                    }
+                    const setupPose = buildFootballHighlightFrame(activeWin, activeWin.inCutEndMin, homeAttacksRight, 0.0);
+                    return { ...setupPose, empty: false, status: match.status, secondHalf, ...tr };
                 }
-                return { ...hf, empty: false, status: match.status, secondHalf };
+
+                // Faza B: Właściwa akcja z zachowaną kolejnością faz aż do playEndMin
+                if (exactDisplayMin <= activeWin.playEndMin) {
+                    const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null);
+                    return { ...hf, empty: false, status: match.status, secondHalf, cutSnapKey: activeWin.sceneKey, transition: null };
+                }
+
+                // Faza C: Krótka kurtyna wyjściowa przed powrotem do gry otwartej (brak skoku po rożnym / golu / karnym)
+                const outT = sportClamp((exactDisplayMin - activeWin.playEndMin) / Math.max(0.05, activeWin.endMin - activeWin.playEndMin), 0, 1);
+                const trOut = computeCutTransitionState(outT, activeWin.outSceneKey, activeWin.cutOutLabel);
+                if (trOut.freezePose) {
+                    const endPose = buildFootballHighlightFrame(activeWin, activeWin.playEndMin, homeAttacksRight, 1.0);
+                    return { ...endPose, empty: false, status: match.status, secondHalf, ...trOut };
+                }
+                const openResume = evalFootballOpenPlay(match, activeWin.endMin + 0.02, possH);
+                return { ...openResume, empty: false, status: match.status, secondHalf, ...trOut };
             }
 
-            // 2. Pomiędzy akcjami: ciągły łańcuch podań bez nienaturalnego cofania napastnika i z naturalnymi pojedynkami
-            return { ...evalFootballOpenPlay(match, exactDisplayMin, possH), status: match.status };
+            // 3. Otwarta gra pozycyjna między akcjami (ciągły łańcuch podań bez cofania ST -> obrońca)
+            return { ...evalFootballOpenPlay(match, exactDisplayMin, possH), status: match.status, secondHalf, transition: null };
         }
 
         function getFootballPitchActionOverlayHTML(frame) {
@@ -27393,14 +27636,17 @@
                     <span data-fb-hud-poss="1">${match.status === "LIVE" ? `<span class="tv-live-dot"></span>` : ""}${dirTxt}${frame.empty ? "" : ` · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`}</span>
                     <span class="badge ${frame.isGoal ? "badge-green" : "badge-gold"}" data-fb-hud-zone="1">${esc(frame.zone)}</span>
                 </div>
-                <svg class="football-pitch" viewBox="0 0 900 500" role="img" aria-label="Płynna transmisja 2D Piłki Nożnej">
-                    ${getFootballPitchStaticMarkup()}
-                    <g data-fb-overlay="1">${getFootballPitchActionOverlayHTML(frame)}</g>
-                    <circle class="fb-carrier-ring" data-fb-carrier-ring="1" cx="0" cy="0" r="20" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" style="display:none;"/>
-                    ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH) + drawXI("a", frame.a, kits.away, kits.gkA))}
-                    ${ballShadow}
-                    ${ballHtml}
-                </svg>
+                <div class="tv-stage-box">
+                    <svg class="football-pitch" viewBox="0 0 900 500" role="img" aria-label="Płynna transmisja 2D Piłki Nożnej">
+                        ${getFootballPitchStaticMarkup()}
+                        <g data-fb-overlay="1">${getFootballPitchActionOverlayHTML(frame)}</g>
+                        <circle class="fb-carrier-ring" data-fb-carrier-ring="1" cx="0" cy="0" r="20" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" style="display:none;"/>
+                        ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH) + drawXI("a", frame.a, kits.away, kits.gkA))}
+                        ${ballShadow}
+                        ${ballHtml}
+                    </svg>
+                    <div class="tv-cut-curtain" data-tv-curtain="1" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><div class="tv-cut-pill" data-tv-cut-pill="1">${esc(frame.transition?.label || "🎬 NOWA AKCJA")}</div></div>
+                </div>
             </div>`;
         }
 
@@ -27414,6 +27660,7 @@
             if (rawFrame.empty) {
                 fbSmoothStateMap.delete(wrapEl);
                 wrapEl.classList.remove("is-goal");
+                applyTransitionCurtainDOM(wrapEl, null);
                 const dirTxt = rawFrame.secondHalf ? "🔄 2. połowa" : "1. połowa";
                 if (possEl && possEl.innerHTML !== dirTxt) possEl.innerHTML = dirTxt;
                 if (zoneEl) {
@@ -27491,6 +27738,7 @@
                 const ovHtml = getFootballPitchActionOverlayHTML(frame);
                 if (ov.innerHTML !== ovHtml) ov.innerHTML = ovHtml;
             }
+            applyTransitionCurtainDOM(wrapEl, frame.transition);
             return true;
         }
 
