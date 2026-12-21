@@ -5956,8 +5956,21 @@
         .tracker-leg-pill.is-winning { border-color:rgba(34,197,94,.55); background:rgba(34,197,94,.11); }
         .tracker-leg-pill.is-losing { border-color:rgba(244,63,94,.55); background:rgba(244,63,94,.10); }
         .nba-conference-tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
-        .nba-table { min-width:680px; }
+        .nba-table { min-width:760px; }
         .nba-table tr.conference-row td { background:var(--bg-soft); color:var(--gold); font-weight:900; }
+        .nba-po-bracket-scroll { overflow-x:auto; padding-bottom:6px; -webkit-overflow-scrolling:touch; }
+        .nba-po-bracket { display:grid; grid-template-columns:repeat(3,minmax(168px,1fr)) minmax(188px,1.08fr) repeat(3,minmax(168px,1fr)); gap:10px; min-width:1240px; align-items:stretch; }
+        .nba-po-col { display:flex; flex-direction:column; gap:8px; min-width:0; }
+        .nba-po-col-head { font-size:.69rem; font-weight:900; text-transform:uppercase; letter-spacing:.05em; text-align:center; padding:5px 7px; border-radius:8px; background:var(--bg); border:1px solid var(--border); color:var(--muted); }
+        .nba-po-col-head.is-east { color:#60a5fa; border-color:rgba(96,165,250,.4); background:rgba(59,130,246,.08); }
+        .nba-po-col-head.is-west { color:#fb923c; border-color:rgba(251,146,60,.4); background:rgba(249,115,22,.08); }
+        .nba-po-col-head.is-final { color:var(--gold); border-color:rgba(234,179,8,.5); background:rgba(234,179,8,.10); }
+        .nba-po-slots { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around; gap:8px; }
+        .nba-po-banner { display:grid; grid-template-columns:1fr auto 1fr; gap:8px; align-items:center; margin-bottom:8px; }
+        .nba-po-banner span { font-size:.74rem; font-weight:900; letter-spacing:.04em; text-transform:uppercase; }
+        .nba-po-banner .east-lbl { color:#60a5fa; }
+        .nba-po-banner .west-lbl { color:#fb923c; text-align:right; }
+        .nba-po-banner .finals-lbl { color:var(--gold); text-align:center; }
         .sports-live-disclaimer { color:var(--muted); font-size:.7rem; text-align:center; }
 
         /* ---------- Sklep: kategorie ---------- */
@@ -10063,11 +10076,372 @@
             { name:"San Antonio Spurs", conf:"West", division:"Southwest", rating:86 }
         ];
 
+        const NBA_CONFERENCES = {
+            East: ["Atlantic", "Central", "Southeast"],
+            West: ["Northwest", "Pacific", "Southwest"]
+        };
+
         function createInitialNBAStandings() {
             return NBA_TEAMS.map(t => ({
                 team: t.name, conf: t.conf, division: t.division, rating: t.rating,
-                played: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0
+                played: 0, wins: 0, losses: 0,
+                confWins: 0, confLosses: 0,
+                divWins: 0, divLosses: 0,
+                pointsFor: 0, pointsAgainst: 0
             }));
+        }
+
+        function getNBADivisionTeams(conf, division) {
+            return NBA_TEAMS.filter(t => t.conf === conf && t.division === division).map(t => t.name);
+        }
+
+        function buildCircleRoundsOdd(teamNames, seedOffset = 0) {
+            // Dla nieparzystej liczby drużyn N: N rund, w każdej (N-1)/2 par + 1 drużyna z pauzą (bye)
+            const list = teamNames.slice();
+            const rot = ((seedOffset % list.length) + list.length) % list.length;
+            for (let i = 0; i < rot; i++) list.push(list.shift());
+            list.push(null); // bye slot
+            const n = list.length; // parzyste
+            const rounds = [];
+            const cur = list.slice();
+            for (let r = 0; r < n - 1; r++) {
+                const pairs = [];
+                let bye = null;
+                for (let i = 0; i < n / 2; i++) {
+                    const a = cur[i];
+                    const b = cur[n - 1 - i];
+                    if (a === null) bye = b;
+                    else if (b === null) bye = a;
+                    else pairs.push(r % 2 === 0 ? [a, b] : [b, a]);
+                }
+                rounds.push({ pairs, bye });
+                // Standardowy obrót metody kołowej (pierwszy element stały)
+                cur.splice(1, 0, cur.pop());
+            }
+            return rounds;
+        }
+
+        function matchDisjointBipartite(eastList, westList, usedInterPairs, startOffset = 0) {
+            const n = eastList.length;
+            // 1. Szybka próba cyklicznego przesunięcia (gwarantuje równe pokrycie dywizji)
+            for (let step = 0; step < n; step++) {
+                const off = (startOffset + step) % n;
+                let ok = true;
+                const pairs = [];
+                for (let i = 0; i < n; i++) {
+                    const e = eastList[i];
+                    const w = westList[(i + off) % n];
+                    if (usedInterPairs.has(pairKey(e, w))) { ok = false; break; }
+                    pairs.push([e, w]);
+                }
+                if (ok) return pairs;
+            }
+            // 2. Backtracking z dopasowaniem dwudzielnym (dla 15x15 lub 3x3 praktycznie natychmiastowe)
+            const usedW = new Array(n).fill(false);
+            const result = new Array(n);
+            const orderW = Array.from({ length: n }, (_, k) => (k + startOffset) % n);
+            const dfs = idx => {
+                if (idx === n) return true;
+                const e = eastList[idx];
+                for (let j = 0; j < n; j++) {
+                    const wi = orderW[(idx + j) % n];
+                    if (usedW[wi]) continue;
+                    const w = westList[wi];
+                    if (usedInterPairs.has(pairKey(e, w))) continue;
+                    usedW[wi] = true;
+                    result[idx] = [e, w];
+                    if (dfs(idx + 1)) return true;
+                    usedW[wi] = false;
+                }
+                return false;
+            };
+            if (dfs(0)) return result;
+            // Awaryjny fallback (nie powinien wystąpić przy 6 meczach z 15)
+            return eastList.map((e, i) => [e, westList[(i + startOffset) % n]]);
+        }
+
+        function classifyNBAMatchup(home, away) {
+            const th = getNBATeam(home), ta = getNBATeam(away);
+            if (!th || !ta) return "CONF";
+            if (th.conf !== ta.conf) return "INTER";
+            if (th.division === ta.division) return "DIV";
+            return "CONF";
+        }
+
+        function generateNBASeasonSchedule(seasonEdition = 1) {
+            const ed = Math.max(1, Number(seasonEdition) || 1);
+            const eastTeams = NBA_TEAMS.filter(t => t.conf === "East").map(t => t.name);
+            const westTeams = NBA_TEAMS.filter(t => t.conf === "West").map(t => t.name);
+
+            const homeCounts = Object.fromEntries(NBA_TEAMS.map(t => [t.name, 0]));
+            const pickHomeAway = (a, b, preferA = null) => {
+                if (preferA === true) { homeCounts[a]++; return [a, b]; }
+                if (preferA === false) { homeCounts[b]++; return [b, a]; }
+                if ((homeCounts[a] || 0) <= (homeCounts[b] || 0)) {
+                    homeCounts[a]++; return [a, b];
+                }
+                homeCounts[b]++; return [b, a];
+            };
+
+            const usedInterPairs = new Set();
+            const divFirstHome = {}; // pairKey(a,b) -> who was home in Phase A
+
+            // Faza A: 15 kolejek konferencyjnych (każdy gra z każdym w swojej konferencji dokładnie 1× + 1 mecz East vs West z pauzujących)
+            const eastConfRounds = buildCircleRoundsOdd(eastTeams, ed * 2);
+            const westConfRounds = buildCircleRoundsOdd(westTeams, ed * 3 + 5);
+            const confRounds = [];
+            for (let r = 0; r < 15; r++) {
+                const er = eastConfRounds[r];
+                const wr = westConfRounds[r];
+                const games = [];
+                for (const [a, b] of er.pairs) {
+                    const [h, aw] = pickHomeAway(a, b);
+                    const kind = classifyNBAMatchup(h, aw);
+                    if (kind === "DIV") divFirstHome[pairKey(h, aw)] = h;
+                    games.push({ h, a: aw, k: kind, id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                }
+                for (const [a, b] of wr.pairs) {
+                    const [h, aw] = pickHomeAway(a, b);
+                    const kind = classifyNBAMatchup(h, aw);
+                    if (kind === "DIV") divFirstHome[pairKey(h, aw)] = h;
+                    games.push({ h, a: aw, k: kind, id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                }
+                if (er.bye && wr.bye) {
+                    const [h, aw] = pickHomeAway(er.bye, wr.bye, r % 2 === 0);
+                    usedInterPairs.add(pairKey(h, aw));
+                    games.push({ h, a: aw, k: "INTER", id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                }
+                confRounds.push(games);
+            }
+
+            // Faza B: 5 dodatkowych kolejek dywizyjnych (rewanż 1H+1A z każdym rywalem z dywizji + 3 mecze East vs West z pauzujących)
+            const eastDivRoundsByDiv = NBA_CONFERENCES.East.map((d, i) => buildCircleRoundsOdd(getNBADivisionTeams("East", d), ed + i));
+            const westDivRoundsByDiv = NBA_CONFERENCES.West.map((d, i) => buildCircleRoundsOdd(getNBADivisionTeams("West", d), ed + i + 2));
+            const divRounds = [];
+            for (let r = 0; r < 5; r++) {
+                const games = [];
+                const eastByes = [];
+                const westByes = [];
+                for (const dr of eastDivRoundsByDiv) {
+                    for (const [a, b] of dr[r].pairs) {
+                        const firstH = divFirstHome[pairKey(a, b)];
+                        const [h, aw] = firstH ? (firstH === a ? [b, a] : [a, b]) : pickHomeAway(a, b);
+                        if (firstH) homeCounts[h]++;
+                        games.push({ h, a: aw, k: "DIV", id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                    }
+                    if (dr[r].bye) eastByes.push(dr[r].bye);
+                }
+                for (const dr of westDivRoundsByDiv) {
+                    for (const [a, b] of dr[r].pairs) {
+                        const firstH = divFirstHome[pairKey(a, b)];
+                        const [h, aw] = firstH ? (firstH === a ? [b, a] : [a, b]) : pickHomeAway(a, b);
+                        if (firstH) homeCounts[h]++;
+                        games.push({ h, a: aw, k: "DIV", id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                    }
+                    if (dr[r].bye) westByes.push(dr[r].bye);
+                }
+                const interByePairs = matchDisjointBipartite(eastByes, westByes, usedInterPairs, r + ed);
+                for (const [e, w] of interByePairs) {
+                    const [h, aw] = pickHomeAway(e, w);
+                    usedInterPairs.add(pairKey(h, aw));
+                    games.push({ h, a: aw, k: "INTER", id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false });
+                }
+                divRounds.push(games);
+            }
+
+            // Faza C: 4 kolejki międzykonferencyjne (East vs West) — unikalne pary bez duplikatów i ze zbalansowanym H/A
+            const interRounds = [];
+            for (let r = 0; r < 4; r++) {
+                const pairs = matchDisjointBipartite(eastTeams, westTeams, usedInterPairs, (ed * 3 + r * 4 + 1) % 15);
+                const games = pairs.map(([e, w]) => {
+                    const [h, aw] = pickHomeAway(e, w);
+                    usedInterPairs.add(pairKey(h, aw));
+                    return { h, a: aw, k: "INTER", id: null, st: "PENDING", hs: null, as: null, fin: null, ot: false };
+                });
+                interRounds.push(games);
+            }
+
+            // Przeplatanie kolejek w spójny terminarz 24-kolejkowy (360 meczów, po 15 na kolejkę)
+            const pattern = ["C", "D", "C", "I", "C", "C", "D", "C", "I", "C", "C", "D", "C", "I", "C", "C", "D", "C", "I", "C", "C", "D", "C", "C"];
+            let cIdx = 0, dIdx = 0, iIdx = 0;
+            const rounds = [];
+            pattern.forEach((tag, idx) => {
+                const src = tag === "D" ? divRounds[dIdx++] : tag === "I" ? interRounds[iIdx++] : confRounds[cIdx++];
+                rounds.push({
+                    round: idx + 1,
+                    tag: tag === "D" ? "DIV" : tag === "I" ? "INTER" : "CONF",
+                    games: (src || []).map((g, slot) => ({ ...g, slot }))
+                });
+            });
+            return { version: 2, edition: ed, totalRounds: rounds.length, totalGames: rounds.reduce((s, r) => s + r.games.length, 0), rounds };
+        }
+
+        function getNBARegularRoundPairs(roundNo) {
+            const meta = state.nbaScheduleMeta;
+            const sched = meta?.seasonSchedule;
+            const idx = Math.max(0, Number(roundNo || 1) - 1);
+            if (sched && Array.isArray(sched.rounds) && sched.rounds[idx]) {
+                return sched.rounds[idx].games.map(g => [g.h, g.a, g.k, g.slot]);
+            }
+            const generated = generateNBASeasonSchedule(meta?.seasonEdition || 1);
+            const r = generated.rounds[idx];
+            return r ? r.games.map(g => [g.h, g.a, g.k, g.slot]) : [];
+        }
+
+        function ensureNBASeasonSchedule(meta = state.nbaScheduleMeta) {
+            if (!meta || typeof meta !== "object") return false;
+            const ed = Math.max(1, Number(meta.seasonEdition) || 1);
+            const sched = meta.seasonSchedule;
+            if (!sched || sched.version !== 2 || Number(sched.edition) !== ed || !Array.isArray(sched.rounds) || sched.rounds.length !== NBA_REGULAR_SEASON_ROUNDS) {
+                meta.seasonSchedule = generateNBASeasonSchedule(ed);
+                return true;
+            }
+            return false;
+        }
+
+        function syncNBAScheduleFromMatches() {
+            const meta = state.nbaScheduleMeta;
+            if (!meta || !meta.seasonSchedule || !Array.isArray(meta.seasonSchedule.rounds)) return false;
+            const ed = Number(meta.seasonEdition || 1);
+            const byKey = new Map();
+            const byId = new Map();
+            for (const m of state.sportsMatches || []) {
+                if (m.sport !== "basketball" || m.isPlayoff) continue;
+                byId.set(m.id, m);
+                if (Number(m.nbaEdition || ed) === ed && m.nbaRound) {
+                    byKey.set(`${m.nbaRound}|${m.homeTeam}|${m.awayTeam}`, m);
+                }
+            }
+            let changed = false;
+            for (const r of meta.seasonSchedule.rounds) {
+                for (const g of r.games) {
+                    const m = (g.id && byId.get(g.id)) || byKey.get(`${r.round}|${g.h}|${g.a}`);
+                    if (m) {
+                        if (g.id !== m.id) { g.id = m.id; changed = true; }
+                        if (m.status === "FINISHED" && g.st !== "FINISHED") {
+                            g.st = "FINISHED";
+                            g.hs = Number(m.homeScore ?? 0);
+                            g.as = Number(m.awayScore ?? 0);
+                            g.fin = m.finishedAt || new Date(getServerNowMs()).toISOString();
+                            g.ot = !!m.finalStats?.overtime;
+                            changed = true;
+                        } else if (m.status === "LIVE" && g.st === "PENDING") {
+                            g.st = "LIVE";
+                            changed = true;
+                        } else if (m.status === "SCHEDULED" && g.st === "PENDING") {
+                            g.st = "SCHEDULED";
+                            changed = true;
+                        }
+                    } else if (g.id && g.st !== "FINISHED") {
+                        const settled = state.settledMatches?.[g.id];
+                        if (settled && typeof settled.hs === "number") {
+                            g.st = "FINISHED";
+                            g.hs = Number(settled.hs);
+                            g.as = Number(settled.as);
+                            g.fin = settled.t ? new Date(settled.t).toISOString() : new Date(getServerNowMs()).toISOString();
+                            g.ot = !!settled.st?.overtime;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+            return changed;
+        }
+
+        function computeNBASeasonSnapshot() {
+            const meta = state.nbaScheduleMeta || { seasonEdition: 1 };
+            const sched = meta.seasonSchedule;
+            const byTeam = {};
+            const standings = createInitialNBAStandings();
+            for (const row of standings) byTeam[row.team] = row;
+            const h2h = {}; // key: pairKey(a,b) -> { [teamA]: wins, [teamB]: wins }
+            const formEntries = {}; // team -> array of finished games in order
+            for (const t of NBA_TEAMS) formEntries[t.name] = [];
+
+            const totalRounds = Array.isArray(sched?.rounds) && sched.rounds.length ? sched.rounds.length : NBA_REGULAR_SEASON_ROUNDS;
+            let totalGames = 0;
+            let gamesPlayed = 0;
+            let completedRounds = 0;
+            let startedRounds = 0;
+            let firstUnfinishedRound = 0;
+
+            if (sched && Array.isArray(sched.rounds)) {
+                for (const r of sched.rounds) {
+                    const games = Array.isArray(r.games) ? r.games : [];
+                    totalGames += games.length;
+                    let rDone = 0;
+                    let rStarted = 0;
+                    for (const g of games) {
+                        if (g.st === "FINISHED" && g.hs !== null && g.as !== null) {
+                            rDone++;
+                            rStarted++;
+                            gamesPlayed++;
+                            const hRow = byTeam[g.h], aRow = byTeam[g.a];
+                            const hs = Number(g.hs), as = Number(g.as);
+                            const homeWon = hs > as;
+                            if (hRow && aRow) {
+                                hRow.played++; aRow.played++;
+                                hRow.pointsFor += hs; hRow.pointsAgainst += as;
+                                aRow.pointsFor += as; aRow.pointsAgainst += hs;
+                                const sameConf = hRow.conf === aRow.conf;
+                                const sameDiv = sameConf && hRow.division === aRow.division;
+                                if (homeWon) {
+                                    hRow.wins++; aRow.losses++;
+                                    if (sameConf) { hRow.confWins++; aRow.confLosses++; }
+                                    if (sameDiv) { hRow.divWins++; aRow.divLosses++; }
+                                } else {
+                                    aRow.wins++; hRow.losses++;
+                                    if (sameConf) { aRow.confWins++; hRow.confLosses++; }
+                                    if (sameDiv) { aRow.divWins++; hRow.divLosses++; }
+                                }
+                                const pk = pairKey(g.h, g.a);
+                                const rec = h2h[pk] || (h2h[pk] = {});
+                                const wTeam = homeWon ? g.h : g.a;
+                                rec[wTeam] = (rec[wTeam] || 0) + 1;
+
+                                const rdLabel = `${r.round}${g.ot ? " · OT" : ""}`;
+                                formEntries[g.h].push({ id: g.id || "", res: homeWon ? "W" : "L", opp: g.a, gf: hs, ga: as, hs, as, isHome: true, round: rdLabel, rNo: r.round, fin: g.fin || "" });
+                                formEntries[g.a].push({ id: g.id || "", res: homeWon ? "L" : "W", opp: g.h, gf: as, ga: hs, hs, as, isHome: false, round: rdLabel, rNo: r.round, fin: g.fin || "" });
+                            }
+                        } else if (g.st === "LIVE" || g.st === "SCHEDULED") {
+                            rStarted++;
+                        }
+                    }
+                    if (games.length > 0 && rDone === games.length) completedRounds++;
+                    if (rStarted > 0) startedRounds++;
+                    if (!firstUnfinishedRound && rDone < games.length) firstUnfinishedRound = r.round;
+                }
+            }
+
+            if (!totalGames) totalGames = totalRounds * 15;
+            const currentRound = gamesPlayed === 0
+                ? (startedRounds > 0 ? 1 : 0)
+                : (completedRounds >= totalRounds ? totalRounds : (firstUnfinishedRound || completedRounds));
+            const pct = totalGames > 0 ? Math.min(100, Math.round((gamesPlayed / totalGames) * 100)) : 0;
+
+            const formByTeam = {};
+            const formDetailsByTeam = {};
+            for (const [team, list] of Object.entries(formEntries)) {
+                const last5 = list.slice(-5);
+                formByTeam[team] = last5.map(x => x.res).join("");
+                formDetailsByTeam[team] = last5;
+            }
+
+            return {
+                edition: Math.max(1, Number(meta.seasonEdition) || 1),
+                totalRounds,
+                totalGames,
+                gamesPlayed,
+                completedRounds,
+                startedRounds,
+                currentRound,
+                allRegularGamesFinished: totalGames > 0 && gamesPlayed >= totalGames,
+                pct,
+                standings,
+                h2h,
+                formByTeam,
+                formDetailsByTeam
+            };
         }
 
         function createInitialSportsHistory() {
@@ -10093,7 +10467,7 @@
                 sportsMatches: [],
                 dartsTournament: null,
                 nbaStandings: createInitialNBAStandings(),
-                nbaScheduleMeta: { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 },
+                nbaScheduleMeta: { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1, seasonSchedule: generateNBASeasonSchedule(1) },
                 nbaPlayoffs: null,
                 sportsHistory: createInitialSportsHistory(),
                 settledMatches: {},
@@ -13220,7 +13594,10 @@
 
             const phaseLabel = inPlayoffs
                 ? `NBA Play-offs: ${NBA_PLAYOFF_STAGES[po.stageIdx || 0]?.label || ""}`
-                : `Sezon zasadniczy · Kolejka ${Number(state.nbaScheduleMeta?.roundNo || 0)}/${NBA_REGULAR_SEASON_ROUNDS}`;
+                : (() => {
+                    const snap = computeNBASeasonSnapshot();
+                    return `Sezon zasadniczy · Kolejka ${snap.currentRound}/${snap.totalRounds} (${snap.gamesPlayed}/${snap.totalGames} meczów)`;
+                })();
             return { edition: ed, phaseLabel, rows, poOpen, finalistOpen, inPlayoffs };
         }
 
@@ -23467,7 +23844,7 @@
         const NBA_OT_DURATION_MS = Math.round(BASKETBALL_MATCH_DURATION_MS * (5 / 48));
         const NBA_MATCH_START_SPACING_MS = 120_000;
         const NBA_ROUND_INTERVAL_MS = 19 * 60_000;
-        const NBA_REGULAR_SEASON_ROUNDS = 12;
+        const NBA_REGULAR_SEASON_ROUNDS = 24;
         const NBA_PLAYOFF_COOLDOWN_MS = 3 * 60_000;
         const NBA_PLAYOFF_STAGES = [
             { label: "1. Runda Konferencji", ties: 8 },
@@ -23534,8 +23911,24 @@
             return h;
         }
 
-        function getNBAForm(team) { return ensureSportsHistoryState().nbaForm[team] || ""; }
+        function getNBAForm(team) {
+            if (state.nbaScheduleMeta?.seasonSchedule?.version === 2) {
+                const snap = computeNBASeasonSnapshot();
+                if (typeof snap.formByTeam[team] === "string" && snap.formByTeam[team].length > 0) {
+                    return snap.formByTeam[team];
+                }
+                return "";
+            }
+            return ensureSportsHistoryState().nbaForm[team] || "";
+        }
         function getNBAFormDetails(team) {
+            if (state.nbaScheduleMeta?.seasonSchedule?.version === 2) {
+                const snap = computeNBASeasonSnapshot();
+                if (Array.isArray(snap.formDetailsByTeam[team]) && snap.formDetailsByTeam[team].length > 0) {
+                    return snap.formDetailsByTeam[team];
+                }
+                return [];
+            }
             const arr = ensureSportsHistoryState().nbaFormDetails[team];
             return Array.isArray(arr) ? arr : [];
         }
@@ -25031,22 +25424,70 @@
             return changed;
         }
 
-        /* ---------- NBA PLAY-OFFS (16 DRUŻYN: TOP 8 WSCHÓD + TOP 8 ZACHÓD) ---------- */
-        function getSortedNBAConfStandings(conf) {
-            const standings = Array.isArray(state.nbaStandings) ? state.nbaStandings : createInitialNBAStandings();
-            return standings.filter(t => t.conf === conf).slice().sort((a, b) => {
-                const pa = a.played ? a.wins / a.played : 0, pb = b.played ? b.wins / b.played : 0;
-                return pb - pa || ((b.pointsFor - b.pointsAgainst) - (a.pointsFor - a.pointsAgainst)) || (b.rating - a.rating) || a.team.localeCompare(b.team);
+        /* ---------- NBA PLAY-OFFS (16 DRUŻYN: TOP 8 WSCHÓD + TOP 8 ZACHÓD · ŚCISŁY PODZIAŁ KONFERENCJI) ---------- */
+        function getSortedNBAConfStandings(conf, snapshot = null) {
+            const snap = snapshot || (state.nbaScheduleMeta?.seasonSchedule?.version === 2 ? computeNBASeasonSnapshot() : null);
+            const standings = snap ? snap.standings : (Array.isArray(state.nbaStandings) ? state.nbaStandings : createInitialNBAStandings());
+            const h2h = snap ? snap.h2h : {};
+            const pctOf = t => (t.played ? (t.wins / t.played) : 0);
+            const confPctOf = t => {
+                const cp = (Number(t.confWins || 0) + Number(t.confLosses || 0));
+                return cp ? (Number(t.confWins || 0) / cp) : 0;
+            };
+            const diffOf = t => (Number(t.pointsFor || 0) - Number(t.pointsAgainst || 0));
+
+            // Mini-tabela H2H dla grupy drużyn o identycznym PCT
+            const computeGroupH2HPct = (group, teamName) => {
+                let w = 0, l = 0;
+                for (const other of group) {
+                    if (other.team === teamName) continue;
+                    const rec = h2h[pairKey(teamName, other.team)];
+                    if (!rec) continue;
+                    w += Number(rec[teamName] || 0);
+                    l += Number(rec[other.team] || 0);
+                }
+                return (w + l) > 0 ? (w / (w + l)) : 0.5;
+            };
+
+            const list = standings.filter(t => t.conf === conf).slice();
+            const buckets = new Map();
+            for (const row of list) {
+                const key = pctOf(row).toFixed(6);
+                if (!buckets.has(key)) buckets.set(key, []);
+                buckets.get(key).push(row);
+            }
+            const h2hTieScore = new Map();
+            for (const group of buckets.values()) {
+                if (group.length > 1) {
+                    for (const row of group) {
+                        h2hTieScore.set(row.team, computeGroupH2HPct(group, row.team));
+                    }
+                }
+            }
+
+            return list.sort((a, b) => {
+                const pctDiff = pctOf(b) - pctOf(a);
+                if (Math.abs(pctDiff) > 1e-6) return pctDiff;
+                const h2hDiff = (h2hTieScore.get(b.team) ?? 0.5) - (h2hTieScore.get(a.team) ?? 0.5);
+                if (Math.abs(h2hDiff) > 1e-6) return h2hDiff;
+                const cDiff = confPctOf(b) - confPctOf(a);
+                if (Math.abs(cDiff) > 1e-6) return cDiff;
+                const ptDiff = diffOf(b) - diffOf(a);
+                if (ptDiff !== 0) return ptDiff;
+                const pfDiff = (Number(b.pointsFor || 0) - Number(a.pointsFor || 0));
+                if (pfDiff !== 0) return pfDiff;
+                return (Number(b.rating || 0) - Number(a.rating || 0)) || a.team.localeCompare(b.team);
             });
         }
 
         function createNBAPlayoffs(now = getServerNowMs()) {
+            const snap = computeNBASeasonSnapshot();
             const ed = Number(state.nbaScheduleMeta?.seasonEdition || 1);
-            const east = getSortedNBAConfStandings("East").slice(0, 8);
-            const west = getSortedNBAConfStandings("West").slice(0, 8);
+            const east = getSortedNBAConfStandings("East", snap).slice(0, 8);
+            const west = getSortedNBAConfStandings("West", snap).slice(0, 8);
             if (east.length < 8 || west.length < 8) return false;
 
-            const seedPairs = [[0, 7], [3, 4], [2, 5], [1, 6]];
+            const seedPairs = [[0, 7], [3, 4], [2, 5], [1, 6]]; // 1v8, 4v5, 3v6, 2v7
             const r1Ties = [];
             const spawnTie = (conf, tA, sA, tB, sB, idx, baseMs) => {
                 const m = createSportMatch("basketball", tA.team, tB.team, baseMs, {
@@ -25055,7 +25496,8 @@
                     nbaEdition: ed,
                     playoffStageIdx: 0,
                     playoffTieSlot: idx,
-                    playoffStageLabel: `Play-offs · ${conf} (R1)`
+                    playoffConf: conf,
+                    playoffStageLabel: `Play-offs · ${conf} (1. Runda)`
                 });
                 state.sportsMatches.push(m);
                 return {
@@ -25086,7 +25528,7 @@
                 nextSeasonAt: 0
             };
             if (typeof settleNBAOutrightBets === "function") settleNBAOutrightBets();
-            pushNotification("🏆 Startują NBA Play-offs!", `16 najlepszych drużyn (TOP 8 Wschód i TOP 8 Zachód) rozpoczyna walkę o mistrzostwo NBA (Edycja #${ed})!`);
+            pushNotification("🏆 Startują NBA Play-offs!", `16 najlepszych drużyn (TOP 8 East i TOP 8 West) rozpoczyna walkę o mistrzostwo NBA (Edycja #${ed})!`);
             return true;
         }
 
@@ -25117,27 +25559,55 @@
                     const nextStage = NBA_PLAYOFF_STAGES[nextIdx];
                     const nextTies = [];
                     const base = now + 50_000;
-                    for (let i = 0; i < curTies.length; i += 2) {
-                        const a = curTies[i], b = curTies[i + 1];
-                        const homeFirst = nextIdx === NBA_PLAYOFF_STAGES.length - 1 ? true : ((a.winnerSeed || 8) <= (b.winnerSeed || 8));
-                        const hTeam = homeFirst ? a.winner : b.winner;
-                        const aTeam = homeFirst ? b.winner : a.winner;
-                        const hSeed = homeFirst ? a.winnerSeed : b.winnerSeed;
-                        const aSeed = homeFirst ? b.winnerSeed : a.winnerSeed;
-                        const confTag = nextIdx === NBA_PLAYOFF_STAGES.length - 1 ? "Finał NBA" : (a.conf || "NBA");
-                        const m = createSportMatch("basketball", hTeam, aTeam, base + (i / 2) * 90_000, {
+                    const isFinal = nextIdx === NBA_PLAYOFF_STAGES.length - 1;
+
+                    if (isFinal) {
+                        const eastTie = curTies.find(t => t.conf === "East") || curTies[0];
+                        const westTie = curTies.find(t => t.conf === "West") || curTies[1];
+                        const m = createSportMatch("basketball", eastTie.winner, westTie.winner, base, {
                             isPlayoff: true,
                             league: "NBA Play-offs",
                             nbaEdition: po.edition,
                             playoffStageIdx: nextIdx,
-                            playoffTieSlot: i / 2,
-                            playoffStageLabel: `Play-offs · ${nextStage.label}`
+                            playoffTieSlot: 0,
+                            playoffConf: "Finał NBA",
+                            playoffStageLabel: "Wielki Finał NBA (East vs West)"
                         });
                         state.sportsMatches.push(m);
                         nextTies.push({
-                            conf: confTag, home: hTeam, away: aTeam, seedH: hSeed, seedA: aSeed,
+                            conf: "Finał NBA", home: eastTie.winner, away: westTie.winner,
+                            seedH: eastTie.winnerSeed, seedA: westTie.winnerSeed,
                             matchId: m.id, hs: null, as: null, winner: null, winnerSeed: null
                         });
+                    } else {
+                        // Aż do Finałów Konferencji drużyny grają WYŁĄCZNIE wewnątrz swojej konferencji!
+                        let slot = 0;
+                        for (const conf of ["East", "West"]) {
+                            const confTies = curTies.filter(t => t.conf === conf);
+                            for (let i = 0; i + 1 < confTies.length; i += 2) {
+                                const a = confTies[i], b = confTies[i + 1];
+                                const homeFirst = (a.winnerSeed || 8) <= (b.winnerSeed || 8);
+                                const hTeam = homeFirst ? a.winner : b.winner;
+                                const aTeam = homeFirst ? b.winner : a.winner;
+                                const hSeed = homeFirst ? a.winnerSeed : b.winnerSeed;
+                                const aSeed = homeFirst ? b.winnerSeed : a.winnerSeed;
+                                const m = createSportMatch("basketball", hTeam, aTeam, base + slot * 90_000, {
+                                    isPlayoff: true,
+                                    league: "NBA Play-offs",
+                                    nbaEdition: po.edition,
+                                    playoffStageIdx: nextIdx,
+                                    playoffTieSlot: slot,
+                                    playoffConf: conf,
+                                    playoffStageLabel: `Play-offs · ${conf} (${nextStage.label})`
+                                });
+                                state.sportsMatches.push(m);
+                                nextTies.push({
+                                    conf, home: hTeam, away: aTeam, seedH: hSeed, seedA: aSeed,
+                                    matchId: m.id, hs: null, as: null, winner: null, winnerSeed: null
+                                });
+                                slot++;
+                            }
+                        }
                     }
                     po.rounds[nextIdx] = nextTies;
                     po.stageIdx = nextIdx;
@@ -25170,10 +25640,27 @@
         function ensureSportsSchedule(now = getServerNowMs()) {
             if (!Array.isArray(state.sportsMatches)) state.sportsMatches = [];
             if (!Array.isArray(state.nbaStandings)) state.nbaStandings = createInitialNBAStandings();
-            if (!state.nbaScheduleMeta || typeof state.nbaScheduleMeta !== "object") state.nbaScheduleMeta = { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 };
+            if (!state.nbaScheduleMeta || typeof state.nbaScheduleMeta !== "object") {
+                state.nbaScheduleMeta = { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1, seasonSchedule: generateNBASeasonSchedule(1) };
+            }
             if (!state.nbaScheduleMeta.seasonEdition) state.nbaScheduleMeta.seasonEdition = 1;
-            ensureSportsHistoryState();
             let changed = false;
+            if (ensureNBASeasonSchedule(state.nbaScheduleMeta)) {
+                // Po przebudowie na pełny terminarz 24-kolejkowy dopasuj już rozegrane mecze tej edycji
+                syncNBAScheduleFromMatches();
+                const snap0 = computeNBASeasonSnapshot();
+                state.nbaStandings = snap0.standings;
+                state.nbaScheduleMeta.roundNo = snap0.currentRound;
+                changed = true;
+            }
+            if (syncNBAScheduleFromMatches()) {
+                const snapSync = computeNBASeasonSnapshot();
+                state.nbaStandings = snapSync.standings;
+                state.nbaScheduleMeta.roundNo = snapSync.currentRound;
+                changed = true;
+            }
+
+            ensureSportsHistoryState();
             if (advanceDartsTournament(now)) changed = true;
             if (state.dartsTournament?.completed && Number(state.dartsTournament.nextTournamentAt || 0) > now + DARTS_TOURNAMENT_COOLDOWN_MS) {
                 state.dartsTournament.nextTournamentAt = now + DARTS_TOURNAMENT_COOLDOWN_MS;
@@ -25192,9 +25679,12 @@
                 changed = true;
             }
             if (po && po.completed && now >= Number(po.nextSeasonAt || 0)) {
-                state.nbaScheduleMeta.seasonEdition = Number(state.nbaScheduleMeta.seasonEdition || 1) + 1;
+                const nextEd = Number(state.nbaScheduleMeta.seasonEdition || 1) + 1;
+                state.nbaScheduleMeta.seasonEdition = nextEd;
                 state.nbaScheduleMeta.roundNo = 0;
+                state.nbaScheduleMeta.teamCursor = 0;
                 state.nbaScheduleMeta.nextRoundAt = now + 20_000;
+                state.nbaScheduleMeta.seasonSchedule = generateNBASeasonSchedule(nextEd);
                 state.nbaStandings = createInitialNBAStandings();
                 state.nbaPlayoffs = null;
                 changed = true;
@@ -25208,23 +25698,30 @@
             }
             const inPlayoffs = !!(state.nbaPlayoffs && Number(state.nbaPlayoffs.edition) === Number(meta.seasonEdition));
             if (!activeNBA && !inPlayoffs) {
-                if (Number(meta.roundNo || 0) >= NBA_REGULAR_SEASON_ROUNDS) {
+                const snap = computeNBASeasonSnapshot();
+                if (snap.allRegularGamesFinished) {
                     if (createNBAPlayoffs(now)) changed = true;
                 } else if (!meta.nextRoundAt || now >= meta.nextRoundAt) {
-                    const cursor = Number(meta.teamCursor || 0) % NBA_TEAMS.length;
-                    const base = now + 45_000;
-                    const round = Number(meta.roundNo || 0) + 1;
-                    for (let i = 0; i < 5; i++) {
-                        const hi = (cursor + i * 2) % NBA_TEAMS.length;
-                        const ai = (hi + 15) % NBA_TEAMS.length;
-                        const m = createSportMatch("basketball", NBA_TEAMS[hi].name, NBA_TEAMS[ai].name,
-                            base + i * NBA_MATCH_START_SPACING_MS, { nbaRound: round, roundSlot: i, nbaEdition: meta.seasonEdition });
-                        state.sportsMatches.push(m);
+                    const nextRoundObj = meta.seasonSchedule?.rounds?.find(r => r.games.some(g => g.st === "PENDING"));
+                    if (nextRoundObj) {
+                        const base = now + 45_000;
+                        const round = nextRoundObj.round;
+                        for (let i = 0; i < nextRoundObj.games.length; i++) {
+                            const g = nextRoundObj.games[i];
+                            if (g.st !== "PENDING") continue;
+                            const m = createSportMatch("basketball", g.h, g.a,
+                                base + i * NBA_MATCH_START_SPACING_MS, {
+                                    nbaRound: round, roundSlot: i, nbaEdition: meta.seasonEdition, nbaGameKind: g.k
+                                });
+                            g.id = m.id;
+                            g.st = "SCHEDULED";
+                            state.sportsMatches.push(m);
+                        }
+                        meta.roundNo = round;
+                        meta.teamCursor = round % NBA_TEAMS.length;
+                        meta.nextRoundAt = base + NBA_ROUND_INTERVAL_MS;
+                        changed = true;
                     }
-                    meta.roundNo = round;
-                    meta.teamCursor = (cursor + 10) % NBA_TEAMS.length;
-                    meta.nextRoundAt = base + NBA_ROUND_INTERVAL_MS;
-                    changed = true;
                 }
             }
             return changed;
@@ -25787,11 +26284,11 @@
             if (!sec) return;
             if (Date.now() < aurumScrollGuardUntil) return;
             const po = state.nbaPlayoffs;
-            const ed = Number(state.nbaScheduleMeta?.seasonEdition || 1);
-            const roundNo = Number(state.nbaScheduleMeta?.roundNo || 0);
+            const snap = computeNBASeasonSnapshot();
+            const ed = snap.edition;
             const past = ensureSportsHistoryState().nbaChampions || [];
 
-            const sig = `${ed}|${roundNo}|${po ? `${po.id}:${po.stageIdx}:${po.completed}:${JSON.stringify(po.rounds)}` : "reg"}|${past.length}`;
+            const sig = `${ed}|${snap.gamesPlayed}|${snap.currentRound}|${snap.completedRounds}|${po ? `${po.id}:${po.stageIdx}:${po.completed}:${JSON.stringify(po.rounds)}` : "reg"}|${past.length}`;
             const liveChanged = (state.sportsMatches || []).filter(m => m.sport === "basketball" && m.isPlayoff && m.status === "LIVE")
                 .map(m => `${m.id}:${m.homeScore}:${m.awayScore}:${m.liveState?.quarter}`).join(",");
             if (sec.dataset.sig === `${sig}|${liveChanged}`) {
@@ -25812,12 +26309,12 @@
                 : "";
 
             if (!po) {
-                const pct = Math.min(100, Math.round((roundNo / NBA_REGULAR_SEASON_ROUNDS) * 100));
+                const pct = snap.pct;
                 withPreservedScroll(sec, () => {
                     sec.innerHTML = `<div class="flex-between flex-wrap" style="gap:10px;">
                         <div>
                             <h3>🏆 NBA Play-offs · Edycja #${ed}</h3>
-                            <p class="muted mt-1" style="font-size:.78rem;">Po <b>${NBA_REGULAR_SEASON_ROUNDS} kolejkach</b> sezonu zasadniczego najlepsze <b>8 drużyn East</b> i <b>8 drużyn West</b> awansuje do pucharowej drabinki Play-offs! Aktualna kolejka: <b>${roundNo} / ${NBA_REGULAR_SEASON_ROUNDS}</b>.</p>
+                            <p class="muted mt-1" style="font-size:.78rem;">Po <b>${snap.totalRounds} kolejkach</b> (${snap.totalGames} meczów) sezonu zasadniczego najlepsze <b>8 drużyn East</b> i <b>8 drużyn West</b> awansuje do drabinki Play-offs (<b>1v8, 4v5, 3v6, 2v7</b>). Aktualna kolejka: <b>${snap.currentRound} / ${snap.totalRounds}</b> · Rozegrano: <b>${snap.gamesPlayed} / ${snap.totalGames}</b> meczów (ukończone kolejki: ${snap.completedRounds}).</p>
                         </div>
                         <span class="badge badge-gold">Sezon zasadniczy (${pct}%)</span>
                     </div>
@@ -25827,32 +26324,42 @@
                 return;
             }
 
-            const stageCfg = NBA_PLAYOFF_STAGES[po.stageIdx || 0] || NBA_PLAYOFF_STAGES[0];
-            const bracketHtml = NBA_PLAYOFF_STAGES.map((st, sIdx) => {
-                const ties = po.rounds?.[sIdx] || [];
-                const slots = ties.length ? ties : Array.from({ length: st.ties }, () => ({ conf: sIdx === 3 ? "Finał NBA" : "", home: "TBD", away: "TBD", hs: null, as: null, winner: null }));
-                return `<div class="cup-stage-col">
-                    <div class="cup-stage-title">${esc(st.label)}</div>
-                    ${slots.map(t => {
-                        const liveM = t.matchId ? findSportMatchById(t.matchId) : null;
-                        const hSc = t.hs !== null ? t.hs : (liveM && liveM.homeScore !== null ? liveM.homeScore : "—");
-                        const aSc = t.as !== null ? t.as : (liveM && liveM.awayScore !== null ? liveM.awayScore : "—");
-                        const isLive = liveM && liveM.status === "LIVE";
-                        const clickAttr = liveM ? `style="cursor:pointer;" onclick="openSportsLive('${esc(liveM.id)}')"` : "";
-                        return `<div class="cup-tie-card ${sIdx === 3 ? "is-final" : ""}" ${clickAttr}>
-                            <div class="cup-team-row ${t.winner && t.winner === t.home ? "winner" : ""}"><span>${t.seedH ? `<small class="muted">#${t.seedH}</small> ` : ""}${esc(t.home)}</span><strong>${hSc}</strong></div>
-                            <div class="cup-team-row ${t.winner && t.winner === t.away ? "winner" : ""}"><span>${t.seedA ? `<small class="muted">#${t.seedA}</small> ` : ""}${esc(t.away)}</span><strong>${aSc}</strong></div>
-                            <div class="mt-2" style="border-top:1px solid var(--border); padding-top:4px; font-size:.66rem;">
-                                ${t.winner ? `<span class="badge badge-green" style="font-size:.62rem;">Awans: ${esc(t.winner)}</span>`
-                                    : isLive ? `<span class="badge badge-live" style="font-size:.62rem;">🔴 LIVE Q${liveM.liveState?.quarter || 1} ${liveM.liveState?.clock || ""}</span>`
-                                        : liveM ? `<span class="muted">Start za <span data-countdown="${liveM.startTime}">${formatCountdown(liveM.startTime)}</span></span>`
-                                            : `<span class="muted">${esc(t.conf || "NBA")}</span>`}
-                            </div>
-                        </div>`;
-                    }).join("")}
+            const renderTieCard = (t, isFinal = false) => {
+                const liveM = t?.matchId ? findSportMatchById(t.matchId) : null;
+                const hSc = t && t.hs !== null ? t.hs : (liveM && liveM.homeScore !== null ? liveM.homeScore : "—");
+                const aSc = t && t.as !== null ? t.as : (liveM && liveM.awayScore !== null ? liveM.awayScore : "—");
+                const isLive = liveM && liveM.status === "LIVE";
+                const clickAttr = liveM ? `style="cursor:pointer;" onclick="openSportsLive('${esc(liveM.id)}')"` : "";
+                return `<div class="cup-tie-card ${isFinal ? "is-final" : ""}" ${clickAttr}>
+                    <div class="cup-team-row ${t?.winner && t.winner === t.home ? "winner" : ""}"><span>${t?.seedH ? `<small class="muted">#${t.seedH}</small> ` : ""}${esc(t?.home || "TBD")}</span><strong>${hSc}</strong></div>
+                    <div class="cup-team-row ${t?.winner && t.winner === t.away ? "winner" : ""}"><span>${t?.seedA ? `<small class="muted">#${t.seedA}</small> ` : ""}${esc(t?.away || "TBD")}</span><strong>${aSc}</strong></div>
+                    <div class="mt-2" style="border-top:1px solid var(--border); padding-top:4px; font-size:.66rem;">
+                        ${t?.winner ? `<span class="badge badge-green" style="font-size:.62rem;">Awans: ${esc(t.winner)}</span>`
+                            : isLive ? `<span class="badge badge-live" style="font-size:.62rem;">🔴 LIVE Q${liveM.liveState?.quarter || 1} ${liveM.liveState?.clock || ""}</span>`
+                                : liveM ? `<span class="muted">Start za <span data-countdown="${liveM.startTime}">${formatCountdown(liveM.startTime)}</span></span>`
+                                    : `<span class="muted">${esc(t?.conf || "NBA")}</span>`}
+                    </div>
                 </div>`;
-            }).join("");
+            };
 
+            const getConfSlots = (stageIdx, conf, expectedCount) => {
+                const ties = (po.rounds?.[stageIdx] || []).filter(t => t && t.conf === conf);
+                if (ties.length >= expectedCount) return ties.slice(0, expectedCount);
+                return [
+                    ...ties,
+                    ...Array.from({ length: expectedCount - ties.length }, () => ({ conf, home: "TBD", away: "TBD", hs: null, as: null, winner: null }))
+                ];
+            };
+
+            const eastR1 = getConfSlots(0, "East", 4);
+            const eastSF = getConfSlots(1, "East", 2);
+            const eastCF = getConfSlots(2, "East", 1);
+            const finalTie = (po.rounds?.[3] || [])[0] || { conf: "Finał NBA", home: "Mistrz East", away: "Mistrz West", hs: null, as: null, winner: null };
+            const westCF = getConfSlots(2, "West", 1);
+            const westSF = getConfSlots(1, "West", 2);
+            const westR1 = getConfSlots(0, "West", 4);
+
+            const stageCfg = NBA_PLAYOFF_STAGES[po.stageIdx || 0] || NBA_PLAYOFF_STAGES[0];
             const cdNext = po.completed && po.nextSeasonAt
                 ? ` · Nowy sezon za <b data-countdown="${new Date(po.nextSeasonAt).toISOString()}">${formatCountdown(new Date(po.nextSeasonAt).toISOString())}</b>`
                 : "";
@@ -25861,11 +26368,26 @@
                 sec.innerHTML = `<div class="flex-between flex-wrap mb-2" style="gap:8px;">
                     <div>
                         <h3>🏆 NBA Play-offs · Edycja #${po.edition}</h3>
-                        <p class="muted mt-1" style="font-size:.76rem;">16 drużyn (TOP 8 East & West) · Faza: <b style="color:var(--gold);">${po.completed ? `Mistrz: ${esc(po.champion)} (${esc(po.finalScore)})` : esc(stageCfg.label)}</b>${cdNext} · Kliknij mecz w drabince, aby obejrzeć transmisję!</p>
+                        <p class="muted mt-1" style="font-size:.76rem;">16 drużyn (TOP 8 East &amp; TOP 8 West · 1v8, 4v5, 3v6, 2v7) · Faza: <b style="color:var(--gold);">${po.completed ? `Mistrz: ${esc(po.champion)} (${esc(po.finalScore)})` : esc(stageCfg.label)}</b>${cdNext} · Kliknij mecz w drabince, aby obejrzeć transmisję!</p>
                     </div>
                     <span class="badge ${po.completed ? "badge-green" : "badge-live"}">${po.completed ? `👑 ${esc(po.champion)}` : "🔴 Play-offs w trakcie"}</span>
                 </div>
-                <div class="cup-bracket" style="grid-template-columns:repeat(4, minmax(212px, 1fr));">${bracketHtml}</div>
+                <div class="nba-po-bracket-scroll">
+                    <div class="nba-po-banner">
+                        <span class="east-lbl">⬅ Konferencja Wschodnia (East)</span>
+                        <span class="finals-lbl">🏆 Wielki Finał NBA (East vs West)</span>
+                        <span class="west-lbl">Konferencja Zachodnia (West) ➡</span>
+                    </div>
+                    <div class="nba-po-bracket">
+                        <div class="nba-po-col"><div class="nba-po-col-head is-east">East · 1. Runda</div><div class="nba-po-slots">${eastR1.map(t => renderTieCard(t)).join("")}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-east">East · Półfinały</div><div class="nba-po-slots">${eastSF.map(t => renderTieCard(t)).join("")}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-east">Finał East</div><div class="nba-po-slots">${eastCF.map(t => renderTieCard(t)).join("")}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-final">🏆 Finał NBA</div><div class="nba-po-slots">${renderTieCard(finalTie, true)}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-west">Finał West</div><div class="nba-po-slots">${westCF.map(t => renderTieCard(t)).join("")}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-west">West · Półfinały</div><div class="nba-po-slots">${westSF.map(t => renderTieCard(t)).join("")}</div></div>
+                        <div class="nba-po-col"><div class="nba-po-col-head is-west">West · 1. Runda</div><div class="nba-po-slots">${westR1.map(t => renderTieCard(t)).join("")}</div></div>
+                    </div>
+                </div>
                 ${pastHtml}`;
             });
         }
@@ -25875,8 +26397,9 @@
             const root = document.getElementById("nbaStandingsTable");
             if (!root) return;
             if (Date.now() < aurumScrollGuardUntil) return;
-            const standings = Array.isArray(state.nbaStandings) ? state.nbaStandings : createInitialNBAStandings();
-            const ed = Number(state.nbaScheduleMeta?.seasonEdition || 1);
+            const snap = computeNBASeasonSnapshot();
+            const standings = snap.standings;
+            const ed = snap.edition;
             const liveByTeam = {};
             for (const m of state.sportsMatches || []) {
                 if (m.sport === "basketball" && m.status === "LIVE") {
@@ -25884,18 +26407,19 @@
                     liveByTeam[m.awayTeam] = { my: m.awayScore ?? 0, opp: m.homeScore ?? 0, q: m.liveState?.quarter || 1 };
                 }
             }
-            const nbaSig = `${ed}|${standings.map(t => `${t.played}-${t.wins}-${t.pointsFor}`).join(",")}|${Object.entries(liveByTeam).map(([k, v]) => `${k}:${v.my}-${v.opp}-Q${v.q}`).join(",")}`;
+            const nbaSig = `${ed}|${snap.gamesPlayed}|${standings.map(t => `${t.played}-${t.wins}-${t.confWins}-${t.pointsFor}`).join(",")}|${Object.entries(liveByTeam).map(([k, v]) => `${k}:${v.my}-${v.opp}-Q${v.q}`).join(",")}`;
             if (root.dataset.sig === nbaSig) return;
             root.dataset.sig = nbaSig;
 
             const renderConf = conf => {
-                const rows = getSortedNBAConfStandings(conf);
-                return `<h4 class="mt-2 mb-2">${conf === "East" ? "Konferencja Wschodnia (East)" : "Konferencja Zachodnia (West)"} <span class="muted" style="font-size:.72rem;">(TOP 8 → NBA Play-offs)</span></h4>
+                const rows = getSortedNBAConfStandings(conf, snap);
+                return `<h4 class="mt-2 mb-2">${conf === "East" ? "Konferencja Wschodnia (East)" : "Konferencja Zachodnia (West)"} <span class="muted" style="font-size:.72rem;">(TOP 8 → NBA Play-offs · tie-break: PCT → H2H → CONF → +/− → PF)</span></h4>
                     <div class="table-wrap mb-3"><table class="nba-table"><thead><tr>
-                        <th style="width:42px;">#</th><th>Zespół</th><th>W–L</th><th>PCT</th><th>PF</th><th>PA</th><th>+/−</th><th>Forma (5)</th>
+                        <th style="width:42px;">#</th><th>Zespół</th><th>W–L</th><th>PCT</th><th>CONF</th><th>DIV</th><th>PF</th><th>PA</th><th>+/−</th><th>Forma (5)</th>
                     </tr></thead><tbody>${rows.map((t, i) => {
                     const diff = (t.pointsFor || 0) - (t.pointsAgainst || 0);
-                    const pct = t.played ? (t.wins / t.played).toFixed(3).replace(/^0/, "") : "—";
+                    const wlPlayed = (Number(t.wins || 0) + Number(t.losses || 0));
+                    const pct = wlPlayed ? (Number(t.wins || 0) / wlPlayed).toFixed(3).replace(/^0/, "") : "—";
                     const lv = liveByTeam[t.team];
                     const lvBadge = lv ? ` <span class="badge ${lv.my > lv.opp ? "badge-live-win" : lv.my < lv.opp ? "badge-live-loss" : "badge-live-draw"}" style="font-size:.64rem;">LIVE ${lv.my}:${lv.opp} (Q${lv.q})</span>` : "";
                     const isPO = i < 8;
@@ -25904,10 +26428,12 @@
                         <td><b>${esc(t.team)}</b>${lvBadge}<div class="muted" style="font-size:.65rem;">${esc(t.division)}</div></td>
                         <td>${t.wins}–${t.losses}</td>
                         <td>${pct}</td>
+                        <td class="muted">${t.confWins || 0}–${t.confLosses || 0}</td>
+                        <td class="muted">${t.divWins || 0}–${t.divLosses || 0}</td>
                         <td>${t.pointsFor || 0}</td>
                         <td>${t.pointsAgainst || 0}</td>
                         <td style="color:${diff > 0 ? "var(--green)" : diff < 0 ? "var(--red)" : "var(--muted)"}; font-weight:700;">${diff > 0 ? "+" : ""}${diff}</td>
-                        <td>${renderSportFormPillsHTML(getNBAForm(t.team), getNBAFormDetails(t.team), "—", t.team)}</td>
+                        <td>${renderSportFormPillsHTML(snap.formByTeam[t.team] || "", snap.formDetailsByTeam[t.team] || [], "—", t.team)}</td>
                     </tr>`;
                 }).join("")}</tbody></table></div>`;
             };
@@ -25915,7 +26441,9 @@
                 root.innerHTML = renderConf("East") + renderConf("West");
             });
             const badge = document.getElementById("nbaSeasonBadge");
-            if (badge) badge.textContent = `Sezon #${ed} · ${standings.reduce((n, t) => n + (t.played || 0), 0) / 2} meczów rozegranych`;
+            if (badge) {
+                badge.textContent = `Sezon #${ed} · Kolejka ${snap.currentRound}/${snap.totalRounds} · ${snap.gamesPlayed} meczów rozegranych`;
+            }
         }
 
         function renderBasketballPage() {
@@ -25957,20 +26485,33 @@
         }
 
         function advanceNBAStandings(match) {
-            if (!match || match.standingsApplied) return false;
-            for (const name of [match.homeTeam, match.awayTeam]) {
-                if (!getNBAStanding(name)) {
-                    const def = getNBATeam(name);
-                    if (def) state.nbaStandings.push({ team: def.name, conf: def.conf, division: def.division, rating: def.rating, played: 0, wins: 0, losses: 0, pointsFor: 0, pointsAgainst: 0 });
+            if (!match || match.standingsApplied || match.isPlayoff) return false;
+            const meta = state.nbaScheduleMeta;
+            if (meta) {
+                ensureNBASeasonSchedule(meta);
+                const sched = meta.seasonSchedule;
+                if (sched && Array.isArray(sched.rounds)) {
+                    let slotFound = false;
+                    for (const r of sched.rounds) {
+                        for (const g of r.games) {
+                            if (g.id === match.id || (!g.id && Number(match.nbaRound) === r.round && g.h === match.homeTeam && g.a === match.awayTeam)) {
+                                g.id = match.id;
+                                g.st = "FINISHED";
+                                g.hs = Number(match.homeScore ?? 0);
+                                g.as = Number(match.awayScore ?? 0);
+                                g.fin = match.finishedAt || new Date(getServerNowMs()).toISOString();
+                                g.ot = !!match.finalStats?.overtime;
+                                slotFound = true;
+                                break;
+                            }
+                        }
+                        if (slotFound) break;
+                    }
                 }
+                const snap = computeNBASeasonSnapshot();
+                state.nbaStandings = snap.standings;
+                meta.roundNo = snap.currentRound;
             }
-            const home = getNBAStanding(match.homeTeam), away = getNBAStanding(match.awayTeam);
-            if (!home || !away) return false;
-            home.played++; away.played++;
-            home.pointsFor += match.homeScore; home.pointsAgainst += match.awayScore;
-            away.pointsFor += match.awayScore; away.pointsAgainst += match.homeScore;
-            if (match.homeScore > match.awayScore) { home.wins++; away.losses++; }
-            else { away.wins++; home.losses++; }
             match.standingsApplied = true;
             return true;
         }
