@@ -27422,22 +27422,22 @@
         function checkNBASeamContinuity(match, prevEv, nextEv, evIdx) {
             if (!prevEv || evIdx <= 0) return { needsCut: false, pLast: null, prevCarrier: 0 };
             if (prevEv.period !== nextEv.period || (prevEv.period <= 2 && nextEv.period > 2)) {
-                return { needsCut: true, label: `⏱️ NOWA KWARTA · Q${nextEv.period}` };
+                return { needsCut: true, label: `🏀 Aurum TV · Q${nextEv.period}` };
             }
             if (nextEv.actionKind === "FT_MAKE") {
-                return { needsCut: true, label: `⚖️ RZUT WOLNY · ${getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam)}` };
+                return { needsCut: true, label: `🏀 Aurum TV · ${getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam)}` };
             }
             if (prevEv.actionKind === "FT_MAKE") {
-                return { needsCut: true, label: `🏀 WZNOWIENIE GRY` };
+                return { needsCut: true, label: `🏀 Aurum TV` };
             }
             const isPrevScore = ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind);
             const endInfo = getNBAEventEndInfo(prevEv);
             const nextTeamNm = getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam);
             if (isPrevScore) {
-                return { needsCut: true, label: `🏀 PO KOSZU · ${nextTeamNm}` };
+                return { needsCut: true, label: `🏀 Aurum TV · ${nextTeamNm}` };
             }
             if (endInfo.endTeam !== nextEv.team) {
-                return { needsCut: true, label: `🔄 ZMIANA POSIADANIA · ${nextTeamNm}` };
+                return { needsCut: true, label: `🏀 Aurum TV · ${nextTeamNm}` };
             }
 
             const prevToRight = (prevEv.court?.hoopSide || (prevEv.period <= 2 ? (prevEv.team === "HOME" ? "RIGHT" : "LEFT") : (prevEv.team === "HOME" ? "LEFT" : "RIGHT"))) === "RIGHT";
@@ -27450,7 +27450,7 @@
             const curBuilt = buildNBAChoreoKeyframes(match, nextEv, evIdx, csx, curToRight ? 832 : 68, 235);
             const kNextTarget = curBuilt.kfs[Math.min(1, curBuilt.kfs.length - 1)];
 
-            if (!pLast || !kNextTarget) return { needsCut: true, label: `🎬 NOWA AKCJA · ${nextTeamNm}` };
+            if (!pLast || !kNextTarget) return { needsCut: true, label: `🏀 Aurum TV · ${nextTeamNm}` };
 
             // Sprawdź czy dystans z pozycji końca prevEv do klatki docelowej kfs[1] nie zmusza zawodników do nierealnego sprintu przez cały parkiet
             const prevHomeOff = prevEv.team === "HOME";
@@ -27462,7 +27462,7 @@
                 if (d > maxDisp) maxDisp = d;
             }
             if (maxDisp > 220) {
-                return { needsCut: true, label: `⚡ PRZEJŚCIE DO ATAKU · ${nextTeamNm}` };
+                return { needsCut: true, label: `🏀 Aurum TV · ${nextTeamNm}` };
             }
             return { needsCut: false, pLast, prevCarrier: endInfo.endCarrierIdx, maxDisp };
         }
@@ -28626,14 +28626,14 @@
                 if (!(startMin < inCutEndMin && inCutEndMin < climaxMin && climaxMin < playEndMin && playEndMin < endMin)) continue;
 
                 const lblLo = String(ev.label || "").toLowerCase();
-                let cutInLabel = "🎬 KLUCZOWA AKCJA";
-                if (ev.type === "CORNER") cutInLabel = "🚩 RZUT ROŻNY";
-                else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLo.includes("karny"))) cutInLabel = "⚖️ RZUT KARNY";
-                else if (lblLo.includes("woln")) cutInLabel = "🎯 RZUT WOLNY";
-                else if (lblLo.includes("kontr")) cutInLabel = "⚡ SZYBKA KONTRA";
-                else if (ev.type === "YELLOW" || ev.type === "RED") cutInLabel = ev.type === "RED" ? "🟥 SPORNA SYTUACJA" : "🟨 OSTRE STARCIE";
-                else if (ev.type === "GOAL") cutInLabel = "⚽ GROŹNA SYTUACJA";
-                const cutOutLabel = ev.type === "GOAL" ? "⚽ WZNOWIENIE ZE ŚRODKA" : "🔄 POWRÓT DO GRY";
+                let cutInLabel = "⚽ Aurum TV";
+                if (ev.type === "CORNER") cutInLabel = "⚽ Aurum TV";
+                else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLo.includes("karny"))) cutInLabel = "⚽ Aurum TV";
+                else if (lblLo.includes("woln")) cutInLabel = "⚽ Aurum TV";
+                else if (lblLo.includes("kontr")) cutInLabel = "⚽ Aurum TV";
+                else if (ev.type === "YELLOW" || ev.type === "RED") cutInLabel = ev.type === "RED" ? "⚽ Aurum TV" : "⚽ Aurum TV";
+                else if (ev.type === "GOAL") cutInLabel = "⚽ Aurum TV";
+                const cutOutLabel = ev.type === "GOAL" ? "⚽ Aurum TV" : "⚽ Aurum TV";
 
                 windows.push({
                     ev, startMin, inCutEndMin, climaxMin, playEndMin, endMin,
