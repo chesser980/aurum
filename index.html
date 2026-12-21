@@ -23842,7 +23842,7 @@
         const DARTS_TOURNAMENT_COOLDOWN_MS = 90_000;
         const BASKETBALL_MATCH_DURATION_MS = 12 * 60_000;
         const NBA_OT_DURATION_MS = Math.round(BASKETBALL_MATCH_DURATION_MS * (5 / 48));
-        const NBA_MATCH_START_SPACING_MS = 120_000;
+        const NBA_MATCH_START_SPACING_MS = 60_000;
         const NBA_ROUND_INTERVAL_MS = 19 * 60_000;
         const NBA_REGULAR_SEASON_ROUNDS = 24;
         const NBA_PLAYOFF_COOLDOWN_MS = 3 * 60_000;
@@ -25508,10 +25508,10 @@
 
             const base = now + 45_000;
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * 90_000));
+                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * NBA_MATCH_START_SPACING_MS));
             });
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * 90_000));
+                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * NBA_MATCH_START_SPACING_MS));
             });
 
             state.nbaPlayoffs = {
@@ -25591,7 +25591,7 @@
                                 const aTeam = homeFirst ? b.winner : a.winner;
                                 const hSeed = homeFirst ? a.winnerSeed : b.winnerSeed;
                                 const aSeed = homeFirst ? b.winnerSeed : a.winnerSeed;
-                                const m = createSportMatch("basketball", hTeam, aTeam, base + slot * 90_000, {
+                                const m = createSportMatch("basketball", hTeam, aTeam, base + slot * NBA_MATCH_START_SPACING_MS, {
                                     isPlayoff: true,
                                     league: "NBA Play-offs",
                                     nbaEdition: po.edition,
@@ -25941,7 +25941,7 @@
                             <span>Poniżej ${String(live.totalLine).replace(".", ",")}</span><b class="odd-val">${live.oUnder.toFixed(2)}</b>
                         </button>
                     </div>` : ""}
-                </div>`;
+                </div>`; 
             }
 
             if (match.sport === "basketball") {
