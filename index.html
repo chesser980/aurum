@@ -8253,7 +8253,15 @@
         let adminProfilesList = [];
         let adminSelectedPlayerId = "";
         let worldUpdatedAt = null;
+        let worldStateVersion = 0;
+        let worldNeedsRepublish = false;
         let worldSyncInFlight = false;
+        let serverClockOffsetMs = 0;
+        let serverClockSynced = false;
+        let lastClockSyncAt = 0;
+        let lastAuthClockFallbackAt = 0;
+        let clockSyncInFlight = null;
+        const liveMatchClockAnchorMap = new Map(); // id -> { localBaseMs, elapsedAtBaseMs }
         let playerSaveTimer = null;
         let worldSaveTimer = null;
         let mainTickInterval = null;
@@ -8281,6 +8289,108 @@
         let lastLiveProfileRenderAt = 0;
         let worldResetReloadInFlight = false;
         let worldResetMarkerInitialized = false;
+
+        function getServerNowMs() {
+            return Date.now() + serverClockOffsetMs;
+        }
+
+        function extractJwtIatMs(accessToken) {
+            try {
+                if (!accessToken || typeof accessToken !== "string") return 0;
+                const parts = accessToken.split(".");
+                if (parts.length < 2) return 0;
+                const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+                const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+                const json = JSON.parse(atob(b64 + pad));
+                return Number.isFinite(json?.iat) ? (Number(json.iat) * 1000 + 500) : 0;
+            } catch (_) {
+                return 0;
+            }
+        }
+
+        function calibrateServerClock(serverMs, rttMs = 0, source = "") {
+            if (!Number.isFinite(serverMs) || serverMs < 1700000000000) return false;
+            if (!Number.isFinite(rttMs) || rttMs < 0 || rttMs > 5000) return false;
+            const sampleOffset = Math.round((serverMs + rttMs * 0.5) - Date.now());
+            if (Math.abs(sampleOffset) > 365 * 24 * 3600 * 1000) return false;
+
+            if (!serverClockSynced) {
+                serverClockOffsetMs = Math.abs(sampleOffset) > 1500 ? sampleOffset : 0;
+                serverClockSynced = true;
+                lastClockSyncAt = Date.now();
+                return true;
+            }
+            const threshold = source === "realtime-commit" ? 4000 : 2500;
+            if (Math.abs(sampleOffset - serverClockOffsetMs) > threshold) {
+                serverClockOffsetMs = Math.abs(sampleOffset) <= 1500 ? 0 : sampleOffset;
+                lastClockSyncAt = Date.now();
+                return true;
+            }
+            lastClockSyncAt = Date.now();
+            return false;
+        }
+
+        async function syncServerClockOffset(force = false) {
+            if (clockSyncInFlight) return clockSyncInFlight;
+            if (!force && lastClockSyncAt && Date.now() - lastClockSyncAt < 300_000) return false;
+            clockSyncInFlight = (async () => {
+                const probeUrls = [
+                    `${SUPABASE_URL}/auth/v1/health`,
+                    `${SUPABASE_URL}/rest/v1/`
+                ];
+                for (const url of probeUrls) {
+                    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+                    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1800) : null;
+                    try {
+                        const t0 = Date.now();
+                        const res = await fetch(url, {
+                            method: url.endsWith("/rest/v1/") ? "HEAD" : "GET",
+                            headers: { apikey: SUPABASE_ANON_KEY },
+                            cache: "no-store",
+                            signal: ctrl ? ctrl.signal : undefined
+                        });
+                        const t1 = Date.now();
+                        const dateHdr = res.headers?.get?.("date");
+                        if (dateHdr) {
+                            const parsed = Date.parse(dateHdr);
+                            if (Number.isFinite(parsed)) {
+                                calibrateServerClock(parsed + 500, t1 - t0, "http-date");
+                                return true;
+                            }
+                        }
+                    } catch (_) {
+                        // Ignore network / CORS / abort errors during optional clock probe
+                    } finally {
+                        if (timer) clearTimeout(timer);
+                    }
+                }
+                // Awaryjna kalibracja z JWT (iat / expires_at), jeśli CORS nie eksponuje nagłówka Date
+                if (!serverClockSynced && (!lastAuthClockFallbackAt || Date.now() - lastAuthClockFallbackAt > 300_000)) {
+                    lastAuthClockFallbackAt = Date.now();
+                    try {
+                        const { data: sessWrap } = await sb.auth.getSession();
+                        if (sessWrap?.session?.refresh_token) {
+                            const t0 = Date.now();
+                            const { data: refData } = await sb.auth.refreshSession();
+                            const t1 = Date.now();
+                            const s = refData?.session;
+                            const iatMs = extractJwtIatMs(s?.access_token) ||
+                                ((s?.expires_at && s?.expires_in) ? (Number(s.expires_at) - Number(s.expires_in)) * 1000 : 0);
+                            if (iatMs > 1700000000000) {
+                                calibrateServerClock(iatMs, t1 - t0, "auth-refresh");
+                                return true;
+                            }
+                        }
+                    } catch (_) { /* opcjonalna kalibracja zegara */ }
+                }
+                return false;
+            })();
+            try {
+                return await clockSyncInFlight;
+            } finally {
+                clockSyncInFlight = null;
+            }
+        }
         const leaderboardVisibleCounts = { balance: 10, biggestWin: 10, highestOdds: 10, sprint: 10, pvpWeekly: 10 };
 
         const AURUM_CACHE_KEYS = {
@@ -8500,7 +8610,7 @@
             return new Intl.DateTimeFormat("pl-PL", {
                 timeZone: "Europe/Warsaw",
                 hour: "2-digit", minute: "2-digit", second: "2-digit"
-            }).format(new Date());
+            }).format(new Date(getServerNowMs()));
         }
         function toWarsawDatetimeLocal(date) {
             const parts = new Intl.DateTimeFormat("sv-SE", {
@@ -8511,7 +8621,7 @@
             return `${g("year")}-${g("month")}-${g("day")}T${g("hour")}:${g("minute")}`;
         }
         function formatCountdown(targetIso) {
-            const diffSec = Math.max(0, Math.floor((new Date(targetIso).getTime() - Date.now()) / 1000));
+            const diffSec = Math.max(0, Math.floor((new Date(targetIso).getTime() - getServerNowMs()) / 1000));
             if (diffSec === 0) return "Za chwilę";
             const h = Math.floor(diffSec / 3600);
             const m = Math.floor((diffSec % 3600) / 60);
@@ -8740,14 +8850,66 @@
                 "⚽ Gol po akcji 1v1",
                 "⚽ Gol (rzut karny!)"
             ];
+            const placedMinutes = [];
+            const isNearHalftime = min => min >= 44 && min <= 46;
+            const pickSpacedMinute = (lo, hi, minGap = 4, avoidHalftime = true) => {
+                const span = Math.max(1, hi - lo + 1);
+                for (const gap of [minGap, Math.max(2, minGap - 2), 1, 0]) {
+                    for (let k = 0; k < 36; k++) {
+                        const cand = lo + randInt(span);
+                        if (avoidHalftime && isNearHalftime(cand)) continue;
+                        if (gap === 0 || placedMinutes.every(m => Math.abs(m - cand) >= gap)) {
+                            placedMinutes.push(cand);
+                            return cand;
+                        }
+                    }
+                }
+                for (let cand = lo; cand <= hi; cand++) {
+                    if (avoidHalftime && isNearHalftime(cand)) continue;
+                    if (placedMinutes.every(m => Math.abs(m - cand) >= 2)) {
+                        placedMinutes.push(cand);
+                        return cand;
+                    }
+                }
+                const safeCandidates = [];
+                for (let cand = lo; cand <= hi; cand++) {
+                    if (avoidHalftime && isNearHalftime(cand)) continue;
+                    safeCandidates.push(cand);
+                }
+                const fallback = safeCandidates.length
+                    ? safeCandidates[randInt(safeCandidates.length)]
+                    : (lo + randInt(span));
+                placedMinutes.push(fallback);
+                return fallback;
+            };
+            const tryPickSpacedMinute = (lo, hi, minGap = 4) => {
+                const span = Math.max(1, hi - lo + 1);
+                for (let k = 0; k < 32; k++) {
+                    const cand = lo + randInt(span);
+                    if (isNearHalftime(cand)) continue;
+                    if (placedMinutes.every(m => Math.abs(m - cand) >= minGap)) {
+                        placedMinutes.push(cand);
+                        return cand;
+                    }
+                }
+                for (let cand = lo; cand <= hi; cand++) {
+                    if (isNearHalftime(cand)) continue;
+                    if (placedMinutes.every(m => Math.abs(m - cand) >= minGap)) {
+                        placedMinutes.push(cand);
+                        return cand;
+                    }
+                }
+                return null;
+            };
+
             const goalEvents = [];
             for (let i = 0; i < finalHome; i++) {
-                const gm = 2 + randInt(88);
+                const gm = pickSpacedMinute(3, 88, 5, true);
                 const rawLbl = goalFlavors[randInt(goalFlavors.length)];
                 goalEvents.push({ type: "GOAL", team: "H", minute: gm, label: gm >= 84 ? `${rawLbl} (końcówka!)` : rawLbl });
             }
             for (let i = 0; i < finalAway; i++) {
-                const gm = 2 + randInt(88);
+                const gm = pickSpacedMinute(3, 88, 5, true);
                 const rawLbl = goalFlavors[randInt(goalFlavors.length)];
                 goalEvents.push({ type: "GOAL", team: "A", minute: gm, label: gm >= 84 ? `${rawLbl} (końcówka!)` : rawLbl });
             }
@@ -8766,27 +8928,19 @@
             const xgA = Number(Math.max(finalAway * 0.65, finalAway * 0.78 + shotsA * 0.065 + (rng() * 0.35)).toFixed(2));
 
             const extraEvents = [];
-            for (let i = 0; i < cardsH; i++) extraEvents.push({ type: "YELLOW", team: "H", minute: 6 + randInt(82), label: "🟨 Żółta kartka" });
-            for (let i = 0; i < cardsA; i++) extraEvents.push({ type: "YELLOW", team: "A", minute: 6 + randInt(82), label: "🟨 Żółta kartka" });
-            if (hasRed) extraEvents.push({ type: "RED", team: redTeam, minute: 38 + randInt(48), label: "🟥 Czerwona kartka!" });
+            if (hasRed) extraEvents.push({ type: "RED", team: redTeam, minute: pickSpacedMinute(38, 86, 4, true), label: "🟥 Czerwona kartka!" });
             const woodCount = rng() < 0.55 ? 1 : rng() < 0.2 ? 2 : 0;
             for (let i = 0; i < woodCount; i++) {
-                extraEvents.push({ type: "POST", team: rng() < pH / (pH + pA) ? "H" : "A", minute: 10 + randInt(76), label: "🥅 Słupek / poprzeczka!" });
+                extraEvents.push({ type: "POST", team: rng() < pH / (pH + pA) ? "H" : "A", minute: pickSpacedMinute(10, 86, 4, true), label: "🥅 Słupek / poprzeczka!" });
             }
             if (rng() < 0.12) {
-                extraEvents.push({ type: "PEN_MISS", team: rng() < 0.5 ? "H" : "A", minute: 20 + randInt(64), label: "❌ Niewykorzystany rzut karny!" });
+                extraEvents.push({ type: "PEN_MISS", team: rng() < 0.5 ? "H" : "A", minute: pickSpacedMinute(20, 84, 4, true), label: "❌ Niewykorzystany rzut karny!" });
             }
+            for (let i = 0; i < cardsH; i++) extraEvents.push({ type: "YELLOW", team: "H", minute: pickSpacedMinute(6, 87, 3, true), label: "🟨 Żółta kartka" });
+            for (let i = 0; i < cardsA; i++) extraEvents.push({ type: "YELLOW", team: "A", minute: pickSpacedMinute(6, 87, 3, true), label: "🟨 Żółta kartka" });
 
-            // Kluczowe akcje podsumowane ze statystyk końcowych (strzały obronione, rzuty rożne, groźne kontry)
-            const usedHL = new Set(goalEvents.map(g => g.minute));
-            const pickHLMin = (lo, hi) => {
-                for (let k = 0; k < 10; k++) {
-                    const cand = lo + randInt(Math.max(2, hi - lo + 1));
-                    if (!usedHL.has(cand)) { usedHL.add(cand); return cand; }
-                }
-                return lo + randInt(Math.max(2, hi - lo + 1));
-            };
-            const targetCornersHL = Math.min(6, Math.max(2, Math.round((cornersH + cornersA) * 0.45)));
+            // Kluczowe akcje podsumowane ze statystyk końcowych — rozłożone z odstępem min. 4 min, bez nakładania i ucinania
+            const targetCornersHL = Math.min(4, Math.max(2, Math.round((cornersH + cornersA) * 0.35)));
             const cornerLabels = [
                 "🚩 Groźny rzut rożny (główka z 11. metra)",
                 "🚩 Krótko rozegrany rzut rożny",
@@ -8794,10 +8948,12 @@
                 "🚩 Groźny rzut rożny (wrzutka na bliższy słupek)"
             ];
             for (let i = 0; i < targetCornersHL; i++) {
+                const cm = tryPickSpacedMinute(4, 87, 4);
+                if (cm === null) break;
                 const t = rng() < (cornersH / Math.max(1, cornersH + cornersA)) ? "H" : "A";
-                extraEvents.push({ type: "CORNER", team: t, minute: pickHLMin(4, 87), label: cornerLabels[i % cornerLabels.length] });
+                extraEvents.push({ type: "CORNER", team: t, minute: cm, label: cornerLabels[i % cornerLabels.length] });
             }
-            const targetSavesHL = Math.min(8, Math.max(4, Math.round(((shotsH - finalHome) + (shotsA - finalAway)) * 0.42)));
+            const targetSavesHL = Math.min(5, Math.max(3, Math.round(((shotsH - finalHome) + (shotsA - finalAway)) * 0.32)));
             const attackLabels = [
                 "⚡ Szybki atak skrzydłem i obieg obrońcy",
                 "🎯 Prostopadłe podanie między linie obrony",
@@ -8813,13 +8969,15 @@
                 "🧤 Strzał głową pod poprzeczkę — świetna interwencja!"
             ];
             for (let i = 0; i < targetSavesHL; i++) {
+                const sm = tryPickSpacedMinute(3, 88, 4);
+                if (sm === null) break;
                 const attH = rng() < (Math.max(1, shotsH - finalHome) / Math.max(2, (shotsH - finalHome) + (shotsA - finalAway)));
                 const t = attH ? "H" : "A";
                 const isAttack = i % 3 === 0;
                 extraEvents.push({
                     type: isAttack ? "ATTACK" : "SAVE",
                     team: t,
-                    minute: pickHLMin(3, 88),
+                    minute: sm,
                     label: isAttack ? attackLabels[randInt(attackLabels.length)] : saveLabels[randInt(saveLabels.length)]
                 });
             }
@@ -8942,13 +9100,13 @@
             return { open: true, oOver, oUnder };
         }
 
-        const MATCH_LIVE_DURATION_MS = 140 * 1000;     // pojedynczy mecz LIVE trwa pełne 2 min 20 s (komfortowa taktyczna transmisja 2D)
-        const TEAM_MAX_INTERVAL_MS = 14 * 60 * 1000;   // górny limit bezpieczeństwa cyklu kolejki
+        const MATCH_LIVE_DURATION_MS = 360 * 1000;     // pojedynczy mecz LIVE trwa pełne 6 min 00 s (spokojna, czytelna transmisja taktyczna 2D)
+        const TEAM_MAX_INTERVAL_MS = 22 * 60 * 1000;   // górny limit bezpieczeństwa cyklu kolejki
         const FINISHED_DISPLAY_MS = 3 * 60 * 1000;     // zakończone mecze widoczne przez 3 minuty
-        const ROUND_PERIOD_MS = 10 * 60 * 1000;        // każda drużyna rozgrywa mecz ligowy co ok. 10 minut
-        const ROUND_STAGGER_MS = 60 * 1000;            // płynne rozłożenie startów meczów wewnątrz kolejki (0–60 s)
-        const MIN_ROUND_LEAD_MS = 65 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
-        const LEAGUE_PHASE_MS = 75 * 1000;             // 8 lig × 75 s = 600 s (10 min) — brak tłoku i mniejsze obciążenie silnika naraz!
+        const ROUND_PERIOD_MS = 14 * 60 * 1000;        // każda drużyna rozgrywa mecz ligowy co ok. 14 minut
+        const ROUND_STAGGER_MS = 90 * 1000;            // płynne rozłożenie startów meczów wewnątrz kolejki (0–90 s)
+        const MIN_ROUND_LEAD_MS = 75 * 1000;           // min. wyprzedzenie publikacji kolejki przed 1. meczem
+        const LEAGUE_PHASE_MS = 105 * 1000;            // 8 lig × 105 s = 840 s (14 min) — równomierne rozłożenie bez tłoku!
         const GOAL_FLASH_DURATION_MS = 7500;           // czas zielonego podświetlenia drużyny po zdobyciu bramki (7.5 s)
         const SEASON_LABEL = "2026/2027";
         const LEAGUE_SYS_VERSION = 1;
@@ -8956,7 +9114,7 @@
 
         const teamGoalFlashMap = new Map(); // key ("match:${id}:H"|"match:${id}:A"|"team:${name}") -> expiresAtMs
 
-        function triggerTeamGoalFlash(match, side, now = Date.now()) {
+        function triggerTeamGoalFlash(match, side, now = getServerNowMs()) {
             if (!match) return;
             const exp = now + GOAL_FLASH_DURATION_MS;
             teamGoalFlashMap.set(`match:${match.id}:${side}`, exp);
@@ -8964,7 +9122,7 @@
             if (teamName) teamGoalFlashMap.set(`team:${teamName}`, exp);
         }
 
-        function isGoalFlashActive(key, now = Date.now()) {
+        function isGoalFlashActive(key, now = getServerNowMs()) {
             const exp = teamGoalFlashMap.get(key);
             if (!exp) return false;
             if (now >= exp) {
@@ -8974,7 +9132,7 @@
             return true;
         }
 
-        function pruneExpiredGoalFlashes(now = Date.now()) {
+        function pruneExpiredGoalFlashes(now = getServerNowMs()) {
             let expiredAny = false;
             for (const [k, exp] of teamGoalFlashMap.entries()) {
                 if (now >= exp) {
@@ -9743,7 +9901,7 @@
             };
         }
 
-        function createLeagueSystem(now = Date.now()) {
+        function createLeagueSystem(now = getServerNowMs()) {
             const sys = { v: LEAGUE_SYS_VERSION, leagues: {}, form: {}, formDetails: {}, h2h: {}, history: {} };
             LEAGUE_ORDER.forEach((name, idx) => {
                 sys.leagues[name] = createLeagueSeasonState(name, 1, now + MIN_ROUND_LEAD_MS + 15_000 + idx * LEAGUE_PHASE_MS);
@@ -9904,8 +10062,10 @@
         }
 
         function createInitialWorldState() {
+            const nowMs = getServerNowMs();
             return {
-                leagueSys: createLeagueSystem(),
+                worldStateVersion: 1,
+                leagueSys: createLeagueSystem(nowMs),
                 matches: [],
                 sportsMatches: [],
                 dartsTournament: null,
@@ -10022,6 +10182,8 @@
 
         function extractWorldData() {
             return {
+                stateVersion: Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)),
+                worldClockMs: getServerNowMs(),
                 leagueSys: state.leagueSys,
                 matches: state.matches,
                 sportsMatches: Array.isArray(state.sportsMatches) ? state.sportsMatches : [],
@@ -10203,13 +10365,14 @@
         function recordSettledMatchInWorld(matchId, homeScore, awayScore, league = "", finishedAtIso = null, finalStats = null, goalTimeline = null) {
             if (!matchId || homeScore === null || awayScore === null || homeScore === undefined || awayScore === undefined) return;
             if (!state.settledMatches || typeof state.settledMatches !== "object") state.settledMatches = {};
-            const t = finishedAtIso ? new Date(finishedAtIso).getTime() : Date.now();
+            const fallbackNow = getServerNowMs();
+            const t = finishedAtIso ? new Date(finishedAtIso).getTime() : fallbackNow;
             const prev = state.settledMatches[matchId] || {};
             state.settledMatches[matchId] = {
                 hs: Number(homeScore),
                 as: Number(awayScore),
                 lg: league || prev.lg || "",
-                t: Number.isFinite(t) ? t : Date.now(),
+                t: Number.isFinite(t) ? t : fallbackNow,
                 st: finalStats || prev.st || null,
                 gt: goalTimeline || prev.gt || null
             };
@@ -10351,8 +10514,14 @@
             return Promise.resolve();
         }
 
+        function computeWorldSignature(worldData) {
+            if (!worldData || typeof worldData !== "object") return "";
+            const { stateVersion, worldClockMs, ...rest } = worldData;
+            return JSON.stringify(rest);
+        }
+
         async function flushWorldSave() {
-            if (!currentUser || !appReady) return;
+            if (!currentUser || !appReady || worldResetReloadInFlight) return;
             if (worldSaveInFlight) {
                 worldSavePending = true;
                 return worldSaveInFlight;
@@ -10362,22 +10531,114 @@
                 let cycles = 0;
                 do {
                     worldSavePending = false;
-                    if (!currentUser || currentUser.id !== saveUserId || !appReady) return;
-                    const worldData = extractWorldData();
-                    const signature = JSON.stringify(worldData);
-                    if (signature !== lastSavedWorldSignature) {
-                        const nowIso = new Date().toISOString();
-                        const prevUpdated = worldUpdatedAt;
-                        worldUpdatedAt = nowIso;
-                        const { error } = await sb
-                            .from("world_state")
-                            .upsert({ id: 1, data: worldData, updated_at: nowIso }, { onConflict: "id" });
-                        if (error) {
-                            worldUpdatedAt = prevUpdated;
-                            console.error("Błąd zapisu world_state w Supabase:", error.message);
-                            return;
+                    if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return;
+                    let worldData = extractWorldData();
+                    let signature = computeWorldSignature(worldData);
+                    if (signature === lastSavedWorldSignature && !worldNeedsRepublish) {
+                        cycles++;
+                        continue;
+                    }
+
+                    let casAttempts = 0;
+                    let casSucceeded = false;
+                    while (casAttempts < 4) {
+                        casAttempts++;
+                        if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return;
+
+                        const nextVersion = Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)) + 1;
+                        const prevUpdMs = worldUpdatedAt ? Date.parse(worldUpdatedAt) : 0;
+                        const writeMs = Math.max(getServerNowMs(), Number.isFinite(prevUpdMs) && prevUpdMs > 0 ? prevUpdMs + 1 : 0);
+                        const nowServerIso = new Date(writeMs).toISOString();
+                        worldData = {
+                            ...extractWorldData(),
+                            stateVersion: nextVersion,
+                            worldClockMs: writeMs
+                        };
+                        signature = computeWorldSignature(worldData);
+
+                        if (worldUpdatedAt) {
+                            const reqStartMs = Date.now();
+                            const { data: updatedRows, error } = await sb
+                                .from("world_state")
+                                .update({ data: worldData, updated_at: nowServerIso })
+                                .eq("id", 1)
+                                .eq("updated_at", worldUpdatedAt)
+                                .select("id, updated_at");
+                            if (error) {
+                                console.error("Błąd zapisu world_state w Supabase:", error.message);
+                                return;
+                            }
+                            if (Array.isArray(updatedRows) && updatedRows.length > 0) {
+                                const returnedUpd = updatedRows[0].updated_at || nowServerIso;
+                                const retMs = Date.parse(returnedUpd);
+                                if (Number.isFinite(retMs) && Math.abs(retMs - writeMs) > 3000) {
+                                    calibrateServerClock(retMs, Date.now() - reqStartMs, "db-trigger");
+                                }
+                                worldUpdatedAt = returnedUpd;
+                                worldStateVersion = nextVersion;
+                                state.worldStateVersion = nextVersion;
+                                lastSavedWorldSignature = signature;
+                                worldNeedsRepublish = false;
+                                casSucceeded = true;
+                                break;
+                            }
+                            // Konflikt CAS: inny gracz zapisał nowszy stan — pobierz i scal bez nadpisywania starszym stanem
+                            const { data: latestRow, error: fetchErr } = await sb
+                                .from("world_state")
+                                .select("id, data, updated_at")
+                                .eq("id", 1)
+                                .maybeSingle();
+                            if (fetchErr || !latestRow || !latestRow.data) {
+                                console.error("Konflikt zapisu world_state — nie udało się pobrać nowszej wersji:", fetchErr?.message);
+                                return;
+                            }
+                            applyIncomingWorldData(latestRow.data, latestRow.updated_at, false, { fromConflictMerge: true });
+                            const postMergeSig = computeWorldSignature(extractWorldData());
+                            if (postMergeSig === lastSavedWorldSignature && !worldNeedsRepublish) {
+                                casSucceeded = true;
+                                break;
+                            }
+                            await new Promise(resolve => setTimeout(resolve, 90 + Math.floor(Math.random() * 140)));
+                        } else {
+                            const { data: insertedRows, error } = await sb
+                                .from("world_state")
+                                .insert({ id: 1, data: worldData, updated_at: nowServerIso })
+                                .select("id, updated_at");
+                            if (!error && Array.isArray(insertedRows) && insertedRows.length > 0) {
+                                worldUpdatedAt = insertedRows[0].updated_at || nowServerIso;
+                                worldStateVersion = nextVersion;
+                                state.worldStateVersion = nextVersion;
+                                lastSavedWorldSignature = signature;
+                                worldNeedsRepublish = false;
+                                casSucceeded = true;
+                                break;
+                            }
+                            const { data: latestRow } = await sb
+                                .from("world_state")
+                                .select("id, data, updated_at")
+                                .eq("id", 1)
+                                .maybeSingle();
+                            if (latestRow && latestRow.data) {
+                                applyIncomingWorldData(latestRow.data, latestRow.updated_at, false, { fromConflictMerge: true });
+                                const postMergeSig = computeWorldSignature(extractWorldData());
+                                if (postMergeSig === lastSavedWorldSignature && !worldNeedsRepublish) {
+                                    casSucceeded = true;
+                                    break;
+                                }
+                                await new Promise(resolve => setTimeout(resolve, 90 + Math.floor(Math.random() * 140)));
+                            } else {
+                                console.error("Błąd zapisu world_state w Supabase:", error?.message);
+                                return;
+                            }
                         }
-                        lastSavedWorldSignature = signature;
+                    }
+                    if (!casSucceeded) {
+                        const remSig = computeWorldSignature(extractWorldData());
+                        if (worldNeedsRepublish || remSig !== lastSavedWorldSignature) {
+                            setTimeout(() => {
+                                if (currentUser && appReady && !worldResetReloadInFlight) saveWorldState(false);
+                            }, 450 + Math.floor(Math.random() * 450));
+                        }
                     }
                     cycles++;
                 } while (worldSavePending && cycles < 4);
@@ -10388,7 +10649,9 @@
                 console.error("Wyjątek podczas zapisu world_state:", err);
             } finally {
                 worldSaveInFlight = null;
-                if (worldSavePending && currentUser && appReady) setTimeout(() => flushWorldSave(), 0);
+                if (worldSavePending && currentUser && appReady && !worldResetReloadInFlight) {
+                    setTimeout(() => flushWorldSave(), 0);
+                }
             }
         }
 
@@ -10459,7 +10722,7 @@
             migrateLegacyLeagueNamesInState();
         }
 
-        function migrateLeagueSystemSnapshot(saved, now = Date.now()) {
+        function migrateLeagueSystemSnapshot(saved, now = getServerNowMs()) {
             // Zmiana wersji kodu nie jest powodem do wyzerowania sezonów. Zachowujemy każdą istniejącą ligę,
             // a odtwarzamy wyłącznie brakujące lub strukturalnie niekompletne ligi.
             if (!saved || typeof saved !== "object" || !saved.leagues || typeof saved.leagues !== "object") {
@@ -10575,14 +10838,186 @@
             })();
         }
 
-        function applyIncomingWorldData(data, updatedAt, skipRender = false) {
+        function getMatchStatusRank(status) {
+            if (status === "FINISHED") return 2;
+            if (status === "LIVE") return 1;
+            return 0;
+        }
+
+        function getLeagueProgressRank(lg) {
+            if (!lg || typeof lg !== "object") return 0;
+            let played = 0;
+            if (lg.table && typeof lg.table === "object") {
+                for (const row of Object.values(lg.table)) {
+                    played += Number(row?.[0] || 0);
+                }
+            }
+            return (Math.max(1, Number(lg.edition) || 1) * 100_000) + (Math.max(0, Number(lg.nextRound) || 0) * 1000) + played;
+        }
+
+        function getAurumCupProgressRank(cup) {
+            if (!cup || typeof cup !== "object") return 0;
+            const ed = Math.max(1, Number(cup.edition) || 1);
+            if (cup.completed) return ed * 1000 + 900;
+            const stIdx = Math.max(0, Number(cup.stageIdx) || 0);
+            const curTies = Array.isArray(cup.rounds?.[stIdx]) ? cup.rounds[stIdx] : [];
+            const resolved = curTies.filter(t => !!t?.winner).length;
+            const scheduled = curTies.filter(t => !!t?.matchId).length;
+            return ed * 1000 + stIdx * 50 + resolved * 2 + (scheduled > 0 ? 1 : 0);
+        }
+
+        function getNBAProgressRank(meta) {
+            if (!meta || typeof meta !== "object") return 0;
+            return Math.max(1, Number(meta.seasonEdition) || 1) * 1000 + Math.max(0, Number(meta.roundNo) || 0);
+        }
+
+        function getNBAStandingsPlayed(standings) {
+            if (!Array.isArray(standings)) return 0;
+            let total = 0;
+            for (const row of standings) total += Number(row?.played || 0);
+            return total;
+        }
+
+        function mergeSportsHistoryMonotonic(locHist, incHist) {
+            const base = createInitialSportsHistory();
+            const loc = locHist && typeof locHist === "object" ? locHist : {};
+            const inc = incHist && typeof incHist === "object" ? incHist : {};
+            const out = {
+                ...base,
+                ...inc,
+                nbaForm: { ...(loc.nbaForm || {}), ...(inc.nbaForm || {}) },
+                nbaFormDetails: { ...(loc.nbaFormDetails || {}) },
+                nbaH2H: { ...(loc.nbaH2H || {}) },
+                dartsForm: { ...(loc.dartsForm || {}), ...(inc.dartsForm || {}) },
+                dartsFormDetails: { ...(loc.dartsFormDetails || {}) },
+                dartsH2H: { ...(loc.dartsH2H || {}) },
+                dartsElo: { ...(loc.dartsElo || {}), ...(inc.dartsElo || {}) }
+            };
+            for (const [team, arr] of Object.entries(inc.nbaFormDetails || {})) {
+                const lArr = loc.nbaFormDetails?.[team];
+                if (Array.isArray(lArr) && (!Array.isArray(arr) || lArr.length > arr.length)) {
+                    out.nbaFormDetails[team] = lArr;
+                    if (loc.nbaForm?.[team]) out.nbaForm[team] = loc.nbaForm[team];
+                } else {
+                    out.nbaFormDetails[team] = arr;
+                }
+            }
+            for (const [k, rec] of Object.entries(inc.nbaH2H || {})) {
+                const lRec = loc.nbaH2H?.[k];
+                if (lRec && (!rec || Number(lRec.n || 0) > Number(rec.n || 0))) out.nbaH2H[k] = lRec;
+                else out.nbaH2H[k] = rec;
+            }
+            const nbaChampMap = new Map();
+            for (const c of [...(loc.nbaChampions || []), ...(inc.nbaChampions || [])]) {
+                if (c && c.ed != null && !nbaChampMap.has(Number(c.ed))) nbaChampMap.set(Number(c.ed), c);
+            }
+            out.nbaChampions = [...nbaChampMap.values()].sort((a, b) => Number(b.ed || 0) - Number(a.ed || 0)).slice(0, 15);
+
+            for (const [pl, arr] of Object.entries(inc.dartsFormDetails || {})) {
+                const lArr = loc.dartsFormDetails?.[pl];
+                if (Array.isArray(lArr) && (!Array.isArray(arr) || lArr.length > arr.length)) {
+                    out.dartsFormDetails[pl] = lArr;
+                    if (loc.dartsForm?.[pl]) out.dartsForm[pl] = loc.dartsForm[pl];
+                } else {
+                    out.dartsFormDetails[pl] = arr;
+                }
+            }
+            for (const [k, rec] of Object.entries(inc.dartsH2H || {})) {
+                const lRec = loc.dartsH2H?.[k];
+                if (lRec && (!rec || Number(lRec.n || 0) > Number(rec.n || 0))) out.dartsH2H[k] = lRec;
+                else out.dartsH2H[k] = rec;
+            }
+            const dartsChampMap = new Map();
+            for (const c of [...(loc.dartsChampions || []), ...(inc.dartsChampions || [])]) {
+                if (c && c.id && !dartsChampMap.has(String(c.id))) dartsChampMap.set(String(c.id), c);
+            }
+            out.dartsChampions = [...dartsChampMap.values()].slice(0, 15);
+            return out;
+        }
+
+        function getNBAPlayoffProgressRank(po) {
+            if (!po || typeof po !== "object") return 0;
+            const ed = Math.max(1, Number(po.edition) || 1);
+            if (po.completed) return ed * 1000 + 900;
+            const stIdx = Math.max(0, Number(po.stageIdx) || 0);
+            const ties = Array.isArray(po.rounds?.[stIdx]) ? po.rounds[stIdx] : [];
+            const resolved = ties.filter(t => !!t?.winner).length;
+            return ed * 1000 + stIdx * 50 + resolved;
+        }
+
+        function getDartsTourneyProgressScore(t) {
+            if (!t || typeof t !== "object") return 0;
+            if (t.completed) return 10_000;
+            const r = t.rounds || {};
+            return (r.r32?.length || 0) + (r.r16?.length || 0) * 10 + (r.qf?.length || 0) * 50 + (r.sf?.length || 0) * 200 + (r.final ? 1000 : 0);
+        }
+
+        function applyIncomingWorldData(data, updatedAt, skipRender = false, options = {}) {
             if (!data || typeof data !== "object") return false;
-            if (updatedAt && updatedAt === worldUpdatedAt) return false;
-            worldUpdatedAt = updatedAt || new Date().toISOString();
+            const fromInitialLoad = !!options.fromInitialLoad;
+            const fromConflictMerge = !!options.fromConflictMerge;
+
+            const inVer = Math.max(0, Number(data.stateVersion) || 0);
+            const locVer = Math.max(0, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0));
+            const inUpdMs = updatedAt ? Date.parse(updatedAt) : 0;
+            const locUpdMs = worldUpdatedAt ? Date.parse(worldUpdatedAt) : 0;
+
+            const incomingResetAt = data.resetAt || null;
+            const localResetAt = state.resetAt || null;
+            const incomingResetMs = incomingResetAt ? Date.parse(incomingResetAt) : 0;
+            const localResetMs = localResetAt ? Date.parse(localResetAt) : 0;
+
+            // Blokuj dane sprzed ostatniego resetu świata
+            if (!fromInitialLoad && localResetAt && (!incomingResetAt || (Number.isFinite(incomingResetMs) && Number.isFinite(localResetMs) && incomingResetMs < localResetMs))) {
+                if (fromConflictMerge && updatedAt) worldUpdatedAt = updatedAt;
+                return false;
+            }
+
+            const worldResetDetected = worldResetMarkerInitialized
+                ? (!!incomingResetAt && incomingResetAt !== state.resetAt && (!localResetAt || !Number.isFinite(incomingResetMs) || !Number.isFinite(localResetMs) || incomingResetMs > localResetMs))
+                : (!!incomingResetAt && state.worldResetAt !== incomingResetAt);
+
+            if (!fromInitialLoad && !worldResetDetected) {
+                if (updatedAt && updatedAt === worldUpdatedAt && !fromConflictMerge) return false;
+                if (inVer > 0 && locVer > 0 && inVer < locVer) {
+                    if (fromConflictMerge) {
+                        if (updatedAt) worldUpdatedAt = updatedAt;
+                        worldNeedsRepublish = true;
+                    }
+                    return false;
+                }
+                if (inVer > 0 && locVer > 0 && inVer === locVer && Number.isFinite(inUpdMs) && Number.isFinite(locUpdMs) && inUpdMs > 0 && locUpdMs > 0) {
+                    if (inUpdMs < locUpdMs) {
+                        if (fromConflictMerge) {
+                            if (updatedAt) worldUpdatedAt = updatedAt;
+                            worldNeedsRepublish = true;
+                        }
+                        return false;
+                    }
+                    if (inUpdMs === locUpdMs && !fromConflictMerge) return false;
+                }
+                if ((inVer === 0 || locVer === 0) && Number.isFinite(inUpdMs) && Number.isFinite(locUpdMs) && inUpdMs > 0 && locUpdMs > 0 && inUpdMs < locUpdMs) {
+                    if (fromConflictMerge) {
+                        if (updatedAt) worldUpdatedAt = updatedAt;
+                        worldNeedsRepublish = true;
+                    }
+                    return false;
+                }
+            }
+
+            worldUpdatedAt = updatedAt || new Date(getServerNowMs()).toISOString();
+            const nextVer = inVer > 0 ? Math.max(inVer, worldResetDetected ? inVer : locVer) : Math.max(1, locVer);
+            worldStateVersion = nextVer;
+            state.worldStateVersion = nextVer;
+
+            let mergedLocalForward = false;
 
             const prevSimPlans = new Map();
             const prevLiveScores = new Map();
+            const prevMatchesById = new Map();
             for (const m of state.matches || []) {
+                if (!m) continue;
+                prevMatchesById.set(m.id, m);
                 if (m.simPlan) prevSimPlans.set(m.id, m.simPlan);
                 if (m.status === "LIVE" && m.homeScore !== null && m.awayScore !== null) {
                     prevLiveScores.set(m.id, { h: m.homeScore, a: m.awayScore });
@@ -10591,24 +11026,58 @@
 
             const priorLeagueVersion = Number(data.leagueSys?.v) || 0;
             if (data.leagueSys) {
-                state.leagueSys = migrateLeagueSystemSnapshot(data.leagueSys);
-                ensureBalancedLeagueFixtures(state.leagueSys);
+                const incomingSys = migrateLeagueSystemSnapshot(data.leagueSys);
+                ensureBalancedLeagueFixtures(incomingSys);
+                if (!fromInitialLoad && !worldResetDetected && state.leagueSys && state.leagueSys.leagues) {
+                    for (const lgName of LEAGUE_ORDER) {
+                        const locLg = state.leagueSys.leagues[lgName];
+                        const incLg = incomingSys.leagues[lgName];
+                        if (locLg && (!incLg || getLeagueProgressRank(locLg) > getLeagueProgressRank(incLg))) {
+                            incomingSys.leagues[lgName] = locLg;
+                            if (Array.isArray(state.leagueSys.history?.[lgName]) && state.leagueSys.history[lgName].length > (incomingSys.history?.[lgName]?.length || 0)) {
+                                incomingSys.history[lgName] = state.leagueSys.history[lgName];
+                            }
+                            mergedLocalForward = true;
+                        }
+                    }
+                    // Monotoniczne scalenie H2H i formy
+                    if (state.leagueSys.h2h) {
+                        for (const [k, locRec] of Object.entries(state.leagueSys.h2h)) {
+                            const incRec = incomingSys.h2h?.[k];
+                            if (locRec && (!incRec || Number(locRec.n || 0) > Number(incRec.n || 0))) {
+                                incomingSys.h2h[k] = locRec;
+                                if (state.leagueSys.form) {
+                                    // Zachowaj formę drużyn z nowszej historii
+                                }
+                            }
+                        }
+                    }
+                    if (state.leagueSys.formDetails) {
+                        for (const [team, locFd] of Object.entries(state.leagueSys.formDetails)) {
+                            const incFd = incomingSys.formDetails?.[team];
+                            if (Array.isArray(locFd) && (!Array.isArray(incFd) || locFd.length > incFd.length)) {
+                                incomingSys.formDetails[team] = locFd;
+                                if (state.leagueSys.form?.[team]) incomingSys.form[team] = state.leagueSys.form[team];
+                            }
+                        }
+                    }
+                }
+                state.leagueSys = incomingSys;
             }
-            const incomingResetAt = data.resetAt || null;
+
             // Pierwsze pobranie świata po otwarciu strony ustala punkt odniesienia. Nie wolno
             // wtedy resetować profilu, który został już zresetowany przez administratora.
             // worldResetAt w profilu pozwala też wykryć logowanie w trakcie samej operacji resetu.
-            const worldResetDetected = worldResetMarkerInitialized
-                ? (!!incomingResetAt && incomingResetAt !== state.resetAt)
-                : (!!incomingResetAt && state.worldResetAt !== incomingResetAt);
             const playerNeedsReset = !!incomingResetAt && state.worldResetAt !== incomingResetAt;
             state.resetAt = incomingResetAt;
             worldResetMarkerInitialized = true;
             if (worldResetDetected) {
                 resetCasinoVolatileStates();
                 betSlip = [];
+                liveMatchClockAnchorMap.clear();
             }
             if (playerNeedsReset) reloadCurrentPlayerAfterWorldReset();
+
             if (Array.isArray(data.pvpResults)) {
                 const resultMap = new Map();
                 const resultSource = worldResetDetected ? data.pvpResults : [...(state.pvpResults || []), ...data.pvpResults];
@@ -10637,44 +11106,217 @@
             } else if (!state.settledMatches) {
                 state.settledMatches = {};
             }
+
             if (Array.isArray(data.matches)) {
-                const nowFlash = Date.now();
-                state.matches = data.matches.map(m => {
-                    const nextM = (m.status === "LIVE" && !m.simPlan && prevSimPlans.has(m.id))
+                const nowFlash = getServerNowMs();
+                const mergedIds = new Set();
+                const nextMatches = data.matches.map(m => {
+                    mergedIds.add(m.id);
+                    let nextM = (m.status === "LIVE" && !m.simPlan && prevSimPlans.has(m.id))
                         ? { ...m, simPlan: prevSimPlans.get(m.id) }
-                        : m;
+                        : { ...m };
+
+                    if (!fromInitialLoad && !worldResetDetected) {
+                        const settledRec = state.settledMatches?.[nextM.id];
+                        if (settledRec && nextM.status !== "FINISHED") {
+                            nextM.status = "FINISHED";
+                            nextM.homeScore = settledRec.hs;
+                            nextM.awayScore = settledRec.as;
+                            nextM.liveMinute = 90;
+                            nextM.finishedAt = nextM.finishedAt || (settledRec.t ? new Date(settledRec.t).toISOString() : new Date(nowFlash).toISOString());
+                            nextM.finalStats = nextM.finalStats || settledRec.st || null;
+                            nextM.simPlan = null;
+                            mergedLocalForward = true;
+                        }
+                        const locM = prevMatchesById.get(nextM.id);
+                        if (locM) {
+                            const rLoc = getMatchStatusRank(locM.status);
+                            const rInc = getMatchStatusRank(nextM.status);
+                            if (rLoc > rInc) {
+                                nextM = { ...locM };
+                                mergedLocalForward = true;
+                            } else if (locM.status === "LIVE" && nextM.status === "LIVE") {
+                                if ((locM.liveMinute || 1) > (nextM.liveMinute || 1)) {
+                                    nextM.liveMinute = locM.liveMinute;
+                                    nextM.homeScore = locM.homeScore;
+                                    nextM.awayScore = locM.awayScore;
+                                    nextM.actualStartMs = locM.actualStartMs || nextM.actualStartMs;
+                                    nextM.simPlan = locM.simPlan || nextM.simPlan;
+                                }
+                            }
+                        }
+                    }
+
                     const oldSc = prevLiveScores.get(nextM.id);
                     if (oldSc && nextM.status === "LIVE") {
-                        if ((nextM.homeScore || 0) > oldSc.h) triggerTeamGoalFlash(nextM, "H", nowFlash);
-                        if ((nextM.awayScore || 0) > oldSc.a) triggerTeamGoalFlash(nextM, "A", nowFlash);
+                        const flashNow = getServerNowMs();
+                        if ((nextM.homeScore || 0) > oldSc.h) triggerTeamGoalFlash(nextM, "H", flashNow);
+                        if ((nextM.awayScore || 0) > oldSc.a) triggerTeamGoalFlash(nextM, "A", flashNow);
                     }
                     return nextM;
                 });
+
+                if (!fromInitialLoad && !worldResetDetected) {
+                    const pendingIds = getPendingBetMatchIds();
+                    const activeFixtureKeys = new Set(nextMatches.filter(x => x.fixture).map(x => `${x.league}|${x.edition}|${x.round}|${x.homeTeam}|${x.awayTeam}`));
+                    for (const locM of prevMatchesById.values()) {
+                        if (mergedIds.has(locM.id)) continue;
+                        if (state.settledMatches?.[locM.id] && !pendingIds.has(locM.id)) continue;
+                        const lgState = state.leagueSys?.leagues?.[locM.league];
+                        const isObsoleteRound = locM.fixture && lgState && (Number(locM.edition || 1) < Number(lgState.edition || 1) || (Number(locM.edition || 1) === Number(lgState.edition || 1) && Number(locM.round || 0) < Number(lgState.nextRound || 0)));
+                        const isCurrentLeagueRound = locM.fixture && lgState && locM.edition === lgState.edition && locM.round >= lgState.nextRound;
+                        const isRecentAdmin = locM.isManualAdmin && locM.status !== "FINISHED";
+                        const keepLive = locM.status === "LIVE" && !isObsoleteRound && !state.settledMatches?.[locM.id];
+                        if ((keepLive || isCurrentLeagueRound || isRecentAdmin || pendingIds.has(locM.id)) &&
+                            !(locM.fixture && activeFixtureKeys.has(`${locM.league}|${locM.edition}|${locM.round}|${locM.homeTeam}|${locM.awayTeam}`))) {
+                            const settledRec = state.settledMatches?.[locM.id];
+                            if (settledRec && locM.status !== "FINISHED") {
+                                nextMatches.push({
+                                    ...locM,
+                                    status: "FINISHED",
+                                    homeScore: settledRec.hs,
+                                    awayScore: settledRec.as,
+                                    liveMinute: 90,
+                                    finishedAt: locM.finishedAt || (settledRec.t ? new Date(settledRec.t).toISOString() : new Date(nowFlash).toISOString()),
+                                    finalStats: locM.finalStats || settledRec.st || null,
+                                    simPlan: null
+                                });
+                            } else {
+                                nextMatches.push(locM);
+                            }
+                            mergedIds.add(locM.id);
+                            mergedLocalForward = true;
+                        }
+                    }
+                }
+                state.matches = nextMatches;
             }
+
+            const incDarts = Object.prototype.hasOwnProperty.call(data, "dartsTournament")
+                ? (data.dartsTournament || null)
+                : (worldResetDetected ? null : (state.dartsTournament || null));
+            if (!fromInitialLoad && !worldResetDetected && state.dartsTournament && incDarts) {
+                if (state.dartsTournament.id === incDarts.id && getDartsTourneyProgressScore(state.dartsTournament) > getDartsTourneyProgressScore(incDarts)) {
+                    mergedLocalForward = true;
+                } else {
+                    state.dartsTournament = incDarts;
+                }
+            } else {
+                state.dartsTournament = incDarts;
+            }
+
+            const incNbaMeta = data.nbaScheduleMeta && typeof data.nbaScheduleMeta === "object"
+                ? { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1, ...data.nbaScheduleMeta }
+                : (worldResetDetected ? { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 } : (state.nbaScheduleMeta || { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 }));
+            const incNbaStandings = Array.isArray(data.nbaStandings)
+                ? data.nbaStandings
+                : (worldResetDetected || !Array.isArray(state.nbaStandings) ? createInitialNBAStandings() : state.nbaStandings);
+            const incNbaPlayoffs = Object.prototype.hasOwnProperty.call(data, "nbaPlayoffs")
+                ? (data.nbaPlayoffs || null)
+                : (worldResetDetected ? null : (state.nbaPlayoffs || null));
+
+            const locNbaRank = getNBAProgressRank(state.nbaScheduleMeta);
+            const incNbaRank = getNBAProgressRank(incNbaMeta);
+            if (!fromInitialLoad && !worldResetDetected && state.nbaScheduleMeta && locNbaRank > incNbaRank) {
+                mergedLocalForward = true;
+            } else if (!fromInitialLoad && !worldResetDetected && locNbaRank === incNbaRank && getNBAStandingsPlayed(state.nbaStandings) > getNBAStandingsPlayed(incNbaStandings)) {
+                state.nbaScheduleMeta = incNbaMeta;
+                mergedLocalForward = true;
+            } else {
+                state.nbaScheduleMeta = incNbaMeta;
+                state.nbaStandings = incNbaStandings;
+            }
+            if (!fromInitialLoad && !worldResetDetected && state.nbaPlayoffs && getNBAPlayoffProgressRank(state.nbaPlayoffs) > getNBAPlayoffProgressRank(incNbaPlayoffs)) {
+                mergedLocalForward = true;
+            } else {
+                state.nbaPlayoffs = incNbaPlayoffs;
+            }
+
+            const prevSportById = new Map((state.sportsMatches || []).filter(Boolean).map(m => [m.id, m]));
             if (Array.isArray(data.sportsMatches)) {
-                const previousPlans = new Map((state.sportsMatches || []).filter(m => m?.simPlan).map(m => [m.id, m.simPlan]));
-                state.sportsMatches = data.sportsMatches.map(m =>
-                    (m.status === "LIVE" && !m.simPlan && previousPlans.has(m.id)) ? { ...m, simPlan: previousPlans.get(m.id) } : m
-                );
+                const seenSportIds = new Set();
+                const nextSports = data.sportsMatches.map(m => {
+                    seenSportIds.add(m.id);
+                    let nextM = (m.status === "LIVE" && !m.simPlan && prevSportById.get(m.id)?.simPlan)
+                        ? { ...m, simPlan: prevSportById.get(m.id).simPlan }
+                        : { ...m };
+                    if (!fromInitialLoad && !worldResetDetected) {
+                        const settledRec = state.settledMatches?.[nextM.id];
+                        if (settledRec && nextM.status !== "FINISHED") {
+                            nextM.status = "FINISHED";
+                            nextM.homeScore = settledRec.hs;
+                            nextM.awayScore = settledRec.as;
+                            nextM.finishedAt = nextM.finishedAt || (settledRec.t ? new Date(settledRec.t).toISOString() : new Date(getServerNowMs()).toISOString());
+                            nextM.finalStats = nextM.finalStats || settledRec.st || null;
+                            nextM.simPlan = null;
+                            mergedLocalForward = true;
+                        }
+                        const locM = prevSportById.get(nextM.id);
+                        if (locM) {
+                            const rLoc = getMatchStatusRank(locM.status);
+                            const rInc = getMatchStatusRank(nextM.status);
+                            if (rLoc > rInc) {
+                                nextM = { ...locM };
+                                mergedLocalForward = true;
+                            } else if (locM.status === "LIVE" && nextM.status === "LIVE") {
+                                const locEv = Number(locM.liveState?.eventsSeen || 0);
+                                const incEv = Number(nextM.liveState?.eventsSeen || 0);
+                                if (locEv > incEv) {
+                                    nextM.homeScore = locM.homeScore;
+                                    nextM.awayScore = locM.awayScore;
+                                    nextM.liveState = locM.liveState;
+                                    nextM.actualStartMs = locM.actualStartMs || nextM.actualStartMs;
+                                    nextM.simPlan = locM.simPlan || nextM.simPlan;
+                                }
+                            }
+                        }
+                    }
+                    return nextM;
+                });
+
+                if (!fromInitialLoad && !worldResetDetected) {
+                    const incTourneyId = data.dartsTournament?.id;
+                    const curNbaEd = Number(state.nbaScheduleMeta?.seasonEdition || 1);
+                    const curNbaRound = Number(state.nbaScheduleMeta?.roundNo || 0);
+                    const activeNbaKeys = new Set(
+                        nextSports
+                            .filter(x => x && x.sport === "basketball")
+                            .map(x => x.isPlayoff
+                                ? `po|${x.nbaEdition}|${x.playoffStageIdx}|${x.playoffTieSlot}`
+                                : `reg|${x.nbaEdition}|${x.nbaRound}|${x.homeTeam}|${x.awayTeam}`)
+                    );
+                    for (const locM of prevSportById.values()) {
+                        if (seenSportIds.has(locM.id)) continue;
+                        if (state.settledMatches?.[locM.id]) continue;
+                        const keepDarts = locM.sport === "darts" && ((state.dartsTournament?.id === locM.tournamentId && locM.tournamentId !== incTourneyId) || (locM.status === "LIVE" && state.dartsTournament?.id === locM.tournamentId));
+                        let keepNba = false;
+                        if (locM.sport === "basketball") {
+                            const key = locM.isPlayoff
+                                ? `po|${locM.nbaEdition}|${locM.playoffStageIdx}|${locM.playoffTieSlot}`
+                                : `reg|${locM.nbaEdition}|${locM.nbaRound}|${locM.homeTeam}|${locM.awayTeam}`;
+                            if (!activeNbaKeys.has(key)) {
+                                if (locM.isPlayoff) {
+                                    keepNba = !!(state.nbaPlayoffs && Number(locM.nbaEdition || 1) === Number(state.nbaPlayoffs.edition || 1) && Number(locM.playoffStageIdx || 0) >= Number(state.nbaPlayoffs.stageIdx || 0));
+                                } else {
+                                    keepNba = Number(locM.nbaEdition || 1) === curNbaEd && Number(locM.nbaRound || 0) >= curNbaRound;
+                                }
+                            }
+                        }
+                        if (keepDarts || keepNba) {
+                            nextSports.push(locM);
+                            seenSportIds.add(locM.id);
+                            mergedLocalForward = true;
+                        }
+                    }
+                }
+                state.sportsMatches = nextSports;
             } else if (worldResetDetected || !Array.isArray(state.sportsMatches)) {
                 state.sportsMatches = [];
             }
-            state.dartsTournament = Object.prototype.hasOwnProperty.call(data, "dartsTournament")
-                ? (data.dartsTournament || null)
-                : (worldResetDetected ? null : (state.dartsTournament || null));
-            state.nbaStandings = Array.isArray(data.nbaStandings)
-                ? data.nbaStandings
-                : (worldResetDetected || !Array.isArray(state.nbaStandings) ? createInitialNBAStandings() : state.nbaStandings);
-            state.nbaScheduleMeta = data.nbaScheduleMeta && typeof data.nbaScheduleMeta === "object"
-                ? { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1, ...data.nbaScheduleMeta }
-                : (worldResetDetected ? { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 } : (state.nbaScheduleMeta || { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 }));
-            state.nbaPlayoffs = Object.prototype.hasOwnProperty.call(data, "nbaPlayoffs")
-                ? (data.nbaPlayoffs || null)
-                : (worldResetDetected ? null : (state.nbaPlayoffs || null));
-            const baseHist = createInitialSportsHistory();
+
             state.sportsHistory = (!worldResetDetected && data.sportsHistory && typeof data.sportsHistory === "object")
-                ? { ...baseHist, ...data.sportsHistory }
-                : (worldResetDetected || !state.sportsHistory ? baseHist : state.sportsHistory);
+                ? (fromInitialLoad ? { ...createInitialSportsHistory(), ...data.sportsHistory } : mergeSportsHistoryMonotonic(state.sportsHistory, data.sportsHistory))
+                : (worldResetDetected || !state.sportsHistory ? createInitialSportsHistory() : state.sportsHistory);
             migrateLegacyLeagueNamesInState();
             backfillSettledMatchesFromPool();
             backfillMissingFormDetails();
@@ -10700,7 +11342,11 @@
             }
 
             if (data.aurumCup && typeof data.aurumCup === "object") {
-                state.aurumCup = data.aurumCup;
+                if (!fromInitialLoad && !worldResetDetected && state.aurumCup && getAurumCupProgressRank(state.aurumCup) > getAurumCupProgressRank(data.aurumCup)) {
+                    mergedLocalForward = true;
+                } else {
+                    state.aurumCup = data.aurumCup;
+                }
             }
             if (data.couponMeta && typeof data.couponMeta === "object") {
                 state.couponMeta = data.couponMeta;
@@ -10708,13 +11354,57 @@
                 state.couponMeta = {};
             }
             if (Array.isArray(data.chatMessages)) {
-                state.chatMessages = data.chatMessages.slice(0, 60);
+                if (!fromInitialLoad && !worldResetDetected && Array.isArray(state.chatMessages) && state.chatMessages.length) {
+                    const msgMap = new Map();
+                    for (const msg of data.chatMessages) {
+                        if (msg?.id) msgMap.set(msg.id, msg);
+                    }
+                    for (const msg of state.chatMessages) {
+                        if (msg?.id && !msgMap.has(msg.id)) {
+                            msgMap.set(msg.id, msg);
+                            if (fromConflictMerge) mergedLocalForward = true;
+                        }
+                    }
+                    state.chatMessages = [...msgMap.values()]
+                        .sort((a, b) => new Date(a.createdAt || 0).getTime() - new Date(b.createdAt || 0).getTime())
+                        .slice(-60);
+                } else {
+                    state.chatMessages = data.chatMessages.slice(0, 60);
+                }
             } else if (!Array.isArray(state.chatMessages)) {
                 state.chatMessages = [];
             }
             const prevPvpIds = new Set((Array.isArray(state.pvpChallenges) ? state.pvpChallenges : []).map(ch => ch && ch.id));
             if (Array.isArray(data.pvpChallenges)) {
-                state.pvpChallenges = trimPvpChallenges(data.pvpChallenges);
+                if (!fromInitialLoad && !worldResetDetected && Array.isArray(state.pvpChallenges) && state.pvpChallenges.length) {
+                    const pvpRank = ch => (ch?.status === "SETTLED" || ch?.status === "CANCELLED") ? 2 : ch?.status === "ACTIVE" ? 1 : 0;
+                    const pvpMap = new Map();
+                    for (const ch of data.pvpChallenges) {
+                        if (ch?.id) pvpMap.set(ch.id, { ...ch });
+                    }
+                    for (const locCh of state.pvpChallenges) {
+                        if (!locCh?.id) continue;
+                        const incCh = pvpMap.get(locCh.id);
+                        if (!incCh) {
+                            if (locCh.status === "OPEN" || locCh.status === "ACTIVE") {
+                                pvpMap.set(locCh.id, locCh);
+                                mergedLocalForward = true;
+                            }
+                            continue;
+                        }
+                        const paidSet = new Set([...(incCh.paidUsers || []), ...(locCh.paidUsers || [])]);
+                        if (pvpRank(locCh) > pvpRank(incCh)) {
+                            pvpMap.set(locCh.id, { ...locCh, paidUsers: [...paidSet] });
+                            mergedLocalForward = true;
+                        } else if (paidSet.size > (incCh.paidUsers || []).length) {
+                            incCh.paidUsers = [...paidSet];
+                            mergedLocalForward = true;
+                        }
+                    }
+                    state.pvpChallenges = trimPvpChallenges([...pvpMap.values()].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime()));
+                } else {
+                    state.pvpChallenges = trimPvpChallenges(data.pvpChallenges);
+                }
             } else if (!Array.isArray(state.pvpChallenges)) {
                 state.pvpChallenges = [];
             }
@@ -10725,10 +11415,18 @@
             leagueDataVersion++;
             reconcilePendingBetsWithFinishedMatches();
             if (typeof reconcileOutrightBets === "function") reconcileOutrightBets();
-            if (typeof reconcilePvpPayouts === "function") reconcilePvpPayouts();
+            if (typeof reconcilePvpPayouts === "function") reconcilePvpPayouts(getServerNowMs());
             evaluateAllAchievements();
             consumeUnseenLeaderEvents(!skipRender);
-            lastSavedWorldSignature = JSON.stringify(extractWorldData());
+            if (mergedLocalForward) {
+                worldNeedsRepublish = true;
+                if (!fromConflictMerge && !fromInitialLoad && appReady && currentUser) {
+                    saveWorldState(false);
+                }
+            } else {
+                lastSavedWorldSignature = computeWorldSignature(extractWorldData());
+                worldNeedsRepublish = false;
+            }
             if (!skipRender && appReady) renderAll();
             return true;
         }
@@ -10804,9 +11502,9 @@
             }
 
             if (row && row.data && typeof row.data === "object") {
-                applyIncomingWorldData(row.data, row.updated_at, true);
+                applyIncomingWorldData(row.data, row.updated_at, true, { fromInitialLoad: true });
                 const normDirty = normalizeLoadedMatchesAndSchedule(false);
-                const sportsDirty = ensureSportsSchedule(Date.now());
+                const sportsDirty = ensureSportsSchedule(getServerNowMs());
                 if (normDirty || sportsDirty) {
                     lastSavedWorldSignature = "";
                 }
@@ -10814,7 +11512,10 @@
             }
 
             // Nowy świat tworzymy wyłącznie wtedy, gdy zapytanie zakończyło się poprawnie i rekord faktycznie nie istnieje.
+            const nowMs = getServerNowMs();
             const fresh = createInitialWorldState();
+            state.worldStateVersion = 1;
+            worldStateVersion = 1;
             state.leagueSys = fresh.leagueSys;
             state.matches = fresh.matches;
             state.sportsMatches = fresh.sportsMatches || [];
@@ -10822,7 +11523,7 @@
             state.nbaStandings = fresh.nbaStandings || createInitialNBAStandings();
             state.nbaScheduleMeta = fresh.nbaScheduleMeta || { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 };
             state.nbaPlayoffs = fresh.nbaPlayoffs || null;
-            ensureSportsSchedule(Date.now());
+            ensureSportsSchedule(nowMs);
             state.settledMatches = fresh.settledMatches;
             state.leaderboardLeaders = fresh.leaderboardLeaders;
             state.leaderChangeEvents = fresh.leaderChangeEvents;
@@ -10835,15 +11536,30 @@
             state.achievementsDef = fresh.achievementsDef;
             state.promotions = fresh.promotions;
             leagueDataVersion++;
-            ensureLeagueRounds(Date.now());
-            const nowIso = new Date().toISOString();
+            ensureLeagueRounds(nowMs);
+            const nowIso = new Date(nowMs).toISOString();
             const worldData = extractWorldData();
-            const { error: writeError } = await sb
+            const { data: insRows, error: writeError } = await sb
                 .from("world_state")
-                .upsert({ id: 1, data: worldData, updated_at: nowIso }, { onConflict: "id" });
-            if (writeError) throw writeError;
-            worldUpdatedAt = nowIso;
-            lastSavedWorldSignature = JSON.stringify(worldData);
+                .insert({ id: 1, data: worldData, updated_at: nowIso })
+                .select("id, updated_at");
+            if (writeError) {
+                const { data: existingRow, error: refetchErr } = await sb
+                    .from("world_state")
+                    .select("id, data, updated_at")
+                    .eq("id", 1)
+                    .maybeSingle();
+                if (!refetchErr && existingRow && existingRow.data) {
+                    applyIncomingWorldData(existingRow.data, existingRow.updated_at, true, { fromInitialLoad: true });
+                    const normDirty = normalizeLoadedMatchesAndSchedule(false);
+                    const sportsDirty = ensureSportsSchedule(getServerNowMs());
+                    if (normDirty || sportsDirty) lastSavedWorldSignature = "";
+                    return;
+                }
+                throw writeError;
+            }
+            worldUpdatedAt = (Array.isArray(insRows) && insRows[0]?.updated_at) || nowIso;
+            lastSavedWorldSignature = computeWorldSignature(worldData);
         }
 
         async function loadOrInitWorldState() {
@@ -10855,9 +11571,9 @@
             await hydrateWorldRowFromDB(row, error);
         }
 
-        async function syncWorldStateFromDB() {
-            if (!currentUser || !appReady || worldSyncInFlight || document.hidden) return;
-            if (realtimeSubscribed && lastWorldRealtimeAt && (Date.now() - lastWorldRealtimeAt < 60_000)) return;
+        async function syncWorldStateFromDB(force = false) {
+            if (!currentUser || !appReady || worldSyncInFlight || document.hidden) return false;
+            if (!force && realtimeSubscribed && lastWorldRealtimeAt && (Date.now() - lastWorldRealtimeAt < 45_000)) return false;
             worldSyncInFlight = true;
             try {
                 // Najpierw pobierz sam znacznik updated_at (~40 bajtów), żeby nie pobierać całego JSON-a bez zmian.
@@ -10868,7 +11584,7 @@
                         .eq("id", 1)
                         .maybeSingle();
                     if (!metaErr && meta && meta.updated_at && meta.updated_at === worldUpdatedAt) {
-                        return;
+                        return false;
                     }
                 }
                 const { data: row, error } = await sb
@@ -10877,10 +11593,12 @@
                     .eq("id", 1)
                     .maybeSingle();
                 if (!error && row && row.data) {
-                    applyIncomingWorldData(row.data, row.updated_at, false);
+                    return applyIncomingWorldData(row.data, row.updated_at, false);
                 }
+                return false;
             } catch (e) {
                 console.error("Błąd synchronizacji world_state:", e);
+                return false;
             } finally {
                 worldSyncInFlight = false;
             }
@@ -11184,11 +11902,19 @@
                 .channel("aurumbet-sync-" + currentUser.id.slice(0, 8))
                 .on("postgres_changes", { event: "*", schema: "public", table: "world_state", filter: "id=eq.1" }, payload => {
                     lastWorldRealtimeAt = Date.now();
+                    if (payload?.commit_timestamp) {
+                        const commitMs = Date.parse(payload.commit_timestamp);
+                        if (Number.isFinite(commitMs)) calibrateServerClock(commitMs, 250, "realtime-commit");
+                    }
                     if (payload.new && payload.new.data) {
                         applyIncomingWorldData(payload.new.data, payload.new.updated_at, false);
                     }
                 })
                 .on("postgres_changes", { event: "UPDATE", schema: "public", table: "profiles", filter: `id=eq.${currentUser.id}` }, payload => {
+                    if (payload?.commit_timestamp) {
+                        const commitMs = Date.parse(payload.commit_timestamp);
+                        if (Number.isFinite(commitMs)) calibrateServerClock(commitMs, 250, "realtime-commit");
+                    }
                     // Ignoruj własne echo zapisu profilu; odbieraj tylko zewnętrzne zmiany (np. korekty admina).
                     if (payload.new?.updated_at && payload.new.updated_at === lastOwnPlayerSaveUpdatedAt) return;
                     if (!playerSaveTimer && !playerSaveInFlight && payload.new && payload.new.save_data) {
@@ -11274,13 +12000,18 @@
                     }
 
                     let authUser = signUpData.user;
-                    if (!signUpData.session) {
+                    let authSession = signUpData.session;
+                    if (!authSession) {
                         const { data: loginRes, error: loginErr } = await sb.auth.signInWithPassword({ email: techEmail, password });
                         if (loginErr || !loginRes.user) {
                             errEl.textContent = "Konto utworzone, ale wymaga wyłączenia potwierdzania e-mail w ustawieniach Supabase Auth.";
                             return;
                         }
                         authUser = loginRes.user;
+                        authSession = loginRes.session;
+                    }
+                    if (authSession?.expires_at && authSession?.expires_in) {
+                        calibrateServerClock((Number(authSession.expires_at) - Number(authSession.expires_in)) * 1000, 200, "auth-signup");
                     }
 
                     const initPlayer = createInitialPlayerState(nick);
@@ -11309,6 +12040,9 @@
                         errEl.textContent = "Nieprawidłowy nick lub hasło.";
                         return;
                     }
+                    if (loginData.session?.expires_at && loginData.session?.expires_in) {
+                        calibrateServerClock((Number(loginData.session.expires_at) - Number(loginData.session.expires_in)) * 1000, 200, "auth-login");
+                    }
                     document.getElementById("authPassInput").value = "";
                     showToast(`👋 Witaj ponownie, ${nick}!`, "ok");
                     await enterAuthenticatedApp(loginData.user, nick);
@@ -11328,11 +12062,14 @@
             betSlip = [];
             state.resetAt = null;
             worldUpdatedAt = null;
+            worldStateVersion = 0;
+            worldNeedsRepublish = false;
+            liveMatchClockAnchorMap.clear();
             worldResetMarkerInitialized = false;
             initialBetsReconciled = false;
             lastOwnPlayerSaveUpdatedAt = "";
 
-            // Równoległe pobranie własnego profilu oraz stanu świata (2x szybsze logowanie)
+            // Równoległe pobranie profilu, stanu świata oraz kalibracja zegara serwera
             const [profRes, worldRes] = await Promise.all([
                 sb.from("profiles")
                     .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data")
@@ -11341,7 +12078,8 @@
                 sb.from("world_state")
                     .select("id, data, updated_at")
                     .eq("id", 1)
-                    .maybeSingle()
+                    .maybeSingle(),
+                syncServerClockOffset(true)
             ]);
 
             const { data: profileRow, error } = profRes;
@@ -11394,7 +12132,7 @@
 
             // Zapisy po migracjach/rozliczeniu zaległych kuponów oraz pobranie rankingu bez blokowania startu UI;
             // ciężkie profile społeczności i panel admina ładują się leniwie przy wejściu w te zakładki.
-            if (!lastSavedWorldSignature) saveWorldState(false);
+            if (!lastSavedWorldSignature || worldNeedsRepublish) saveWorldState(true);
             if (initialBetsReconciled) {
                 initialBetsReconciled = false;
                 saveState(false);
@@ -11407,8 +12145,11 @@
             if (worldPollInterval) clearInterval(worldPollInterval);
             if (leaderboardPollInterval) clearInterval(leaderboardPollInterval);
             mainTickInterval = setInterval(tickAutoMatches, 1000);
-            // Realtime jest kanałem podstawowym; lekki check updated_at stanowi wyłącznie mechanizm awaryjny.
-            worldPollInterval = setInterval(syncWorldStateFromDB, 90_000);
+            // Realtime jest kanałem podstawowym; lekki check updated_at stanowi mechanizm awaryjny.
+            worldPollInterval = setInterval(() => {
+                syncWorldStateFromDB(false);
+                syncServerClockOffset(false);
+            }, 45_000);
             leaderboardPollInterval = setInterval(() => {
                 if (document.hidden) return;
                 if (["home", "leaderboard"].includes(currentTab) || (Date.now() - lastLeaderboardRefreshAt > 180_000)) {
@@ -11547,13 +12288,13 @@
         /* =========================================================================
            5. LIGI 2026/2027: TERMINARZ, TABELE, FORMA, H2H + AUTOMATYCZNA SYMULACJA
            ========================================================================= */
-        function isRecentlyFinishedMatch(m, now = Date.now()) {
+        function isRecentlyFinishedMatch(m, now = getServerNowMs()) {
             if (m.status !== "FINISHED" || !m.finishedAt) return false;
             return (now - new Date(m.finishedAt).getTime()) < FINISHED_DISPLAY_MS;
         }
 
         function formatExpireCountdown(expireMs) {
-            const diffSec = Math.max(0, Math.ceil((Number(expireMs) - Date.now()) / 1000));
+            const diffSec = Math.max(0, Math.ceil((Number(expireMs) - getServerNowMs()) / 1000));
             const mm = String(Math.floor(diffSec / 60)).padStart(2, "0");
             const ss = String(diffSec % 60).padStart(2, "0");
             return `${mm}:${ss}`;
@@ -11731,21 +12472,25 @@
         function computeStaggeredRoundBase(leagueName, rawTarget, now) {
             const leagueIdx = Math.max(0, LEAGUE_ORDER.indexOf(leagueName));
             const minLead = now + MIN_ROUND_LEAD_MS;
-            const maxHorizon = now + ROUND_PERIOD_MS + LEAGUE_PHASE_MS * LEAGUE_ORDER.length;
+            const maxHorizon = now + Math.max(ROUND_PERIOD_MS, LEAGUE_PHASE_MS * LEAGUE_ORDER.length) + 90_000;
 
-            let candidate = rawTarget < minLead
+            let candidate = (!Number.isFinite(rawTarget) || rawTarget < minLead)
                 ? (minLead + leagueIdx * LEAGUE_PHASE_MS)
                 : Math.min(rawTarget, maxHorizon);
 
-            // Zapobiegaj tłokowi wielu lig w tej samej chwili — zachowaj odstęp ~45–60s między startami kolejek różnych lig
+            // Zapobiegaj tłokowi wielu lig w tej samej chwili bez wyrzucania kolejek daleko w przyszłość
             const otherBases = [];
             for (const [otherName, otherLg] of Object.entries(state.leagueSys?.leagues || {})) {
                 if (otherName === leagueName || !otherLg || typeof otherLg.roundBase !== "number") continue;
-                if (otherLg.roundBase >= now - 15_000) otherBases.push(otherLg.roundBase);
+                if (otherLg.roundBase >= now) otherBases.push(otherLg.roundBase);
             }
             let guard = 0;
-            while (guard < 16 && otherBases.some(b => Math.abs(b - candidate) < 42_000)) {
-                candidate += Math.round(LEAGUE_PHASE_MS * 0.75);
+            while (guard < 12 && otherBases.some(b => Math.abs(b - candidate) < 55_000)) {
+                candidate += 65_000;
+                if (candidate > maxHorizon) {
+                    candidate = minLead + ((guard + leagueIdx) % LEAGUE_ORDER.length) * LEAGUE_PHASE_MS;
+                    break;
+                }
                 guard++;
             }
             return clampNum(candidate, minLead, maxHorizon);
@@ -11801,12 +12546,12 @@
                     if (lg.teams[hi]) lastHomeSet.add(lg.teams[hi]);
                 }
             }
-            const nextFirstBase = computeStaggeredRoundBase(leagueName, lg.roundBase + ROUND_PERIOD_MS, now);
+            const nextFirstBase = Math.max(now + MIN_ROUND_LEAD_MS, (Number(lg.roundBase) || now) + ROUND_PERIOD_MS);
             sys.leagues[leagueName] = createLeagueSeasonState(leagueName, lg.edition + 1, nextFirstBase, lastHomeSet);
             leagueDataVersion++;
         }
 
-        function ensureLeagueRounds(now = Date.now()) {
+        function ensureLeagueRounds(now = getServerNowMs()) {
             const sys = state.leagueSys;
             if (!sys) return false;
             let changed = false;
@@ -12077,7 +12822,7 @@
             });
         }
 
-        function ensureAurumCup(now = Date.now()) {
+        function ensureAurumCup(now = getServerNowMs()) {
             let changed = false;
             const pendingBetIds = getPendingBetMatchIds();
 
@@ -12720,7 +13465,7 @@
             }
         }
 
-        function pruneArchivedMatches(now = Date.now()) {
+        function pruneArchivedMatches(now = getServerNowMs()) {
             const pendingMatchIds = getPendingBetMatchIds();
             const beforeLen = state.matches.length;
             state.matches = state.matches.filter(m => {
@@ -12755,7 +13500,7 @@
         }
 
         function normalizeLoadedMatchesAndSchedule(shouldPersistWorld = false) {
-            const now = Date.now();
+            const now = getServerNowMs();
             delete state.teamSchedule;
             const pendingIds = getPendingBetMatchIds();
 
@@ -12793,12 +13538,31 @@
             return state.bets.some(b => b.status === "PENDING" && b.legs.some(l => l.matchId === matchId));
         }
 
+        function getLiveMatchElapsedMs(match, startMs, nowMs, durationMs, fallbackRatio = 0) {
+            const t0 = match.actualStartMs || startMs;
+            if (nowMs >= t0) {
+                liveMatchClockAnchorMap.delete(match.id);
+                return Math.max(0, nowMs - t0);
+            }
+            // Jeśli lokalny zegar jeszcze nie zdążył się skalibrować i jest opóźniony względem actualStartMs,
+            // zakotwicz lokalny postęp w pamięci (bez zmiany zapisu w bazie), aby mecz LIVE nie stał w miejscu ani nie cofał się.
+            let anchor = liveMatchClockAnchorMap.get(match.id);
+            if (!anchor) {
+                anchor = {
+                    localBaseMs: nowMs,
+                    elapsedAtBaseMs: Math.max(0, fallbackRatio * durationMs)
+                };
+                liveMatchClockAnchorMap.set(match.id, anchor);
+            }
+            return anchor.elapsedAtBaseMs + Math.max(0, nowMs - anchor.localBaseMs);
+        }
+
         function tickAutoMatches() {
             const clockEl = document.getElementById("polishClock");
             if (clockEl) clockEl.textContent = formatPolishClockNow();
             if (!appReady) return;
 
-            const now = Date.now();
+            const now = getServerNowMs();
             let uiChanged = false;
             let worldChanged = false;
             let playerChanged = false;
@@ -12839,29 +13603,34 @@
                     if (!m.simPlan) m.simPlan = generateMatchSimulationPlan(m);
                     const prevH = m.homeScore ?? 0;
                     const prevA = m.awayScore ?? 0;
-                    const t0 = m.actualStartMs || startMs;
-                    const elapsed = Math.max(0, now - t0);
-                    m.liveMinute = elapsed >= MATCH_LIVE_DURATION_MS
+                    const prevMin = clampNum(m.liveMinute || 1, 1, 90);
+                    const elapsed = getLiveMatchElapsedMs(m, startMs, now, MATCH_LIVE_DURATION_MS, Math.max(0, (prevMin - 1) / 89));
+                    const rawMin = elapsed >= MATCH_LIVE_DURATION_MS
                         ? 90
                         : clampNum(1 + Math.floor((elapsed / MATCH_LIVE_DURATION_MS) * 89), 1, 89);
+                    m.liveMinute = Math.max(prevMin, rawMin);
                     let h = 0, a = 0;
                     for (const ev of m.simPlan.goalEvents) {
                         if (ev.minute <= m.liveMinute) {
                             if (ev.team === "H") h++; else a++;
                         }
                     }
-                    if (h > prevH) triggerTeamGoalFlash(m, "H", now);
-                    if (a > prevA) triggerTeamGoalFlash(m, "A", now);
+                    h = Math.max(prevH, h);
+                    a = Math.max(prevA, a);
+                    if (h > prevH) { triggerTeamGoalFlash(m, "H", now); worldChanged = true; }
+                    if (a > prevA) { triggerTeamGoalFlash(m, "A", now); worldChanged = true; }
                     m.homeScore = h;
                     m.awayScore = a;
                     uiChanged = true;
 
                     if (m.liveMinute >= 90) {
+                        liveMatchClockAnchorMap.delete(m.id);
                         const settledCount = settleMatch(m.id, m.simPlan.finalHome, m.simPlan.finalAway, true, true);
                         worldChanged = true;
                         if (settledCount > 0) playerChanged = true;
                     }
                 } else if (m.status === "FINISHED" && !m.uiExpired && m.finishedAt) {
+                    liveMatchClockAnchorMap.delete(m.id);
                     if (now - new Date(m.finishedAt).getTime() >= FINISHED_DISPLAY_MS) {
                         m.uiExpired = true;
                         uiChanged = true;
@@ -13683,7 +14452,7 @@
         function settleMatch(matchId, homeScore, awayScore, silentIfNoBets = false, skipRender = false) {
             const match = state.matches.find(m => m.id === matchId);
             if (!match || match.status === "FINISHED") return 0;
-            const now = Date.now();
+            const now = getServerNowMs();
             const startMs = new Date(match.startTime).getTime();
             const isStaleCatchup = (now - startMs) > TEAM_MAX_INTERVAL_MS;
 
@@ -16676,7 +17445,7 @@
         }
 
         function setAdminQuickTime(offsetMinutes) {
-            const target = new Date(Date.now() + offsetMinutes * 60 * 1000);
+            const target = new Date(getServerNowMs() + offsetMinutes * 60 * 1000);
             const el = document.getElementById("admStartTime");
             if (el) el.value = toWarsawDatetimeLocal(target);
         }
@@ -16692,7 +17461,7 @@
             const p2 = parseFloat(document.getElementById("admProb2").value) || 0.28;
             if (!home || !away) return showToast("Podaj nazwy obu drużyn.", "err");
 
-            const startIso = dtVal ? new Date(dtVal).toISOString() : new Date(Date.now() + 5 * 60 * 1000).toISOString();
+            const startIso = dtVal ? new Date(dtVal).toISOString() : new Date(getServerNowMs() + 5 * 60 * 1000).toISOString();
 
             state.matches.unshift({
                 id: uid("match"),
@@ -16771,7 +17540,7 @@
                 const plan = generateMatchSimulationPlan(m);
                 settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
             });
-            ensureLeagueRounds(Date.now());
+            ensureLeagueRounds(getServerNowMs());
             saveWorldState(true);
             saveState(true);
             showToast(`🎲 Zasymulowano i rozliczono ${open.length} meczów z filtra!`, "ok");
@@ -16786,7 +17555,7 @@
                 const plan = generateMatchSimulationPlan(m);
                 settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
             });
-            ensureLeagueRounds(Date.now());
+            ensureLeagueRounds(getServerNowMs());
             saveWorldState(true);
             saveState(true);
             showToast(`🎲 Zasymulowano i rozliczono ${open.length} otwartych meczów!`, "ok");
@@ -17018,7 +17787,16 @@
                 if (listError) throw listError;
                 if (!Array.isArray(accounts) || accounts.length === 0) throw new Error("Nie znaleziono kont w tabeli profiles.");
 
-                const nowIso = new Date().toISOString();
+                const nowMs = getServerNowMs();
+                const nowIso = new Date(nowMs).toISOString();
+                const { data: latestWorldRow } = await sb
+                    .from("world_state")
+                    .select("data, updated_at")
+                    .eq("id", 1)
+                    .maybeSingle();
+                if (latestWorldRow?.updated_at) worldUpdatedAt = latestWorldRow.updated_at;
+                const prevVer = Math.max(Number(latestWorldRow?.data?.stateVersion || 0), Number(worldStateVersion || 0), Number(state.worldStateVersion || 0));
+
                 const resetRows = accounts.map(account => {
                     const nick = account.username || "Gracz";
                     const player = createInitialPlayerState(nick);
@@ -17045,6 +17823,9 @@
                 }
 
                 const freshWorld = createInitialWorldState();
+                worldStateVersion = prevVer + 1;
+                state.worldStateVersion = worldStateVersion;
+                liveMatchClockAnchorMap.clear();
                 state.leagueSys = freshWorld.leagueSys;
                 state.matches = freshWorld.matches;
                 state.sportsMatches = freshWorld.sportsMatches || [];
@@ -17053,7 +17834,7 @@
                 state.nbaScheduleMeta = freshWorld.nbaScheduleMeta || { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 };
                 state.nbaPlayoffs = freshWorld.nbaPlayoffs || null;
                 state.sportsHistory = freshWorld.sportsHistory || createInitialSportsHistory();
-                ensureSportsSchedule(Date.now());
+                ensureSportsSchedule(nowMs);
                 state.settledMatches = freshWorld.settledMatches;
                 state.leaderboardLeaders = freshWorld.leaderboardLeaders;
                 state.leaderChangeEvents = freshWorld.leaderChangeEvents;
@@ -17076,7 +17857,7 @@
                 roulState.lastRenderedSpinRound = -1;
                 roulState.lastSyncedResultRound = -1;
                 leagueDataVersion++;
-                ensureLeagueRounds(Date.now());
+                ensureLeagueRounds(nowMs);
 
                 const ownReset = resetRows.find(row => row.id === currentUser.id);
                 if (ownReset) mergePlayerDataIntoState({ ...ownReset }, ownReset.username);
@@ -17088,6 +17869,7 @@
                 communityProfiles = [];
                 lastSavedPlayerSignature = "";
                 lastSavedWorldSignature = "";
+                worldNeedsRepublish = true;
                 lastLeaderboardRefreshAt = 0;
                 lastCommunityRefreshAt = 0;
                 await saveWorldState(true);
@@ -17783,7 +18565,7 @@
         }
 
         function renderHome() {
-            const now = Date.now();
+            const now = getServerNowMs();
             const promos = getActivePromotions();
             const promoSec = document.getElementById("homePromosSection");
             const promoGrid = document.getElementById("homePromosGrid");
@@ -17897,7 +18679,7 @@
         }
 
         function renderSportsbook() {
-            const now = Date.now();
+            const now = getServerNowMs();
             const clockEl = document.getElementById("polishClock");
             if (clockEl) clockEl.textContent = formatPolishClockNow();
 
@@ -19793,7 +20575,7 @@
         }
 
         // Kopiowanie kuponu dozwolone WYŁĄCZNIE dopóki pierwszy (najwcześniejszy) mecz z kuponu jeszcze się nie rozpoczął
-        function canCopyCoupon(bet, now = Date.now()) {
+        function canCopyCoupon(bet, now = getServerNowMs()) {
             if (!bet || !Array.isArray(bet.legs) || bet.legs.length === 0) {
                 return { ok: false, reason: "Kupon nie zawiera żadnych zdarzeń" };
             }
@@ -22633,9 +23415,10 @@
            ========================================================================= */
         const DARTS_MATCH_DURATION_MS = 120_000;
         const DARTS_TOURNAMENT_COOLDOWN_MS = 90_000;
-        const BASKETBALL_MATCH_DURATION_MS = 5 * 60_000;
-        const NBA_MATCH_START_SPACING_MS = 110_000;
-        const NBA_ROUND_INTERVAL_MS = 12 * 60_000;
+        const BASKETBALL_MATCH_DURATION_MS = 9 * 60_000;
+        const NBA_OT_DURATION_MS = Math.round(BASKETBALL_MATCH_DURATION_MS * (5 / 48));
+        const NBA_MATCH_START_SPACING_MS = 120_000;
+        const NBA_ROUND_INTERVAL_MS = 19 * 60_000;
         const NBA_REGULAR_SEASON_ROUNDS = 12;
         const NBA_PLAYOFF_COOLDOWN_MS = 3 * 60_000;
         const NBA_PLAYOFF_STAGES = [
@@ -23727,13 +24510,13 @@
             };
         }
 
-        function splitBasketballPoints(total) {
+        function splitBasketballPoints(total, rng = Math.random) {
             const chunks = [];
             let left = total;
             while (left > 0) {
                 let value;
-                if (left >= 3 && Math.random() < 0.31) value = 3;
-                else if (left >= 2 && Math.random() < 0.82) value = 2;
+                if (left >= 3 && rng() < 0.31) value = 3;
+                else if (left >= 2 && rng() < 0.82) value = 2;
                 else value = 1;
                 chunks.push(value);
                 left -= value;
@@ -23828,13 +24611,14 @@
             };
         }
 
-        function generateBasketballMatchPlan(home, away) {
+        function generateBasketballMatchPlan(home, away, seedKey = "") {
+            const rng = seedKey ? mulberry32(hashStringToSeed32(`${seedKey}|nba`)) : Math.random;
             const { effH, effA } = computeBasketballEffectiveStrengths(home, away);
             const rh = effH - 2.4, ra = effA;
             const homeQuarter = [], awayQuarter = [];
             for (let q = 0; q < 4; q++) {
-                const homeBase = 28 + Math.round((rh - 82) * 0.14) + Math.round((Math.random() - 0.5) * 9);
-                const awayBase = 28 + Math.round((ra - 84) * 0.14) + Math.round((Math.random() - 0.5) * 9);
+                const homeBase = 28 + Math.round((rh - 82) * 0.14) + Math.round((rng() - 0.5) * 9);
+                const awayBase = 28 + Math.round((ra - 84) * 0.14) + Math.round((rng() - 0.5) * 9);
                 homeQuarter.push(sportClamp(homeBase + (q === 0 ? 1 : 0), 20, 39));
                 awayQuarter.push(sportClamp(awayBase, 20, 39));
             }
@@ -23843,32 +24627,33 @@
             let overtime = false;
             if (homeFinal === awayFinal) {
                 overtime = true;
-                homeQuarter.push(11 + Math.floor(Math.random() * 7));
-                awayQuarter.push(8 + Math.floor(Math.random() * 7));
+                homeQuarter.push(11 + Math.floor(rng() * 7));
+                awayQuarter.push(8 + Math.floor(rng() * 7));
                 if (homeQuarter[4] === awayQuarter[4]) homeQuarter[4]++;
             }
 
             const periodCount = homeQuarter.length;
-            const durationMs = BASKETBALL_MATCH_DURATION_MS + (overtime ? 25_000 : 0);
+            const otDurationMs = overtime ? NBA_OT_DURATION_MS : 0;
+            const durationMs = BASKETBALL_MATCH_DURATION_MS + otDurationMs;
             let scoreH = 0, scoreA = 0;
             const runningQ = Array.from({ length: periodCount }, () => ({ home: 0, away: 0 }));
             const events = [];
 
             const box = { fg2M: [0, 0], fg2A: [0, 0], fg3M: [0, 0], fg3A: [0, 0], ftM: [0, 0], reb: [0, 0], to: [0, 0] };
             let missSeq = 0;
-            const regQMs = overtime ? (durationMs - 25_000) / 4 : durationMs / 4;
+            const regQMs = (durationMs - otDurationMs) / 4;
 
             for (let q = 0; q < periodCount; q++) {
                 const periodSeconds = q === 4 ? 300 : 720;
                 const homeTargetHoop = q < 2 ? "RIGHT" : "LEFT";
                 const awayTargetHoop = q < 2 ? "LEFT" : "RIGHT";
-                const hPts = splitBasketballPoints(homeQuarter[q]);
-                const aPts = splitBasketballPoints(awayQuarter[q]);
+                const hPts = splitBasketballPoints(homeQuarter[q], rng);
+                const aPts = splitBasketballPoints(awayQuarter[q], rng);
 
                 const seqRaw = [];
                 const maxLen = Math.max(hPts.length, aPts.length);
-                const offRebSlotH = q < 4 ? (2 + Math.floor(Math.random() * Math.max(1, hPts.length - 3))) : -1;
-                const offRebSlotA = q < 4 ? (2 + Math.floor(Math.random() * Math.max(1, aPts.length - 3))) : -1;
+                const offRebSlotH = q < 4 ? (2 + Math.floor(rng() * Math.max(1, hPts.length - 3))) : -1;
+                const offRebSlotA = q < 4 ? (2 + Math.floor(rng() * Math.max(1, aPts.length - 3))) : -1;
                 for (let k = 0; k < maxLen; k++) {
                     if (k < hPts.length) {
                         if (q < 4 && hPts[k] === 2 && k === offRebSlotH) {
@@ -23886,8 +24671,8 @@
                             seqRaw.push({ team: "AWAY", points: aPts[k], type: "SCORE" });
                         }
                     }
-                    if (k % 5 === 2 && q < 4) seqRaw.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "MISS_REB" });
-                    if (k % 9 === 4 && q < 4) seqRaw.push({ team: Math.random() < 0.5 ? "HOME" : "AWAY", points: 0, type: "TURNOVER" });
+                    if (k % 6 === 2 && q < 4) seqRaw.push({ team: rng() < 0.5 ? "HOME" : "AWAY", points: 0, type: "MISS_REB" });
+                    if (k % 10 === 4 && q < 4) seqRaw.push({ team: rng() < 0.5 ? "HOME" : "AWAY", points: 0, type: "TURNOVER" });
                 }
                 if (q === 4) {
                     seqRaw.splice(Math.min(2, seqRaw.length), 0, { team: "AWAY", points: 0, type: "MISS_REB" });
@@ -23895,26 +24680,33 @@
                 }
 
                 const qStartMs = q < 4 ? q * regQMs : 4 * regQMs;
-                const qSpanMs = q === 4 ? 25_000 : regQMs;
+                const qSpanMs = q === 4 ? otDurationMs : regQMs;
                 const fmtClock = sec => `${String(Math.floor(Math.max(0, sec) / 60)).padStart(2, "0")}:${String(Math.max(0, sec) % 60).padStart(2, "0")}`;
 
                 const qSteps = [];
                 seqRaw.forEach((act, idx) => {
                     const hoop = act.team === "HOME" ? homeTargetHoop : awayTargetHoop;
-                    // Spokojniejsze tempo: rzadsze pojedyncze fazy przygotowania (~2.2–3.0s na fazę zamiast nerwowych 1.3s)
-                    if (act.type === "SCORE" && act.points >= 2 && !act.isPutback && idx % 3 === 0) {
+                    // Spokojniejsze tempo: rzadsze pojedyncze fazy przygotowania, dzięki czemu każda akcja ma ok. 4–5 s czasu ekranowego
+                    if (act.type === "SCORE" && act.points >= 2 && !act.isPutback && idx % 4 === 0) {
                         const prepKinds = ["ADVANCE", "PASS", "SCREEN"];
                         const pk = prepKinds[(idx + q) % prepKinds.length];
-                        qSteps.push({ ...act, isPrep: true, actionKind: pk, hoop, slot: idx });
+                        qSteps.push({ ...act, isPrep: true, actionKind: pk, hoop, slot: idx, weight: 1.15 });
                     }
-                    qSteps.push({ ...act, isPrep: false, hoop, slot: idx });
+                    const stepWeight = act.type === "SCORE"
+                        ? (act.points === 1 ? 0.78 : act.isPutback ? 1.25 : 1.50)
+                        : 1.15;
+                    qSteps.push({ ...act, isPrep: false, hoop, slot: idx, weight: stepWeight });
                 });
 
-                const totalSteps = Math.max(1, qSteps.length);
+                const totalWeight = qSteps.reduce((acc, s) => acc + (s.weight || 1), 0) || 1;
+                const innerPadMs = Math.min(700, qSpanMs * 0.03);
+                const usableSpanMs = Math.max(1000, qSpanMs - innerPadMs * 2);
+                let cumWeight = 0;
                 qSteps.forEach((stItem, sIdx) => {
-                    const frac = (sIdx + 0.5) / totalSteps;
-                    const clockSec = Math.max(2, Math.round(periodSeconds * (1 - frac)));
-                    const atMs = qStartMs + frac * (qSpanMs - 400);
+                    cumWeight += (stItem.weight || 1);
+                    const atMs = qStartMs + innerPadMs + (cumWeight / totalWeight) * usableSpanMs;
+                    const qFrac = sportClamp((atMs - qStartMs) / Math.max(1, qSpanMs), 0, 1);
+                    const clockSec = Math.max(1, Math.round(periodSeconds * (1 - qFrac)));
                     const ti = stItem.team === "HOME" ? 0 : 1;
                     const teamNm = stItem.team === "HOME" ? home : away;
                     const oppNm = stItem.team === "HOME" ? away : home;
@@ -24053,12 +24845,12 @@
             const winner = scoreH > scoreA ? "HOME" : "AWAY";
             const finalQuarterScores = homeQuarter.map((h, i) => ({ period: i + 1, home: h, away: awayQuarter[i] }));
             return {
-                durationMs, events,
+                durationMs, otDurationMs, events,
                 finalHome: scoreH, finalAway: scoreA,
                 finalStats: {
                     sport: "basketball", winner,
                     winnerTeam: winner === "HOME" ? home : away,
-                    totalPoints: scoreH + scoreA, overtime,
+                    totalPoints: scoreH + scoreA, overtime, otDurationMs,
                     quarterScores: finalQuarterScores,
                     box
                 }
@@ -24074,7 +24866,7 @@
                 homeScore: null, awayScore: null, liveState: null, simPlan: null,
                 finishedAt: null, uiExpired: false, ...extra
             };
-            match.simPlan = sport === "darts" ? generateDartsMatchPlan(home, away) : generateBasketballMatchPlan(home, away);
+            match.simPlan = sport === "darts" ? generateDartsMatchPlan(home, away) : generateBasketballMatchPlan(home, away, `${match.id}|${match.startTime}`);
             match.markets = sport === "darts" ? buildDartsMarkets(match) : buildBasketballMarkets(match);
             return match;
         }
@@ -24200,7 +24992,7 @@
             });
         }
 
-        function createNBAPlayoffs(now = Date.now()) {
+        function createNBAPlayoffs(now = getServerNowMs()) {
             const ed = Number(state.nbaScheduleMeta?.seasonEdition || 1);
             const east = getSortedNBAConfStandings("East").slice(0, 8);
             const west = getSortedNBAConfStandings("West").slice(0, 8);
@@ -24226,10 +25018,10 @@
 
             const base = now + 45_000;
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * 75_000));
+                r1Ties.push(spawnTie("East", east[iA], iA + 1, east[iB], iB + 1, slot, base + slot * 90_000));
             });
             seedPairs.forEach(([iA, iB], slot) => {
-                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * 75_000));
+                r1Ties.push(spawnTie("West", west[iA], iA + 1, west[iB], iB + 1, 4 + slot, base + (4 + slot) * 90_000));
             });
 
             state.nbaPlayoffs = {
@@ -24250,7 +25042,7 @@
             return true;
         }
 
-        function advanceNBAPlayoffs(now = Date.now()) {
+        function advanceNBAPlayoffs(now = getServerNowMs()) {
             const po = state.nbaPlayoffs;
             if (!po || po.completed || !Array.isArray(po.rounds)) return false;
             let changed = false;
@@ -24285,7 +25077,7 @@
                         const hSeed = homeFirst ? a.winnerSeed : b.winnerSeed;
                         const aSeed = homeFirst ? b.winnerSeed : a.winnerSeed;
                         const confTag = nextIdx === NBA_PLAYOFF_STAGES.length - 1 ? "Finał NBA" : (a.conf || "NBA");
-                        const m = createSportMatch("basketball", hTeam, aTeam, base + (i / 2) * 75_000, {
+                        const m = createSportMatch("basketball", hTeam, aTeam, base + (i / 2) * 90_000, {
                             isPlayoff: true,
                             league: "NBA Play-offs",
                             nbaEdition: po.edition,
@@ -24327,7 +25119,7 @@
             return changed;
         }
 
-        function ensureSportsSchedule(now = Date.now()) {
+        function ensureSportsSchedule(now = getServerNowMs()) {
             if (!Array.isArray(state.sportsMatches)) state.sportsMatches = [];
             if (!Array.isArray(state.nbaStandings)) state.nbaStandings = createInitialNBAStandings();
             if (!state.nbaScheduleMeta || typeof state.nbaScheduleMeta !== "object") state.nbaScheduleMeta = { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 };
@@ -24347,7 +25139,7 @@
 
             if (advanceNBAPlayoffs(now)) changed = true;
             const po = state.nbaPlayoffs;
-            if (po && po.completed && Number(po.nextSeasonAt || 0) > now + NBA_PLAYOFF_COOLDOWN_MS) {
+            if (po && po.completed && Number(po.nextSeasonAt || 0) > now + NBA_PLAYOFF_COOLDOWN_MS + 60_000) {
                 po.nextSeasonAt = now + NBA_PLAYOFF_COOLDOWN_MS;
                 changed = true;
             }
@@ -24362,8 +25154,8 @@
 
             const activeNBA = state.sportsMatches.some(m => m.sport === "basketball" && m.status !== "FINISHED");
             const meta = state.nbaScheduleMeta;
-            if (!activeNBA && Number(meta.nextRoundAt || 0) > now + NBA_ROUND_INTERVAL_MS) {
-                meta.nextRoundAt = now + 35_000;
+            if (!activeNBA && Number(meta.nextRoundAt || 0) > now + NBA_ROUND_INTERVAL_MS + 180_000) {
+                meta.nextRoundAt = now + 60_000;
                 changed = true;
             }
             const inPlayoffs = !!(state.nbaPlayoffs && Number(state.nbaPlayoffs.edition) === Number(meta.seasonEdition));
@@ -24917,7 +25709,7 @@
             const detail = match.status === "LIVE"
                 ? `Kwarta ${live.quarter || 1} · ${live.clock || "12:00"}${live.quarter === 5 ? " · DOGRYWKA" : ""}${live.latestAction ? ` · ${esc(live.latestAction)}` : ""}`
                 : final ? `Koniec${match.finalStats?.overtime ? " po dogrywce" : ""} · ${match.finalStats?.totalPoints || (match.homeScore + match.awayScore)} pkt łącznie`
-                    : `${match.isPlayoff ? esc(match.playoffStageLabel || "NBA Play-offs") : `Kolejka ${match.nbaRound || "—"}`} · ${new Date(match.startTime).toLocaleString("pl-PL", { hour: "2-digit", minute: "2-digit" })}`;
+                    : `${match.isPlayoff ? esc(match.playoffStageLabel || "NBA Play-offs") : `Kolejka ${match.nbaRound || "—"}`} · ${formatPolishTime(match.startTime)} (PL)`;
             const trackedCls = (match.isPlayoff || hasPendingBetOnMatch(match.id)) ? " card-gold" : "";
             const leagueBadge = match.isPlayoff
                 ? `🔥 ${esc(match.playoffStageLabel || "NBA Play-offs")}`
@@ -25091,7 +25883,7 @@
                 return;
             }
             const slipSig = betSlip.filter(s => s.sport === "basketball").map(s => s.oddId).join(",");
-            const pageSig = ordered.map(m => `${m.id}:${m.status}:${m.homeScore}:${m.awayScore}:${m.liveState?.quarter || 1}:${m.liveState?.eventsSeen || 0}:${Math.floor((m.liveState?.gameProgress || 0) * 35)}:${statsMatches.has(m.id) ? 1 : 0}:${expandedMatches.has(m.id) ? 1 : 0}`).join("|") + "|" + slipSig;
+            const pageSig = ordered.map(m => `${m.id}:${m.status}:${m.homeScore}:${m.awayScore}:${m.liveState?.quarter || 1}:${m.liveState?.eventsSeen || 0}:${Math.floor((m.liveState?.gameProgress || 0) * 18)}:${statsMatches.has(m.id) ? 1 : 0}:${expandedMatches.has(m.id) ? 1 : 0}`).join("|") + "|" + slipSig;
             if (list.dataset.pageSig === pageSig) {
                 // Aktualizuj zegar kwarty i countdowny w miejscu bez przerywania kliknięć / hovera na przyciskach kursów LIVE
                 ordered.forEach(m => {
@@ -25135,6 +25927,36 @@
             return true;
         }
 
+        function computeNBAGameClock(plan, elapsedMs) {
+            const durationMs = Math.max(1, Number(plan?.durationMs || BASKETBALL_MATCH_DURATION_MS));
+            const hasOt = !!plan?.finalStats?.overtime;
+            const otMs = hasOt ? Number(plan?.otDurationMs || plan?.finalStats?.otDurationMs || Math.round(durationMs * (5 / 53))) : 0;
+            const regMs = Math.max(1, durationMs - otMs);
+            const regQMs = regMs / 4;
+            const elapsed = sportClamp(elapsedMs, 0, durationMs);
+            let quarter = 4;
+            let qStartMs = 3 * regQMs;
+            let qSpanMs = regQMs;
+            if (elapsed >= durationMs) {
+                quarter = hasOt ? 5 : 4;
+                qStartMs = hasOt ? regMs : 3 * regQMs;
+                qSpanMs = hasOt ? Math.max(1, otMs) : regQMs;
+            } else if (hasOt && elapsed >= regMs) {
+                quarter = 5;
+                qStartMs = regMs;
+                qSpanMs = Math.max(1, otMs);
+            } else {
+                quarter = Math.min(4, Math.floor(elapsed / regQMs) + 1);
+                qStartMs = (quarter - 1) * regQMs;
+                qSpanMs = regQMs;
+            }
+            const periodSeconds = quarter === 5 ? 300 : 720;
+            const qFrac = elapsed >= durationMs ? 1 : sportClamp((elapsed - qStartMs) / Math.max(1, qSpanMs), 0, 1);
+            const remSec = elapsed >= durationMs ? 0 : Math.max(0, Math.round(periodSeconds * (1 - qFrac)));
+            const clock = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+            return { quarter, clock, qStartMs, qSpanMs, remSec, periodSeconds, elapsed, durationMs };
+        }
+
         function applySportProgress(match, elapsedMs) {
             const plan = match.simPlan;
             if (!plan) return;
@@ -25166,32 +25988,29 @@
             } else if (match.sport === "basketball") {
                 const seen = (plan.events || []).filter(ev => ev.at <= elapsed);
                 const last = seen[seen.length - 1];
-                const totalMinutes = plan.finalStats?.overtime ? 53 : 48;
-                const simulatedSeconds = Math.min(totalMinutes * 60, Math.floor((elapsed / plan.durationMs) * totalMinutes * 60));
-                let quarter = Math.min(plan.finalStats?.overtime ? 5 : 4, Math.floor(simulatedSeconds / 720) + 1);
-                if (elapsed >= plan.durationMs) quarter = plan.finalStats?.overtime ? 5 : 4;
-                const periodSeconds = quarter === 5 ? 300 : 720;
-                const inPeriod = quarter === 5 ? Math.max(0, simulatedSeconds - 48 * 60) : simulatedSeconds - ((quarter - 1) * 720);
-                const remain = Math.max(0, periodSeconds - inPeriod);
-                const clock = `${String(Math.floor(remain / 60)).padStart(2, "0")}:${String(remain % 60).padStart(2, "0")}`;
-                match.homeScore = last ? last.homeScore : 0;
-                match.awayScore = last ? last.awayScore : 0;
+                const clk = computeNBAGameClock(plan, elapsed);
+                match.homeScore = Math.max(match.homeScore ?? 0, last ? last.homeScore : 0);
+                match.awayScore = Math.max(match.awayScore ?? 0, last ? last.awayScore : 0);
+                const prevSeen = Number(match.liveState?.eventsSeen || 0);
+                const nextSeen = Math.max(prevSeen, seen.length);
+                const activeLast = nextSeen > seen.length && match.liveState?.latestEvent ? match.liveState.latestEvent : last;
                 match.liveState = {
-                    quarter, clock,
-                    playByPlay: seen.slice(-30).reverse(),
-                    eventsSeen: seen.length,
-                    latestEvent: last || null,
-                    latestAction: last?.description || "",
-                    quarterScores: last?.quarterScores || [{ home: 0, away: 0 }],
-                    box: last?.box || null,
-                    court: last?.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0),
-                    gameProgress: Math.min(1, elapsed / plan.durationMs),
+                    quarter: Math.max(match.liveState?.quarter || 1, clk.quarter),
+                    clock: clk.clock,
+                    playByPlay: nextSeen > seen.length && Array.isArray(match.liveState?.playByPlay) ? match.liveState.playByPlay : seen.slice(-30).reverse(),
+                    eventsSeen: nextSeen,
+                    latestEvent: activeLast || null,
+                    latestAction: activeLast?.description || "",
+                    quarterScores: activeLast?.quarterScores || [{ home: 0, away: 0 }],
+                    box: activeLast?.box || null,
+                    court: activeLast?.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0),
+                    gameProgress: Math.max(match.liveState?.gameProgress || 0, Math.min(1, elapsed / plan.durationMs)),
                     overtime: !!plan.finalStats?.overtime
                 };
             }
         }
 
-        function finishSportMatch(match, now = Date.now(), stale = false) {
+        function finishSportMatch(match, now = getServerNowMs(), stale = false) {
             if (!match || match.status === "FINISHED" || !match.simPlan) return 0;
             const plan = match.simPlan;
             applySportProgress(match, plan.durationMs);
@@ -25202,6 +26021,7 @@
             match.finishedAt = new Date(stale ? (new Date(match.startTime).getTime() + plan.durationMs) : now).toISOString();
             match.simPlan = null;
             match.uiExpired = stale;
+            liveMatchClockAnchorMap.delete(match.id);
             if (match.sport === "basketball") {
                 if (!match.isPlayoff) advanceNBAStandings(match);
                 recordNBAMatchHistory(match);
@@ -25221,7 +26041,7 @@
             return settled;
         }
 
-        function pruneSportsMatches(now = Date.now()) {
+        function pruneSportsMatches(now = getServerNowMs()) {
             const pending = getPendingBetMatchIds();
             const tournamentId = state.dartsTournament?.id;
             const poIds = new Set((state.nbaPlayoffs?.rounds || []).flat().map(t => t?.matchId).filter(Boolean));
@@ -25249,7 +26069,7 @@
             return before !== state.sportsMatches.length;
         }
 
-        function tickSportMatches(now = Date.now()) {
+        function tickSportMatches(now = getServerNowMs()) {
             let uiChanged = false, worldChanged = false, playerChanged = false;
             if (ensureSportsSchedule(now)) { uiChanged = true; worldChanged = true; }
             for (const match of [...(state.sportsMatches || [])]) {
@@ -25258,7 +26078,7 @@
                 if (match.status === "SCHEDULED" && now >= startMs && match.homeTeam && match.awayTeam) {
                     if (!match.simPlan) match.simPlan = match.sport === "darts"
                         ? generateDartsMatchPlan(match.homeTeam, match.awayTeam)
-                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam);
+                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, `${match.id}|${match.startTime}`);
                     match.status = "LIVE";
                     match.actualStartMs = startMs;
                     if (hasPendingBetOnMatch(match.id)) {
@@ -25274,8 +26094,11 @@
                 } else if (match.status === "LIVE") {
                     if (!match.simPlan) match.simPlan = match.sport === "darts"
                         ? generateDartsMatchPlan(match.homeTeam, match.awayTeam)
-                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam);
-                    const elapsed = Math.max(0, now - (match.actualStartMs || startMs));
+                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, `${match.id}|${match.startTime}`);
+                    const prevProgress = Number(match.liveState?.gameProgress || 0);
+                    const elapsed = match.sport === "basketball"
+                        ? getLiveMatchElapsedMs(match, startMs, now, duration, prevProgress)
+                        : Math.max(0, now - (match.actualStartMs || startMs));
                     const beforeH = match.homeScore, beforeA = match.awayScore;
                     const beforeEv = match.liveState?.eventsSeen || 0;
                     applySportProgress(match, elapsed);
@@ -25293,6 +26116,7 @@
                         if (settled > 0) playerChanged = true;
                     }
                 } else if (match.status === "FINISHED" && !match.uiExpired && match.finishedAt) {
+                    liveMatchClockAnchorMap.delete(match.id);
                     if (now - new Date(match.finishedAt).getTime() >= SPORT_FINISHED_DISPLAY_MS) {
                         match.uiExpired = true; uiChanged = true; worldChanged = true;
                     }
@@ -25388,12 +26212,21 @@
                     if (sportsVisualRafId) { cancelAnimationFrame(sportsVisualRafId); sportsVisualRafId = 0; }
                     return;
                 }
-                const now = Date.now();
+                const now = getServerNowMs();
+                let sportScoreChanged = false;
                 for (const m of state.sportsMatches || []) {
                     if (m.status === "LIVE" && m.simPlan) {
-                        applySportProgress(m, Math.max(0, now - (m.actualStartMs || new Date(m.startTime).getTime())));
+                        const prevH = m.homeScore, prevA = m.awayScore;
+                        const startMs = new Date(m.startTime).getTime();
+                        const dur = m.simPlan.durationMs || (m.sport === "darts" ? DARTS_MATCH_DURATION_MS : BASKETBALL_MATCH_DURATION_MS);
+                        const elapsed = m.sport === "basketball"
+                            ? getLiveMatchElapsedMs(m, startMs, now, dur, Number(m.liveState?.gameProgress || 0))
+                            : Math.max(0, now - (m.actualStartMs || startMs));
+                        applySportProgress(m, elapsed);
+                        if (m.homeScore !== prevH || m.awayScore !== prevA) sportScoreChanged = true;
                     }
                 }
+                if (sportScoreChanged) saveWorldState();
                 if (openL) renderSportsLivePreview();
                 if (openT) renderCouponMatchesTracker();
                 ensureSportsVisualRafLoop();
@@ -25885,12 +26718,12 @@
             st.lastStatus = target.status;
             st.lastHalf = curHalf;
 
-            // Spójne, bez-lagowe śledzenie (zapobiega opóźnianiu zawodnika względem piłki w locie!)
+            // Spójne, spokojne śledzenie bez wyprzedzania zawodników i bez skoków
             const paceMul = Number.isFinite(target.paceMul) ? target.paceMul : 1.0;
-            const pAlpha = 1 - Math.exp(-dt * (kind === "nba" ? 17.0 : 15.0) * paceMul);
-            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 22.0)) : (1 - Math.exp(-dt * 16.5));
-            const maxPStep = (kind === "nba" ? 440 : 380) * paceMul * dt;
-            const maxBStep = (target.fastBall ? 880 : 520) * dt;
+            const pAlpha = 1 - Math.exp(-dt * 12.5 * paceMul);
+            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 18.0)) : (1 - Math.exp(-dt * 13.5));
+            const maxPStep = 320 * paceMul * dt;
+            const maxBStep = (target.fastBall ? 760 : 440) * dt;
 
             for (let i = 0; i < target.h.length; i++) {
                 dampPointToward(st.h[i], target.h[i][0], target.h[i][1], pAlpha, maxPStep);
@@ -26372,7 +27205,7 @@
             };
         }
 
-        function buildNBACourtLiveFrame(match, nowMs = Date.now()) {
+        function buildNBACourtLiveFrame(match, nowMs = getServerNowMs()) {
             if (match.status === "SCHEDULED") {
                 return {
                     empty: true, status: "SCHEDULED",
@@ -26400,40 +27233,50 @@
                 };
             }
 
-            const t0 = match.actualStartMs || new Date(match.startTime).getTime();
-            const elapsed = sportClamp(nowMs - t0, 0, plan.durationMs);
+            const startMs = new Date(match.startTime).getTime();
+            const elapsed = getLiveMatchElapsedMs(match, startMs, nowMs, plan.durationMs, Number(live.gameProgress || 0));
             const events = plan.events;
+            const clk = computeNBAGameClock(plan, elapsed);
+            const quarter = clk.quarter;
+            const clockStr = clk.clock;
 
-            // Płynny zegar kwarty co 1s zsynchronizowany z czasem meczu
-            const totalMinutes = plan.finalStats?.overtime ? 53 : 48;
-            const simSec = Math.min(totalMinutes * 60, Math.floor((elapsed / plan.durationMs) * totalMinutes * 60));
-            const quarter = elapsed >= plan.durationMs
-                ? (plan.finalStats?.overtime ? 5 : 4)
-                : Math.min(plan.finalStats?.overtime ? 5 : 4, Math.floor(simSec / 720) + 1);
-            const periodSec = quarter === 5 ? 300 : 720;
-            const inPeriod = quarter === 5 ? Math.max(0, simSec - 48 * 60) : simSec - ((quarter - 1) * 720);
-            const remSec = Math.max(0, periodSec - inPeriod);
-            const clockStr = `${String(Math.floor(remSec / 60)).padStart(2, "0")}:${String(remSec % 60).padStart(2, "0")}`;
+            // Wybierz akcję ściśle wewnątrz bieżącej kwarty, aby końcówka kwarty nigdy nie przeskoczyła przedwcześnie do Q+1
+            let qFirstIdx = -1, qLastIdx = -1;
+            for (let i = 0; i < events.length; i++) {
+                if (events[i].period === quarter) {
+                    if (qFirstIdx === -1) qFirstIdx = i;
+                    qLastIdx = i;
+                }
+            }
+            let nextIdx = -1;
+            if (qFirstIdx !== -1) {
+                for (let i = qFirstIdx; i <= qLastIdx; i++) {
+                    if (events[i].at > elapsed) { nextIdx = i; break; }
+                }
+                if (nextIdx === -1) nextIdx = qLastIdx;
+            } else {
+                nextIdx = events.findIndex(e => e.at > elapsed);
+                if (nextIdx === -1) nextIdx = events.length - 1;
+            }
 
-            let nextIdx = events.findIndex(e => e.at > elapsed);
-            if (nextIdx === -1) nextIdx = events.length - 1;
             const nextEv = events[nextIdx];
             const prevEv = nextIdx > 0 ? events[nextIdx - 1] : null;
-            const tStart = prevEv ? prevEv.at : 0;
-            const tEnd = Math.max(tStart + 350, nextEv.at);
+            const isSameQuarterPrev = prevEv && prevEv.period === quarter;
+            const tStart = isSameQuarterPrev ? prevEv.at : clk.qStartMs;
+            const tEnd = Math.max(tStart + 450, nextEv.at);
             const u = sportClamp((elapsed - tStart) / (tEnd - tStart), 0, 1);
 
             const side = nextEv.team || "HOME";
             const hoopSide = nextEv.court?.hoopSide || (quarter <= 2 ? (side === "HOME" ? "RIGHT" : "LEFT") : (side === "HOME" ? "LEFT" : "RIGHT"));
             const seam = checkNBASeamContinuity(match, prevEv, nextEv, nextIdx);
             const isSet = nextEv.actionKind === "ADVANCE" || nextEv.actionKind === "PASS";
-            const paceMul = nextEv.isClutch ? 0.92 : isSet ? 0.80 : 0.94;
+            const paceMul = nextEv.isClutch ? 0.76 : isSet ? 0.56 : 0.70;
             const shotClock = nextEv.isClutch
                 ? Math.max(1, Math.min(24, Math.ceil(14 * (1 - u * 0.90))))
                 : Math.max(1, Math.min(24, Math.ceil(24 * (1 - u * 0.85))));
 
             if (seam.needsCut) {
-                const cutFrac = sportClamp(410 / Math.max(850, tEnd - tStart), 0.16, 0.28);
+                const cutFrac = sportClamp(520 / Math.max(950, tEnd - tStart), 0.14, 0.25);
                 const snapKey = `nba:${nextIdx}:q${quarter}`;
                 if (u < cutFrac) {
                     const cutT = u / cutFrac;
@@ -26535,7 +27378,7 @@
         }
 
         function renderBasketballCourt(match, courtUid = "main") {
-            const frame = buildNBACourtLiveFrame(match, Date.now());
+            const frame = buildNBACourtLiveFrame(match, getServerNowMs());
             const isPre = frame.empty;
             const hShort = getNBATeamShort(match.homeTeam);
             const aShort = getNBATeamShort(match.awayTeam);
@@ -26581,7 +27424,7 @@
 
         function patchNBACourtContainerDOM(wrapEl, match) {
             if (!wrapEl || !match) return false;
-            const now = Date.now();
+            const now = getServerNowMs();
             const rawFrame = buildNBACourtLiveFrame(match, now);
             const possEl = wrapEl.querySelector('[data-nba-hud-poss="1"]');
             const zoneEl = wrapEl.querySelector('[data-nba-hud-zone="1"]');
@@ -26906,10 +27749,10 @@
                 while (curMin < endMin) {
                     const curZone = shiftX < -32 ? "BUILD" : shiftX < 42 ? "MID" : "ATT";
                     const durMin = curZone === "BUILD"
-                        ? (1.05 + rng() * 0.50)   // ~1.65s – 2.45s: spokojna budowa od własnej połowy
+                        ? (1.55 + rng() * 0.70)   // ~6.3s – 9.1s: spokojna budowa od własnej połowy
                         : curZone === "MID"
-                            ? (0.82 + rng() * 0.42) // ~1.30s – 1.95s: przemyślane krążenie w środku
-                            : (0.65 + rng() * 0.35); // ~1.00s – 1.55s: przyspieszenie pod bramką
+                            ? (1.25 + rng() * 0.60) // ~5.0s – 7.5s: przemyślane krążenie w środku
+                            : (1.05 + rng() * 0.50); // ~4.2s – 6.3s: spokojniejsze rozegranie pod bramką
                     const nextMin = Math.min(endMin, curMin + durMin);
                     const homeAttacksRight = !secondHalf;
                     const ownShare = team === "H" ? (possH / 100) : ((100 - possH) / 100);
@@ -27047,9 +27890,9 @@
 
             // Rytm poruszania się zawodników bez piłki zależy od strefy (BUILD = spokojniej, ATT = dynamiczniej)
             const zoneKind = beat.zoneKind || (beat.isTurnover ? "MID" : "MID");
-            const paceMul = zoneKind === "BUILD" ? 0.78 : zoneKind === "ATT" ? 1.24 : 0.96;
-            const lifeAmp = zoneKind === "BUILD" ? 2.0 : zoneKind === "ATT" ? 3.8 : 2.8;
-            const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 1.25 : zoneKind === "ATT" ? 2.15 : 1.65);
+            const paceMul = zoneKind === "BUILD" ? 0.56 : zoneKind === "ATT" ? 0.86 : 0.70;
+            const lifeAmp = zoneKind === "BUILD" ? 1.3 : zoneKind === "ATT" ? 2.4 : 1.8;
+            const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 0.85 : zoneKind === "ATT" ? 1.38 : 1.12);
             for (let i = 1; i < 11; i++) {
                 h[i][0] = sportClamp(h[i][0] + Math.sin(lifePh + i * 1.9) * lifeAmp, 52, 848);
                 h[i][1] = sportClamp(h[i][1] + Math.cos(lifePh * 0.85 + i * 2.3) * (lifeAmp * 1.1), 44, 456);
@@ -27086,20 +27929,54 @@
 
             for (let i = 0; i < sorted.length; i++) {
                 const ev = sorted[i];
-                const climaxMin = sportClamp(ev.minute, 1.8, 89.45);
-                const leadSpan = (ev.type === "YELLOW" || ev.type === "RED") ? 2.15 : 3.55;
-                const nextClimax = i + 1 < sorted.length ? sportClamp(sorted[i + 1].minute, 1.8, 89.45) : 90.0;
-                const rawStart = Math.max(prevEnd + 0.12, climaxMin - leadSpan);
-                // Unikaj przecięcia z cięciem przerwy (44.86..45.24)
-                const startMin = (rawStart < 45.26 && climaxMin > 45.0) ? Math.max(rawStart, 45.26) : rawStart;
-                const inCutDur = sportClamp((climaxMin - startMin) * 0.16, 0.18, 0.32);
-                const inCutEndMin = Math.min(climaxMin - 0.32, startMin + inCutDur);
+                const isFirstHalf = Number(ev.minute) <= 45;
+                const halfMin = isFirstHalf ? 1.05 : 45.45;
+                const halfMax = isFirstHalf ? 44.62 : 89.88;
+                const climaxMin = sportClamp(Number(ev.minute), halfMin + 1.15, halfMax - 0.85);
+                const isCard = ev.type === "YELLOW" || ev.type === "RED";
+                const isMajor = ev.type === "GOAL" || ev.type === "PEN_MISS" || ev.type === "RED";
+                const leadSpan = isCard ? 2.75 : 4.55;
+                const baseTail = ev.type === "GOAL" ? 1.45 : isCard ? 0.85 : 1.05;
+                const outCutDur = isCard ? 0.24 : 0.30;
 
-                const baseTail = ev.type === "GOAL" ? 1.15 : (ev.type === "YELLOW" || ev.type === "RED") ? 0.65 : 0.85;
-                const maxAvailAfter = Math.max(0.28, (nextClimax - climaxMin) - 0.72);
-                const playEndMin = Math.min(89.62, Math.max(climaxMin + 0.16, Math.min(climaxMin + baseTail, climaxMin + maxAvailAfter)));
-                const outCutDur = (ev.type === "YELLOW" || ev.type === "RED") ? 0.24 : 0.28;
-                const endMin = Math.min(89.92, playEndMin + outCutDur);
+                let minStartFloor = Math.max(halfMin, prevEnd + 0.14);
+                if (climaxMin - minStartFloor < 1.15) {
+                    if (!isMajor) continue; // nie ucinaj bieżącej akcji drobniejszą sytuacją (relacja PBP nadal ją pokaże)
+                    if (windows.length > 0 && windows[windows.length - 1].ev.type !== "GOAL") {
+                        const prevWin = windows[windows.length - 1];
+                        const maxPrevEnd = Math.max(prevWin.climaxMin + 0.35, climaxMin - 1.25);
+                        if (maxPrevEnd < prevWin.endMin) {
+                            prevWin.endMin = maxPrevEnd;
+                            prevWin.playEndMin = Math.max(prevWin.climaxMin + 0.16, prevWin.endMin - 0.20);
+                            prevEnd = prevWin.endMin;
+                            minStartFloor = Math.max(halfMin, prevEnd + 0.12);
+                        }
+                    }
+                }
+
+                const startMin = Math.max(minStartFloor, climaxMin - leadSpan);
+                if (climaxMin - startMin < 0.75) continue;
+
+                const inCutDur = sportClamp((climaxMin - startMin) * 0.14, 0.22, 0.34);
+                const inCutEndMin = Math.min(climaxMin - 0.45, startMin + inCutDur);
+                if (inCutEndMin <= startMin + 0.05) continue;
+
+                let nextSameHalfClimax = halfMax + 1.5;
+                for (let j = i + 1; j < sorted.length; j++) {
+                    const nxtIsFirst = Number(sorted[j].minute) <= 45;
+                    if (nxtIsFirst !== isFirstHalf) break;
+                    const candNext = sportClamp(Number(sorted[j].minute), halfMin + 1.15, halfMax - 0.85);
+                    if (candNext > climaxMin + 0.5) {
+                        nextSameHalfClimax = candNext;
+                        break;
+                    }
+                }
+
+                const maxPlayEndByNext = Math.max(climaxMin + 0.28, nextSameHalfClimax - (isCard ? 0.90 : 1.35) - outCutDur);
+                let playEndMin = Math.min(halfMax - outCutDur, climaxMin + baseTail, maxPlayEndByNext);
+                playEndMin = Math.max(climaxMin + 0.22, Math.min(halfMax - outCutDur, playEndMin));
+                const endMin = Math.min(halfMax, playEndMin + outCutDur);
+                if (!(startMin < inCutEndMin && inCutEndMin < climaxMin && climaxMin < playEndMin && playEndMin < endMin)) continue;
 
                 const lblLo = String(ev.label || "").toLowerCase();
                 let cutInLabel = "🎬 KLUCZOWA AKCJA";
@@ -27469,7 +28346,7 @@
                 possession: activeTeam,
                 actionKind: ev.type || "ATTACK",
                 zone: finalZone,
-                paceMul: isClutchMin ? 1.02 : 0.88,
+                paceMul: isClutchMin ? 0.78 : 0.66,
                 isGoal: !!f.isGoal,
                 fastBall: !!f.fastBall,
                 cardKind: f.cardKind || "",
@@ -27492,7 +28369,33 @@
             };
         }
 
-        function buildFootballPitchFrame(match, nowMs = Date.now()) {
+        function getFootballDisplayClock(match, nowMs = getServerNowMs()) {
+            if (!match || match.status === "SCHEDULED") return { exactDisplayMin: 1, minute: 1, hs: 0, as: 0 };
+            if (match.status === "FINISHED") {
+                return { exactDisplayMin: 90, minute: 90, hs: match.homeScore ?? 0, as: match.awayScore ?? 0 };
+            }
+            const startMs = new Date(match.startTime).getTime();
+            const prevMin = clampNum(match.liveMinute || 1, 1, 90);
+            const elapsed = getLiveMatchElapsedMs(match, startMs, nowMs, MATCH_LIVE_DURATION_MS, Math.max(0, (prevMin - 1) / 89));
+            const exactDisplayMin = clampNum(1 + (elapsed / MATCH_LIVE_DURATION_MS) * 89, 1, 90);
+            const rawMin = elapsed >= MATCH_LIVE_DURATION_MS ? 90 : clampNum(Math.floor(exactDisplayMin), 1, 89);
+            const minute = Math.max(prevMin, rawMin);
+            let gH = 0, gA = 0;
+            const goals = Array.isArray(match.simPlan?.goalEvents) ? match.simPlan.goalEvents : [];
+            for (const ev of goals) {
+                if (ev.minute <= minute) {
+                    if (ev.team === "H") gH++; else gA++;
+                }
+            }
+            return {
+                exactDisplayMin,
+                minute,
+                hs: Math.max(match.homeScore ?? 0, gH),
+                as: Math.max(match.awayScore ?? 0, gA)
+            };
+        }
+
+        function buildFootballPitchFrame(match, nowMs = getServerNowMs()) {
             if (match.status === "SCHEDULED") {
                 return {
                     empty: true, status: "SCHEDULED",
@@ -27505,11 +28408,7 @@
             if (!match.simPlan && match.status === "LIVE") {
                 match.simPlan = generateMatchSimulationPlan(match);
             }
-            const t0 = match.actualStartMs || new Date(match.startTime).getTime();
-            const elapsed = Math.max(0, nowMs - t0);
-            const exactDisplayMin = match.status === "FINISHED"
-                ? 90
-                : clampNum(1 + (elapsed / MATCH_LIVE_DURATION_MS) * 89, 1, 90);
+            const { exactDisplayMin } = getFootballDisplayClock(match, nowMs);
             const secondHalf = exactDisplayMin > 45;
             const homeAttacksRight = !secondHalf;
             const possH = match.simPlan?.finalStats?.possH || 50;
@@ -27529,12 +28428,12 @@
             }
 
             // 1. Przerwa 45' (krótka kurtyna zmiany stron — bez teleportu 22 graczy przez środek)
-            if (exactDisplayMin >= 44.86 && exactDisplayMin <= 45.24) {
-                const htT = sportClamp((exactDisplayMin - 44.86) / (45.24 - 44.86), 0, 1);
+            if (exactDisplayMin >= 44.70 && exactDisplayMin <= 45.40) {
+                const htT = sportClamp((exactDisplayMin - 44.70) / (45.40 - 44.70), 0, 1);
                 const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 PRZERWA · 2. POŁOWA · ZMIANA STRON");
                 const pose = htT < 0.44
-                    ? { ...evalFootballOpenPlay(match, 44.86, possH), secondHalf: false }
-                    : { ...evalFootballOpenPlay(match, 45.24, possH), secondHalf: true };
+                    ? { ...evalFootballOpenPlay(match, 44.70, possH), secondHalf: false }
+                    : { ...evalFootballOpenPlay(match, 45.40, possH), secondHalf: true };
                 return {
                     ...pose,
                     empty: false,
@@ -27607,7 +28506,7 @@
         }
 
         function renderFootballPitch(match, pitchUid = "main") {
-            const frame = buildFootballPitchFrame(match, Date.now());
+            const frame = buildFootballPitchFrame(match, getServerNowMs());
             const kits = resolveMatchKits(match.homeTeam, match.awayTeam);
             const possTeam = frame.possession === "AWAY" || frame.possession === "A" ? match.awayTeam : match.homeTeam;
             const dirTxt = frame.secondHalf ? "🔄 2. połowa" : "1. połowa";
@@ -27652,7 +28551,7 @@
 
         function patchFootballPitchContainerDOM(wrapEl, match) {
             if (!wrapEl || !match) return false;
-            const now = Date.now();
+            const now = getServerNowMs();
             const rawFrame = buildFootballPitchFrame(match, now);
             const possEl = wrapEl.querySelector('[data-fb-hud-poss="1"]');
             const zoneEl = wrapEl.querySelector('[data-fb-hud-zone="1"]');
@@ -27743,8 +28642,9 @@
         }
 
         function renderFootballLivePreview(match) {
-            const min = clampNum(match.liveMinute || 1, 1, 90);
-            const hs = match.homeScore ?? 0, as = match.awayScore ?? 0;
+            const disp = getFootballDisplayClock(match, getServerNowMs());
+            const min = disp.minute;
+            const hs = disp.hs, as = disp.as;
             const status = match.status === "LIVE" ? `🔴 LIVE ${min}'` : match.status === "FINISHED" ? "ZAKOŃCZONY" : `Start za ${formatCountdown(match.startTime)}`;
             const st = match.simPlan?.finalStats || match.finalStats || { cornersH: 4, cornersA: 4, cardsH: 1, cardsA: 1, shotsH: 8, shotsA: 7, possH: 50, xgH: 1.1, xgA: 0.9 };
             const frac = match.status === "FINISHED" ? 1 : (match.status === "SCHEDULED" ? 0 : min / 90);
@@ -27992,8 +28892,9 @@
                 const sport = m?.sport || refLeg.sport || "football";
                 const sportTag = sport === "darts" ? "🎯 DART" : sport === "basketball" ? "🏀 NBA" : `⚽ ${esc(m?.league || refLeg.league || "Piłka Nożna")}`;
                 const st = m?.status || "FINISHED";
+                const fbDispInit = (m && sport === "football") ? getFootballDisplayClock(m, getServerNowMs()) : null;
                 const badge = st === "LIVE"
-                    ? `<span class="badge badge-live">${sport === "football" ? `🔴 LIVE ${m.liveMinute || 1}'` : sport === "darts" ? `🔴 LIVE Set ${m.liveState?.setNo || 1}` : `🔴 LIVE Q${m.liveState?.quarter || 1} ${m.liveState?.clock || "12:00"}`}</span>`
+                    ? `<span class="badge badge-live">${sport === "football" ? `🔴 LIVE ${fbDispInit ? fbDispInit.minute : (m.liveMinute || 1)}'` : sport === "darts" ? `🔴 LIVE Set ${m.liveState?.setNo || 1}` : `🔴 LIVE Q${m.liveState?.quarter || 1} ${m.liveState?.clock || "12:00"}`}</span>`
                     : st === "SCHEDULED"
                         ? `<span class="badge badge-gold">⏳ Start za <span data-countdown="${m.startTime}">${formatCountdown(m.startTime)}</span></span>`
                         : `<span class="badge badge-green">🏁 Koniec ${m ? `${m.homeScore}:${m.awayScore}` : (refLeg.finalScore || "—")}</span>`;
@@ -28013,8 +28914,9 @@
                 } else if (sport === "football") {
                     if (m.status === "LIVE" && m.simPlan) {
                         const tl = Array.isArray(m.simPlan.timeline) ? m.simPlan.timeline : (m.simPlan.goalEvents || []);
-                        const vis = tl.filter(e => e.minute <= (m.liveMinute || 1)).slice(-4).reverse();
-                        const f = (m.liveMinute || 1) / 90;
+                        const curMinInit = fbDispInit ? fbDispInit.minute : (m.liveMinute || 1);
+                        const vis = tl.filter(e => e.minute <= curMinInit).slice(-4).reverse();
+                        const f = curMinInit / 90;
                         const fs = m.simPlan.finalStats || {};
                         visualHtml = `<div>
                             ${renderFootballPitch(m, `trk_${m.id}`)}
@@ -28057,7 +28959,7 @@
                     </div>`;
                 }
 
-                const scoreTxt = m ? (m.status === "SCHEDULED" ? "vs" : `${m.homeScore ?? 0} : ${m.awayScore ?? 0}`) : (refLeg.finalScore || "—");
+                const scoreTxt = m ? (m.status === "SCHEDULED" ? "vs" : (fbDispInit ? `${fbDispInit.hs} : ${fbDispInit.as}` : `${m.homeScore ?? 0} : ${m.awayScore ?? 0}`)) : (refLeg.finalScore || "—");
                 return `<div class="card card-gold tracker-match-card" data-tracker-card="${esc(ent.matchId)}">
                     <div class="flex-between flex-wrap" style="gap:6px;">
                         <span class="sports-league-label">${sportTag}</span>
@@ -28081,12 +28983,13 @@
                     const card = body.querySelector(`[data-tracker-card="${CSS.escape ? CSS.escape(ent.matchId) : ent.matchId}"]`);
                     if (!card || !m) return;
                     const scEl = card.querySelector(".sports-score");
-                    const newScore = m.status === "SCHEDULED" ? "vs" : `${m.homeScore ?? 0} : ${m.awayScore ?? 0}`;
+                    const fbDisp = !m.sport ? getFootballDisplayClock(m, getServerNowMs()) : null;
+                    const newScore = m.status === "SCHEDULED" ? "vs" : (fbDisp ? `${fbDisp.hs} : ${fbDisp.as}` : `${m.homeScore ?? 0} : ${m.awayScore ?? 0}`);
                     if (scEl && scEl.textContent !== newScore) scEl.textContent = newScore;
 
                     const stEl = card.querySelector(".badge-live, .badge-gold, .badge-green");
                     if (m.status === "LIVE" && stEl) {
-                        const stTxt = m.sport === "darts" ? `🔴 LIVE Set ${m.liveState?.setNo || 1}` : m.sport === "basketball" ? `🔴 LIVE Q${m.liveState?.quarter || 1} ${m.liveState?.clock || "12:00"}` : `🔴 LIVE ${m.liveMinute || 1}'`;
+                        const stTxt = m.sport === "darts" ? `🔴 LIVE Set ${m.liveState?.setNo || 1}` : m.sport === "basketball" ? `🔴 LIVE Q${m.liveState?.quarter || 1} ${m.liveState?.clock || "12:00"}` : `🔴 LIVE ${fbDisp ? fbDisp.minute : (m.liveMinute || 1)}'`;
                         if (stEl.textContent !== stTxt) stEl.textContent = stTxt;
                     }
 
@@ -28122,12 +29025,15 @@
                         if (visWrap && visWrap.querySelector(`[data-fb-pitch-wrap="trk_${m.id}"]`)) {
                             patchFootballPitchContainerDOM(visWrap.querySelector(`[data-fb-pitch-wrap="trk_${m.id}"]`), m);
                         }
-                        const sig = `${m.liveMinute}|${m.homeScore}:${m.awayScore}`;
+                        const fbLiveMin = fbDisp ? fbDisp.minute : (m.liveMinute || 1);
+                        const fbLiveH = fbDisp ? fbDisp.hs : (m.homeScore ?? 0);
+                        const fbLiveA = fbDisp ? fbDisp.as : (m.awayScore ?? 0);
+                        const sig = `${fbLiveMin}|${fbLiveH}:${fbLiveA}`;
                         if (visWrap && visWrap.dataset.sig !== sig) {
                             visWrap.dataset.sig = sig;
                             const tl = Array.isArray(m.simPlan?.timeline) ? m.simPlan.timeline : (m.simPlan?.goalEvents || []);
-                            const vis = tl.filter(e => e.minute <= (m.liveMinute || 1)).slice(-4).reverse();
-                            const f = (m.liveMinute || 1) / 90;
+                            const vis = tl.filter(e => e.minute <= fbLiveMin).slice(-4).reverse();
+                            const f = fbLiveMin / 90;
                             const fs = m.simPlan?.finalStats || {};
                             const strip = visWrap.querySelector(".live-stats-strip");
                             if (strip) {
@@ -28199,8 +29105,8 @@
             if (document.getElementById("couponMatchesModal")?.classList.contains("open")) renderCouponMatchesTracker();
         }
 
-        // Bezpieczne domknięcie zapisów przy wyjściu z karty oraz natychmiastowe odświeżenie po powrocie
-        document.addEventListener("visibilitychange", () => {
+        // Bezpieczne domknięcie zapisów przy wyjściu z karty oraz najpierw synchronizacja z bazy po powrocie (brak cofania świata ze starej karty)
+        document.addEventListener("visibilitychange", async () => {
             if (document.hidden) {
                 if (typeof ensureSportsVisualRafLoop === "function") ensureSportsVisualRafLoop();
                 if (appReady && currentUser) {
@@ -28211,9 +29117,10 @@
                 const awayMs = Date.now() - lastVisibleCheckAt;
                 lastVisibleCheckAt = Date.now();
                 if (typeof ensureSportsVisualRafLoop === "function") ensureSportsVisualRafLoop();
-                if (appReady && currentUser && awayMs > 10_000) {
+                if (appReady && currentUser && awayMs > 5_000) {
+                    await syncServerClockOffset(awayMs > 180_000 || !serverClockSynced);
+                    await syncWorldStateFromDB(true);
                     tickAutoMatches();
-                    if (awayMs > 45_000) syncWorldStateFromDB();
                 }
             }
         });
