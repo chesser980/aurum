@@ -8821,7 +8821,7 @@
 
         function generateMatchSimulationPlan(match) {
             const { pH, pD, pA, over25 } = extractFairProbsFromMatch(match);
-            const rng = mulberry32(hashStringToSeed32(`${match.id}|${match.startTime}`));
+            const rng = mulberry32(hashStringToSeed32(`${match.id}|fbplan`));
             const randInt = maxExclusive => Math.floor(rng() * maxExclusive);
 
             // 1. Rozstrzygnięcie 1X2 bezpośrednio według rzeczywistego prawdopodobieństwa z kursów
@@ -9869,10 +9869,18 @@
             return !!(sH && sA && sH.p >= 5 && sH.pos <= 3 && sA.pos <= 3);
         }
 
+        function buildStableMatchId(prefix, keyStr) {
+            const h = hashStringToSeed32(String(keyStr || "")).toString(36);
+            return `${prefix}_${h}`;
+        }
+
         function createAutoMatchObject(league, homeTeam, awayTeam, startMs, round = null, edition = null) {
             const pr = computeMatchProbabilities(homeTeam, awayTeam);
+            const stableId = (round !== null && edition !== null)
+                ? buildStableMatchId("match", `lg|${league}|e${edition}|r${round}|${homeTeam}|${awayTeam}`)
+                : uid("match");
             return {
-                id: uid("match"),
+                id: stableId,
                 league,
                 homeTeam,
                 awayTeam,
@@ -10463,6 +10471,7 @@
             return {
                 worldStateVersion: 1,
                 leagueSys: createLeagueSystem(nowMs),
+                lastActiveAtMs: nowMs,
                 matches: [],
                 sportsMatches: [],
                 dartsTournament: null,
@@ -10581,6 +10590,7 @@
             return {
                 stateVersion: Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)),
                 worldClockMs: getServerNowMs(),
+                lastActiveAtMs: Number(state.lastActiveAtMs || getServerNowMs()),
                 leagueSys: state.leagueSys,
                 matches: state.matches,
                 sportsMatches: Array.isArray(state.sportsMatches) ? state.sportsMatches : [],
@@ -11308,7 +11318,7 @@
             for (const c of [...(loc.nbaChampions || []), ...(inc.nbaChampions || [])]) {
                 if (c && c.ed != null && !nbaChampMap.has(Number(c.ed))) nbaChampMap.set(Number(c.ed), c);
             }
-            out.nbaChampions = [...nbaChampMap.values()].sort((a, b) => Number(b.ed || 0) - Number(a.ed || 0)).slice(0, 15);
+            out.nbaChampions = [...nbaChampMap.values()].sort((a, b) => Number(b.ed || 0) - Number(a.ed || 0)).slice(0, 50);
 
             for (const [pl, arr] of Object.entries(inc.dartsFormDetails || {})) {
                 const lArr = loc.dartsFormDetails?.[pl];
@@ -11328,7 +11338,7 @@
             for (const c of [...(loc.dartsChampions || []), ...(inc.dartsChampions || [])]) {
                 if (c && c.id && !dartsChampMap.has(String(c.id))) dartsChampMap.set(String(c.id), c);
             }
-            out.dartsChampions = [...dartsChampMap.values()].slice(0, 15);
+            out.dartsChampions = [...dartsChampMap.values()].slice(0, 50);
             return out;
         }
 
@@ -11406,6 +11416,13 @@
             const nextVer = inVer > 0 ? Math.max(inVer, worldResetDetected ? inVer : locVer) : Math.max(1, locVer);
             worldStateVersion = nextVer;
             state.worldStateVersion = nextVer;
+            if (Number(data.lastActiveAtMs) > 0) {
+                state.lastActiveAtMs = worldResetDetected
+                    ? Number(data.lastActiveAtMs)
+                    : Math.max(Number(state.lastActiveAtMs || 0), Number(data.lastActiveAtMs));
+            } else if (!state.lastActiveAtMs) {
+                state.lastActiveAtMs = inUpdMs > 0 ? inUpdMs : getServerNowMs();
+            }
 
             let mergedLocalForward = false;
 
@@ -11828,14 +11845,103 @@
             return true;
         }
 
+        const WORLD_IDLE_PAUSE_THRESHOLD_MS = 90_000; // >90s bez żadnego aktywnego gracza => pauza nierozpoczętych meczów
+        let lastWorldHeartbeatWrittenMs = 0;
+
+        function applyWorldIdleResume(nowMs = getServerNowMs()) {
+            const prevActive = Number(state.lastActiveAtMs || 0);
+            if (prevActive <= 0) {
+                state.lastActiveAtMs = nowMs;
+                return false;
+            }
+            const idleGapMs = Math.max(0, nowMs - prevActive);
+            if (idleGapMs <= WORLD_IDLE_PAUSE_THRESHOLD_MS) {
+                return false;
+            }
+            const shiftMs = Math.max(0, idleGapMs - 15_000);
+            let shifted = false;
+
+            // Przesuń WYŁĄCZNIE nierozpoczęte mecze (SCHEDULED), aby zachowały swoje ID, pary, kolejność i pozostały czas do startu.
+            // Mecze już rozpoczęte (LIVE) NIE są przesuwane — dokończą się i poprawnie rozliczą kupony!
+            for (const m of state.matches || []) {
+                if (m && m.status === "SCHEDULED" && m.startTime) {
+                    const t = new Date(m.startTime).getTime();
+                    if (Number.isFinite(t)) {
+                        m.startTime = new Date(t + shiftMs).toISOString();
+                        shifted = true;
+                    }
+                }
+            }
+            for (const m of state.sportsMatches || []) {
+                if (m && m.status === "SCHEDULED" && m.startTime) {
+                    const t = new Date(m.startTime).getTime();
+                    if (Number.isFinite(t)) {
+                        m.startTime = new Date(t + shiftMs).toISOString();
+                        shifted = true;
+                    }
+                }
+            }
+
+            // Zamroź również zegary startu kolejnych kolejek ligowych, Darta i NBA Play-offs
+            if (state.leagueSys?.leagues) {
+                for (const lg of Object.values(state.leagueSys.leagues)) {
+                    if (lg && Number.isFinite(Number(lg.roundBase)) && Number(lg.roundBase) > 0) {
+                        lg.roundBase = Number(lg.roundBase) + shiftMs;
+                        shifted = true;
+                    }
+                }
+            }
+            if (state.nbaScheduleMeta && Number(state.nbaScheduleMeta.nextRoundAt) > 0) {
+                state.nbaScheduleMeta.nextRoundAt = Number(state.nbaScheduleMeta.nextRoundAt) + shiftMs;
+                shifted = true;
+            }
+            if (state.dartsTournament && state.dartsTournament.completed && Number(state.dartsTournament.nextTournamentAt) > 0) {
+                state.dartsTournament.nextTournamentAt = Number(state.dartsTournament.nextTournamentAt) + shiftMs;
+                shifted = true;
+            }
+            if (state.nbaPlayoffs && state.nbaPlayoffs.completed && Number(state.nbaPlayoffs.nextSeasonAt) > 0) {
+                state.nbaPlayoffs.nextSeasonAt = Number(state.nbaPlayoffs.nextSeasonAt) + shiftMs;
+                shifted = true;
+            }
+
+            state.lastActiveAtMs = nowMs;
+            lastWorldHeartbeatWrittenMs = nowMs;
+            return shifted;
+        }
+
         function reconcilePendingBetsWithFinishedMatches() {
             let betsChanged = false;
             const matchIdsToSettle = new Set();
+            const nowMs = getServerNowMs();
 
             for (const bet of state.bets) {
                 if (!bet || !Array.isArray(bet.legs)) continue;
                 for (const leg of bet.legs) {
                     if (leg.status === "PENDING" || !leg.finalScore) {
+                        // Zabezpieczenie przed „dożywotnim W GRZE”: jeśli mecz LIVE dawno przekroczył czas trwania, domknij go teraz!
+                        if (bet.status === "PENDING" && leg.status === "PENDING") {
+                            const liveObj = findAnyMatchById(leg.matchId);
+                            if (liveObj && liveObj.status === "LIVE") {
+                                const dur = liveObj.sport === "darts"
+                                    ? (liveObj.simPlan?.durationMs || DARTS_MATCH_DURATION_MS)
+                                    : liveObj.sport === "basketball"
+                                        ? (liveObj.simPlan?.durationMs || BASKETBALL_MATCH_DURATION_MS)
+                                        : MATCH_LIVE_DURATION_MS;
+                                const t0 = liveObj.actualStartMs || new Date(liveObj.startTime).getTime();
+                                if (Number.isFinite(t0) && (nowMs - t0) >= dur + 30_000) {
+                                    if (!liveObj.sport) {
+                                        if (!liveObj.simPlan) liveObj.simPlan = generateMatchSimulationPlan(liveObj);
+                                        settleMatch(liveObj.id, liveObj.simPlan.finalHome, liveObj.simPlan.finalAway, true, true);
+                                    } else {
+                                        if (!liveObj.simPlan) liveObj.simPlan = liveObj.sport === "darts"
+                                            ? generateDartsMatchPlan(liveObj.homeTeam, liveObj.awayTeam, liveObj.id)
+                                            : generateBasketballMatchPlan(liveObj.homeTeam, liveObj.awayTeam, liveObj.id);
+                                        finishSportMatch(liveObj, nowMs, true);
+                                    }
+                                    betsChanged = true;
+                                }
+                            }
+                        }
                         const out = lookupFinishedMatchOutcome(leg.matchId);
                         if (out) {
                             if (bet.status === "PENDING") {
@@ -11900,10 +12006,12 @@
 
             if (row && row.data && typeof row.data === "object") {
                 applyIncomingWorldData(row.data, row.updated_at, true, { fromInitialLoad: true });
+                const resumeDirty = applyWorldIdleResume(getServerNowMs());
                 const normDirty = normalizeLoadedMatchesAndSchedule(false);
                 const sportsDirty = ensureSportsSchedule(getServerNowMs());
-                if (normDirty || sportsDirty) {
+                if (resumeDirty || normDirty || sportsDirty) {
                     lastSavedWorldSignature = "";
+                    worldNeedsRepublish = true;
                 }
                 return;
             }
@@ -12896,12 +13004,18 @@
         function createLeagueRound(leagueName, now) {
             const lg = state.leagueSys.leagues[leagueName];
             const roundIdx = lg.nextRound;
+            const roundNo = roundIdx + 1;
             const base = computeStaggeredRoundBase(leagueName, lg.roundBase + ROUND_PERIOD_MS, now);
-            const pairs = shuffleArray(lg.fixtures[roundIdx]);
+            const pairs = lg.fixtures[roundIdx];
             const k = pairs.length;
             pairs.forEach(([hi, ai], i) => {
+                const homeTeam = lg.teams[hi], awayTeam = lg.teams[ai];
+                const candId = buildStableMatchId("match", `lg|${leagueName}|e${lg.edition}|r${roundNo}|${homeTeam}|${awayTeam}`);
+                if (state.matches.some(m => m.id === candId || (m.fixture && m.league === leagueName && m.edition === lg.edition && m.round === roundNo && m.homeTeam === homeTeam && m.awayTeam === awayTeam))) {
+                    return;
+                }
                 const off = k > 1 ? Math.round((i * ROUND_STAGGER_MS) / (k - 1)) : 0;
-                state.matches.push(createAutoMatchObject(leagueName, lg.teams[hi], lg.teams[ai], base + off, roundIdx + 1, lg.edition));
+                state.matches.push(createAutoMatchObject(leagueName, homeTeam, awayTeam, base + off, roundNo, lg.edition));
             });
             lg.roundBase = base;
             lg.nextRound = roundIdx + 1;
@@ -13657,10 +13771,34 @@
         function settleDartsOutrightBets() {
             if (!Array.isArray(state.outrightBets)) return;
             const champs = ensureSportsHistoryState().dartsChampions || [];
+            const activeTourneyId = state.dartsTournament && !state.dartsTournament.completed ? String(state.dartsTournament.id) : "";
             let changed = false;
             for (const ob of state.outrightBets) {
                 if (ob.status !== "PENDING" || ob.league !== DARTS_OUTRIGHT_LEAGUE) continue;
-                const rec = champs.find(c => String(c.id) === String(ob.edition));
+                const edKey = String(ob.edition || "");
+                let rec = champs.find(c => String(c.id) === edKey);
+                if (!rec && edKey && edKey !== activeTourneyId) {
+                    // Awaryjne dopasowanie po meczu finałowym z puli lub archiwum
+                    const finM = (state.sportsMatches || []).find(m => m.sport === "darts" && String(m.tournamentId) === edKey && m.roundKey === "final" && m.status === "FINISHED");
+                    if (finM) {
+                        const champ = getDartsMatchWinner(finM);
+                        rec = { id: edKey, champ, runnerUp: champ === finM.homeTeam ? finM.awayTeam : finM.homeTeam };
+                    } else if (!state.sportsMatches.some(m => m.sport === "darts" && String(m.tournamentId) === edKey && m.status !== "FINISHED")) {
+                        // Turniej został utracony/zresetowany przed aktualizacją — bezpieczny zwrot stawki zamiast dożywotniego PENDING
+                        ob.status = "VOID";
+                        ob.actualPayout = ob.stake || 0;
+                        changed = true;
+                        if (ob.actualPayout > 0) {
+                            mutateWallet({
+                                delta: ob.actualPayout,
+                                type: "BET_REFUND",
+                                desc: `Zwrot Outright (Dart): ${ob.team} — archiwalny turniej został zamknięty`
+                            });
+                        }
+                        pushNotification("↩️ Zwrot zakładu na turniej Darta", `${ob.team} (${ob.marketLabel}) — zwrócono stawkę ${formatPLN(ob.actualPayout)} za archiwalny turniej.`);
+                        continue;
+                    }
+                }
                 if (!rec) continue;
                 const won = ob.marketType === "DART_FINALIST"
                     ? (ob.team === rec.champ || ob.team === rec.runnerUp)
@@ -13966,6 +14104,19 @@
             let uiChanged = false;
             let worldChanged = false;
             let playerChanged = false;
+
+            if (!document.hidden) {
+                if (applyWorldIdleResume(now)) {
+                    uiChanged = true;
+                    worldChanged = true;
+                } else {
+                    state.lastActiveAtMs = now;
+                    if (now - lastWorldHeartbeatWrittenMs >= 30_000) {
+                        lastWorldHeartbeatWrittenMs = now;
+                        worldChanged = true;
+                    }
+                }
+            }
 
             for (const m of [...state.matches]) {
                 const startMs = new Date(m.startTime).getTime();
@@ -24736,7 +24887,8 @@
             return { target, isDoubleAttempt: isFinishDart, hit };
         }
 
-        function generateDartsMatchPlan(home, away) {
+        function generateDartsMatchPlan(home, away, seedKey = "") {
+            const rng = seedKey ? mulberry32(hashStringToSeed32(`${seedKey}|dartsplan`)) : Math.random;
             const profiles = [getDartPlayer(home), getDartPlayer(away)];
             const sets = [0, 0];
             const legWinners = [];
@@ -24765,7 +24917,7 @@
                 while (legs[0] < 2 && legs[1] < 2 && events.length < 320) {
                     const remaining = [501, 501];
                     const legDarts = [0, 0];
-                    const legVariance = [0, 1].map(i => 1 + (Math.random() - 0.5) * (1 - (profiles[i].consistency || 0.84)) * 0.42);
+                    const legVariance = [0, 1].map(i => 1 + (rng() - 0.5) * (1 - (profiles[i].consistency || 0.84)) * 0.42);
                     let player = totalLegs % 2;
                     let turns = 0;
                     const visitHistory = [];
@@ -25299,15 +25451,27 @@
         }
 
         function createSportMatch(sport, home, away, startMs, extra = {}) {
+            let stableId = "";
+            if (sport === "darts" && extra.tournamentId && extra.roundKey !== undefined) {
+                stableId = buildStableMatchId("dart", `${extra.tournamentId}|${extra.roundKey}|s${extra.bracketSlot ?? 0}|${home}|${away}`);
+            } else if (sport === "basketball" && extra.isPlayoff && extra.nbaEdition !== undefined) {
+                stableId = buildStableMatchId("nbapo", `e${extra.nbaEdition}|st${extra.playoffStageIdx ?? 0}|sl${extra.playoffTieSlot ?? 0}|${home}|${away}`);
+            } else if (sport === "basketball" && extra.nbaEdition !== undefined && extra.nbaRound !== undefined) {
+                stableId = buildStableMatchId("nba", `e${extra.nbaEdition}|r${extra.nbaRound}|s${extra.roundSlot ?? 0}|${home}|${away}`);
+            } else {
+                stableId = uid(sport === "darts" ? "dart" : "nba");
+            }
             const match = {
-                id: uid(sport === "darts" ? "dart" : "nba"),
+                id: stableId,
                 sport, league: sport === "darts" ? "Aurum Pro Tour" : "NBA · sezon 2026/27",
                 homeTeam: home, awayTeam: away,
                 startTime: new Date(startMs).toISOString(), status: "SCHEDULED",
                 homeScore: null, awayScore: null, liveState: null, simPlan: null,
                 finishedAt: null, uiExpired: false, ...extra
             };
-            match.simPlan = sport === "darts" ? generateDartsMatchPlan(home, away) : generateBasketballMatchPlan(home, away, `${match.id}|${match.startTime}`);
+            match.simPlan = sport === "darts"
+                ? generateDartsMatchPlan(home, away, match.id)
+                : generateBasketballMatchPlan(home, away, match.id);
             match.markets = sport === "darts" ? buildDartsMarkets(match) : buildBasketballMarkets(match);
             return match;
         }
@@ -25415,7 +25579,7 @@
                         champ: t.champion, runnerUp: t.runnerUp || "",
                         score: t.finalScoreText, completedAt: t.completedAt
                     });
-                    if (sh.dartsChampions.length > 15) sh.dartsChampions.length = 15;
+                    if (sh.dartsChampions.length > 50) sh.dartsChampions.length = 50;
                 }
                 if (typeof settleDartsOutrightBets === "function") settleDartsOutrightBets();
                 rebalanceDartsEloAfterTournament();
@@ -25627,7 +25791,7 @@
                             ed: po.edition, champ: po.champion, runnerUp: po.runnerUp,
                             score: po.finalScore, qualifiers: po.qualifiers || [], completedAt: po.completedAt
                         });
-                        if (sh.nbaChampions.length > 15) sh.nbaChampions.length = 15;
+                        if (sh.nbaChampions.length > 50) sh.nbaChampions.length = 50;
                     }
                     if (typeof settleNBAOutrightBets === "function") settleNBAOutrightBets();
                     pushNotification("🏆 Mistrz NBA wyłoniony!", `${po.champion} wygrywa Wielki Finał NBA Play-offs #${po.edition} (${po.finalScore})!`);
@@ -25667,7 +25831,8 @@
                 changed = true;
             }
             const activeDarts = state.dartsTournament && !state.dartsTournament.completed;
-            if (!activeDarts && (!state.dartsTournament || now >= Number(state.dartsTournament.nextTournamentAt || 0))) {
+            const hasUnfinishedDartsMatches = activeDarts && state.sportsMatches.some(m => m.sport === "darts" && m.tournamentId === state.dartsTournament.id && m.status !== "FINISHED");
+            if (!activeDarts && !hasUnfinishedDartsMatches && (!state.dartsTournament || now >= Number(state.dartsTournament.nextTournamentAt || 0))) {
                 createDartsTournament(now);
                 changed = true;
             }
@@ -26634,16 +26799,18 @@
         function pruneSportsMatches(now = getServerNowMs()) {
             const pending = getPendingBetMatchIds();
             const tournamentId = state.dartsTournament?.id;
+            const curNbaEd = Number(state.nbaScheduleMeta?.seasonEdition || 1);
             const poIds = new Set((state.nbaPlayoffs?.rounds || []).flat().map(t => t?.matchId).filter(Boolean));
             const before = state.sportsMatches.length;
             state.sportsMatches = state.sportsMatches.filter(m => {
                 if (m.status !== "FINISHED" || pending.has(m.id)) return true;
                 if (m.sport === "darts" && m.tournamentId === tournamentId) return true;
                 if (m.sport === "basketball" && poIds.has(m.id)) return true;
+                if (m.sport === "basketball" && Number(m.nbaEdition || 0) === curNbaEd) return true;
                 const age = now - new Date(m.finishedAt || m.startTime).getTime();
                 return age < (m.sport === "basketball" ? 12 * 3600_000 : 6 * 3600_000);
             });
-            if (state.sportsMatches.length > 140) {
+            if (state.sportsMatches.length > 260) {
                 const t = state.dartsTournament;
                 const protectedIds = new Set([
                     ...pending,
@@ -26651,7 +26818,7 @@
                     ...(t?.rounds?.r32 || []), ...(t?.rounds?.r16 || []), ...(t?.rounds?.qf || []), ...(t?.rounds?.sf || []), t?.rounds?.final
                 ].filter(Boolean));
                 const removable = state.sportsMatches.filter(m => m.status === "FINISHED" && !protectedIds.has(m.id));
-                while (state.sportsMatches.length > 140 && removable.length) {
+                while (state.sportsMatches.length > 260 && removable.length) {
                     const remove = removable.shift();
                     state.sportsMatches = state.sportsMatches.filter(m => m.id !== remove.id);
                 }
@@ -26667,8 +26834,8 @@
                 const duration = match.simPlan?.durationMs || (match.sport === "darts" ? DARTS_MATCH_DURATION_MS : BASKETBALL_MATCH_DURATION_MS);
                 if (match.status === "SCHEDULED" && now >= startMs && match.homeTeam && match.awayTeam) {
                     if (!match.simPlan) match.simPlan = match.sport === "darts"
-                        ? generateDartsMatchPlan(match.homeTeam, match.awayTeam)
-                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, `${match.id}|${match.startTime}`);
+                        ? generateDartsMatchPlan(match.homeTeam, match.awayTeam, match.id)
+                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, match.id);
                     match.status = "LIVE";
                     match.actualStartMs = startMs;
                     if (hasPendingBetOnMatch(match.id)) {
@@ -26683,8 +26850,8 @@
                     } else applySportProgress(match, elapsed);
                 } else if (match.status === "LIVE") {
                     if (!match.simPlan) match.simPlan = match.sport === "darts"
-                        ? generateDartsMatchPlan(match.homeTeam, match.awayTeam)
-                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, `${match.id}|${match.startTime}`);
+                        ? generateDartsMatchPlan(match.homeTeam, match.awayTeam, match.id)
+                        : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, match.id);
                     const prevProgress = Number(match.liveState?.gameProgress || 0);
                     const elapsed = match.sport === "basketball"
                         ? getLiveMatchElapsedMs(match, startMs, now, duration, prevProgress)
@@ -28867,18 +29034,29 @@
                 }
             }
 
-            // Aktywny doskok 1v1 najbliższego obrońcy do zawodnika z piłką
+            // Zabezpieczenie pozycji GK + wyłączenie wykluczonych graczy (czerwona kartka)
+            if (Array.isArray(opts.attOut) && opts.attOut.length) {
+                rebalanceFormationForRedCards(att, attFormDef, opts.attOut, ax, true);
+            }
+            if (Array.isArray(opts.defOut) && opts.defOut.length) {
+                rebalanceFormationForRedCards(def, defFormDef, opts.defOut, dx, false);
+            }
+
+            // Aktywny doskok 1v1 najbliższego obrońcy + asekuracja (2. obrońca w korytarzu do bramki)
             if (carrier >= 0 && att[carrier]) {
                 const bx = opts.bx ?? att[carrier][0];
                 const by = opts.by ?? att[carrier][1];
-                let pressIdx = -1;
-                let bestD = Infinity;
+                const defOutSet = new Set(Array.isArray(opts.defOut) ? opts.defOut : []);
+                let pressIdx = -1, coverIdx = -1;
+                let bestD = Infinity, secondD = Infinity;
                 for (let i = 1; i < def.length; i++) {
+                    if (defOutSet.has(i)) continue;
                     const d = Math.hypot(def[i][0] - bx, def[i][1] - by);
-                    if (d < bestD) { bestD = d; pressIdx = i; }
+                    if (d < bestD) { secondD = bestD; coverIdx = pressIdx; bestD = d; pressIdx = i; }
+                    else if (d < secondD) { secondD = d; coverIdx = i; }
                 }
+                const ownGoalX = dx(50);
                 if (pressIdx > 0 && bestD < 260) {
-                    const ownGoalX = dx(50);
                     const gx = ownGoalX - bx;
                     const gd = Math.max(1, Math.hypot(gx, 250 - by));
                     const targetPx = clampX(bx + (gx / gd) * (opts.pressDist || 26));
@@ -28886,13 +29064,125 @@
                     def[pressIdx][0] = tvLerp(def[pressIdx][0], targetPx, 0.72);
                     def[pressIdx][1] = tvLerp(def[pressIdx][1], targetPy, 0.72);
                 }
+                // Asekuracja (cover shadow): drugi najbliższy obrońca zabezpiecza linię podania za plecami pressującego
+                if (coverIdx > 0 && secondD < 290) {
+                    const cx = tvLerp(bx, ownGoalX, 0.28);
+                    const cy = tvLerp(by, 250, 0.36);
+                    def[coverIdx][0] = tvLerp(def[coverIdx][0], clampX(cx), 0.32);
+                    def[coverIdx][1] = tvLerp(def[coverIdx][1], clampY(cy), 0.26);
+                }
             }
+
+            // Delikatny odstęp między zawodnikami z pola (anti-clumping) dla realizmu przestrzeni
+            const applySoftSpacing = (pts, outArr) => {
+                const outSet = new Set(Array.isArray(outArr) ? outArr : []);
+                for (let i = 1; i < pts.length; i++) {
+                    if (outSet.has(i)) continue;
+                    for (let j = i + 1; j < pts.length; j++) {
+                        if (outSet.has(j)) continue;
+                        const dxp = pts[j][0] - pts[i][0];
+                        const dyp = pts[j][1] - pts[i][1];
+                        const dist = Math.hypot(dxp, dyp);
+                        if (dist > 0.1 && dist < 34) {
+                            const push = (34 - dist) * 0.22;
+                            const nx = dxp / dist, ny = dyp / dist;
+                            pts[i][0] = clampX(pts[i][0] - nx * push);
+                            pts[i][1] = clampY(pts[i][1] - ny * push);
+                            pts[j][0] = clampX(pts[j][0] + nx * push);
+                            pts[j][1] = clampY(pts[j][1] + ny * push);
+                        }
+                    }
+                }
+            };
+            applySoftSpacing(att, opts.attOut);
+            applySoftSpacing(def, opts.defOut);
 
             // Bezpieczne utrzymanie linii spalonego w otwartej grze (żadnych absurdów "napastnik 80px za linią")
             if (!opts.skipOnside) {
                 enforceOnsideLine(att, def, attAttacksRight, refBallX, carrier, 10);
             }
             return { att, def };
+        }
+
+        function getActiveRedCardsAtMinute(match, exactDisplayMin) {
+            const tl = Array.isArray(match?.simPlan?.timeline) ? match.simPlan.timeline : [];
+            const homeOut = [];
+            const awayOut = [];
+            if (!tl.length) return { homeOut, awayOut };
+            for (let i = 0; i < tl.length; i++) {
+                const ev = tl[i];
+                if (!ev || ev.type !== "RED") continue;
+                // Zawodnik schodzi z boiska po pokazaniu czerwonej kartki (ev.minute)
+                if (exactDisplayMin < Number(ev.minute)) continue;
+                const list = ev.team === "A" ? awayOut : homeOut;
+                const seed = hashStringToSeed32(`${match.id}|red|${i}|${ev.team}|${ev.minute}`);
+                // Wykluczamy wyłącznie graczy z pola (1..10), nigdy bramkarza (0)
+                const preferred = [6, 5, 7, 2, 3, 1, 4, 8, 10, 9];
+                let pick = preferred[seed % preferred.length];
+                if (list.includes(pick)) {
+                    pick = preferred.find(x => !list.includes(x)) ?? -1;
+                }
+                if (pick > 0) list.push(pick);
+            }
+            return { homeOut, awayOut };
+        }
+
+        function rebalanceFormationForRedCards(pts, formDef, outIndices, mapX, isAtt) {
+            if (!Array.isArray(outIndices) || !outIndices.length || !Array.isArray(pts) || !formDef) return;
+            const outSet = new Set(outIndices);
+            const roles = formDef.roles || [];
+            const clampY = y => sportClamp(y, 44, 456);
+            const clampX = x => sportClamp(x, 54, 846);
+            const activeIdx = list => list.filter(i => i > 0 && i < pts.length && !outSet.has(i));
+            const byRole = (...names) => roles.map((r, i) => names.includes(r) ? i : -1).filter(i => i >= 0);
+
+            const defLine = activeIdx(byRole("LCB", "CB", "RCB", "LB", "RB", "LWB", "RWB"));
+            const cbs = activeIdx(byRole("LCB", "CB", "RCB"));
+            const mids = activeIdx(byRole("CDM", "LDM", "RDM", "CM", "LCM", "RCM", "CAM", "LAM", "RAM"));
+            const wingers = activeIdx(byRole("LW", "RW", "LM", "RM"));
+            const strikers = activeIdx(byRole("ST", "ST2"));
+
+            for (const gone of outSet) {
+                const role = roles[gone] || "";
+                // 1. Wyleciał stoper => pomocnik defensywny cofa się do obrony, a pozostali stoperzy zawężają środek
+                if (["LCB", "CB", "RCB"].includes(role)) {
+                    if (mids.length) {
+                        const dropper = mids[0];
+                        pts[dropper][0] = clampX(tvLerp(pts[dropper][0], mapX(isAtt ? 232 : 202), 0.78));
+                        pts[dropper][1] = clampY(tvLerp(pts[dropper][1], 250, 0.45));
+                    }
+                    for (const ci of cbs) pts[ci][1] = clampY(tvLerp(pts[ci][1], 250, 0.35));
+                }
+                // 2. Wyleciał boczny obrońca / wahadłowy => skrzydłowy i pomocnik schodzą niżej i asekurują flankę
+                else if (["LB", "LWB", "RB", "RWB"].includes(role)) {
+                    const isLeft = role.startsWith("L");
+                    const flankY = isLeft ? 116 : 384;
+                    const flankMate = wingers.find(i => (roles[i] || "").startsWith(isLeft ? "L" : "R")) ?? mids[0];
+                    if (flankMate) {
+                        pts[flankMate][0] = clampX(tvLerp(pts[flankMate][0], mapX(isAtt ? 305 : 255), 0.62));
+                        pts[flankMate][1] = clampY(tvLerp(pts[flankMate][1], flankY, 0.42));
+                    }
+                    for (const di of defLine) pts[di][1] = clampY(tvLerp(pts[di][1], isLeft ? 218 : 282, 0.28));
+                }
+                // 3. Wyleciał pomocnik => pozostali pomocnicy zagęszczają środek (kompaktowy blok), skrzydłowi lekko schodzą do środka
+                else if (["CDM", "LDM", "RDM", "CM", "LCM", "RCM", "CAM", "LAM", "RAM"].includes(role)) {
+                    for (const mi of mids) pts[mi][1] = clampY(tvLerp(pts[mi][1], 250, 0.42));
+                    for (const wi of wingers) {
+                        pts[wi][0] = clampX(tvLerp(pts[wi][0], mapX(isAtt ? 448 : 342), 0.40));
+                        pts[wi][1] = clampY(tvLerp(pts[wi][1], 250, 0.24));
+                    }
+                }
+                // 4. Wyleciał skrzydłowy lub napastnik => przejście w zwarty układ (np. 4-4-1 / 4-3-2)
+                else {
+                    for (const si of strikers) pts[si][1] = clampY(tvLerp(pts[si][1], 250, 0.55));
+                    for (const wi of wingers) pts[wi][1] = clampY(tvLerp(pts[wi][1], 250, 0.20));
+                    for (const mi of mids) pts[mi][0] = clampX(tvLerp(pts[mi][0], mapX(isAtt ? 388 : 322), 0.35));
+                }
+            }
+            // Wypchnij wykluczonych graczy poza pole gry jako zabezpieczenie logiczne (nie mogą dotykać piłki)
+            for (const gone of outSet) {
+                if (pts[gone]) pts[gone] = [-200, -200];
+            }
         }
 
         const fbOpenSeqCache = new Map();
@@ -29756,8 +30046,33 @@
                 return { ...openResume, empty: false, status: match.status, secondHalf, homeForm, awayForm, ...trOut };
             }
 
-            // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn
-            return { ...evalFootballOpenPlay(match, exactDisplayMin, possH, homeForm, awayForm), status: match.status, secondHalf, homeForm, awayForm, transition: null };
+            // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn (+ automatyczna adaptacja po czerwonej kartce)
+            const openFrame = evalFootballOpenPlay(match, exactDisplayMin, possH, homeForm, awayForm);
+            const reds = getActiveRedCardsAtMinute(match, exactDisplayMin);
+            if (reds.homeOut.length || reds.awayOut.length) {
+                const hDef = getFormationDef(homeForm), aDef = getFormationDef(awayForm);
+                const axH = x => (homeAttacksRight ? x : 900 - x);
+                const axA = x => (homeAttacksRight ? 900 - x : x);
+                const hPts = openFrame.h.map(p => [p[0], p[1]]);
+                const aPts = openFrame.a.map(p => [p[0], p[1]]);
+                if (reds.homeOut.length) rebalanceFormationForRedCards(hPts, hDef, reds.homeOut, axH, openFrame.possession === "H");
+                if (reds.awayOut.length) rebalanceFormationForRedCards(aPts, aDef, reds.awayOut, axA, openFrame.possession === "A");
+                let cIdx = openFrame.carrierIdx;
+                const cOut = openFrame.carrierSide === "H" ? reds.homeOut : (openFrame.carrierSide === "A" ? reds.awayOut : []);
+                if (cIdx >= 0 && cOut.includes(cIdx)) {
+                    const cArr = openFrame.carrierSide === "H" ? hPts : aPts;
+                    let best = 0, bestD = Infinity;
+                    for (let i = 1; i < cArr.length; i++) {
+                        if (cOut.includes(i)) continue;
+                        const d = Math.hypot(cArr[i][0] - openFrame.ball.x, cArr[i][1] - openFrame.ball.y);
+                        if (d < bestD) { bestD = d; best = i; }
+                    }
+                    cIdx = best;
+                    openFrame.ball = { ...openFrame.ball, x: cArr[cIdx][0], y: cArr[cIdx][1] };
+                }
+                return { ...openFrame, h: hPts, a: aPts, carrierIdx: cIdx, hOut: reds.homeOut, aOut: reds.awayOut, status: match.status, secondHalf, homeForm, awayForm, transition: null };
+            }
+            return { ...openFrame, hOut: [], aOut: [], status: match.status, secondHalf, homeForm, awayForm, transition: null };
         }
 
         function getFootballPitchActionOverlayHTML(frame) {
@@ -29868,7 +30183,10 @@
 
             const possTeam = frame.possession === "AWAY" || frame.possession === "A" ? match.awayTeam : match.homeTeam;
             const dirTxt = frame.secondHalf ? "🔄 2. połowa" : "1. połowa";
-            const possHtml = `${match.status === "LIVE" ? `<span class="tv-live-dot"></span>` : ""}${dirTxt} · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`;
+            const hCnt = 11 - (frame.hOut?.length || 0);
+            const aCnt = 11 - (frame.aOut?.length || 0);
+            const redBadge = (hCnt < 11 || aCnt < 11) ? ` <span class="badge badge-red" style="font-size:.63rem; margin-left:6px;">🟥 ${hCnt} vs ${aCnt}</span>` : "";
+            const possHtml = `${match.status === "LIVE" ? `<span class="tv-live-dot"></span>` : ""}${dirTxt} · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>${redBadge}`;
             if (possEl && possEl.innerHTML !== possHtml) possEl.innerHTML = possHtml;
             if (zoneEl) {
                 if (zoneEl.textContent !== frame.zone) zoneEl.textContent = frame.zone;
@@ -29876,26 +30194,37 @@
                 if (zoneEl.className !== zCls) zoneEl.className = zCls;
             }
 
+            const hOutSet = new Set(Array.isArray(frame.hOut) ? frame.hOut : []);
+            const aOutSet = new Set(Array.isArray(frame.aOut) ? frame.aOut : []);
             frame.h.forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-fb-p="h${i}"]`);
                 if (g) {
-                    if (g.style.display === "none") g.style.display = "";
-                    g.setAttribute("transform", `translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+                    if (hOutSet.has(i) || p[0] < -50) {
+                        g.style.display = "none";
+                    } else {
+                        if (g.style.display === "none") g.style.display = "";
+                        g.setAttribute("transform", `translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+                    }
                 }
             });
             frame.a.forEach((p, i) => {
                 const g = wrapEl.querySelector(`[data-fb-p="a${i}"]`);
                 if (g) {
-                    if (g.style.display === "none") g.style.display = "";
-                    g.setAttribute("transform", `translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+                    if (aOutSet.has(i) || p[0] < -50) {
+                        g.style.display = "none";
+                    } else {
+                        if (g.style.display === "none") g.style.display = "";
+                        g.setAttribute("transform", `translate(${p[0].toFixed(2)},${p[1].toFixed(2)})`);
+                    }
                 }
             });
 
             const crEl = wrapEl.querySelector('[data-fb-carrier-ring="1"]');
             if (crEl) {
                 const cArr = frame.carrierSide === "H" ? frame.h : frame.carrierSide === "A" ? frame.a : null;
-                const cp = cArr && frame.carrierIdx >= 0 ? cArr[frame.carrierIdx] : null;
-                if (cp && match.status === "LIVE") {
+                const cOutSet = frame.carrierSide === "H" ? hOutSet : aOutSet;
+                const cp = cArr && frame.carrierIdx >= 0 && !cOutSet.has(frame.carrierIdx) ? cArr[frame.carrierIdx] : null;
+                if (cp && cp[0] > -50 && match.status === "LIVE") {
                     if (crEl.style.display === "none") crEl.style.display = "";
                     crEl.setAttribute("transform", `translate(${cp[0].toFixed(2)},${cp[1].toFixed(2)})`);
                 } else {
@@ -30407,6 +30736,12 @@
                 if (appReady && currentUser && awayMs > 5_000) {
                     await syncServerClockOffset(awayMs > 180_000 || !serverClockSynced);
                     await syncWorldStateFromDB(true);
+                    if (applyWorldIdleResume(getServerNowMs())) {
+                        worldNeedsRepublish = true;
+                        saveWorldState(false);
+                    }
+                    reconcilePendingBetsWithFinishedMatches();
+                    if (typeof reconcileOutrightBets === "function") reconcileOutrightBets();
                     tickAutoMatches();
                 }
             }
