@@ -8291,6 +8291,12 @@
         let worldUpdatedAt = null;
         let worldStateVersion = 0;
         let worldNeedsRepublish = false;
+        let worldDirty = false;
+        let lastWorldSaveAttemptMs = 0;
+        let playerDirty = false;
+        let cachedAccessToken = "";
+        let lastKnownNonEmptyBetsCount = 0;
+        let lastKnownNonEmptyOutrightCount = 0;
         let worldSyncInFlight = false;
         let serverClockOffsetMs = 0;
         let serverClockSynced = false;
@@ -8480,6 +8486,17 @@
 
         function nickToTechEmail(nick) {
             return normalizeNickKey(nick) + "@aurumbet.app";
+        }
+        function generateNeutralAuthEmail() {
+            let rand = "";
+            if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+                const bytes = new Uint8Array(8);
+                crypto.getRandomValues(bytes);
+                rand = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+            } else {
+                rand = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+            }
+            return `u_${Date.now().toString(36)}_${rand}@aurumbet.app`;
         }
         function isValidNick(nick) {
             return /^[A-Za-z0-9_]{3,20}$/.test(nick);
@@ -10630,14 +10647,62 @@
             };
         }
 
+        function compactFootballMatchForSave(m) {
+            if (!m || typeof m !== "object") return m;
+            const { simPlan, ...rest } = m;
+            return rest;
+        }
+
+        function compactSportMatchForSave(m) {
+            if (!m || typeof m !== "object") return m;
+            const { simPlan, liveState, ...rest } = m;
+            if (!liveState || typeof liveState !== "object") {
+                return { ...rest, liveState: null };
+            }
+            if (m.sport === "darts") {
+                return {
+                    ...rest,
+                    liveState: {
+                        setNo: liveState.setNo || 1,
+                        sets: Array.isArray(liveState.sets) ? liveState.sets.slice(0, 2) : [0, 0],
+                        legs: Array.isArray(liveState.legs) ? liveState.legs.slice(0, 2) : [0, 0],
+                        remaining: Array.isArray(liveState.remaining) ? liveState.remaining.slice(0, 2) : [501, 501],
+                        average: Array.isArray(liveState.average) ? liveState.average.slice(0, 2) : [0, 0],
+                        throwingPlayer: Number(liveState.throwingPlayer || 0),
+                        phase: liveState.phase || "READY",
+                        visitSum: Number(liveState.visitSum || 0),
+                        totalLegs: Number(liveState.totalLegs || 0),
+                        checkout: Number(liveState.checkout || 0),
+                        eventsSeen: Number(liveState.eventsSeen || 0),
+                        matchStats: liveState.matchStats || null
+                    }
+                };
+            }
+            if (m.sport === "basketball") {
+                return {
+                    ...rest,
+                    liveState: {
+                        quarter: Number(liveState.quarter || 1),
+                        clock: liveState.clock || "12:00",
+                        eventsSeen: Number(liveState.eventsSeen || 0),
+                        gameProgress: Number(liveState.gameProgress || 0),
+                        overtime: !!liveState.overtime,
+                        quarterScores: Array.isArray(liveState.quarterScores) ? liveState.quarterScores : [],
+                        box: liveState.box || null
+                    }
+                };
+            }
+            return { ...rest, liveState };
+        }
+
         function extractWorldData() {
             return {
                 stateVersion: Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)),
                 worldClockMs: getServerNowMs(),
                 lastActiveAtMs: Number(state.lastActiveAtMs || getServerNowMs()),
                 leagueSys: state.leagueSys,
-                matches: state.matches,
-                sportsMatches: Array.isArray(state.sportsMatches) ? state.sportsMatches : [],
+                matches: Array.isArray(state.matches) ? state.matches.map(compactFootballMatchForSave) : [],
+                sportsMatches: Array.isArray(state.sportsMatches) ? state.sportsMatches.map(compactSportMatchForSave) : [],
                 dartsTournament: state.dartsTournament || null,
                 nbaStandings: Array.isArray(state.nbaStandings) ? state.nbaStandings : createInitialNBAStandings(),
                 nbaScheduleMeta: state.nbaScheduleMeta || { roundNo: 0, teamCursor: 0, nextRoundAt: 0, seasonEdition: 1 },
@@ -10891,17 +10956,31 @@
         }
 
         async function flushPlayerSave() {
-            if (!currentUser || !appReady) return;
+            if (!currentUser || !appReady) return false;
             if (playerSaveInFlight) {
                 playerSavePending = true;
                 return playerSaveInFlight;
             }
             const saveUserId = currentUser.id;
+            let flushOk = true;
             playerSaveInFlight = (async () => {
                 let cycles = 0;
                 do {
                     playerSavePending = false;
-                    if (!currentUser || currentUser.id !== saveUserId || !appReady) return;
+                    if (!currentUser || currentUser.id !== saveUserId || !appReady) { flushOk = false; return false; }
+                    // Twarda ochrona: zakaz nadpisania niepustej listy kuponów pustą tablicą poza jawnym resetem świata
+                    if (!worldResetReloadInFlight && lastKnownNonEmptyBetsCount > 0 && (!Array.isArray(state.bets) || state.bets.length === 0)) {
+                        console.error("Zablokowano zapis pustej listy kuponów (ochrona przed utratą kuponów).");
+                        flushOk = false;
+                        return false;
+                    }
+                    if (!worldResetReloadInFlight && lastKnownNonEmptyOutrightCount > 0 && (!Array.isArray(state.outrightBets) || state.outrightBets.length === 0)) {
+                        console.error("Zablokowano zapis pustej listy zakładów długoterminowych.");
+                        flushOk = false;
+                        return false;
+                    }
+                    if (Array.isArray(state.bets) && state.bets.length > 0) lastKnownNonEmptyBetsCount = state.bets.length;
+                    if (Array.isArray(state.outrightBets) && state.outrightBets.length > 0) lastKnownNonEmptyOutrightCount = state.outrightBets.length;
                     syncMyRowInLeaderboardCache();
                     const saveData = extractPlayerSaveData();
                     const signature = JSON.stringify({
@@ -10931,19 +11010,27 @@
                         }
                         if (error) {
                             lastOwnPlayerSaveUpdatedAt = "";
+                            playerDirty = true;
+                            flushOk = false;
                             console.error("Błąd zapisu profilu w Supabase:", error.message);
-                            return;
+                            return false;
                         }
                         lastSavedPlayerSignature = signature;
+                        playerDirty = false;
                         if (leaderboardLoadedOnce) evaluateLeaderboardLeaders(true);
+                    } else {
+                        playerDirty = false;
                     }
                     cycles++;
                 } while (playerSavePending && cycles < 4);
+                return flushOk;
             })();
             try {
-                await playerSaveInFlight;
+                return await playerSaveInFlight;
             } catch (err) {
+                playerDirty = true;
                 console.error("Wyjątek podczas zapisu profilu:", err);
+                return false;
             } finally {
                 playerSaveInFlight = null;
                 if (playerSavePending && currentUser && appReady) setTimeout(() => flushPlayerSave(), 0);
@@ -10951,7 +11038,8 @@
         }
 
         function saveState(immediate = false) {
-            if (!currentUser || !appReady) return Promise.resolve();
+            if (!currentUser || !appReady) return Promise.resolve(false);
+            playerDirty = true;
             syncMyRowInLeaderboardCache();
             if (playerSaveTimer) {
                 clearTimeout(playerSaveTimer);
@@ -10962,30 +11050,32 @@
                 playerSaveTimer = null;
                 flushPlayerSave();
             }, 1100);
-            return Promise.resolve();
+            return Promise.resolve(true);
         }
 
         function computeWorldSignature(worldData) {
             if (!worldData || typeof worldData !== "object") return "";
-            const { stateVersion, worldClockMs, ...rest } = worldData;
+            const { stateVersion, worldClockMs, lastActiveAtMs, ...rest } = worldData;
             return JSON.stringify(rest);
         }
 
         async function flushWorldSave() {
-            if (!currentUser || !appReady || worldResetReloadInFlight) return;
+            if (!currentUser || !appReady || worldResetReloadInFlight) return false;
             if (worldSaveInFlight) {
                 worldSavePending = true;
                 return worldSaveInFlight;
             }
             const saveUserId = currentUser.id;
+            lastWorldSaveAttemptMs = Date.now();
             worldSaveInFlight = (async () => {
                 let cycles = 0;
                 do {
                     worldSavePending = false;
-                    if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return;
+                    if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return false;
                     let worldData = extractWorldData();
                     let signature = computeWorldSignature(worldData);
                     if (signature === lastSavedWorldSignature && !worldNeedsRepublish) {
+                        worldDirty = false;
                         cycles++;
                         continue;
                     }
@@ -10994,7 +11084,7 @@
                     let casSucceeded = false;
                     while (casAttempts < 4) {
                         casAttempts++;
-                        if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return;
+                        if (!currentUser || currentUser.id !== saveUserId || !appReady || worldResetReloadInFlight) return false;
 
                         const nextVersion = Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)) + 1;
                         const prevUpdMs = worldUpdatedAt ? Date.parse(worldUpdatedAt) : 0;
@@ -11003,7 +11093,8 @@
                         worldData = {
                             ...extractWorldData(),
                             stateVersion: nextVersion,
-                            worldClockMs: writeMs
+                            worldClockMs: writeMs,
+                            lastActiveAtMs: Number(state.lastActiveAtMs || writeMs)
                         };
                         signature = computeWorldSignature(worldData);
 
@@ -11016,8 +11107,9 @@
                                 .eq("updated_at", worldUpdatedAt)
                                 .select("id, updated_at");
                             if (error) {
+                                worldDirty = true;
                                 console.error("Błąd zapisu world_state w Supabase:", error.message);
-                                return;
+                                return false;
                             }
                             if (Array.isArray(updatedRows) && updatedRows.length > 0) {
                                 const returnedUpd = updatedRows[0].updated_at || nowServerIso;
@@ -11029,7 +11121,9 @@
                                 worldStateVersion = nextVersion;
                                 state.worldStateVersion = nextVersion;
                                 lastSavedWorldSignature = signature;
+                                lastWorldHeartbeatWrittenMs = writeMs;
                                 worldNeedsRepublish = false;
+                                worldDirty = false;
                                 casSucceeded = true;
                                 break;
                             }
@@ -11040,12 +11134,14 @@
                                 .eq("id", 1)
                                 .maybeSingle();
                             if (fetchErr || !latestRow || !latestRow.data) {
+                                worldDirty = true;
                                 console.error("Konflikt zapisu world_state — nie udało się pobrać nowszej wersji:", fetchErr?.message);
-                                return;
+                                return false;
                             }
                             applyIncomingWorldData(latestRow.data, latestRow.updated_at, false, { fromConflictMerge: true });
                             const postMergeSig = computeWorldSignature(extractWorldData());
                             if (postMergeSig === lastSavedWorldSignature && !worldNeedsRepublish) {
+                                worldDirty = false;
                                 casSucceeded = true;
                                 break;
                             }
@@ -11060,7 +11156,9 @@
                                 worldStateVersion = nextVersion;
                                 state.worldStateVersion = nextVersion;
                                 lastSavedWorldSignature = signature;
+                                lastWorldHeartbeatWrittenMs = writeMs;
                                 worldNeedsRepublish = false;
+                                worldDirty = false;
                                 casSucceeded = true;
                                 break;
                             }
@@ -11073,31 +11171,39 @@
                                 applyIncomingWorldData(latestRow.data, latestRow.updated_at, false, { fromConflictMerge: true });
                                 const postMergeSig = computeWorldSignature(extractWorldData());
                                 if (postMergeSig === lastSavedWorldSignature && !worldNeedsRepublish) {
+                                    worldDirty = false;
                                     casSucceeded = true;
                                     break;
                                 }
                                 await new Promise(resolve => setTimeout(resolve, 90 + Math.floor(Math.random() * 140)));
                             } else {
+                                worldDirty = true;
                                 console.error("Błąd zapisu world_state w Supabase:", error?.message);
-                                return;
+                                return false;
                             }
                         }
                     }
                     if (!casSucceeded) {
                         const remSig = computeWorldSignature(extractWorldData());
                         if (worldNeedsRepublish || remSig !== lastSavedWorldSignature) {
+                            worldDirty = true;
                             setTimeout(() => {
                                 if (currentUser && appReady && !worldResetReloadInFlight) saveWorldState(false);
                             }, 450 + Math.floor(Math.random() * 450));
+                        } else {
+                            worldDirty = false;
                         }
                     }
                     cycles++;
                 } while (worldSavePending && cycles < 4);
+                return !worldDirty;
             })();
             try {
-                await worldSaveInFlight;
+                return await worldSaveInFlight;
             } catch (err) {
+                worldDirty = true;
                 console.error("Wyjątek podczas zapisu world_state:", err);
+                return false;
             } finally {
                 worldSaveInFlight = null;
                 if (worldSavePending && currentUser && appReady && !worldResetReloadInFlight) {
@@ -11107,7 +11213,8 @@
         }
 
         function saveWorldState(immediate = false) {
-            if (!currentUser || !appReady) return Promise.resolve();
+            if (!currentUser || !appReady) return Promise.resolve(false);
+            worldDirty = true;
             if (worldSaveTimer) {
                 clearTimeout(worldSaveTimer);
                 worldSaveTimer = null;
@@ -11117,10 +11224,11 @@
                 worldSaveTimer = null;
                 flushWorldSave();
             }, 2400);
-            return Promise.resolve();
+            return Promise.resolve(true);
         }
 
-        function mergePlayerDataIntoState(profileRow, fallbackNick = "Gracz") {
+        function mergePlayerDataIntoState(profileRow, fallbackNick = "Gracz", options = {}) {
+            const allowEmptyBets = !!options?.allowEmptyBets;
             const base = createInitialPlayerState(profileRow?.username || fallbackNick);
             const saved = profileRow?.save_data && typeof profileRow.save_data === "object" ? profileRow.save_data : {};
             state.theme = saved.theme || base.theme;
@@ -11145,14 +11253,28 @@
             state.vouchers = Array.isArray(saved.vouchers) ? saved.vouchers : base.vouchers;
             state.achievementsProgress = saved.achievementsProgress || {};
             state.claimedPromos = Array.isArray(saved.claimedPromos) ? saved.claimedPromos : [];
-            state.bets = Array.isArray(saved.bets) ? saved.bets : [];
+            const incomingBets = Array.isArray(saved.bets) ? saved.bets : null;
+            if (!allowEmptyBets && Array.isArray(state.bets) && state.bets.length > 0 && (!incomingBets || incomingBets.length === 0)) {
+                console.warn("Ochrona kuponów: odrzucono nadpisanie niepustej listy kuponów pustą tablicą.");
+            } else {
+                state.bets = incomingBets || [];
+            }
+            if (Array.isArray(state.bets) && state.bets.length > 0) lastKnownNonEmptyBetsCount = state.bets.length;
+            else if (allowEmptyBets) lastKnownNonEmptyBetsCount = 0;
             state.slotSpins = Array.isArray(saved.slotSpins) ? saved.slotSpins : [];
             state.casinoHistory = Array.isArray(saved.casinoHistory) ? saved.casinoHistory : [];
             state.transactions = Array.isArray(saved.transactions) && saved.transactions.length ? saved.transactions : base.transactions;
             state.notifications = Array.isArray(saved.notifications) ? saved.notifications : base.notifications;
             state.seenLeaderEventIds = Array.isArray(saved.seenLeaderEventIds) ? saved.seenLeaderEventIds : [];
             state.seenLeaderInitDone = saved.seenLeaderInitDone === true;
-            state.outrightBets = Array.isArray(saved.outrightBets) ? saved.outrightBets : [];
+            const incomingOutrights = Array.isArray(saved.outrightBets) ? saved.outrightBets : null;
+            if (!allowEmptyBets && Array.isArray(state.outrightBets) && state.outrightBets.length > 0 && (!incomingOutrights || incomingOutrights.length === 0)) {
+                console.warn("Ochrona zakładów długoterminowych: odrzucono nadpisanie pustą tablicą.");
+            } else {
+                state.outrightBets = incomingOutrights || [];
+            }
+            if (Array.isArray(state.outrightBets) && state.outrightBets.length > 0) lastKnownNonEmptyOutrightCount = state.outrightBets.length;
+            else if (allowEmptyBets) lastKnownNonEmptyOutrightCount = 0;
             state.shop = {
                 ownedTitles: [], activeTitle: "",
                 ownedFrames: [], activeFrame: "",
@@ -11281,7 +11403,9 @@
                         lastOwnPlayerSaveUpdatedAt = "";
                         throw error;
                     }
-                    mergePlayerDataIntoState({ ...payload, id: currentUser.id, is_admin: isAdmin }, fresh.user.username);
+                    lastKnownNonEmptyBetsCount = 0;
+                    lastKnownNonEmptyOutrightCount = 0;
+                    mergePlayerDataIntoState({ ...payload, id: currentUser.id, is_admin: isAdmin }, fresh.user.username, { allowEmptyBets: true });
                     lastSavedPlayerSignature = "";
                     resetCasinoVolatileStates();
                     startBobjEngine();
@@ -11910,7 +12034,7 @@
         }
 
         const WORLD_IDLE_PAUSE_THRESHOLD_MS = 60_000; // >60s bez żadnego aktywnego gracza => pełna pauza nierozpoczętych meczów i liczników
-        const WORLD_HEARTBEAT_INTERVAL_MS = 20_000;
+        const WORLD_HEARTBEAT_INTERVAL_MS = 45_000;
         let lastWorldHeartbeatWrittenMs = 0;
 
         function applyWorldIdleResume(nowMs = getServerNowMs()) {
@@ -12068,6 +12192,10 @@
             if (error) {
                 console.error("Błąd pobierania world_state:", error.message);
                 throw new Error("Nie udało się pobrać zapisanego świata gry. Spróbuj zalogować się ponownie; dane nie zostały zresetowane.");
+            }
+            if (row !== null && row !== undefined && (!row.data || typeof row.data !== "object")) {
+                console.error("Nieprawidłowa struktura rekordu world_state w bazie.");
+                throw new Error("Odczytany stan świata ma nieprawidłowy format. Dane nie zostały nadpisane.");
             }
 
             if (row && row.data && typeof row.data === "object") {
@@ -12539,7 +12667,7 @@
             }
 
             const normNick = normalizeNickKey(nick);
-            const techEmail = nickToTechEmail(nick);
+            const regAliasEmail = generateNeutralAuthEmail();
             btn.disabled = true;
             btn.textContent = authMode === "login" ? "Logowanie..." : "Tworzenie konta...";
 
@@ -12558,7 +12686,7 @@
                     }
 
                     const { data: signUpData, error: signUpErr } = await sb.auth.signUp({
-                        email: techEmail,
+                        email: regAliasEmail,
                         password,
                         options: { data: { username: nick } }
                     });
@@ -12574,7 +12702,7 @@
                     let authUser = signUpData.user;
                     let authSession = signUpData.session;
                     if (!authSession) {
-                        const { data: loginRes, error: loginErr } = await sb.auth.signInWithPassword({ email: techEmail, password });
+                        const { data: loginRes, error: loginErr } = await sb.auth.signInWithPassword({ email: regAliasEmail, password });
                         if (loginErr || !loginRes.user) {
                             errEl.textContent = "Konto utworzone, ale wymaga wyłączenia potwierdzania e-mail w ustawieniach Supabase Auth.";
                             return;
@@ -12582,12 +12710,13 @@
                         authUser = loginRes.user;
                         authSession = loginRes.session;
                     }
+                    cachedAccessToken = authSession?.access_token || "";
                     if (authSession?.expires_at && authSession?.expires_in) {
                         calibrateServerClock((Number(authSession.expires_at) - Number(authSession.expires_in)) * 1000, 200, "auth-signup");
                     }
 
                     const initPlayer = createInitialPlayerState(nick);
-                    initPlayer.authEmail = authUser.email || techEmail;
+                    initPlayer.authEmail = authUser.email || regAliasEmail;
                     initPlayer.user.authEmail = initPlayer.authEmail;
                     const { error: profErr } = await sb.from("profiles").upsert({
                         id: authUser.id,
@@ -12607,58 +12736,34 @@
                     showToast(`🎉 Witamy w AurumBet, ${nick}! Otrzymałeś 100,00 zł na start.`, "ok");
                     await enterAuthenticatedApp(authUser, nick);
                 } else {
-                    // Zawsze wyszukuj użytkownika po AKTUALNYM rekordzie w Supabase (trim().toLowerCase()), nigdy po starym cache!
-                    let matchedProfile = null;
+                    // Zawsze pobieraj rekord z tabeli profiles po AKTUALNYM, znormalizowanym nicku (trim().toLowerCase()).
+                    // Zero zgadywania e-maila ze starego nicku i zero obejścia blokady.
                     const { data: lookupRows, error: lookupErr } = await sb
                         .from("profiles")
                         .select("id, username, save_data")
                         .ilike("username", nick)
                         .limit(20);
                     if (lookupErr) {
-                        console.warn("Nie udało się wstępnie wyszukać profilu po nicku:", lookupErr.message);
-                    } else if (Array.isArray(lookupRows)) {
-                        matchedProfile = lookupRows.find(r => normalizeNickKey(r.username) === normNick) || null;
+                        console.error("Błąd wyszukiwania profilu po nicku:", lookupErr.message);
+                        errEl.textContent = "Nie udało się zweryfikować nicku w bazie. Spróbuj ponownie.";
+                        return;
                     }
-
-                    if (!lookupErr && !matchedProfile) {
-                        // Brak aktualnego profilu o tym nicku — sprawdź, czy nie jest to stary (zmieniony) nick i bezwzględnie zablokuj logowanie
-                        const { data: legacyCheck, error: legacyErr } = await sb.auth.signInWithPassword({
-                            email: techEmail,
-                            password
-                        });
-                        if (!legacyErr && legacyCheck?.user) {
-                            const { data: realProf } = await sb
-                                .from("profiles")
-                                .select("id, username")
-                                .eq("id", legacyCheck.user.id)
-                                .maybeSingle();
-                            if (realProf && normalizeNickKey(realProf.username) !== normNick) {
-                                await sb.auth.signOut();
-                                clearAurumSessionCaches();
-                                errEl.textContent = "Ten nick nie jest już aktualny (został zmieniony). Zaloguj się używając swojego obecnego nicku.";
-                                return;
-                            }
-                            if (!realProf) {
-                                // Konto auth istnieje, ale brak jeszcze rekordu profiles — wpuść jako wyjątkowe odtworzenie profilu
-                                if (legacyCheck.session?.expires_at && legacyCheck.session?.expires_in) {
-                                    calibrateServerClock((Number(legacyCheck.session.expires_at) - Number(legacyCheck.session.expires_in)) * 1000, 200, "auth-login");
-                                }
-                                document.getElementById("authPassInput").value = "";
-                                clearAurumSessionCaches();
-                                showToast(`👋 Witaj ponownie, ${nick}!`, "ok");
-                                await enterAuthenticatedApp(legacyCheck.user, nick);
-                                return;
-                            }
-                        }
+                    const matchedProfile = Array.isArray(lookupRows)
+                        ? (lookupRows.find(r => normalizeNickKey(r.username) === normNick) || null)
+                        : null;
+                    if (!matchedProfile) {
                         errEl.textContent = "Nieprawidłowy nick lub hasło.";
                         return;
                     }
 
-                    const resolvedEmail = (
-                        matchedProfile?.save_data?.authEmail ||
-                        matchedProfile?.save_data?.user?.authEmail ||
-                        techEmail
+                    const storedEmail = (
+                        matchedProfile.login_email ||
+                        matchedProfile.save_data?.authEmail ||
+                        matchedProfile.save_data?.user?.authEmail ||
+                        ""
                     ).trim().toLowerCase();
+                    // Fallback na nickToTechEmail wyłącznie dla już dopasowanego, aktualnego rekordu profiles bez zapisanego authEmail
+                    const resolvedEmail = storedEmail || nickToTechEmail(matchedProfile.username);
 
                     const { data: loginData, error: loginErr } = await sb.auth.signInWithPassword({
                         email: resolvedEmail,
@@ -12669,29 +12774,26 @@
                         return;
                     }
 
-                    // Końcowa weryfikacja zgodności ID i aktualnego nicku w Supabase (blokada logowania na stary nick)
-                    const { data: verifyProf } = await sb
+                    // Końcowa weryfikacja zgodności ID i aktualnego nicku w Supabase
+                    const { data: verifyProf, error: verifyErr } = await sb
                         .from("profiles")
                         .select("id, username")
                         .eq("id", loginData.user.id)
                         .maybeSingle();
-                    if (verifyProf && normalizeNickKey(verifyProf.username) !== normNick) {
+                    if (verifyErr || !verifyProf || normalizeNickKey(verifyProf.username) !== normNick || loginData.user.id !== matchedProfile.id) {
                         await sb.auth.signOut();
                         clearAurumSessionCaches();
-                        errEl.textContent = "Ten nick został zmieniony. Zaloguj się używając swojego aktualnego nicku.";
-                        return;
-                    }
-                    if (matchedProfile && loginData.user.id !== matchedProfile.id) {
-                        await sb.auth.signOut();
-                        clearAurumSessionCaches();
-                        errEl.textContent = "Błąd weryfikacji konta. Spróbuj ponownie.";
+                        errEl.textContent = verifyProf && normalizeNickKey(verifyProf.username) !== normNick
+                            ? "Ten nick został zmieniony. Zaloguj się używając swojego aktualnego nicku."
+                            : "Nie udało się zweryfikować konta. Spróbuj ponownie.";
                         return;
                     }
 
+                    cachedAccessToken = loginData.session?.access_token || "";
                     if (loginData.session?.expires_at && loginData.session?.expires_in) {
                         calibrateServerClock((Number(loginData.session.expires_at) - Number(loginData.session.expires_in)) * 1000, 200, "auth-login");
                     }
-                    const currentNick = verifyProf?.username || matchedProfile?.username || nick;
+                    const currentNick = verifyProf.username || matchedProfile.username || nick;
                     document.getElementById("authPassInput").value = "";
                     clearAurumSessionCaches();
                     showToast(`👋 Witaj ponownie, ${currentNick}!`, "ok");
@@ -12733,7 +12835,10 @@
             ]);
 
             const { data: profileRow, error } = profRes;
-            if (error) console.error("Błąd pobierania profilu:", error.message);
+            if (error) {
+                console.error("Błąd pobierania profilu:", error.message);
+                throw new Error("Nie udało się odczytać Twojego profilu z bazy (błąd sieci lub uprawnień). Dane nie zostały nadpisane.");
+            }
 
             const resolvedNick = profileRow?.username || user.user_metadata?.username || fallbackNick || "Gracz";
             isAdmin = profileRow?.is_admin === true;
@@ -12844,6 +12949,11 @@
             lastCommunityRefreshAt = 0;
             clearAurumSessionCaches();
             await sb.auth.signOut();
+            cachedAccessToken = "";
+            worldDirty = false;
+            playerDirty = false;
+            lastKnownNonEmptyBetsCount = 0;
+            lastKnownNonEmptyOutrightCount = 0;
             currentUser = null;
             bigWinQueue = [];
             closeBigWin(false);
@@ -14268,8 +14378,8 @@
                     worldChanged = true;
                 } else {
                     state.lastActiveAtMs = now;
-                    if (now - lastWorldHeartbeatWrittenMs >= WORLD_HEARTBEAT_INTERVAL_MS) {
-                        lastWorldHeartbeatWrittenMs = now;
+                    // Rzadki zapis w tle (45 s) wyłącznie wtedy, gdy faktycznie zaszła nieutrwalona zmiana!
+                    if (worldDirty && (now - lastWorldSaveAttemptMs >= WORLD_HEARTBEAT_INTERVAL_MS)) {
                         worldChanged = true;
                     }
                 }
@@ -14279,6 +14389,7 @@
                 const startMs = new Date(m.startTime).getTime();
 
                 if (m.status === "SCHEDULED" && now >= startMs) {
+                    if (document.hidden) continue; // Podczas nieaktywności nie uruchamiaj nowych meczów „na pusto”
                     if (now - startMs >= MATCH_LIVE_DURATION_MS + 15_000) {
                         const plan = generateMatchSimulationPlan(m);
                         const settledCount = settleMatch(m.id, plan.finalHome, plan.finalAway, true, true);
@@ -14356,7 +14467,7 @@
             if (pruneExpiredGoalFlashes(now)) uiChanged = true;
             if (typeof refreshBetSlipOdds === "function" && refreshBetSlipOdds()) uiChanged = true;
 
-            if (ensureLeagueRounds(now)) { uiChanged = true; worldChanged = true; }
+            if (!document.hidden && ensureLeagueRounds(now)) { uiChanged = true; worldChanged = true; }
             if (pruneArchivedMatches(now)) { uiChanged = true; worldChanged = true; }
             if (typeof reconcilePvpPayouts === "function" && reconcilePvpPayouts(now)) { uiChanged = true; worldChanged = true; }
 
@@ -18057,11 +18168,13 @@
                 // Zapisz natychmiast w tabeli profiles i poczekaj na potwierdzenie z bazy
                 if (currentUser) {
                     const saveRes = await flushPlayerSave();
+                    if (saveRes === false) {
+                        throw new Error("Błąd zapisu nowego nicku w bazie Supabase.");
+                    }
                     // Odśwież metadane użytkownika w sesji Supabase (bezpiecznie, bez wymagania potwierdzenia e-mail)
                     try {
                         await sb.auth.updateUser({ data: { username: v } });
                     } catch (_) { /* nie blokuj, źródłem prawdy jest profiles.username */ }
-                    void saveRes;
                 }
             } catch (err) {
                 state.user.username = oldNick;
@@ -24239,9 +24352,9 @@
             let p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
             return x > 0 ? 1 - p : p;
         }
-        function gaussianRand() {
-            const u1 = Math.max(1e-9, Math.random());
-            const u2 = Math.random();
+        function gaussianRand(rng = Math.random) {
+            const u1 = Math.max(1e-9, rng());
+            const u2 = rng();
             return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
         }
         function getDartPlayer(name) {
@@ -25084,7 +25197,7 @@
             return rem === 0 ? step.join(" · ") : "";
         }
 
-        function throwRealisticDart(remaining, dartsLeft, profile, oppRemaining, turnHits, legVariance = 1.0) {
+        function throwRealisticDart(remaining, dartsLeft, profile, oppRemaining, turnHits, legVariance = 1.0, rng = Math.random) {
             const target = chooseProDartTarget(remaining, dartsLeft, profile, oppRemaining, turnHits);
             const xy = getDartTargetXY(target.ring, target.sector);
             const isFinishDart = target.ring === "double" || target.ring === "bull";
@@ -25093,8 +25206,8 @@
             const t20Factor = (!isFinishDart && target.sector === 20) ? (1 / sportClamp(profile.power180 || 1, 0.88, 1.12)) : 1.0;
             const pressureFactor = (isFinishDart && oppRemaining <= 80) ? (1 + (1 - (profile.consistency || 0.82)) * 0.35) : 1.0;
             const sigma = (isFinishDart ? baseDblSigma * pressureFactor : baseScoreSigma * t20Factor) * legVariance;
-            const hx = xy.x + gaussianRand() * sigma;
-            const hy = xy.y + gaussianRand() * sigma;
+            const hx = xy.x + gaussianRand(rng) * sigma;
+            const hy = xy.y + gaussianRand(rng) * sigma;
             const hit = evalDartboardXY(hx, hy);
             return { target, isDoubleAttempt: isFinishDart, hit };
         }
@@ -25154,7 +25267,7 @@
                         });
 
                         for (let d = 0; d < 3; d++) {
-                            const thrown = throwRealisticDart(remaining[player], 3 - d, profiles[player], remaining[1 - player], turnHits, legVariance[player]);
+                            const thrown = throwRealisticDart(remaining[player], 3 - d, profiles[player], remaining[1 - player], turnHits, legVariance[player], rng);
                             if (thrown.isDoubleAttempt) dblAttempts[player]++;
                             dartsThrown[player]++;
                             legDarts[player]++;
@@ -25450,7 +25563,7 @@
             let missSeq = 0;
             const regQMs = (durationMs - otDurationMs) / 4;
 
-            // Helper: generuje realistyczną sekwencję rzutów osobistych wg przepisów NBA (and-one, faul na 2 pkt, faul na 3 pkt, bonus drużynowy)
+            // Helper: generuje sekwencję rzutów osobistych — WYŁĄCZNIE po 2 rzuty osobiste (0/2, 1/2 lub 2/2)
             const expandQuarterPlays = (team, targetPts, qIdx, rngFn) => {
                 const plays = [];
                 let rem = targetPts;
@@ -25470,49 +25583,23 @@
                         rem -= 1;
                     }
                 }
-                // Rozłóż trafione 1-punktowe rzuty osobiste na autentyczne wizyty na linii:
-                // - and-one (1 FT po celnym koszu)
-                // - 2 FT po faulu na 2 pkt lub w bonusie drużynowym (5. faul w kwarcie / 2. w ostatnich 2:00)
-                // - 3 FT po faulu na rzucie za 3 pkt
+                // Rozłóż trafione rzuty osobiste wyłącznie na wizyty po 2 FT (2/2, 1/2 lub 0/2 dla walki na deskach)
                 let ftLeft = ftPool.length;
-                const out = [];
-                for (let i = 0; i < plays.length; i++) {
-                    const p = plays[i];
-                    out.push(p);
-                    // Okazjonalnie and-one po celnym koszu za 2 (lub rzadziej za 3)
-                    if (ftLeft > 0 && p.type === "SCORE" && p.points >= 2 && rngFn() < (p.points === 2 ? 0.28 : 0.08)) {
-                        foulsDrawn++;
-                        ftLeft--;
-                        out.push({ team, type: "FT_SEQ", ftTotal: 1, makes: [true], ftReason: p.points === 3 ? "AND_ONE_3" : "AND_ONE_2", isAndOne: true });
-                    }
-                }
+                const out = [...plays];
                 while (ftLeft > 0) {
                     foulsDrawn++;
-                    if (ftLeft >= 3 && rngFn() < 0.24) {
-                        const missIdx = rngFn() < 0.35 ? Math.floor(rngFn() * 3) : -1;
-                        if (missIdx >= 0) {
-                            const makes = [true, true, true, true];
-                            makes[missIdx] = false;
-                            // 3 FT z 1 pudłem -> zostawimy 3 próby (2 trafione + 1 pudło), reszta FT zostaje w ftLeft!
-                            ftLeft -= 2;
-                            out.push({ team, type: "FT_SEQ", ftTotal: 3, makes: [missIdx !== 0, missIdx !== 1, missIdx !== 2], ftReason: "FOUL_3" });
-                        } else {
-                            ftLeft -= 3;
-                            out.push({ team, type: "FT_SEQ", ftTotal: 3, makes: [true, true, true], ftReason: "FOUL_3" });
-                        }
-                    } else if (ftLeft >= 2) {
-                        const isBonus = foulsDrawn >= 5 || (qIdx === 4 && foulsDrawn >= 2);
+                    const isBonus = foulsDrawn >= 5 || (qIdx === 4 && foulsDrawn >= 2);
+                    if (ftLeft >= 2) {
                         ftLeft -= 2;
                         out.push({ team, type: "FT_SEQ", ftTotal: 2, makes: [true, true], ftReason: isBonus ? "BONUS" : "FOUL_2", isBonus });
                     } else {
-                        // 1 trafiony FT => albo 1/2 (z walką na desce po pudle!), albo and-one
-                        const isBonus = foulsDrawn >= 5 || (qIdx === 4 && foulsDrawn >= 2);
+                        // 1 trafiony FT => wizyta 1/2 (z walką na desce po pudle na drugim rzucie lub przed drugim rzutem)
                         ftLeft -= 1;
                         const firstMake = rngFn() < 0.55;
                         out.push({ team, type: "FT_SEQ", ftTotal: 2, makes: [firstMake, !firstMake], ftReason: isBonus ? "BONUS" : "FOUL_2", isBonus });
                     }
                 }
-                // Dodaj czasem wizytę 0/2 lub 1/2? (0/2 nie zmienia wyniku — dodaj 1x na kwartę w 1Q-4Q dla realizmu zbiórki po FT)
+                // Opcjonalna wizyta 0/2 w 1Q-4Q dla realizmu zbiórki po nietrafionym drugim rzucie osobistym
                 if (qIdx < 4 && rngFn() < 0.55) {
                     const isBonus = foulsDrawn >= 4;
                     out.splice(Math.min(out.length, 3), 0, {
@@ -25547,9 +25634,8 @@
                                 type: made ? "FT_MAKE" : "FT_MISS",
                                 points: made ? 1 : 0,
                                 ftNum: fi + 1,
-                                ftTotal: pl.ftTotal,
+                                ftTotal: 2,
                                 ftReason: pl.ftReason,
-                                isAndOne: !!pl.isAndOne,
                                 isBonus: !!pl.isBonus,
                                 isLastFt,
                                 isOffReb: !made && isLastFt && rng() < 0.24
@@ -25649,13 +25735,9 @@
                             if (stItem.isOffReb) box.reb[ti]++;
                             else box.reb[oppTi]++;
                         }
-                        const reasonTxt = stItem.isAndOne
-                            ? "AND-ONE! (faul przy celnym rzucie)"
-                            : stItem.ftReason === "FOUL_3"
-                                ? "Faul przy rzucie za 3 pkt"
-                                : inBonus
-                                    ? `Bonus drużynowy (${teamFoulsQ[oppTi]}. faul)`
-                                    : "Faul przy rzucie za 2 pkt";
+                        const reasonTxt = inBonus
+                            ? `Bonus drużynowy (${teamFoulsQ[oppTi]}. faul)`
+                            : "Faul przy rzucie za 2 pkt";
                         const desc = made
                             ? `✨ ${teamNm} — rzut wolny ${stItem.ftNum}/${stItem.ftTotal} CELNY! (${reasonTxt}) (+1)`
                             : stItem.isLastFt
@@ -25668,8 +25750,8 @@
                             homeScore: scoreH, awayScore: scoreA,
                             quarterScores: runningQ.map(x => ({ ...x })),
                             team: stItem.team, points: made ? 1 : 0, actionKind: stItem.type,
-                            ftNum: stItem.ftNum, ftTotal: stItem.ftTotal,
-                            ftReason: stItem.ftReason, isAndOne: !!stItem.isAndOne,
+                            ftNum: stItem.ftNum, ftTotal: 2,
+                            ftReason: stItem.ftReason,
                             isBonus: inBonus, isLastFt: !!stItem.isLastFt,
                             isOffReb: !!stItem.isOffReb, teamFoulsDef: teamFoulsQ[oppTi],
                             isClutch,
@@ -27181,11 +27263,12 @@
 
         function tickSportMatches(now = getServerNowMs()) {
             let uiChanged = false, worldChanged = false, playerChanged = false;
-            if (ensureSportsSchedule(now)) { uiChanged = true; worldChanged = true; }
+            if (!document.hidden && ensureSportsSchedule(now)) { uiChanged = true; worldChanged = true; }
             for (const match of [...(state.sportsMatches || [])]) {
                 const startMs = new Date(match.startTime).getTime();
                 const duration = match.simPlan?.durationMs || (match.sport === "darts" ? DARTS_MATCH_DURATION_MS : BASKETBALL_MATCH_DURATION_MS);
                 if (match.status === "SCHEDULED" && now >= startMs && match.homeTeam && match.awayTeam) {
+                    if (document.hidden) continue; // Podczas nieaktywności nie uruchamiaj nowych meczów „na pusto”
                     if (!match.simPlan) match.simPlan = match.sport === "darts"
                         ? generateDartsMatchPlan(match.homeTeam, match.awayTeam, match.id)
                         : generateBasketballMatchPlan(match.homeTeam, match.awayTeam, match.id);
@@ -27936,7 +28019,7 @@
             }
         }
 
-        function computeCutTransitionState(cutT, snapKey, label) {
+        function computeCutTransitionState(cutT, snapKey, label, maxAlpha = 0.96) {
             // cutT ∈ [0..1]: 0..0.44 = zasłonięcie starej pozy, 0.44..0.58 = snap za kurtyną, 0.58..1 = odsłonięcie nowej akcji
             const CLOSE_END = 0.44;
             const HOLD_END = 0.58;
@@ -27944,10 +28027,10 @@
                 return {
                     freezePose: true,
                     cutSnapKey: "",
-                    transition: { active: true, alpha: tvSmoothstep(cutT / CLOSE_END) * 0.96, label, phase: "IN" }
+                    transition: { active: true, alpha: tvSmoothstep(cutT / CLOSE_END) * maxAlpha, label, phase: "IN" }
                 };
             }
-            const alpha = cutT < HOLD_END ? 0.96 : 0.96 * (1 - tvSmoothstep((cutT - HOLD_END) / (1 - HOLD_END)));
+            const alpha = cutT < HOLD_END ? maxAlpha : maxAlpha * (1 - tvSmoothstep((cutT - HOLD_END) / (1 - HOLD_END)));
             return {
                 freezePose: false,
                 cutSnapKey: snapKey,
@@ -28020,6 +28103,14 @@
             const trailToX = k1.bx;
             const trailToY = k1.by;
 
+            const k1RevealsOutcome = !!(
+                k1.isGoal || k1.isScoreFlash || k1.postShock || k1.offsideFlag || k1.blockFlash || k1.cardKind ||
+                ["GOAL", "SAVE", "POST", "SHOT_MAKE", "MISS", "TURNOVER"].includes(k1.trailKind || "")
+            );
+            const phaseText = (k1RevealsOutcome && rawT < 0.90)
+                ? (k0.phaseText || "Piłka w powietrzu...")
+                : (k1.phaseText || k0.phaseText || "");
+
             return {
                 att, def,
                 bx, by, bz,
@@ -28030,17 +28121,17 @@
                 trailCurveY: k1.curveY || 0,
                 trailProgress: rawT,
                 fastBall: !!k1.fastBall || !!k1.trailKind,
-                phaseText: k1.phaseText || k0.phaseText || "",
-                isGoal: !!(k1.isGoal || (rawT < 0.35 && k0.isGoal)),
-                isScoreFlash: !!(k1.isScoreFlash || (rawT < 0.35 && k0.isScoreFlash)),
-                cardKind: k1.cardKind || k0.cardKind || "",
+                phaseText,
+                isGoal: !!((k1.isGoal && rawT >= 0.92) || (k0.isGoal && rawT < 0.95)),
+                isScoreFlash: !!((k1.isScoreFlash && rawT >= 0.25) || (k0.isScoreFlash && rawT < 0.80)),
+                cardKind: (rawT >= 0.88 && k1.cardKind) ? k1.cardKind : (k0.cardKind || ""),
                 cardX: k1.cardX ?? k0.cardX ?? bx,
                 cardY: k1.cardY ?? k0.cardY ?? by,
-                foulShock: !!(k1.foulShock || (rawT < 0.45 && k0.foulShock)),
+                foulShock: !!((k1.foulShock && rawT >= 0.86) || (k0.foulShock && rawT < 0.55)),
                 offsideLineX: Number.isFinite(k1.offsideLineX) ? k1.offsideLineX : (Number.isFinite(k0.offsideLineX) ? k0.offsideLineX : null),
-                offsideFlag: !!(k1.offsideFlag || (rawT > 0.72 && k0.offsideFlag)),
-                postShock: !!(k1.postShock || (rawT > 0.85 && k0.postShock)),
-                blockFlash: !!(k1.blockFlash && rawT > 0.55)
+                offsideFlag: !!((k1.offsideFlag && rawT >= 0.92) || (k0.offsideFlag && rawT < 0.98)),
+                postShock: !!((k1.postShock && rawT >= 0.92) || (k0.postShock && rawT < 0.55)),
+                blockFlash: !!((k1.blockFlash && rawT >= 0.88) || (k0.blockFlash && rawT < 0.45))
             };
         }
 
@@ -28250,8 +28341,8 @@
                 const ftOff = [[sx(560), 235], [ftX, 235], [sx(754), 146], [sx(788), 324], [sx(754), 324]];
                 const ftDef = [[sx(560), 186], [sx(790), 146], [sx(820), 146], [sx(820), 324], [sx(744), 146]];
                 const ftPrep = ftOff.map((p, i) => i === 1 ? [sx(684), 235] : p);
-                const ftLbl = ev?.ftTotal ? `rzut wolny ${ev.ftNum || 1}/${ev.ftTotal}` : "rzut wolny";
-                const bTag = ev?.isAndOne ? "AND-ONE · " : ev?.isBonus ? "BONUS · " : "";
+                const ftLbl = ev?.ftTotal ? `rzut wolny ${ev.ftNum || 1}/2` : "rzut wolny";
+                const bTag = ev?.isBonus ? "BONUS · " : "";
                 if (kind === "FT_MAKE") {
                     kfs = [
                         { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}${bTag}✨ Ustawienie na linii — ${ftLbl}` },
@@ -28724,17 +28815,20 @@
             const isPass = kind === "PASS" || kind === "TURNOVER";
             const tx = Number.isFinite(b.toX) ? b.toX : b.x;
             const ty = Number.isFinite(b.toY) ? b.toY : b.y;
+            const prog = Number(b.progress || 0);
             let html = "";
             if (isShot && (Math.abs(tx - b.fromX) + Math.abs(ty - b.fromY)) > 10) {
                 const mx = (b.fromX + tx) / 2;
                 const my = Math.min(b.fromY, ty) - 56;
-                const stroke = kind === "REBOUND" ? "#f87171" : (kind === "MISS" || kind === "MISS_3" || kind === "MISS_2") ? "#fb923c" : "#fde047";
-                const dash = (kind === "MISS" || kind === "MISS_3" || kind === "MISS_2") ? ` stroke-dasharray="6 4"` : "";
-                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.6"${dash} stroke-linecap="round" opacity="0.72"/>`;
+                // Neutralny kolor w trakcie lotu — zero spojlerowania wyniku przed dotarciem piłki do obręczy!
+                const stroke = prog >= 0.94
+                    ? (kind === "REBOUND" ? "#f87171" : (kind === "MISS" || kind === "MISS_3" || kind === "MISS_2") ? "#fb923c" : "#4ade80")
+                    : "#e2e8f0";
+                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" opacity="${prog >= 0.94 ? "0.78" : "0.52"}"/>`;
             } else if (isPass && (Math.abs(tx - b.fromX) + Math.abs(ty - b.fromY)) > 14) {
-                html += `<line x1="${b.fromX.toFixed(1)}" y1="${b.fromY.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#38bdf8" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.68"/>`;
+                html += `<line x1="${b.fromX.toFixed(1)}" y1="${b.fromY.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5" opacity="0.52"/>`;
             }
-            if (court.isScoreFlash || (isMake && (b.progress || 0) > 0.88)) {
+            if (court.isScoreFlash || (isMake && prog >= 0.96)) {
                 const hx = court.hoopSide === "LEFT" ? 68 : 832;
                 html += `<circle cx="${hx}" cy="235" r="24" fill="none" stroke="#4ade80" stroke-width="3.4" opacity="0.92"/>`;
             }
@@ -28811,13 +28905,13 @@
             return `<div class="basketball-court-wrap ${frame.isScoreFlash ? "is-score" : ""}" data-nba-court-wrap="${esc(courtUid)}" data-match-id="${esc(match.id)}">
                 <div class="nba-court-hud">
                     <span data-nba-hud-poss="1">${hudPoss}</span>
-                    <span class="badge ${frame.isScoreFlash ? "badge-green" : "badge-gold"}" data-nba-hud-zone="1">${esc(hudZone)}</span>
+                    <span class="badge ${frame.isScoreFlash ? "badge-green" : ""}" data-nba-hud-zone="1">${esc(hudZone)}</span>
                 </div>
                 <div class="tv-stage-box">
                     <svg class="basketball-court" viewBox="0 0 900 470" role="img" aria-label="Płynna transmisja 2D boiska NBA">
                         ${getNBACourtStaticMarkup()}
                         <g data-nba-action-overlay="1">${isPre ? "" : getNBACourtActionOverlayHTML(frame)}</g>
-                        <circle class="nba-carrier-ring" data-nba-carrier-ring="1" cx="0" cy="0" r="23" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="5 3" opacity="0.88" style="display:none;"/>
+                        <circle class="nba-carrier-ring" data-nba-carrier-ring="1" cx="0" cy="0" r="23" fill="none" stroke="#f8fafc" stroke-width="2" stroke-dasharray="5 3" opacity="0.72" style="display:none;"/>
                         ${drawGroup("h", ptsH, hShort, "#eab308")}
                         ${drawGroup("a", ptsA, aShort, "#2563eb")}
                         <ellipse class="nba-ball-shadow" data-nba-ball-shadow="1" cx="${bx.toFixed(1)}" cy="${(by + 6 + bz * 14).toFixed(1)}" rx="${(9 * (1 - bz * 0.25)).toFixed(1)}" ry="${(4.5 * (1 - bz * 0.25)).toFixed(1)}" fill="rgba(0,0,0,0.42)" style="${isPre ? "display:none;" : ""}"/>
@@ -28867,7 +28961,7 @@
             if (zoneEl) {
                 const zTxt = frame.zone || "Gra pozycyjna";
                 if (zoneEl.textContent !== zTxt) zoneEl.textContent = zTxt;
-                const zCls = `badge ${frame.isScoreFlash ? "badge-green" : "badge-gold"}`;
+                const zCls = `badge ${frame.isScoreFlash ? "badge-green" : ""}`;
                 if (zoneEl.className !== zCls) zoneEl.className = zCls;
             }
 
@@ -29821,7 +29915,7 @@
                 // Zbalansowane, żywsze tempo akcji: 2.35 min (~9.5s) zamiast ślimaczego 4.55 min (~18.2s)
                 const leadSpan = isCard ? 1.55 : 2.35;
                 const baseTail = ev.type === "GOAL" ? 0.85 : isCard ? 0.55 : 0.65;
-                const outCutDur = isCard ? 0.14 : 0.17;
+                const outCutDur = 0.01;
 
                 let minStartFloor = Math.max(halfMin, prevEnd + 0.08);
                 if (climaxMin - minStartFloor < 0.82) {
@@ -29841,7 +29935,7 @@
                 const startMin = Math.max(minStartFloor, climaxMin - leadSpan);
                 if (climaxMin - startMin < 0.65) continue;
 
-                const inCutDur = sportClamp((climaxMin - startMin) * 0.12, 0.14, 0.22);
+                const inCutDur = 0.01;
                 const inCutEndMin = Math.min(climaxMin - 0.40, startMin + inCutDur);
                 if (inCutEndMin <= startMin + 0.04) continue;
 
@@ -30513,44 +30607,22 @@
                 };
             }
 
-            // 1. Przerwa 45' (zwięzła kurtyna zmiany stron — bez teleportu 22 graczy przez środek)
-            if (exactDisplayMin >= 44.82 && exactDisplayMin <= 45.28) {
-                const htT = sportClamp((exactDisplayMin - 44.82) / (45.28 - 44.82), 0, 1);
-                const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 PRZERWA · 2. POŁOWA · ZMIANA STRON");
+            // 1. Przerwa 45' (krótkie, delikatne przejście zmiany stron bez długiego czarnego ekranu)
+            if (exactDisplayMin >= 44.88 && exactDisplayMin <= 45.12) {
+                const htT = sportClamp((exactDisplayMin - 44.88) / (45.12 - 44.88), 0, 1);
+                const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 2. POŁOWA · ZMIANA STRON", 0.68);
                 const pose = htT < 0.44
-                    ? { ...evalFootballOpenPlay(match, 44.82, possH, homeForm, awayForm), secondHalf: false }
-                    : { ...evalFootballOpenPlay(match, 45.28, possH, homeForm, awayForm), secondHalf: true };
+                    ? { ...evalFootballOpenPlay(match, 44.88, possH, homeForm, awayForm), secondHalf: false }
+                    : { ...evalFootballOpenPlay(match, 45.12, possH, homeForm, awayForm), secondHalf: true };
                 return { ...pose, empty: false, status: match.status, homeForm, awayForm, ...tr };
             }
 
-            // 2. Kluczowe akcje z timeline 1:1 z zegarem i kulminacją dokładnie w ev.minute
+            // 2. Kluczowe akcje z timeline 1:1 z zegarem — ciągłe budowanie ataku pozycyjnego, zero czarnego przerywnika!
             const windows = getFootballChoreographyWindows(match);
             const activeWin = windows.find(w => exactDisplayMin >= w.startMin && exactDisplayMin <= w.endMin);
             if (activeWin) {
-                if (exactDisplayMin < activeWin.inCutEndMin) {
-                    const cutT = sportClamp((exactDisplayMin - activeWin.startMin) / Math.max(0.04, activeWin.inCutEndMin - activeWin.startMin), 0, 1);
-                    const tr = computeCutTransitionState(cutT, activeWin.sceneKey, activeWin.cutInLabel);
-                    if (tr.freezePose) {
-                        const prePose = evalFootballOpenPlay(match, activeWin.startMin, possH, homeForm, awayForm);
-                        return { ...prePose, empty: false, status: match.status, secondHalf, homeForm, awayForm, ...tr };
-                    }
-                    const setupPose = buildFootballHighlightFrame(activeWin, activeWin.inCutEndMin, homeAttacksRight, 0.0, homeForm, awayForm);
-                    return { ...setupPose, empty: false, status: match.status, secondHalf, homeForm, awayForm, ...tr };
-                }
-
-                if (exactDisplayMin <= activeWin.playEndMin) {
-                    const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
-                    return { ...hf, empty: false, status: match.status, secondHalf, homeForm, awayForm, cutSnapKey: activeWin.sceneKey, transition: null };
-                }
-
-                const outT = sportClamp((exactDisplayMin - activeWin.playEndMin) / Math.max(0.04, activeWin.endMin - activeWin.playEndMin), 0, 1);
-                const trOut = computeCutTransitionState(outT, activeWin.outSceneKey, activeWin.cutOutLabel);
-                if (trOut.freezePose) {
-                    const endPose = buildFootballHighlightFrame(activeWin, activeWin.playEndMin, homeAttacksRight, 1.0, homeForm, awayForm);
-                    return { ...endPose, empty: false, status: match.status, secondHalf, homeForm, awayForm, ...trOut };
-                }
-                const openResume = evalFootballOpenPlay(match, activeWin.endMin + 0.02, possH, homeForm, awayForm);
-                return { ...openResume, empty: false, status: match.status, secondHalf, homeForm, awayForm, ...trOut };
+                const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
+                return { ...hf, empty: false, status: match.status, secondHalf, homeForm, awayForm, transition: null };
             }
 
             // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn (+ automatyczna adaptacja po czerwonej kartce)
@@ -30587,14 +30659,18 @@
             if (!b || !Number.isFinite(b.fromX) || !Number.isFinite(b.x)) return "";
             const tx = Number.isFinite(b.toX) ? b.toX : b.x;
             const ty = Number.isFinite(b.toY) ? b.toY : b.y;
+            const prog = Number(b.progress || 0);
             let html = "";
             if (b.kind === "GOAL" || b.kind === "SAVE" || b.kind === "POST") {
                 const mx = (b.fromX + tx) / 2;
                 const my = Math.min(b.fromY, ty) - 24;
-                const stroke = b.kind === "GOAL" ? "#4ade80" : b.kind === "POST" ? "#facc15" : "#38bdf8";
-                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.8" stroke-linecap="round" opacity="0.78"/>`;
+                // Neutralny tor lotu piłki — wynik ujawni się dopiero przy samej bramce!
+                const stroke = prog >= 0.92
+                    ? (b.kind === "GOAL" ? "#4ade80" : b.kind === "POST" ? "#facc15" : "#38bdf8")
+                    : "#e2e8f0";
+                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="${prog >= 0.92 ? "2.8" : "2.3"}" stroke-linecap="round" opacity="${prog >= 0.92 ? "0.82" : "0.52"}"/>`;
             } else if ((b.kind === "PASS" || b.kind === "TURNOVER") && (Math.abs(tx - b.fromX) + Math.abs(ty - b.fromY)) > 16) {
-                html += `<line x1="${b.fromX.toFixed(1)}" y1="${b.fromY.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="${b.kind === "TURNOVER" ? "#38bdf8" : "#fde047"}" stroke-width="2" stroke-dasharray="6 5" opacity="0.62"/>`;
+                html += `<line x1="${b.fromX.toFixed(1)}" y1="${b.fromY.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5" opacity="0.50"/>`;
             }
             if (frame.isGoal) {
                 html += `<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="26" fill="none" stroke="#4ade80" stroke-width="3.5" opacity="0.92"/>`;
@@ -30652,13 +30728,13 @@
                 ${kitBar}
                 <div class="nba-court-hud">
                     <span data-fb-hud-poss="1">${match.status === "LIVE" ? `<span class="tv-live-dot"></span>` : ""}${dirTxt}${frame.empty ? "" : ` · Piłka: <strong style="color:#fde047;">${esc(possTeam)}</strong>`}</span>
-                    <span class="badge ${frame.isGoal ? "badge-green" : "badge-gold"}" data-fb-hud-zone="1">${esc(frame.zone)}</span>
+                    <span class="badge ${frame.isGoal ? "badge-green" : ""}" data-fb-hud-zone="1">${esc(frame.zone)}</span>
                 </div>
                 <div class="tv-stage-box">
                     <svg class="football-pitch" viewBox="0 0 900 500" role="img" aria-label="Płynna transmisja 2D Piłki Nożnej">
                         ${getFootballPitchStaticMarkup()}
                         <g data-fb-overlay="1">${getFootballPitchActionOverlayHTML(frame)}</g>
-                        <circle class="fb-carrier-ring" data-fb-carrier-ring="1" cx="0" cy="0" r="20" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" style="display:none;"/>
+                        <circle class="fb-carrier-ring" data-fb-carrier-ring="1" cx="0" cy="0" r="20" fill="none" stroke="#f8fafc" stroke-width="2" stroke-dasharray="4 3" opacity="0.70" style="display:none;"/>
                         ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH, homeForm) + drawXI("a", frame.a, kits.away, kits.gkA, awayForm))}
                         ${ballShadow}
                         ${ballHtml}
@@ -30683,7 +30759,7 @@
                 if (possEl && possEl.innerHTML !== dirTxt) possEl.innerHTML = dirTxt;
                 if (zoneEl) {
                     if (zoneEl.textContent !== rawFrame.zone) zoneEl.textContent = rawFrame.zone;
-                    if (zoneEl.className !== "badge badge-gold") zoneEl.className = "badge badge-gold";
+                    if (zoneEl.className !== "badge") zoneEl.className = "badge";
                 }
                 wrapEl.querySelectorAll("[data-fb-p]").forEach(el => { el.style.display = "none"; });
                 const ballG = wrapEl.querySelector('[data-fb-ball="1"]');
@@ -30709,7 +30785,7 @@
             if (possEl && possEl.innerHTML !== possHtml) possEl.innerHTML = possHtml;
             if (zoneEl) {
                 if (zoneEl.textContent !== frame.zone) zoneEl.textContent = frame.zone;
-                const zCls = `badge ${frame.isGoal ? "badge-green" : "badge-gold"}`;
+                const zCls = `badge ${frame.isGoal ? "badge-green" : ""}`;
                 if (zoneEl.className !== zCls) zoneEl.className = zCls;
             }
 
@@ -31240,6 +31316,79 @@
             if (document.getElementById("couponMatchesModal")?.classList.contains("open")) renderCouponMatchesTracker();
         }
 
+        let lastKeepaliveFlushAt = 0;
+        function sendKeepaliveExitFlushes() {
+            if (!appReady || !currentUser || !cachedAccessToken) return;
+            const nowLocal = Date.now();
+            if (nowLocal - lastKeepaliveFlushAt < 1500) return;
+            lastKeepaliveFlushAt = nowLocal;
+            const headers = {
+                apikey: SUPABASE_ANON_KEY,
+                Authorization: `Bearer ${cachedAccessToken}`,
+                "Content-Type": "application/json",
+                Prefer: "return=minimal"
+            };
+            const nowMs = getServerNowMs();
+            const byteLen = str => (typeof Blob !== "undefined" ? new Blob([str]).size : str.length);
+            if (playerDirty || playerSaveTimer) {
+                const safeToWriteBets = worldResetReloadInFlight || lastKnownNonEmptyBetsCount === 0 || (Array.isArray(state.bets) && state.bets.length > 0);
+                const safeToWriteOutrights = worldResetReloadInFlight || lastKnownNonEmptyOutrightCount === 0 || (Array.isArray(state.outrightBets) && state.outrightBets.length > 0);
+                if (safeToWriteBets && safeToWriteOutrights) {
+                    try {
+                        const nowIso = new Date().toISOString();
+                        const saveData = extractPlayerSaveData();
+                        const profBody = JSON.stringify({
+                            username: state.user.username,
+                            vip_tier: state.user.vipTier,
+                            balance: state.wallet.balance,
+                            biggest_single_win: state.wallet.biggestSingleWin,
+                            highest_won_odds: state.wallet.highestWonOdds,
+                            save_data: saveData,
+                            updated_at: nowIso
+                        });
+                        if (byteLen(profBody) <= 58_000) {
+                            fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(currentUser.id)}`, {
+                                method: "PATCH",
+                                keepalive: true,
+                                headers,
+                                body: profBody
+                            }).catch(() => {});
+                        } else {
+                            flushPlayerSave();
+                        }
+                    } catch (_) {}
+                }
+            }
+            if (!worldResetReloadInFlight && worldUpdatedAt && (worldDirty || worldSaveTimer || (nowMs - lastWorldHeartbeatWrittenMs >= 15_000))) {
+                try {
+                    const nextVersion = Math.max(1, Number(state.worldStateVersion || 0), Number(worldStateVersion || 0)) + 1;
+                    const prevUpdMs = Date.parse(worldUpdatedAt);
+                    const writeMs = Math.max(nowMs, Number.isFinite(prevUpdMs) && prevUpdMs > 0 ? prevUpdMs + 1 : 0);
+                    const nowServerIso = new Date(writeMs).toISOString();
+                    state.lastActiveAtMs = writeMs;
+                    const worldData = {
+                        ...extractWorldData(),
+                        stateVersion: nextVersion,
+                        worldClockMs: writeMs,
+                        lastActiveAtMs: writeMs
+                    };
+                    const bodyStr = JSON.stringify({ data: worldData, updated_at: nowServerIso });
+                    // Keepalive ma limit ~64 KB — dla większego stanu fallback do standardowego flushWorldSave()
+                    if (byteLen(bodyStr) <= 58_000) {
+                        fetch(`${SUPABASE_URL}/rest/v1/world_state?id=eq.1&updated_at=eq.${encodeURIComponent(worldUpdatedAt)}`, {
+                            method: "PATCH",
+                            keepalive: true,
+                            headers,
+                            body: bodyStr
+                        }).catch(() => {});
+                        lastWorldHeartbeatWrittenMs = writeMs;
+                    } else if (worldDirty || worldSaveTimer) {
+                        flushWorldSave();
+                    }
+                } catch (_) {}
+            }
+        }
+
         // Bezpieczne domknięcie zapisów przy wyjściu z karty oraz najpierw synchronizacja z bazy po powrocie (brak cofania świata ze starej karty)
         document.addEventListener("visibilitychange", async () => {
             if (document.hidden) {
@@ -31247,8 +31396,9 @@
                 if (appReady && currentUser) {
                     state.lastActiveAtMs = getServerNowMs();
                     if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; flushPlayerSave(); }
+                    else if (playerDirty) flushPlayerSave();
                     if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; flushWorldSave(); }
-                    else saveWorldState(true);
+                    else if (worldDirty) flushWorldSave();
                 }
             } else {
                 const awayMs = Date.now() - lastVisibleCheckAt;
@@ -31271,9 +31421,14 @@
         window.addEventListener("pagehide", () => {
             if (!appReady || !currentUser) return;
             state.lastActiveAtMs = getServerNowMs();
-            if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; flushPlayerSave(); }
-            if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; flushWorldSave(); }
-            else flushWorldSave();
+            if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; }
+            if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; }
+            sendKeepaliveExitFlushes();
+        });
+        window.addEventListener("beforeunload", () => {
+            if (!appReady || !currentUser) return;
+            state.lastActiveAtMs = getServerNowMs();
+            sendKeepaliveExitFlushes();
         });
 
         // Start aplikacji: sprawdzenie sesji Supabase Auth (przed zalogowaniem gra jest zablokowana ekranem logowania)
@@ -31284,7 +31439,11 @@
             } catch (_) {}
             applyTheme();
             try {
+                sb.auth.onAuthStateChange((_ev, session) => {
+                    cachedAccessToken = session?.access_token || "";
+                });
                 const { data: { session } } = await sb.auth.getSession();
+                cachedAccessToken = session?.access_token || "";
                 if (session && session.user) {
                     await enterAuthenticatedApp(session.user, session.user.user_metadata?.username || "Gracz");
                 } else {
@@ -31293,6 +31452,8 @@
                 }
             } catch (err) {
                 console.error("Błąd startu Supabase Auth:", err);
+                const errEl = document.getElementById("authErrorMsg");
+                if (errEl) errEl.textContent = err?.message || "Błąd odczytu stanu z Supabase. Dane nie zostały zresetowane.";
                 document.getElementById("authOverlay").style.display = "flex";
             }
         }
