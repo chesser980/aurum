@@ -6025,7 +6025,7 @@
                     <label class="muted" style="font-size:0.76rem; font-weight:700;">Nick gracza (3–20 znaków: litery,
                         cyfry, _)</label>
                     <input type="text" id="authNickInput" class="mt-2" placeholder="np. ZlotyTyper_77" minlength="3"
-                        maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="username" required />
+                        maxlength="20" pattern="[A-Za-z0-9_]{3,20}" autocomplete="off" autocapitalize="none" spellcheck="false" required />
                 </div>
                 <div class="mb-3">
                     <label class="muted" style="font-size:0.76rem; font-weight:700;">Hasło (min. 6 znaków)</label>
@@ -8453,11 +8453,33 @@
         function clearAurumSessionCaches() {
             try {
                 window.localStorage?.removeItem(AURUM_CACHE_KEYS.leaderboard);
+                const ls = window.localStorage;
+                if (ls) {
+                    const rm = [];
+                    for (let i = 0; i < ls.length; i++) {
+                        const k = ls.key(i);
+                        if (k && k !== AURUM_CACHE_KEYS.theme && /^aurumbet_/i.test(k)) rm.push(k);
+                    }
+                    rm.forEach(k => ls.removeItem(k));
+                }
+                const ss = window.sessionStorage;
+                if (ss) {
+                    const rm = [];
+                    for (let i = 0; i < ss.length; i++) {
+                        const k = ss.key(i);
+                        if (k && /^aurumbet_/i.test(k)) rm.push(k);
+                    }
+                    rm.forEach(k => ss.removeItem(k));
+                }
             } catch (_) { /* brak dostępu do storage */ }
         }
 
+        function normalizeNickKey(nick) {
+            return String(nick || "").trim().toLowerCase();
+        }
+
         function nickToTechEmail(nick) {
-            return nick.trim().toLowerCase() + "@aurumbet.app";
+            return normalizeNickKey(nick) + "@aurumbet.app";
         }
         function isValidNick(nick) {
             return /^[A-Za-z0-9_]{3,20}$/.test(nick);
@@ -8963,8 +8985,21 @@
             const xgH = Number(Math.max(finalHome * 0.65, finalHome * 0.78 + shotsH * 0.065 + (rng() * 0.35)).toFixed(2));
             const xgA = Number(Math.max(finalAway * 0.65, finalAway * 0.78 + shotsA * 0.065 + (rng() * 0.35)).toFixed(2));
 
+            const foulTypes = [
+                { cause: "LATE_TACKLE", label: "🟨 Żółta kartka — spóźniony wślizg" },
+                { cause: "TACTICAL", label: "🟨 Żółta kartka — faul taktyczny" },
+                { cause: "STOP_COUNTER", label: "🟨 Żółta kartka — przerwanie kontry" },
+                { cause: "SHOULDER_DUEL", label: "🟨 Żółta kartka — ostra walka bark w bark" }
+            ];
+            const redTypes = [
+                { cause: "LATE_TACKLE", label: "🟥 Czerwona kartka — brutalny spóźniony wślizg!" },
+                { cause: "STOP_COUNTER", label: "🟥 Czerwona kartka — faul ratunkowy (przerwanie kontry)!" }
+            ];
             const extraEvents = [];
-            if (hasRed) extraEvents.push({ type: "RED", team: redTeam, minute: pickSpacedMinute(38, 86, 4, true), label: "🟥 Czerwona kartka!" });
+            if (hasRed) {
+                const rt = redTypes[randInt(redTypes.length)];
+                extraEvents.push({ type: "RED", team: redTeam, minute: pickSpacedMinute(38, 86, 4, true), cause: rt.cause, label: rt.label });
+            }
             const woodCount = rng() < 0.55 ? 1 : rng() < 0.2 ? 2 : 0;
             for (let i = 0; i < woodCount; i++) {
                 extraEvents.push({ type: "POST", team: rng() < pH / (pH + pA) ? "H" : "A", minute: pickSpacedMinute(10, 86, 4, true), label: "🥅 Słupek / poprzeczka!" });
@@ -8972,8 +9007,14 @@
             if (rng() < 0.12) {
                 extraEvents.push({ type: "PEN_MISS", team: rng() < 0.5 ? "H" : "A", minute: pickSpacedMinute(20, 84, 4, true), label: "❌ Niewykorzystany rzut karny!" });
             }
-            for (let i = 0; i < cardsH; i++) extraEvents.push({ type: "YELLOW", team: "H", minute: pickSpacedMinute(6, 87, 3, true), label: "🟨 Żółta kartka" });
-            for (let i = 0; i < cardsA; i++) extraEvents.push({ type: "YELLOW", team: "A", minute: pickSpacedMinute(6, 87, 3, true), label: "🟨 Żółta kartka" });
+            for (let i = 0; i < cardsH; i++) {
+                const ft = foulTypes[randInt(foulTypes.length)];
+                extraEvents.push({ type: "YELLOW", team: "H", minute: pickSpacedMinute(6, 87, 3, true), cause: ft.cause, label: ft.label });
+            }
+            for (let i = 0; i < cardsA; i++) {
+                const ft = foulTypes[randInt(foulTypes.length)];
+                extraEvents.push({ type: "YELLOW", team: "A", minute: pickSpacedMinute(6, 87, 3, true), cause: ft.cause, label: ft.label });
+            }
 
             // Kluczowe akcje podsumowane ze statystyk końcowych — rozłożone z odstępem min. 4 min, bez nakładania i ucinania
             const targetCornersHL = Math.min(4, Math.max(2, Math.round((cornersH + cornersA) * 0.35)));
@@ -8991,11 +9032,12 @@
             }
             const targetSavesHL = Math.min(5, Math.max(3, Math.round(((shotsH - finalHome) + (shotsA - finalAway)) * 0.32)));
             const attackLabels = [
-                "⚡ Szybki atak skrzydłem i obieg obrońcy",
-                "🎯 Prostopadłe podanie między linie obrony",
-                "🔄 Klepka na ścianę przed polem karnym",
+                "⚡ Szybki atak skrzydłem i płaskie dośrodkowanie na 11. metr",
+                "🎯 Prostopadłe podanie między linie obrony (na granicy spalonego)",
+                "🔄 Klepka na ścianę przed polem karnym i strzał z pierwszej piłki",
                 "🎯 Rzut wolny sprzed pola karnego — mur i mocne dokręcenie!",
-                "🎭 Zmyłka 1v1 przed polem karnym"
+                "🎭 Zmyłka 1v1 przed polem karnym",
+                "🚩 Akcja w polu karnym — chorągiewka sędziego w górze (spalony!)"
             ];
             const saveLabels = [
                 "🧤 Strzał z dystansu — bramkarz paruje na bok!",
@@ -10551,9 +10593,11 @@
         const trimPvpChallenges = list => trimKeepingOpen(list, 50, isPvpChallengeDone);
 
         function extractPlayerSaveData() {
+            const resolvedAuthEmail = state.user?.authEmail || currentUser?.email || "";
             return {
                 theme: state.theme,
-                user: state.user,
+                authEmail: resolvedAuthEmail,
+                user: resolvedAuthEmail ? { ...state.user, authEmail: resolvedAuthEmail } : state.user,
                 warmupClaimed: !!state.warmupClaimed || (Array.isArray(state.claimedPromos) && state.claimedPromos.includes("promo_start_welcome")),
                 worldResetAt: state.worldResetAt || null,
                 wallet: state.wallet,
@@ -11082,7 +11126,14 @@
             state.theme = saved.theme || base.theme;
             state.warmupClaimed = !!saved.warmupClaimed || (Array.isArray(saved.claimedPromos) && saved.claimedPromos.includes("promo_start_welcome"));
             state.worldResetAt = saved.worldResetAt || null;
-            state.user = { ...base.user, ...(saved.user || {}), username: profileRow?.username || saved.user?.username || fallbackNick, vipTier: profileRow?.vip_tier || saved.user?.vipTier || "BRONZE" };
+            const savedAuthEmail = saved.authEmail || saved.user?.authEmail || currentUser?.email || "";
+            state.user = {
+                ...base.user,
+                ...(saved.user || {}),
+                username: profileRow?.username || saved.user?.username || fallbackNick,
+                vipTier: profileRow?.vip_tier || saved.user?.vipTier || "BRONZE",
+                ...(savedAuthEmail ? { authEmail: savedAuthEmail } : {})
+            };
             state.wallet = {
                 ...base.wallet,
                 ...(saved.wallet || {}),
@@ -11610,11 +11661,24 @@
                 ? (data.dartsTournament || null)
                 : (worldResetDetected ? null : (state.dartsTournament || null));
             if (!fromInitialLoad && !worldResetDetected && state.dartsTournament && incDarts) {
-                if (state.dartsTournament.id === incDarts.id && getDartsTourneyProgressScore(state.dartsTournament) > getDartsTourneyProgressScore(incDarts)) {
+                const locActive = !state.dartsTournament.completed;
+                const locHasPendingOutright = Array.isArray(state.outrightBets) && state.outrightBets.some(ob => ob && ob.status === "PENDING" && ob.league === DARTS_OUTRIGHT_LEAGUE && String(ob.edition) === String(state.dartsTournament.id));
+                const locHasOpenMatches = Array.isArray(state.sportsMatches) && state.sportsMatches.some(m => m && m.sport === "darts" && m.tournamentId === state.dartsTournament.id && m.status !== "FINISHED");
+                if (state.dartsTournament.id === incDarts.id) {
+                    if (getDartsTourneyProgressScore(state.dartsTournament) > getDartsTourneyProgressScore(incDarts)) {
+                        mergedLocalForward = true;
+                    } else {
+                        state.dartsTournament = incDarts;
+                    }
+                } else if (locActive && (locHasOpenMatches || locHasPendingOutright) && !incDarts.completed) {
+                    // Nigdy nie nadpisuj aktywnej, niedokończonej drabinki Darta innym tournamentId z opóźnionego snapshotu!
                     mergedLocalForward = true;
                 } else {
                     state.dartsTournament = incDarts;
                 }
+            } else if (!fromInitialLoad && !worldResetDetected && state.dartsTournament && !incDarts && !state.dartsTournament.completed) {
+                // Ochrona przed pustym null w incoming snapshot
+                mergedLocalForward = true;
             } else {
                 state.dartsTournament = incDarts;
             }
@@ -11845,7 +11909,8 @@
             return true;
         }
 
-        const WORLD_IDLE_PAUSE_THRESHOLD_MS = 90_000; // >90s bez żadnego aktywnego gracza => pauza nierozpoczętych meczów
+        const WORLD_IDLE_PAUSE_THRESHOLD_MS = 60_000; // >60s bez żadnego aktywnego gracza => pełna pauza nierozpoczętych meczów i liczników
+        const WORLD_HEARTBEAT_INTERVAL_MS = 20_000;
         let lastWorldHeartbeatWrittenMs = 0;
 
         function applyWorldIdleResume(nowMs = getServerNowMs()) {
@@ -11858,11 +11923,12 @@
             if (idleGapMs <= WORLD_IDLE_PAUSE_THRESHOLD_MS) {
                 return false;
             }
-            const shiftMs = Math.max(0, idleGapMs - 15_000);
+            // Dokładne wznowienie od zapisanego pozostałego czasu (zero skoków, zero zmiany kolejności i par!)
+            const shiftMs = idleGapMs;
             let shifted = false;
 
-            // Przesuń WYŁĄCZNIE nierozpoczęte mecze (SCHEDULED), aby zachowały swoje ID, pary, kolejność i pozostały czas do startu.
-            // Mecze już rozpoczęte (LIVE) NIE są przesuwane — dokończą się i poprawnie rozliczą kupony!
+            // Przesuń WYŁĄCZNIE nierozpoczęte mecze (SCHEDULED), aby zachowały swoje matchId, pary, kolejność i dokładny czas do startu.
+            // Mecze już rozpoczęte (LIVE) NIE są przesuwane — dokończą się i poprawnie rozliczą powiązane kupony!
             for (const m of state.matches || []) {
                 if (m && m.status === "SCHEDULED" && m.startTime) {
                     const t = new Date(m.startTime).getTime();
@@ -11882,7 +11948,7 @@
                 }
             }
 
-            // Zamroź również zegary startu kolejnych kolejek ligowych, Darta i NBA Play-offs
+            // Zamroź również zegary startu kolejnych kolejek ligowych, Darta i NBA (nigdy nie resetuj aktywnych drabinek!)
             if (state.leagueSys?.leagues) {
                 for (const lg of Object.values(state.leagueSys.leagues)) {
                     if (lg && Number.isFinite(Number(lg.roundBase)) && Number(lg.roundBase) > 0) {
@@ -12472,20 +12538,21 @@
                 return;
             }
 
+            const normNick = normalizeNickKey(nick);
             const techEmail = nickToTechEmail(nick);
             btn.disabled = true;
             btn.textContent = authMode === "login" ? "Logowanie..." : "Tworzenie konta...";
 
             try {
                 if (authMode === "register") {
-                    // Sprawdź, czy nick jest wolny w tabeli profiles
-                    const { data: existing, error: checkErr } = await sb
+                    // Sprawdź, czy nick jest wolny w tabeli profiles (dokładne porównanie po trim().toLowerCase())
+                    const { data: existingRows, error: checkErr } = await sb
                         .from("profiles")
-                        .select("id")
+                        .select("id, username")
                         .ilike("username", nick)
-                        .limit(1);
+                        .limit(20);
                     if (checkErr) throw checkErr;
-                    if (existing && existing.length > 0) {
+                    if ((existingRows || []).some(r => normalizeNickKey(r.username) === normNick)) {
                         errEl.textContent = "Ten nick jest już zajęty. Wybierz inny.";
                         return;
                     }
@@ -12497,7 +12564,7 @@
                     });
                     if (signUpErr) {
                         if (/already registered|exists/i.test(signUpErr.message)) {
-                            errEl.textContent = "Ten nick jest już zajęty. Zaloguj się lub wybierz inny.";
+                            errEl.textContent = "Ten nick jest już zajęty lub zarezerwowany w systemie. Wybierz inny.";
                         } else {
                             errEl.textContent = "Błąd rejestracji: " + signUpErr.message;
                         }
@@ -12520,6 +12587,8 @@
                     }
 
                     const initPlayer = createInitialPlayerState(nick);
+                    initPlayer.authEmail = authUser.email || techEmail;
+                    initPlayer.user.authEmail = initPlayer.authEmail;
                     const { error: profErr } = await sb.from("profiles").upsert({
                         id: authUser.id,
                         username: nick,
@@ -12534,23 +12603,99 @@
                     if (profErr) throw profErr;
 
                     document.getElementById("authPassInput").value = "";
+                    clearAurumSessionCaches();
                     showToast(`🎉 Witamy w AurumBet, ${nick}! Otrzymałeś 100,00 zł na start.`, "ok");
                     await enterAuthenticatedApp(authUser, nick);
                 } else {
+                    // Zawsze wyszukuj użytkownika po AKTUALNYM rekordzie w Supabase (trim().toLowerCase()), nigdy po starym cache!
+                    let matchedProfile = null;
+                    const { data: lookupRows, error: lookupErr } = await sb
+                        .from("profiles")
+                        .select("id, username, save_data")
+                        .ilike("username", nick)
+                        .limit(20);
+                    if (lookupErr) {
+                        console.warn("Nie udało się wstępnie wyszukać profilu po nicku:", lookupErr.message);
+                    } else if (Array.isArray(lookupRows)) {
+                        matchedProfile = lookupRows.find(r => normalizeNickKey(r.username) === normNick) || null;
+                    }
+
+                    if (!lookupErr && !matchedProfile) {
+                        // Brak aktualnego profilu o tym nicku — sprawdź, czy nie jest to stary (zmieniony) nick i bezwzględnie zablokuj logowanie
+                        const { data: legacyCheck, error: legacyErr } = await sb.auth.signInWithPassword({
+                            email: techEmail,
+                            password
+                        });
+                        if (!legacyErr && legacyCheck?.user) {
+                            const { data: realProf } = await sb
+                                .from("profiles")
+                                .select("id, username")
+                                .eq("id", legacyCheck.user.id)
+                                .maybeSingle();
+                            if (realProf && normalizeNickKey(realProf.username) !== normNick) {
+                                await sb.auth.signOut();
+                                clearAurumSessionCaches();
+                                errEl.textContent = "Ten nick nie jest już aktualny (został zmieniony). Zaloguj się używając swojego obecnego nicku.";
+                                return;
+                            }
+                            if (!realProf) {
+                                // Konto auth istnieje, ale brak jeszcze rekordu profiles — wpuść jako wyjątkowe odtworzenie profilu
+                                if (legacyCheck.session?.expires_at && legacyCheck.session?.expires_in) {
+                                    calibrateServerClock((Number(legacyCheck.session.expires_at) - Number(legacyCheck.session.expires_in)) * 1000, 200, "auth-login");
+                                }
+                                document.getElementById("authPassInput").value = "";
+                                clearAurumSessionCaches();
+                                showToast(`👋 Witaj ponownie, ${nick}!`, "ok");
+                                await enterAuthenticatedApp(legacyCheck.user, nick);
+                                return;
+                            }
+                        }
+                        errEl.textContent = "Nieprawidłowy nick lub hasło.";
+                        return;
+                    }
+
+                    const resolvedEmail = (
+                        matchedProfile?.save_data?.authEmail ||
+                        matchedProfile?.save_data?.user?.authEmail ||
+                        techEmail
+                    ).trim().toLowerCase();
+
                     const { data: loginData, error: loginErr } = await sb.auth.signInWithPassword({
-                        email: techEmail,
+                        email: resolvedEmail,
                         password
                     });
                     if (loginErr || !loginData.user) {
                         errEl.textContent = "Nieprawidłowy nick lub hasło.";
                         return;
                     }
+
+                    // Końcowa weryfikacja zgodności ID i aktualnego nicku w Supabase (blokada logowania na stary nick)
+                    const { data: verifyProf } = await sb
+                        .from("profiles")
+                        .select("id, username")
+                        .eq("id", loginData.user.id)
+                        .maybeSingle();
+                    if (verifyProf && normalizeNickKey(verifyProf.username) !== normNick) {
+                        await sb.auth.signOut();
+                        clearAurumSessionCaches();
+                        errEl.textContent = "Ten nick został zmieniony. Zaloguj się używając swojego aktualnego nicku.";
+                        return;
+                    }
+                    if (matchedProfile && loginData.user.id !== matchedProfile.id) {
+                        await sb.auth.signOut();
+                        clearAurumSessionCaches();
+                        errEl.textContent = "Błąd weryfikacji konta. Spróbuj ponownie.";
+                        return;
+                    }
+
                     if (loginData.session?.expires_at && loginData.session?.expires_in) {
                         calibrateServerClock((Number(loginData.session.expires_at) - Number(loginData.session.expires_in)) * 1000, 200, "auth-login");
                     }
+                    const currentNick = verifyProf?.username || matchedProfile?.username || nick;
                     document.getElementById("authPassInput").value = "";
-                    showToast(`👋 Witaj ponownie, ${nick}!`, "ok");
-                    await enterAuthenticatedApp(loginData.user, nick);
+                    clearAurumSessionCaches();
+                    showToast(`👋 Witaj ponownie, ${currentNick}!`, "ok");
+                    await enterAuthenticatedApp(loginData.user, currentNick);
                 }
             } catch (err) {
                 console.error("Błąd autoryzacji:", err);
@@ -12596,6 +12741,8 @@
 
             if (!profileRow) {
                 const initPlayer = createInitialPlayerState(resolvedNick);
+                initPlayer.authEmail = user.email || nickToTechEmail(resolvedNick);
+                initPlayer.user.authEmail = initPlayer.authEmail;
                 const nowIso = new Date().toISOString();
                 lastOwnPlayerSaveUpdatedAt = nowIso;
                 await sb.from("profiles").upsert({
@@ -12612,6 +12759,12 @@
                 mergePlayerDataIntoState({ username: resolvedNick, vip_tier: "BRONZE", balance: initPlayer.wallet.balance, biggest_single_win: 0, highest_won_odds: 0, save_data: initPlayer }, resolvedNick);
             } else {
                 mergePlayerDataIntoState(profileRow, resolvedNick);
+                // Zawsze zapisz realny authEmail w save_data dla starszych kont, aby zmiana nicku działała niezawodnie
+                const realEmail = user.email || "";
+                if (realEmail && (!profileRow.save_data?.authEmail || profileRow.save_data.authEmail !== realEmail)) {
+                    state.user.authEmail = realEmail;
+                    initialBetsReconciled = true;
+                }
             }
 
             await hydrateWorldRowFromDB(worldRes.data, worldRes.error);
@@ -12713,6 +12866,10 @@
             navigate("home");
             document.getElementById("authOverlay").style.display = "flex";
             document.getElementById("authErrorMsg").textContent = "";
+            const authNickEl = document.getElementById("authNickInput");
+            const authPassEl = document.getElementById("authPassInput");
+            if (authNickEl) authNickEl.value = "";
+            if (authPassEl) authPassEl.value = "";
             showToast("🚪 Wylogowano z konta.", "gold");
         }
 
@@ -14111,7 +14268,7 @@
                     worldChanged = true;
                 } else {
                     state.lastActiveAtMs = now;
-                    if (now - lastWorldHeartbeatWrittenMs >= 30_000) {
+                    if (now - lastWorldHeartbeatWrittenMs >= WORLD_HEARTBEAT_INTERVAL_MS) {
                         lastWorldHeartbeatWrittenMs = now;
                         worldChanged = true;
                     }
@@ -17870,21 +18027,76 @@
         }
 
         async function changeNickname() {
-            const v = document.getElementById("nicknameInput").value.trim();
+            const inputEl = document.getElementById("nicknameInput");
+            const v = (inputEl?.value || "").trim();
             if (!isValidNick(v)) return showToast("Nick musi mieć 3–20 znaków (litery, cyfry, _).", "err");
-            if (currentUser && v.toLowerCase() !== state.user.username.toLowerCase()) {
-                const { data: taken } = await sb
+            const oldNick = state.user.username;
+            const normNew = normalizeNickKey(v);
+            const normOld = normalizeNickKey(oldNick);
+
+            if (currentUser && normNew !== normOld) {
+                const { data: takenRows, error: checkErr } = await sb
                     .from("profiles")
-                    .select("id")
+                    .select("id, username")
                     .ilike("username", v)
                     .neq("id", currentUser.id)
-                    .limit(1);
-                if (taken && taken.length > 0) return showToast("Ten nick jest już zajęty przez innego gracza.", "err");
+                    .limit(20);
+                if (checkErr) return showToast("Błąd sprawdzania dostępności nicku. Spróbuj ponownie.", "err");
+                if ((takenRows || []).some(r => normalizeNickKey(r.username) === normNew)) {
+                    return showToast("Ten nick jest już zajęty przez innego gracza.", "err");
+                }
             }
+
+            // Zachowaj faktyczny email konta Supabase Auth wewnątrz rekordu profilu (logowanie zawsze po aktualnym profiles.username!)
+            const realAuthEmail = currentUser?.email || state.user.authEmail || nickToTechEmail(oldNick);
             state.user.username = v;
-            document.getElementById("nicknameInput").value = "";
-            saveState(true);
-            showToast("Zaktualizowano nick na: " + v, "ok");
+            state.user.authEmail = realAuthEmail;
+            if (inputEl) inputEl.value = "";
+
+            try {
+                // Zapisz natychmiast w tabeli profiles i poczekaj na potwierdzenie z bazy
+                if (currentUser) {
+                    const saveRes = await flushPlayerSave();
+                    // Odśwież metadane użytkownika w sesji Supabase (bezpiecznie, bez wymagania potwierdzenia e-mail)
+                    try {
+                        await sb.auth.updateUser({ data: { username: v } });
+                    } catch (_) { /* nie blokuj, źródłem prawdy jest profiles.username */ }
+                    void saveRes;
+                }
+            } catch (err) {
+                state.user.username = oldNick;
+                showToast("Nie udało się zapisać nowego nicku: " + (err?.message || "błąd bazy"), "err");
+                return;
+            }
+
+            // Wyczyść stary cache i odśwież wszystkie lokalne listy / formularz logowania
+            clearAurumSessionCaches();
+            if (currentUser) {
+                for (const list of [leaderboardProfiles, communityProfiles, adminProfilesList]) {
+                    if (!Array.isArray(list)) continue;
+                    const row = list.find(p => p && p.id === currentUser.id);
+                    if (row) row.username = v;
+                }
+                if (state.leaderboardLeaders && typeof state.leaderboardLeaders === "object") {
+                    let ldrChanged = false;
+                    for (const l of Object.values(state.leaderboardLeaders)) {
+                        if (l && l.userId === currentUser.id && l.username !== v) {
+                            l.username = v;
+                            ldrChanged = true;
+                        }
+                    }
+                    if (ldrChanged) saveWorldState(false);
+                }
+                if (viewedProfileUserId === currentUser.id && viewedProfileRow) {
+                    viewedProfileRow.username = v;
+                }
+            }
+            const authNickEl = document.getElementById("authNickInput");
+            if (authNickEl) authNickEl.value = v;
+            const profileSec = document.getElementById("tab-profile");
+            if (profileSec) delete profileSec.dataset.sig;
+
+            showToast(`✅ Zaktualizowano nick na: ${v}. Przy kolejnym logowaniu używaj nowego nicku.`, "ok");
             renderAll();
         }
 
@@ -25098,8 +25310,10 @@
                 fg3M: [box.fg3M[0], box.fg3M[1]],
                 fg3A: [box.fg3A[0], box.fg3A[1]],
                 ftM: [box.ftM[0], box.ftM[1]],
+                ftA: [box.ftA ? box.ftA[0] : box.ftM[0], box.ftA ? box.ftA[1] : box.ftM[1]],
                 reb: [box.reb[0], box.reb[1]],
-                to: [box.to[0], box.to[1]]
+                to: [box.to[0], box.to[1]],
+                fouls: [box.fouls ? box.fouls[0] : 0, box.fouls ? box.fouls[1] : 0]
             };
         }
 
@@ -25232,38 +25446,127 @@
             const runningQ = Array.from({ length: periodCount }, () => ({ home: 0, away: 0 }));
             const events = [];
 
-            const box = { fg2M: [0, 0], fg2A: [0, 0], fg3M: [0, 0], fg3A: [0, 0], ftM: [0, 0], reb: [0, 0], to: [0, 0] };
+            const box = { fg2M: [0, 0], fg2A: [0, 0], fg3M: [0, 0], fg3A: [0, 0], ftM: [0, 0], ftA: [0, 0], reb: [0, 0], to: [0, 0], fouls: [0, 0] };
             let missSeq = 0;
             const regQMs = (durationMs - otDurationMs) / 4;
+
+            // Helper: generuje realistyczną sekwencję rzutów osobistych wg przepisów NBA (and-one, faul na 2 pkt, faul na 3 pkt, bonus drużynowy)
+            const expandQuarterPlays = (team, targetPts, qIdx, rngFn) => {
+                const plays = [];
+                let rem = targetPts;
+                let foulsDrawn = 0;
+                const ftPool = [];
+                // Podziel punkty na kosze z gry + trafione rzuty osobiste tak, aby suma była w 100% równa targetPts!
+                while (rem > 0) {
+                    const r = rngFn();
+                    if (rem >= 3 && r < 0.28) {
+                        plays.push({ team, type: "SCORE", points: 3 });
+                        rem -= 3;
+                    } else if (rem >= 2 && r < 0.80) {
+                        plays.push({ team, type: "SCORE", points: 2 });
+                        rem -= 2;
+                    } else {
+                        ftPool.push(1);
+                        rem -= 1;
+                    }
+                }
+                // Rozłóż trafione 1-punktowe rzuty osobiste na autentyczne wizyty na linii:
+                // - and-one (1 FT po celnym koszu)
+                // - 2 FT po faulu na 2 pkt lub w bonusie drużynowym (5. faul w kwarcie / 2. w ostatnich 2:00)
+                // - 3 FT po faulu na rzucie za 3 pkt
+                let ftLeft = ftPool.length;
+                const out = [];
+                for (let i = 0; i < plays.length; i++) {
+                    const p = plays[i];
+                    out.push(p);
+                    // Okazjonalnie and-one po celnym koszu za 2 (lub rzadziej za 3)
+                    if (ftLeft > 0 && p.type === "SCORE" && p.points >= 2 && rngFn() < (p.points === 2 ? 0.28 : 0.08)) {
+                        foulsDrawn++;
+                        ftLeft--;
+                        out.push({ team, type: "FT_SEQ", ftTotal: 1, makes: [true], ftReason: p.points === 3 ? "AND_ONE_3" : "AND_ONE_2", isAndOne: true });
+                    }
+                }
+                while (ftLeft > 0) {
+                    foulsDrawn++;
+                    if (ftLeft >= 3 && rngFn() < 0.24) {
+                        const missIdx = rngFn() < 0.35 ? Math.floor(rngFn() * 3) : -1;
+                        if (missIdx >= 0) {
+                            const makes = [true, true, true, true];
+                            makes[missIdx] = false;
+                            // 3 FT z 1 pudłem -> zostawimy 3 próby (2 trafione + 1 pudło), reszta FT zostaje w ftLeft!
+                            ftLeft -= 2;
+                            out.push({ team, type: "FT_SEQ", ftTotal: 3, makes: [missIdx !== 0, missIdx !== 1, missIdx !== 2], ftReason: "FOUL_3" });
+                        } else {
+                            ftLeft -= 3;
+                            out.push({ team, type: "FT_SEQ", ftTotal: 3, makes: [true, true, true], ftReason: "FOUL_3" });
+                        }
+                    } else if (ftLeft >= 2) {
+                        const isBonus = foulsDrawn >= 5 || (qIdx === 4 && foulsDrawn >= 2);
+                        ftLeft -= 2;
+                        out.push({ team, type: "FT_SEQ", ftTotal: 2, makes: [true, true], ftReason: isBonus ? "BONUS" : "FOUL_2", isBonus });
+                    } else {
+                        // 1 trafiony FT => albo 1/2 (z walką na desce po pudle!), albo and-one
+                        const isBonus = foulsDrawn >= 5 || (qIdx === 4 && foulsDrawn >= 2);
+                        ftLeft -= 1;
+                        const firstMake = rngFn() < 0.55;
+                        out.push({ team, type: "FT_SEQ", ftTotal: 2, makes: [firstMake, !firstMake], ftReason: isBonus ? "BONUS" : "FOUL_2", isBonus });
+                    }
+                }
+                // Dodaj czasem wizytę 0/2 lub 1/2? (0/2 nie zmienia wyniku — dodaj 1x na kwartę w 1Q-4Q dla realizmu zbiórki po FT)
+                if (qIdx < 4 && rngFn() < 0.55) {
+                    const isBonus = foulsDrawn >= 4;
+                    out.splice(Math.min(out.length, 3), 0, {
+                        team, type: "FT_SEQ", ftTotal: 2, makes: [false, false],
+                        ftReason: isBonus ? "BONUS" : "FOUL_2", isBonus, forceRebBattle: true
+                    });
+                }
+                return out;
+            };
 
             for (let q = 0; q < periodCount; q++) {
                 const periodSeconds = q === 4 ? 300 : 720;
                 const homeTargetHoop = q < 2 ? "RIGHT" : "LEFT";
                 const awayTargetHoop = q < 2 ? "LEFT" : "RIGHT";
-                const hPts = splitBasketballPoints(homeQuarter[q], rng);
-                const aPts = splitBasketballPoints(awayQuarter[q], rng);
+                const hPlays = expandQuarterPlays("HOME", homeQuarter[q], q, rng);
+                const aPlays = expandQuarterPlays("AWAY", awayQuarter[q], q, rng);
+                const teamFoulsQ = [0, 0]; // [faulów popełnionych przez HOME, faulów popełnionych przez AWAY]
+                const teamFoulsLast2 = [0, 0];
 
                 const seqRaw = [];
-                const maxLen = Math.max(hPts.length, aPts.length);
-                const offRebSlotH = q < 4 ? (2 + Math.floor(rng() * Math.max(1, hPts.length - 3))) : -1;
-                const offRebSlotA = q < 4 ? (2 + Math.floor(rng() * Math.max(1, aPts.length - 3))) : -1;
+                const maxLen = Math.max(hPlays.length, aPlays.length);
+                const offRebSlotH = q < 4 ? (2 + Math.floor(rng() * Math.max(1, hPlays.length - 3))) : -1;
+                const offRebSlotA = q < 4 ? (2 + Math.floor(rng() * Math.max(1, aPlays.length - 3))) : -1;
+                const pushPlay = (pl, isOffSlot) => {
+                    if (!pl) return;
+                    if (pl.type === "FT_SEQ") {
+                        for (let fi = 0; fi < pl.ftTotal; fi++) {
+                            const made = !!pl.makes[fi];
+                            const isLastFt = fi === pl.ftTotal - 1;
+                            seqRaw.push({
+                                team: pl.team,
+                                type: made ? "FT_MAKE" : "FT_MISS",
+                                points: made ? 1 : 0,
+                                ftNum: fi + 1,
+                                ftTotal: pl.ftTotal,
+                                ftReason: pl.ftReason,
+                                isAndOne: !!pl.isAndOne,
+                                isBonus: !!pl.isBonus,
+                                isLastFt,
+                                isOffReb: !made && isLastFt && rng() < 0.24
+                            });
+                        }
+                        return;
+                    }
+                    if (q < 4 && pl.points === 2 && isOffSlot) {
+                        seqRaw.push({ team: pl.team, points: 0, type: "MISS_REB", isOffReb: true });
+                        seqRaw.push({ team: pl.team, points: 2, type: "SCORE", isPutback: true });
+                    } else {
+                        seqRaw.push(pl);
+                    }
+                };
                 for (let k = 0; k < maxLen; k++) {
-                    if (k < hPts.length) {
-                        if (q < 4 && hPts[k] === 2 && k === offRebSlotH) {
-                            seqRaw.push({ team: "HOME", points: 0, type: "MISS_REB", isOffReb: true });
-                            seqRaw.push({ team: "HOME", points: 2, type: "SCORE", isPutback: true });
-                        } else {
-                            seqRaw.push({ team: "HOME", points: hPts[k], type: "SCORE" });
-                        }
-                    }
-                    if (k < aPts.length) {
-                        if (q < 4 && aPts[k] === 2 && k === offRebSlotA) {
-                            seqRaw.push({ team: "AWAY", points: 0, type: "MISS_REB", isOffReb: true });
-                            seqRaw.push({ team: "AWAY", points: 2, type: "SCORE", isPutback: true });
-                        } else {
-                            seqRaw.push({ team: "AWAY", points: aPts[k], type: "SCORE" });
-                        }
-                    }
+                    if (k < hPlays.length) pushPlay(hPlays[k], k === offRebSlotH);
+                    if (k < aPlays.length) pushPlay(aPlays[k], k === offRebSlotA);
                     if (k % 6 === 2 && q < 4) seqRaw.push({ team: rng() < 0.5 ? "HOME" : "AWAY", points: 0, type: "MISS_REB" });
                     if (k % 10 === 4 && q < 4) seqRaw.push({ team: rng() < 0.5 ? "HOME" : "AWAY", points: 0, type: "TURNOVER" });
                 }
@@ -25279,15 +25582,16 @@
                 const qSteps = [];
                 seqRaw.forEach((act, idx) => {
                     const hoop = act.team === "HOME" ? homeTargetHoop : awayTargetHoop;
-                    // Spokojniejsze tempo: rzadsze pojedyncze fazy przygotowania, dzięki czemu każda akcja ma ok. 4–5 s czasu ekranowego
                     if (act.type === "SCORE" && act.points >= 2 && !act.isPutback && idx % 4 === 0) {
                         const prepKinds = ["ADVANCE", "PASS", "SCREEN"];
                         const pk = prepKinds[(idx + q) % prepKinds.length];
                         qSteps.push({ ...act, isPrep: true, actionKind: pk, hoop, slot: idx, weight: 1.15 });
                     }
-                    const stepWeight = act.type === "SCORE"
-                        ? (act.points === 1 ? 0.78 : act.isPutback ? 1.25 : 1.50)
-                        : 1.15;
+                    const stepWeight = act.type === "FT_MAKE" || act.type === "FT_MISS"
+                        ? (act.isLastFt ? 0.92 : 0.72)
+                        : act.type === "SCORE"
+                            ? (act.isPutback ? 1.25 : 1.50)
+                            : 1.15;
                     qSteps.push({ ...act, isPrep: false, hoop, slot: idx, weight: stepWeight });
                 });
 
@@ -25327,7 +25631,53 @@
                         return;
                     }
 
-                    if (stItem.type === "SCORE") {
+                    if (stItem.type === "FT_MAKE" || stItem.type === "FT_MISS") {
+                        const oppTi = 1 - ti;
+                        if (stItem.ftNum === 1) {
+                            teamFoulsQ[oppTi]++;
+                            box.fouls[oppTi]++;
+                            if (clockSec <= 120) teamFoulsLast2[oppTi]++;
+                        }
+                        const inBonus = !!(stItem.isBonus || teamFoulsQ[oppTi] >= 5 || (clockSec <= 120 && teamFoulsLast2[oppTi] >= 2));
+                        box.ftA[ti]++;
+                        const made = stItem.type === "FT_MAKE";
+                        if (made) {
+                            box.ftM[ti]++;
+                            if (stItem.team === "HOME") { scoreH += 1; runningQ[q].home += 1; }
+                            else { scoreA += 1; runningQ[q].away += 1; }
+                        } else if (stItem.isLastFt) {
+                            if (stItem.isOffReb) box.reb[ti]++;
+                            else box.reb[oppTi]++;
+                        }
+                        const reasonTxt = stItem.isAndOne
+                            ? "AND-ONE! (faul przy celnym rzucie)"
+                            : stItem.ftReason === "FOUL_3"
+                                ? "Faul przy rzucie za 3 pkt"
+                                : inBonus
+                                    ? `Bonus drużynowy (${teamFoulsQ[oppTi]}. faul)`
+                                    : "Faul przy rzucie za 2 pkt";
+                        const desc = made
+                            ? `✨ ${teamNm} — rzut wolny ${stItem.ftNum}/${stItem.ftTotal} CELNY! (${reasonTxt}) (+1)`
+                            : stItem.isLastFt
+                                ? (stItem.isOffReb
+                                    ? `💥 ${teamNm} pudłuje rzut wolny ${stItem.ftNum}/${stItem.ftTotal}, ale wyrywa ZBIÓRKĘ W ATAKU!`
+                                    : `💥 ${teamNm} pudłuje rzut wolny ${stItem.ftNum}/${stItem.ftTotal} — walka na deskach, zbiórka: ${oppNm}!`)
+                                : `💥 ${teamNm} pudłuje rzut wolny ${stItem.ftNum}/${stItem.ftTotal} (${reasonTxt}) — piłka martwa`;
+                        events.push({
+                            at: atMs, period: q + 1, clock: fmtClock(clockSec), clockSec,
+                            homeScore: scoreH, awayScore: scoreA,
+                            quarterScores: runningQ.map(x => ({ ...x })),
+                            team: stItem.team, points: made ? 1 : 0, actionKind: stItem.type,
+                            ftNum: stItem.ftNum, ftTotal: stItem.ftTotal,
+                            ftReason: stItem.ftReason, isAndOne: !!stItem.isAndOne,
+                            isBonus: inBonus, isLastFt: !!stItem.isLastFt,
+                            isOffReb: !!stItem.isOffReb, teamFoulsDef: teamFoulsQ[oppTi],
+                            isClutch,
+                            description: `${isClutch ? "⏱️ CLUTCH · " : ""}${desc}`,
+                            court: buildNBACourtFrame(stItem.team, made ? "FT_MAKE" : "REBOUND", stItem.hoop, stItem.slot),
+                            box: cloneNBABox(box)
+                        });
+                    } else if (stItem.type === "SCORE") {
                         if (stItem.team === "HOME") { scoreH += stItem.points; runningQ[q].home += stItem.points; }
                         else { scoreA += stItem.points; runningQ[q].away += stItem.points; }
 
@@ -25826,13 +26176,16 @@
 
             ensureSportsHistoryState();
             if (advanceDartsTournament(now)) changed = true;
-            if (state.dartsTournament?.completed && Number(state.dartsTournament.nextTournamentAt || 0) > now + DARTS_TOURNAMENT_COOLDOWN_MS) {
-                state.dartsTournament.nextTournamentAt = now + DARTS_TOURNAMENT_COOLDOWN_MS;
+            const dartsT = state.dartsTournament;
+            if (dartsT?.completed && Number(dartsT.nextTournamentAt || 0) > now + DARTS_TOURNAMENT_COOLDOWN_MS) {
+                dartsT.nextTournamentAt = now + DARTS_TOURNAMENT_COOLDOWN_MS;
                 changed = true;
             }
-            const activeDarts = state.dartsTournament && !state.dartsTournament.completed;
-            const hasUnfinishedDartsMatches = activeDarts && state.sportsMatches.some(m => m.sport === "darts" && m.tournamentId === state.dartsTournament.id && m.status !== "FINISHED");
-            if (!activeDarts && !hasUnfinishedDartsMatches && (!state.dartsTournament || now >= Number(state.dartsTournament.nextTournamentAt || 0))) {
+            const dartsActiveIncomplete = !!(dartsT && !dartsT.completed);
+            const dartsHasBracket = !!(dartsActiveIncomplete && Array.isArray(dartsT.rounds?.r32) && dartsT.rounds.r32.length === 16);
+            const dartsHasOpenMatches = !!(dartsActiveIncomplete && state.sportsMatches.some(m => m.sport === "darts" && m.tournamentId === dartsT.id && m.status !== "FINISHED"));
+            // Nigdy nie resetuj aktywnej drabinki Darta z powiązanymi meczami lub nierozliczonymi rundami!
+            if (!dartsActiveIncomplete && !dartsHasOpenMatches && !dartsHasBracket && (!dartsT || now >= Number(dartsT.nextTournamentAt || 0))) {
                 createDartsTournament(now);
                 changed = true;
             }
@@ -27683,6 +28036,9 @@
                 cardKind: k1.cardKind || k0.cardKind || "",
                 cardX: k1.cardX ?? k0.cardX ?? bx,
                 cardY: k1.cardY ?? k0.cardY ?? by,
+                foulShock: !!(k1.foulShock || (rawT < 0.45 && k0.foulShock)),
+                offsideLineX: Number.isFinite(k1.offsideLineX) ? k1.offsideLineX : (Number.isFinite(k0.offsideLineX) ? k0.offsideLineX : null),
+                offsideFlag: !!(k1.offsideFlag || (rawT > 0.72 && k0.offsideFlag)),
                 postShock: !!(k1.postShock || (rawT > 0.85 && k0.postShock)),
                 blockFlash: !!(k1.blockFlash && rawT > 0.55)
             };
@@ -27889,18 +28245,40 @@
                     { t: 0.72, att: sDrive, def: dDrive, bx: sDrive[0][0], by: sDrive[0][1], bz: 0, carrier: 0, dribbleAmp: 2.2, phaseText: "⚡ Wyjście kozłującego ciasno po postawionej zasłonie!" },
                     { t: 1.0, att: sRoll, def: dRoll, bx: sRoll[0][0], by: sRoll[0][1], bz: 0, carrier: 0, dribbleAmp: 1.8, isTension: true, phaseText: "⚡ Ścięcie centra pod obręcz — szukanie podania" }
                 ];
-            } else if (kind === "FT_MAKE") {
+            } else if (kind === "FT_MAKE" || kind === "FT_MISS") {
                 const ftX = sx(695);
-                const ftOff = [[sx(560), 235], [ftX, 235], [sx(752), 146], [sx(788), 324], [sx(752), 324]];
-                const ftDef = [[sx(560), 185], [sx(788), 146], [sx(820), 146], [sx(820), 324], [sx(748), 146]];
+                const ftOff = [[sx(560), 235], [ftX, 235], [sx(754), 146], [sx(788), 324], [sx(754), 324]];
+                const ftDef = [[sx(560), 186], [sx(790), 146], [sx(820), 146], [sx(820), 324], [sx(744), 146]];
                 const ftPrep = ftOff.map((p, i) => i === 1 ? [sx(684), 235] : p);
-                kfs = [
-                    { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}✨ Przygotowanie na linii rzutów wolnych` },
-                    { t: 0.32, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, dribbleAmp: 1.2, phaseText: "✨ Ustawienie stóp na linii rzutów wolnych" },
-                    { t: 0.58, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Chwila skupienia na linii — oddech strzelca..." },
-                    { t: 0.96, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.72, curveY: -22, phaseText: "✨ Celny rzut wolny (+1)!" },
-                    { t: 1.0, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "✨ Rzut wolny w koszu (+1)!" }
-                ];
+                const ftLbl = ev?.ftTotal ? `rzut wolny ${ev.ftNum || 1}/${ev.ftTotal}` : "rzut wolny";
+                const bTag = ev?.isAndOne ? "AND-ONE · " : ev?.isBonus ? "BONUS · " : "";
+                if (kind === "FT_MAKE") {
+                    kfs = [
+                        { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}${bTag}✨ Ustawienie na linii — ${ftLbl}` },
+                        { t: 0.30, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, dribbleAmp: 1.2, phaseText: `${bTag}✨ Skupienie przed rzutem (${ftLbl})` },
+                        { t: 0.56, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Chwila ciszy w hali — wyskok i wypuszczenie..." },
+                        { t: 0.94, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.72, curveY: -22, phaseText: `✨ Celny ${ftLbl} (+1)!` },
+                        { t: 1.0, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: `✨ ${bTag}${ftLbl.toUpperCase()} W KOSZU (+1)!` }
+                    ];
+                } else if (ev?.isLastFt) {
+                    const rebOff = ftOff.map((p, i) => i === 4 ? [sx(796), 220] : i === 2 ? [sx(776), 192] : p);
+                    const rebDef = ftDef.map((p, i) => i === 4 ? [sx(810), 246] : i === 1 ? [sx(786), 206] : p);
+                    kfs = [
+                        { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}${bTag}✨ Ostatni ${ftLbl} — walka na blokach` },
+                        { t: 0.36, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Oddech strzelca — wysocy gotowi do zastawienia (box-out)..." },
+                        { t: 0.68, att: rebOff, def: rebDef, bx: basketX, by: basketY, bz: 0.25, carrier: -1, trailKind: "MISS", ballEase: "linear", arcZ: 0.70, curveY: -20, phaseText: "💥 Pudło od obręczy — piłka wraca w grę!" },
+                        ev?.isOffReb
+                            ? { t: 1.0, att: rebOff, def: rebDef, bx: rebOff[4][0], by: rebOff[4][1], bz: 0.20, carrier: 4, trailKind: "REBOUND", ballEase: "fast", arcZ: 0.28, phaseText: "🔁 Zbiórka w ataku po nietrafionym wolnym!" }
+                            : { t: 1.0, att: rebOff, def: rebDef, bx: rebDef[4][0], by: rebDef[4][1], bz: 0.08, carrier: 9, trailKind: "REBOUND", ballEase: "fast", arcZ: 0.30, phaseText: "🛡️ Obrona wygrywa walkę na tablicy po wolnym!" }
+                    ];
+                } else {
+                    kfs = [
+                        { t: 0.0, att: ftPrep, def: ftDef, bx: ftPrep[1][0], by: 235, bz: 0, carrier: 1, phaseText: `${clutchNote}${bTag}✨ Próba z linii — ${ftLbl}` },
+                        { t: 0.44, att: ftOff, def: ftDef, bx: ftX, by: 235, bz: 0, carrier: 1, isTension: true, phaseText: "⏳ Wypuszczenie piłki z linii rzutów wolnych..." },
+                        { t: 0.80, att: ftOff, def: ftDef, bx: basketX, by: basketY, bz: 0.22, carrier: -1, trailKind: "MISS", ballEase: "linear", arcZ: 0.70, curveY: -18, phaseText: `💥 Niecelny ${ftLbl} — piłka martwa` },
+                        { t: 1.0, att: ftOff, def: ftDef, bx: sx(764), by: 235, bz: 0.12, carrier: -1, phaseText: "⚖️ Sędzia podaje piłkę na kolejną próbę" }
+                    ];
+                }
             } else if (kind === "SHOT_3_MAKE") {
                 const v = variant % 6;
                 if (v === 0) {
@@ -28132,11 +28510,19 @@
             if (prevEv.period !== nextEv.period || (prevEv.period <= 2 && nextEv.period > 2)) {
                 return { needsCut: true, label: `🏀 Aurum TV · Q${nextEv.period}` };
             }
-            if (nextEv.actionKind === "FT_MAKE") {
-                return { needsCut: true, label: `🏀 Aurum TV · ${getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam)}` };
+            if (nextEv.actionKind === "FT_MAKE" || nextEv.actionKind === "FT_MISS") {
+                if (prevEv.actionKind === "FT_MAKE" || prevEv.actionKind === "FT_MISS") {
+                    if (!prevEv.isLastFt && prevEv.team === nextEv.team) {
+                        return { needsCut: false, pLast: null, prevCarrier: 1 };
+                    }
+                }
+                return { needsCut: true, label: `⚖️ RZUTY WOLNE · ${getNBATeamShort(nextEv.team === "HOME" ? match.homeTeam : match.awayTeam)}` };
             }
-            if (prevEv.actionKind === "FT_MAKE") {
-                return { needsCut: true, label: `🏀 Aurum TV` };
+            if ((prevEv.actionKind === "FT_MAKE" || prevEv.actionKind === "FT_MISS") && prevEv.isLastFt) {
+                if (prevEv.actionKind === "FT_MISS" && prevEv.isOffReb && nextEv.team === prevEv.team) {
+                    return { needsCut: false, pLast: null, prevCarrier: 4 };
+                }
+                return { needsCut: true, label: `🏀 WZNOWIENIE GRY` };
             }
             const isPrevScore = ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind);
             const endInfo = getNBAEventEndInfo(prevEv);
@@ -28550,8 +28936,10 @@
                 ? `<div class="live-stats-strip mt-2">
                     <div><span class="muted">Za 3 pkt</span><strong>${box.fg3M[0]}/${box.fg3A[0]} – ${box.fg3M[1]}/${box.fg3A[1]}</strong></div>
                     <div><span class="muted">Za 2 pkt</span><strong>${box.fg2M[0]}/${box.fg2A[0]} – ${box.fg2M[1]}/${box.fg2A[1]}</strong></div>
+                    <div><span class="muted">Wolne</span><strong>${box.ftM[0]}/${box.ftA ? box.ftA[0] : box.ftM[0]} – ${box.ftM[1]}/${box.ftA ? box.ftA[1] : box.ftM[1]}</strong></div>
                     <div><span class="muted">Zbiórki</span><strong>${box.reb[0]} – ${box.reb[1]}</strong></div>
                     <div><span class="muted">Straty</span><strong>${box.to[0]} – ${box.to[1]}</strong></div>
+                    ${box.fouls ? `<div><span class="muted">Faule</span><strong>${box.fouls[0]} – ${box.fouls[1]}</strong></div>` : ""}
                    </div>`
                 : "";
             const h2h = getNBAH2HView(match.homeTeam, match.awayTeam);
@@ -28658,48 +29046,56 @@
             "4-3-3": {
                 name: "4-3-3",
                 roles: ["GK", "LB", "LCB", "RCB", "RB", "LCM", "CDM", "RCM", "LW", "ST", "RW"],
+                numbers: [1, 3, 5, 4, 2, 8, 6, 10, 11, 9, 7],
                 att: [[68, 250], [250, 82], [228, 194], [228, 306], [250, 418], [412, 148], [362, 250], [416, 352], [586, 84], [634, 250], [586, 416]],
                 def: [[58, 250], [214, 108], [200, 204], [200, 296], [214, 392], [352, 148], [336, 250], [352, 352], [488, 142], [516, 250], [488, 358]]
             },
             "4-2-3-1": {
                 name: "4-2-3-1",
                 roles: ["GK", "LB", "LCB", "RCB", "RB", "LDM", "CAM", "RDM", "LW", "ST", "RW"],
+                numbers: [1, 3, 5, 4, 2, 6, 10, 8, 11, 9, 7],
                 att: [[68, 250], [248, 84], [226, 194], [226, 306], [248, 416], [364, 194], [520, 250], [364, 306], [548, 92], [638, 250], [548, 408]],
                 def: [[58, 250], [210, 104], [198, 204], [198, 296], [210, 396], [326, 196], [420, 250], [326, 304], [362, 108], [506, 250], [362, 392]]
             },
             "4-4-2": {
                 name: "4-4-2",
                 roles: ["GK", "LB", "LCB", "RCB", "RB", "LCM", "RCM", "ST2", "LM", "ST", "RM"],
+                numbers: [1, 3, 5, 4, 2, 6, 8, 10, 11, 9, 7],
                 att: [[68, 250], [240, 88], [222, 194], [222, 306], [240, 412], [408, 198], [408, 302], [612, 298], [456, 86], [626, 202], [456, 414]],
                 def: [[58, 250], [204, 108], [194, 204], [194, 296], [204, 392], [338, 198], [338, 302], [482, 286], [352, 104], [488, 214], [352, 396]]
             },
             "3-5-2": {
                 name: "3-5-2",
                 roles: ["GK", "LCB", "CB", "RCB", "LWB", "LCM", "CDM", "RCM", "RWB", "ST", "ST2"],
+                numbers: [1, 5, 4, 13, 3, 8, 6, 10, 2, 9, 11],
                 att: [[68, 250], [222, 152], [210, 250], [222, 348], [398, 66], [442, 166], [356, 250], [442, 334], [398, 434], [626, 200], [614, 302]],
                 def: [[58, 250], [202, 174], [194, 250], [202, 326], [244, 88], [344, 172], [326, 250], [344, 328], [244, 412], [486, 214], [482, 286]]
             },
             "3-4-2-1": {
                 name: "3-4-2-1",
                 roles: ["GK", "LCB", "CB", "RCB", "LWB", "LDM", "RDM", "RWB", "LAM", "ST", "RAM"],
+                numbers: [1, 5, 4, 13, 3, 6, 8, 2, 11, 9, 10],
                 att: [[68, 250], [226, 150], [212, 250], [226, 350], [404, 68], [374, 198], [374, 302], [404, 432], [534, 164], [634, 250], [534, 336]],
                 def: [[58, 250], [204, 174], [196, 250], [204, 326], [246, 90], [328, 198], [328, 302], [246, 410], [420, 170], [496, 250], [420, 330]]
             },
             "5-3-2": {
                 name: "5-3-2",
                 roles: ["GK", "LWB", "LCB", "CB", "RCB", "RWB", "LCM", "CDM", "RCM", "ST", "ST2"],
+                numbers: [1, 3, 5, 4, 13, 2, 8, 6, 10, 9, 11],
                 att: [[66, 250], [344, 72], [216, 158], [204, 250], [216, 342], [344, 428], [412, 166], [348, 250], [412, 334], [608, 202], [596, 298]],
                 def: [[56, 250], [218, 90], [192, 172], [184, 250], [192, 328], [218, 410], [318, 172], [308, 250], [318, 328], [468, 214], [464, 286]]
             },
             "4-1-4-1": {
                 name: "4-1-4-1",
                 roles: ["GK", "LB", "LCB", "RCB", "RB", "LCM", "CDM", "RCM", "LM", "ST", "RM"],
+                numbers: [1, 3, 5, 4, 2, 8, 6, 10, 11, 9, 7],
                 att: [[68, 250], [246, 86], [224, 194], [224, 306], [246, 414], [472, 184], [348, 250], [472, 316], [498, 86], [630, 250], [498, 414]],
                 def: [[58, 250], [208, 108], [196, 204], [196, 296], [208, 392], [354, 186], [296, 250], [354, 314], [372, 102], [500, 250], [372, 398]]
             },
             "4-3-1-2": {
                 name: "4-3-1-2",
                 roles: ["GK", "LB", "LCB", "RCB", "RB", "LCM", "CDM", "RCM", "CAM", "ST", "ST2"],
+                numbers: [1, 3, 5, 4, 2, 8, 6, 14, 10, 9, 11],
                 att: [[68, 250], [258, 84], [226, 194], [226, 306], [258, 416], [418, 152], [356, 250], [418, 348], [526, 250], [628, 198], [618, 302]],
                 def: [[58, 250], [212, 112], [198, 204], [198, 296], [212, 388], [336, 166], [312, 250], [336, 334], [420, 250], [492, 212], [488, 288]]
             }
@@ -29360,14 +29756,20 @@
             if (beat.isSwitch) by += Math.sin(t * Math.PI) * (beat.endSnap.by > 250 ? -18 : 18);
 
             const zoneKind = beat.zoneKind || "MID";
-            const paceMul = zoneKind === "BUILD" ? 0.90 : zoneKind === "ATT" ? 1.16 : 1.04;
-            const lifeAmp = zoneKind === "BUILD" ? 1.5 : zoneKind === "ATT" ? 2.6 : 2.0;
-            const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 1.35 : zoneKind === "ATT" ? 2.05 : 1.68);
+            // Realistyczne zmęczenie w końcówce meczu (po 70' nieco wolniejszy ruch bez piłki, bardziej zwarty blok)
+            const fatigue = exactDisplayMin > 70 ? (1 - sportClamp((exactDisplayMin - 70) / 80, 0, 0.22)) : 1.0;
+            const paceMul = (zoneKind === "BUILD" ? 0.90 : zoneKind === "ATT" ? 1.16 : 1.04) * fatigue;
+            const lifeAmp = (zoneKind === "BUILD" ? 1.4 : zoneKind === "ATT" ? 2.5 : 1.9) * fatigue;
+            const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 1.32 : zoneKind === "ATT" ? 2.0 : 1.64);
             for (let i = 1; i < 11; i++) {
-                h[i][0] = sportClamp(h[i][0] + Math.sin(lifePh + i * 1.9) * lifeAmp, 52, 848);
-                h[i][1] = sportClamp(h[i][1] + Math.cos(lifePh * 0.85 + i * 2.3) * (lifeAmp * 1.1), 44, 456);
-                a[i][0] = sportClamp(a[i][0] + Math.sin(lifePh * 0.92 + i * 2.7) * lifeAmp, 52, 848);
-                a[i][1] = sportClamp(a[i][1] + Math.cos(lifePh * 0.8 + i * 1.5) * (lifeAmp * 1.1), 44, 456);
+                const bx = bxRefForMicroRun(bx, beat.endSnap.bx);
+                // Celowe pokazywanie się do podania zamiast losowego kołysania
+                const towardH = (beat.toTeam === "H" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (bx - h[i][0]) * 0.012)) : 0;
+                const towardA = (beat.toTeam === "A" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (bx - a[i][0]) * 0.012)) : 0;
+                h[i][0] = sportClamp(h[i][0] + Math.sin(lifePh + i * 1.9) * lifeAmp + towardH, 52, 848);
+                h[i][1] = sportClamp(h[i][1] + Math.cos(lifePh * 0.85 + i * 2.3) * (lifeAmp * 1.05), 44, 456);
+                a[i][0] = sportClamp(a[i][0] + Math.sin(lifePh * 0.92 + i * 2.7) * lifeAmp + towardA, 52, 848);
+                a[i][1] = sportClamp(a[i][1] + Math.cos(lifePh * 0.8 + i * 1.5) * (lifeAmp * 1.05), 44, 456);
             }
 
             const bz = 4 * (beat.arcZ || 0.12) * t * (1 - t);
@@ -29391,6 +29793,10 @@
                 isGoal: false,
                 fastBall: beat.isSwitch || beat.isTurnover
             };
+        }
+
+        function bxRefForMicroRun(bx, endBx) {
+            return Number.isFinite(endBx) ? endBx : bx;
         }
 
         function getFootballChoreographyWindows(match) {
@@ -29684,30 +30090,128 @@
                     { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(725), by: ev.type === "GOAL" ? fkTargetY : 250 - flY * 62, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Piłka za linią końcową` }
                 ];
             } else if (ev.type === "YELLOW" || ev.type === "RED") {
-                const sh0 = snapShape(12, flY * 28, rCDM);
-                const sh1 = snapShape(28, flY * 32, shootMidIdx);
-                sh1.att[shootMidIdx] = [ax(476), 250 + flY * 62];
-                const fx = ax(488 + ((seed % 110) - 55)), fy = 250 + flY * 68;
-                const sh2 = cloneSnap(sh1);
-                sh2.att[shootMidIdx] = [fx - (attAttacksRight ? 10 : -10), fy];
-                sh2.def[dCDM] = [fx + (attAttacksRight ? 10 : -10), fy + 6];
-                kfs = [
-                    { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Zagęszczenie środka — wyjście pod pressingiem` },
-                    { t: 0.28, att: sh0.att, def: sh0.def, bx: sh0.att[shootMidIdx][0], by: sh0.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", phaseText: `${mTag} · Zagranie do pomocnika w środkowej strefie` },
-                    { t: 0.54, att: sh1.att, def: sh1.def, bx: sh1.att[shootMidIdx][0], by: sh1.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, dribbleAmp: 2.2, phaseText: `${mTag} · Prowadzenie piłki — obrońca doskakuje z pressingu` },
-                    { t: 0.72, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, isTension: true, phaseText: `${mTag} · Spóźniony wślizg — gwizdek sędziego!` },
-                    { t: 0.84, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${ev.label}` },
-                    { t: 1.0, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${ev.label}` }
-                ];
+                // Choreografia dopasowana 1:1 do typu przewinienia (spóźniony wślizg, przerwanie kontry, faul taktyczny, walka bark w bark)
+                const cause = ev.cause || (ev.type === "RED" ? "STOP_COUNTER" : ["LATE_TACKLE", "TACTICAL", "STOP_COUNTER", "SHOULDER_DUEL"][seed % 4]);
+                const cardLabel = ev.label || (ev.type === "RED" ? "🟥 Czerwona kartka!" : "🟨 Żółta kartka");
+                if (cause === "STOP_COUNTER") {
+                    const fx = ax(624 + ((seed % 50) - 25)), fy = 250 + flY * 32;
+                    const sh0 = snapShape(-55, flY * 14, rCDM);
+                    const shSprint = snapShape(32, flY * 18, wingIdx);
+                    shSprint.att[wingIdx] = [ax(578), 250 + flY * 42];
+                    shSprint.def[dCB1] = [ax(606), 250 + flY * 26];
+                    const shFoul = cloneSnap(shSprint);
+                    shFoul.att[wingIdx] = [fx - (attAttacksRight ? 9 : -9), fy];
+                    shFoul.def[dCB1] = [fx + (attAttacksRight ? 9 : -9), fy + 4];
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Przechwyt i błyskawiczny start kontrataku!` },
+                        { t: 0.28, att: shSprint.att, def: shSprint.def, bx: shSprint.att[wingIdx][0], by: shSprint.att[wingIdx][1], bz: 0, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · ⚡ Sprint w otwartą przestrzeń — obrońca spóźniony!` },
+                        { t: 0.54, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, isTension: true, phaseText: `${mTag} · Podcięcie w kontrze — sędzia zatrzymuje grę!` },
+                        { t: 0.72, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${mTag} · Gwizdek! Ocena faulu taktycznego / ratunkowego...` },
+                        { t: 0.84, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` },
+                        { t: 1.0, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` }
+                    ];
+                } else if (cause === "SHOULDER_DUEL") {
+                    const fx = ax(542 + ((seed % 70) - 35)), fy = 250 + flY * 128;
+                    const sh0 = snapShape(5, flY * 45, rCDM);
+                    const sh1 = snapShape(28, flY * 58, wingIdx);
+                    sh1.att[wingIdx] = [fx - (attAttacksRight ? 18 : -18), fy - flY * 8];
+                    sh1.def[dFB] = [fx - (attAttacksRight ? 4 : -4), fy];
+                    const shFoul = cloneSnap(sh1);
+                    shFoul.att[wingIdx] = [fx - (attAttacksRight ? 6 : -6), fy];
+                    shFoul.def[dFB] = [fx + (attAttacksRight ? 6 : -6), fy + 4];
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Przerzut do linii bocznej` },
+                        { t: 0.28, att: sh1.att, def: sh1.def, bx: sh1.att[wingIdx][0], by: sh1.att[wingIdx][1], bz: 0, carrier: wingIdx, trailKind: "PASS", phaseText: `${mTag} · Twardy pojedynek 1v1 przy linii bocznej` },
+                        { t: 0.54, att: sh1.att, def: sh1.def, bx: sh1.att[wingIdx][0], by: sh1.att[wingIdx][1], bz: 0, carrier: wingIdx, dribbleAmp: 2.0, phaseText: `${mTag} · Ostra walka bark w bark — nieczyste zagranie!` },
+                        { t: 0.72, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, cardKind: ev.type, cardX: fx, cardY: fy, isTension: true, phaseText: `${mTag} · Gwizdek sędziego po ostrym starciu!` },
+                        { t: 0.84, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` },
+                        { t: 1.0, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` }
+                    ];
+                } else if (cause === "TACTICAL") {
+                    const fx = ax(468 + ((seed % 70) - 35)), fy = 250 + flY * 44;
+                    const sh0 = snapShape(-18, flY * 22, rCDM);
+                    const sh1 = snapShape(14, flY * 28, shootMidIdx);
+                    sh1.att[shootMidIdx] = [fx - (attAttacksRight ? 20 : -20), fy];
+                    const shFoul = cloneSnap(sh1);
+                    shFoul.att[shootMidIdx] = [fx - (attAttacksRight ? 8 : -8), fy];
+                    shFoul.def[dCDM] = [fx + (attAttacksRight ? 8 : -8), fy + 4];
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Wyjście z własnej połowy krótkim podaniem` },
+                        { t: 0.28, att: sh1.att, def: sh1.def, bx: sh1.att[shootMidIdx][0], by: sh1.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", phaseText: `${mTag} · Przyspieszenie między liniami — otwiera się środek` },
+                        { t: 0.54, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, isTension: true, phaseText: `${mTag} · Pociągnięcie za koszulkę w przejściu — faul taktyczny!` },
+                        { t: 0.72, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${mTag} · Sędzia sięga po kartkę!` },
+                        { t: 0.84, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` },
+                        { t: 1.0, att: shFoul.att, def: shFoul.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` }
+                    ];
+                } else {
+                    const sh0 = snapShape(12, flY * 28, rCDM);
+                    const sh1 = snapShape(28, flY * 32, shootMidIdx);
+                    sh1.att[shootMidIdx] = [ax(476), 250 + flY * 62];
+                    const fx = ax(488 + ((seed % 110) - 55)), fy = 250 + flY * 68;
+                    const sh2 = cloneSnap(sh1);
+                    sh2.att[shootMidIdx] = [fx - (attAttacksRight ? 10 : -10), fy];
+                    sh2.def[dCDM] = [fx + (attAttacksRight ? 10 : -10), fy + 6];
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Zagęszczenie środka — wyjście pod pressingiem` },
+                        { t: 0.28, att: sh0.att, def: sh0.def, bx: sh0.att[shootMidIdx][0], by: sh0.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", phaseText: `${mTag} · Zagranie do pomocnika w środkowej strefie` },
+                        { t: 0.54, att: sh1.att, def: sh1.def, bx: sh1.att[shootMidIdx][0], by: sh1.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, dribbleAmp: 2.2, phaseText: `${mTag} · Prowadzenie piłki — obrońca doskakuje z pressingu` },
+                        { t: 0.72, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, foulShock: true, cardKind: ev.type, cardX: fx, cardY: fy, isTension: true, phaseText: `${mTag} · Spóźniony wślizg — gwizdek sędziego!` },
+                        { t: 0.84, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` },
+                        { t: 1.0, att: sh2.att, def: sh2.def, bx: fx, by: fy, bz: 0, carrier: -1, cardKind: ev.type, cardX: fx, cardY: fy, phaseText: `${ev.minute}' · ${cardLabel}` }
+                    ];
+                }
             } else {
-                const isReboundPlay = lblLow.includes("dobit") || ((ev.type === "GOAL" || ev.type === "SAVE") && seed % 7 === 0);
-                const isCounter = !isReboundPlay && (lblLow.includes("kontr") || ((ev.type === "GOAL" || ev.type === "ATTACK") && (seed % 6 === 1)));
-                const isRicochet = !isReboundPlay && (lblLow.includes("rykoszet") || (ev.type === "GOAL" && !isCounter && (seed % 6 === 2)));
-                const isHeader = !isReboundPlay && !isCounter && (lblLow.includes("główk") || lblLow.includes("skrzydł") || lblLow.includes("obieg") || ((ev.type === "SAVE" || ev.type === "POST") && (seed % 6 === 4)));
-                const isLongShot = !isReboundPlay && !isCounter && !isRicochet && (lblLow.includes("dystans") || ((ev.type === "SAVE" || ev.type === "GOAL" || ev.type === "POST") && seed % 6 === 5));
-                const isTikiTaka = !isReboundPlay && !isCounter && !isRicochet && !isHeader && !isLongShot && (lblLow.includes("tiki-taka") || lblLow.includes("prostopad") || lblLow.includes("klepk") || lblLow.includes("ścian") || seed % 6 === 3);
+                const isOffsideTrap = ev.type === "ATTACK" && (lblLow.includes("spalon") || lblLow.includes("chorągiew"));
+                const isLowCross = !isOffsideTrap && ev.type === "ATTACK" && lblLow.includes("płaskie dośrodkow");
+                const isFirstTime = !isOffsideTrap && !isLowCross && lblLow.includes("pierwszej piłki");
+                const isReboundPlay = !isOffsideTrap && !isLowCross && (lblLow.includes("dobit") || ((ev.type === "GOAL" || ev.type === "SAVE") && seed % 7 === 0));
+                const isCounter = !isOffsideTrap && !isLowCross && !isReboundPlay && (lblLow.includes("kontr") || ((ev.type === "GOAL" || ev.type === "ATTACK") && (seed % 6 === 1)));
+                const isRicochet = !isOffsideTrap && !isLowCross && !isReboundPlay && (lblLow.includes("rykoszet") || (ev.type === "GOAL" && !isCounter && (seed % 6 === 2)));
+                const isHeader = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && (lblLow.includes("główk") || lblLow.includes("skrzydł") || lblLow.includes("obieg") || ((ev.type === "SAVE" || ev.type === "POST") && (seed % 6 === 4)));
+                const isLongShot = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && !isRicochet && (lblLow.includes("dystans") || ((ev.type === "SAVE" || ev.type === "GOAL" || ev.type === "POST") && seed % 6 === 5));
+                const isTikiTaka = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && !isRicochet && !isHeader && !isLongShot && (lblLow.includes("tiki-taka") || lblLow.includes("prostopad") || lblLow.includes("klepk") || lblLow.includes("ścian") || seed % 6 === 3);
 
-                if (isReboundPlay) {
+                if (isOffsideTrap) {
+                    // Dramatyczna akcja ze SPALONYM — chorągiewka sędziego idzie w górę dopiero PO zakończeniu akcji!
+                    const offLineX = ax(706);
+                    const sh0 = snapShape(-10, flY * 18, rCDM);
+                    const shPass = snapShape(42, flY * 12, shootMidIdx, { skipOnside: true });
+                    shPass.def[dCB1] = [offLineX, 232];
+                    shPass.def[dCB2] = [offLineX, 286];
+                    shPass.att[rST] = [ax(726), 246]; // wyraźny spalony o pół kroku za linią obrony!
+                    const shRun = cloneSnap(shPass);
+                    shRun.att[rST] = [ax(786), 248];
+                    shRun.def[dCB1] = [ax(758), 244];
+                    setGK(shRun, 248, "SAVE", { saveDepth: 54 });
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Szybka kombinacja w środku pola` },
+                        { t: 0.24, att: shPass.att, def: shPass.def, bx: shPass.att[shootMidIdx][0], by: shPass.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", phaseText: `${mTag} · #9 urywa się za linię obrony — na styku!` },
+                        { t: 0.50, att: shRun.att, def: shRun.def, bx: shRun.att[rST][0], by: shRun.att[rST][1], bz: 0, carrier: rST, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · 🎯 Prostopadłe podanie — sędzia liniowy wstrzymuje chorągiewkę...` },
+                        { t: 0.72, att: shRun.att, def: shRun.def, bx: shRun.def[0][0], by: shRun.def[0][1], bz: 0.14, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${mTag} · 🧤 Strzał w światło bramki i parada GK!` },
+                        { t: 0.84, att: shRun.att, def: shRun.def, bx: shRun.def[0][0], by: shRun.def[0][1], bz: 0, carrier: -1, offsideLineX: offLineX, offsideFlag: true, phaseText: `${ev.minute}' · 🚩 SPALONY! Chorągiewka w górze po zakończeniu akcji!` },
+                        { t: 1.0, att: shRun.att, def: shRun.def, bx: offLineX, by: 246, bz: 0, carrier: -1, offsideLineX: offLineX, offsideFlag: true, phaseText: `${ev.minute}' · 🚩 Spalony — rzut wolny pośredni dla obrony` }
+                    ];
+                } else if (isLowCross) {
+                    // Płaskie dośrodkowanie po ziemi (cutback) na 11. metr i szybki strzał pod presją
+                    const sh0 = snapShape(0, -flY * 22, rCDM);
+                    const shWing = snapShape(52, flY * 36, wingIdx, { skipOnside: true });
+                    shWing.att[wingIdx] = [ax(784), topFlank ? 68 : 432];
+                    shWing.def[dFB] = [ax(798), topFlank ? 84 : 416];
+                    shWing.att[rST] = [ax(758), 252];
+                    shWing.def[dCB1] = [ax(776), 246];
+                    shWing.att[shootMidIdx] = [ax(718), 266];
+                    shWing.def[dCDM] = [ax(732), 278];
+                    const shFin = cloneSnap(shWing);
+                    setGK(shFin, gySave, "SAVE");
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Przyspieszenie akcji w stronę skrzydła` },
+                        { t: 0.26, att: shWing.att, def: shWing.def, bx: shWing.att[wingIdx][0], by: shWing.att[wingIdx][1], bz: 0, carrier: wingIdx, trailKind: "PASS", phaseText: `${mTag} · Skrzydłowy mija bocznego obrońcę 1v1 przy linii końcowej!` },
+                        { t: 0.54, att: shWing.att, def: shWing.def, bx: shWing.att[shootMidIdx][0], by: shWing.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · ⚡ Płaskie dośrodkowanie po ziemi (cutback) na 11. metr!` },
+                        { t: 0.70, att: shFin.att, def: shFin.def, bx: shFin.att[shootMidIdx][0], by: shFin.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, isTension: true, phaseText: `${mTag} · ⏳ Uderzenie z pierwszej piłki mimo bloku obrońcy...` },
+                        { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: shFin.def[0][1], bz: 0.12, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Świetny refleks bramkarza po płaskiej centrze!` },
+                        { t: 1.0, att: shFin.att, def: shFin.def, bx: ax(698), by: 250 - flY * 64, bz: 0, carrier: -1, phaseText: `${ev.minute}' · Obrońca wybija zagrożenie za pole karne` }
+                    ];
+                } else if (isReboundPlay) {
                     const sh0 = snapShape(-10, flY * 18, rCDM);
                     const sh1 = snapShape(42, flY * 22, shootMidIdx);
                     sh1.att[rST] = [ax(718), 250 - flY * 22];
@@ -29887,7 +30391,7 @@
                         isTikiTaka
                             ? { t: 0.62, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[wingIdx][0], by: shFinSpot.att[wingIdx][1], bz: 0, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · 🎯 Precyzyjne prostopadłe podanie w uliczkę!` }
                             : { t: 0.62, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[rST][0], by: shFinSpot.att[rST][1], bz: 0, carrier: rST, dribbleAmp: 2.6, phaseText: `${mTag} · 🎭 Zmyłka 1v1 i wyjście na pozycję strzelecką!` },
-                        { t: 0.72, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[finCarrier][0], by: shFinSpot.att[finCarrier][1], bz: 0, carrier: finCarrier, isTension: true, phaseText: `${mTag} · ⏳ Wstrzymanie przed strzałem — obrońca blokuje kąt...` },
+                        { t: 0.72, att: shFinSpot.att, def: shFinSpot.def, bx: shFinSpot.att[finCarrier][0], by: shFinSpot.att[finCarrier][1], bz: 0, carrier: finCarrier, isTension: true, phaseText: isFirstTime ? `${mTag} · ⏳ Uderzenie z pierwszej piłki bez przyjęcia...` : `${mTag} · ⏳ Wstrzymanie przed strzałem — obrońca blokuje kąt...` },
                         ev.type === "GOAL"
                             ? { t: 0.84, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", arcZ: 0.24, curveY: flY * -12, isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL! Precyzyjne wykończenie po kombinacji!` }
                             : ev.type === "POST"
@@ -29924,6 +30428,9 @@
                 cardKind: f.cardKind || "",
                 cardX: f.cardX || f.bx,
                 cardY: f.cardY || f.by,
+                foulShock: !!f.foulShock,
+                offsideLineX: Number.isFinite(f.offsideLineX) ? f.offsideLineX : null,
+                offsideFlag: !!f.offsideFlag,
                 postShock: !!f.postShock
             };
         }
@@ -30095,6 +30602,15 @@
             if (frame.postShock) {
                 html += `<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="20" fill="none" stroke="#facc15" stroke-width="3" opacity="0.9"/>`;
             }
+            if (frame.offsideFlag && Number.isFinite(frame.offsideLineX)) {
+                const lx = frame.offsideLineX;
+                const pillX = lx > 770 ? lx - 98 : lx + 6;
+                html += `<line x1="${lx.toFixed(1)}" y1="30" x2="${lx.toFixed(1)}" y2="470" stroke="#ef4444" stroke-width="2.6" stroke-dasharray="8 6" opacity="0.92"/>`;
+                html += `<g transform="translate(${pillX.toFixed(1)}, 42)"><rect x="0" y="0" width="92" height="22" rx="6" fill="#dc2626" stroke="#ffffff" stroke-width="1.4"/><text x="46" y="15" text-anchor="middle" font-size="10.5" font-weight="900" fill="#ffffff">🚩 SPALONY!</text></g>`;
+            }
+            if (frame.foulShock) {
+                html += `<circle cx="${(frame.cardX ?? b.x).toFixed(1)}" cy="${(frame.cardY ?? b.y).toFixed(1)}" r="20" fill="none" stroke="#f97316" stroke-width="2.8" stroke-dasharray="5 3" opacity="0.9"/>`;
+            }
             if (frame.cardKind === "YELLOW" || frame.cardKind === "RED") {
                 const cx = Math.round((frame.cardX ?? b.x) - 8);
                 const cy = Math.round((frame.cardY ?? b.y) - 36);
@@ -30110,14 +30626,17 @@
             const awayForm = frame.awayForm || getTeamFormationName(match.awayTeam);
             const possTeam = frame.possession === "AWAY" || frame.possession === "A" ? match.awayTeam : match.homeTeam;
             const dirTxt = frame.secondHalf ? "🔄 2. połowa" : "1. połowa";
-            const drawXI = (key, pts, kit, gkColor) => (pts || []).map((p, i) => `
+            const drawXI = (key, pts, kit, gkColor, formName) => {
+                const nums = getFormationDef(formName).numbers || [1, 3, 5, 4, 2, 8, 6, 10, 11, 9, 7];
+                return (pts || []).map((p, i) => `
                 <g class="fb-player" data-fb-p="${key}${i}" transform="translate(${p[0].toFixed(2)},${p[1].toFixed(2)})">
                     <circle r="${i === 0 ? 13 : 14.5}" fill="${i === 0 ? gkColor : kit.bg}" stroke="${i === 0 ? "#ffffff" : kit.trim}" stroke-width="2.2"/>
-                    <text y="4" text-anchor="middle" font-size="10.2" font-weight="900" fill="${i === 0 ? "#ffffff" : kit.num}">${i === 0 ? "GK" : (i + 1)}</text>
+                    <text y="4" text-anchor="middle" font-size="10.4" font-weight="900" fill="${i === 0 ? "#ffffff" : kit.num}">${nums[i] ?? (i + 1)}</text>
                 </g>`).join("");
+            };
             const emptyShape = createTacticalShape(x => x, x => 900 - x, 0, 0, { attForm: homeForm, defForm: awayForm });
-            const emptyPlayers = drawXI("h", emptyShape.att, kits.home, kits.gkH).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"')
-                + drawXI("a", emptyShape.def, kits.away, kits.gkA).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"');
+            const emptyPlayers = drawXI("h", emptyShape.att, kits.home, kits.gkH, homeForm).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"')
+                + drawXI("a", emptyShape.def, kits.away, kits.gkA, awayForm).replaceAll('<g class="fb-player"', '<g class="fb-player" style="display:none;"');
             const kitBar = `<div class="fb-kits-bar">
                 <span class="fb-kit-pill"><span class="fb-kit-swatch" style="background:${kits.home.bg}; border-color:${kits.home.trim};"></span>${esc(match.homeTeam)} (${esc(kits.home.set)}) · <b style="color:#fde047;">${esc(homeForm)}</b></span>
                 <span class="muted">${esc(homeForm)} vs ${esc(awayForm)} · TV 60 FPS</span>
@@ -30140,7 +30659,7 @@
                         ${getFootballPitchStaticMarkup()}
                         <g data-fb-overlay="1">${getFootballPitchActionOverlayHTML(frame)}</g>
                         <circle class="fb-carrier-ring" data-fb-carrier-ring="1" cx="0" cy="0" r="20" fill="none" stroke="#fde047" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" style="display:none;"/>
-                        ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH) + drawXI("a", frame.a, kits.away, kits.gkA))}
+                        ${frame.empty ? emptyPlayers : (drawXI("h", frame.h, kits.home, kits.gkH, homeForm) + drawXI("a", frame.a, kits.away, kits.gkA, awayForm))}
                         ${ballShadow}
                         ${ballHtml}
                     </svg>
@@ -30726,8 +31245,10 @@
             if (document.hidden) {
                 if (typeof ensureSportsVisualRafLoop === "function") ensureSportsVisualRafLoop();
                 if (appReady && currentUser) {
+                    state.lastActiveAtMs = getServerNowMs();
                     if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; flushPlayerSave(); }
                     if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; flushWorldSave(); }
+                    else saveWorldState(true);
                 }
             } else {
                 const awayMs = Date.now() - lastVisibleCheckAt;
@@ -30738,8 +31259,9 @@
                     await syncWorldStateFromDB(true);
                     if (applyWorldIdleResume(getServerNowMs())) {
                         worldNeedsRepublish = true;
-                        saveWorldState(false);
+                        saveWorldState(true);
                     }
+                    ensureSportsSchedule(getServerNowMs());
                     reconcilePendingBetsWithFinishedMatches();
                     if (typeof reconcileOutrightBets === "function") reconcileOutrightBets();
                     tickAutoMatches();
@@ -30748,8 +31270,10 @@
         });
         window.addEventListener("pagehide", () => {
             if (!appReady || !currentUser) return;
+            state.lastActiveAtMs = getServerNowMs();
             if (playerSaveTimer) { clearTimeout(playerSaveTimer); playerSaveTimer = null; flushPlayerSave(); }
             if (worldSaveTimer) { clearTimeout(worldSaveTimer); worldSaveTimer = null; flushWorldSave(); }
+            else flushWorldSave();
         });
 
         // Start aplikacji: sprawdzenie sesji Supabase Auth (przed zalogowaniem gra jest zablokowana ekranem logowania)
