@@ -5863,8 +5863,10 @@
         /* Boisko Piłki Nożnej (płynna transmisja telewizyjna 2D · 60fps) */
         .football-pitch-wrap { position:relative; background:linear-gradient(135deg,#0d331d,#082012); border-radius:16px; border:2px solid rgba(255,255,255,.22); overflow:hidden; padding:8px; transition:border-color .25s ease; }
         .tv-stage-box { position:relative; border-radius:10px; overflow:hidden; }
-        .tv-cut-curtain { position:absolute; inset:0; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; opacity:0; background:radial-gradient(circle at center, rgba(15,23,42,.92), rgba(5,10,20,.97)); will-change:opacity; }
-        .tv-cut-pill { padding:8px 16px; border-radius:999px; background:linear-gradient(135deg, rgba(234,179,8,.22), rgba(16,185,129,.22)); border:1.5px solid rgba(250,204,21,.68); color:#fef08a; font-weight:900; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 8px 24px rgba(0,0,0,.45); text-align:center; }
+        .tv-cut-curtain { position:absolute; inset:0; z-index:4; pointer-events:none; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; opacity:0; background:radial-gradient(circle at center, rgba(15,23,42,.90), rgba(5,10,20,.96)); will-change:opacity; }
+        .tv-cut-pill { pointer-events:auto; cursor:pointer; padding:8px 16px; border-radius:999px; background:linear-gradient(135deg, rgba(234,179,8,.24), rgba(16,185,129,.22)); border:1.5px solid rgba(250,204,21,.72); color:#fef08a; font-weight:900; font-size:.78rem; letter-spacing:.05em; text-transform:uppercase; box-shadow:0 8px 24px rgba(0,0,0,.45); text-align:center; display:inline-flex; align-items:center; gap:8px; transition:transform .12s ease, border-color .15s ease; }
+        .tv-cut-pill:hover { transform:scale(1.03); border-color:#fef08a; }
+        .tv-cut-skip { font-size:.66rem; font-weight:800; padding:2px 7px; border-radius:999px; background:rgba(255,255,255,.14); color:#f8fafc; letter-spacing:.02em; text-transform:none; }
         .football-pitch { width:100%; height:auto; display:block; }
         .fb-player, .fb-ball-g, .fb-ball-shadow, .fb-carrier-ring { will-change:transform; }
         @keyframes fbGoalPulse { 0%,100% { filter:drop-shadow(0 0 0 rgba(74,222,128,0)); } 50% { filter:drop-shadow(0 0 20px rgba(74,222,128,.9)); } }
@@ -25512,10 +25514,28 @@
             }
 
             const winnerIndex = sets[0] > sets[1] ? 0 : 1;
-            const durationMs = sportClamp(Math.round(events.length * 1020 + 2500), DARTS_MATCH_DURATION_MS, 185_000);
-            events.forEach((ev, idx) => {
-                ev.at = Math.round((idx / Math.max(1, events.length)) * (durationMs - 2000));
+            // Wyraźna przerwa ~1 s (900–1200 ms) między każdą lotką (1/3 -> 2/3 -> 3/3) dla czytelnej trajektorii i napięcia
+            let cursorMs = 500;
+            events.forEach((ev) => {
+                ev.at = Math.round(cursorMs);
+                let stepMs = 1050;
+                if (ev.type === "TURN_START") {
+                    stepMs = 520;
+                } else if (ev.type === "CHECKOUT") {
+                    stepMs = 1500;
+                } else if (ev.type === "BUST") {
+                    stepMs = 1220;
+                } else if (ev.type === "DART") {
+                    const remArr = ev.state?.remaining || [501, 501];
+                    const pIdx = ev.state?.throwingPlayer === 1 ? 1 : 0;
+                    const rem = remArr[pIdx] ?? 501;
+                    const is180Line = ev.state?.visitSum === 120 && (ev.state?.turnDarts?.length === 2);
+                    const isCheckoutTension = rem <= 170 && !isDartBogeyScore(rem);
+                    stepMs = (isCheckoutTension || is180Line) ? 1180 : 1020;
+                }
+                cursorMs += stepMs;
             });
+            const durationMs = Math.max(DARTS_MATCH_DURATION_MS, Math.round(cursorMs + 1400));
             const finalS = snapStats();
             return {
                 durationMs,
@@ -25891,17 +25911,18 @@
                         else { scoreA += stItem.points; runningQ[q].away += stItem.points; }
 
                         let kind = "SHOT_2_MAKE", desc = "";
-                        const pVar = stItem.isPutback ? 7 : ((stItem.slot + q + sIdx) % (stItem.points === 3 ? 6 : 7));
+                        const pVar = stItem.isPutback ? 8 : ((stItem.slot + q + sIdx) % (stItem.points === 3 ? 7 : 9));
                         if (stItem.points === 3) {
                             kind = "SHOT_3_MAKE";
                             box.fg3M[ti]++; box.fg3A[ti]++;
                             const v3Msgs = [
                                 `🎯 ${teamNm} trafia czystą trójkę z rogu po serii podań! (+3)`,
-                                `🎯 ${teamNm} odpala step-back za 3 po zwodzie 1v1 — SIATKA! (+3)`,
+                                `🎯 ${teamNm} odpala step-back za 3 ze skrzydła po zwodzie 1v1! (+3)`,
                                 `🎯 ${teamNm} trafia za 3 po zasłonie bez piłki (pin-down)! (+3)`,
                                 `🎯 ${teamNm} kończy akcję Pick & Pop celną trójką z góry łuku! (+3)`,
                                 `🎯 ${teamNm} trafia trójkę w kontrze z obwodu! (+3)`,
-                                `🎯 ${teamNm} po podaniu ze strefy podkoszowej odpala z obwodu! (+3)`
+                                `🎯 ${teamNm} po podaniu ze strefy podkoszowej (kick-out) odpala z obwodu! (+3)`,
+                                `🎯 ${teamNm} po długim koźle na szczycie i step-backu trafia za 3! (+3)`
                             ];
                             desc = isClutch && clockSec <= 35
                                 ? `🔥 OSTATNIE SEKUNDY! ${teamNm} trafia kluczową trójkę pod presją czasu! (+3)`
@@ -25921,7 +25942,9 @@
                                     `🏀 ${teamNm} kończy ścięcie backdoor po zmyłce podania! (+2)`,
                                     `🏀 ${teamNm} wymienia podania i wykańcza spod kosza! (+2)`,
                                     `🏀 ${teamNm} szybkim atakiem 3v2 zdobywa łatwe punkty! (+2)`,
-                                    `🏀 ${teamNm} rzuca wysoką "pompkę" (floater) nad blokiem! (+2)`
+                                    `🏀 ${teamNm} rzuca wysoką "pompkę" (floater) nad blokiem! (+2)`,
+                                    `🏀 ${teamNm} po Pick & Roll kończy wejściem z kontaktem i floaterem! (+2)`,
+                                    `🏀 ${teamNm} zbiera własną piłkę w ataku i dobija z góry! (+2)`
                                 ];
                                 desc = isClutch && clockSec <= 35
                                     ? `🔥 OSTATNIE SEKUNDY! ${teamNm} wciska piłkę pod obręcz w decydującej akcji! (+2)`
@@ -28144,36 +28167,66 @@
             }
         }
 
+        const skippedTvTransitionKeys = new Set();
+
+        function skipTvTransition(snapKey, ev) {
+            if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+            const key = String(snapKey || "");
+            if (!key) return;
+            if (skippedTvTransitionKeys.size > 120) skippedTvTransitionKeys.clear();
+            skippedTvTransitionKeys.add(key);
+            document.querySelectorAll('[data-tv-curtain="1"]').forEach(el => {
+                if (el.dataset.tvSnapKey === key) {
+                    el.style.opacity = "0";
+                    el.style.pointerEvents = "none";
+                }
+            });
+            if (typeof ensureSportsVisualRafLoop === "function") ensureSportsVisualRafLoop();
+        }
+        window.skipTvTransition = skipTvTransition;
+
         function applyTransitionCurtainDOM(wrapEl, tr) {
             const cur = wrapEl?.querySelector('[data-tv-curtain="1"]');
             if (!cur) return;
-            if (!tr || !tr.active || !(tr.alpha > 0.01)) {
+            if (!tr || !tr.active || !(tr.alpha > 0.01) || (tr.snapKey && skippedTvTransitionKeys.has(tr.snapKey))) {
                 if (cur.style.opacity !== "0") cur.style.opacity = "0";
+                cur.dataset.tvSnapKey = "";
+                cur.classList.remove("is-active");
                 return;
             }
+            cur.dataset.tvSnapKey = tr.snapKey || "";
             cur.style.opacity = tr.alpha.toFixed(3);
+            cur.classList.add("is-active");
             const pill = cur.querySelector('[data-tv-cut-pill="1"]');
-            if (pill && tr.label && pill.textContent !== tr.label) {
-                pill.textContent = tr.label;
+            if (pill && tr.label) {
+                const txt = tr.label;
+                if (pill.dataset.label !== txt) {
+                    pill.dataset.label = txt;
+                    pill.innerHTML = `<span>${esc(txt)}</span><span class="tv-cut-skip">Pomiń ⏭</span>`;
+                }
+                pill.onclick = e => skipTvTransition(tr.snapKey || cur.dataset.tvSnapKey, e);
             }
         }
 
-        function computeCutTransitionState(cutT, snapKey, label, maxAlpha = 0.96) {
-            // cutT ∈ [0..1]: 0..0.44 = zasłonięcie starej pozy, 0.44..0.58 = snap za kurtyną, 0.58..1 = odsłonięcie nowej akcji
-            const CLOSE_END = 0.44;
-            const HOLD_END = 0.58;
+        function computeCutTransitionState(cutT, snapKey, label, maxAlpha = 0.90) {
+            if (snapKey && skippedTvTransitionKeys.has(snapKey)) {
+                return { freezePose: false, cutSnapKey: snapKey, transition: null };
+            }
+            // cutT ∈ [0..1]: 0..0.42 = zasłonięcie starej pozy, 0.42..0.56 = snap za kurtyną, 0.56..1 = odsłonięcie nowej akcji
+            const CLOSE_END = 0.42;
+            const HOLD_END = 0.56;
             if (cutT < CLOSE_END) {
                 return {
                     freezePose: true,
                     cutSnapKey: "",
-                    transition: { active: true, alpha: tvSmoothstep(cutT / CLOSE_END) * maxAlpha, label, phase: "IN" }
+                    transition: { active: true, alpha: tvSmoothstep(cutT / CLOSE_END) * maxAlpha, label, snapKey, phase: "IN" }
                 };
             }
             const alpha = cutT < HOLD_END ? maxAlpha : maxAlpha * (1 - tvSmoothstep((cutT - HOLD_END) / (1 - HOLD_END)));
             return {
                 freezePose: false,
                 cutSnapKey: snapKey,
-                transition: { active: alpha > 0.01, alpha, label, phase: "OUT" }
+                transition: { active: alpha > 0.01, alpha, label, snapKey, phase: "OUT" }
             };
         }
 
@@ -28304,9 +28357,12 @@
                     wasEmpty: !!target.empty,
                     h: target.h.map(p => [p[0], p[1]]),
                     a: target.a.map(p => [p[0], p[1]]),
+                    hVel: target.h.map(() => [0, 0]),
+                    aVel: target.a.map(() => [0, 0]),
                     bx: target.ball ? target.ball.x : 450,
                     by: target.ball ? target.ball.y : 235,
-                    bz: target.ball ? (target.ball.z || 0) : 0
+                    bz: target.ball ? (target.ball.z || 0) : 0,
+                    bVel: [0, 0]
                 };
                 cacheMap.set(wrapEl, st);
                 return target;
@@ -28320,25 +28376,54 @@
                     ball: target.ball ? { ...target.ball, x: st.bx, y: st.by, z: st.bz } : null
                 };
             }
+            // Twardy clamp dt <= 0.05s: powrót z innej karty nigdy nie powoduje skoków/teleportacji!
             const dt = sportClamp(rawDtMs / 1000, 0.002, 0.050);
             st.lastPerfNow = perfNow;
             st.lastMatchId = curMatchId;
             st.lastStatus = target.status;
             st.lastHalf = curHalf;
 
-            // Płynne, niezależne od FPS śledzenie krzywej ruchu (bez sztucznego dławienia prędkości i bez skoków piłki)
+            // Ciągła interpolacja pozycji + wektorów prędkości (krytycznie tłumiony ruch bez zamrażania i bez rwania)
             const paceMul = Number.isFinite(target.paceMul) ? sportClamp(target.paceMul, 0.65, 1.35) : 1.0;
-            const pAlpha = 1 - Math.exp(-dt * 17.5 * paceMul);
-            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 28.0)) : (1 - Math.exp(-dt * 21.0));
-            const maxPStep = 860 * dt;
-            const maxBStep = 1400 * dt;
+            const stiffnessP = 110 * paceMul;
+            const dampingP = 2 * Math.sqrt(stiffnessP) * 0.96;
+            const maxPVel = 430;
+            const maxPStep = 760 * dt;
+            const springDampPt = (pos, vel, tx, ty) => {
+                if (!pos || !vel) return;
+                if (tx < -50 || pos[0] < -50) { pos[0] = tx; pos[1] = ty; vel[0] = 0; vel[1] = 0; return; }
+                const ax = (tx - pos[0]) * stiffnessP - vel[0] * dampingP;
+                const ay = (ty - pos[1]) * stiffnessP - vel[1] * dampingP;
+                vel[0] += ax * dt;
+                vel[1] += ay * dt;
+                const vMag = Math.hypot(vel[0], vel[1]);
+                if (vMag > maxPVel) {
+                    const s = maxPVel / vMag;
+                    vel[0] *= s; vel[1] *= s;
+                }
+                const stepX = vel[0] * dt, stepY = vel[1] * dt;
+                const sMag = Math.hypot(stepX, stepY);
+                if (sMag > maxPStep && sMag > 0.0001) {
+                    const sc = maxPStep / sMag;
+                    pos[0] += stepX * sc;
+                    pos[1] += stepY * sc;
+                } else {
+                    pos[0] += stepX;
+                    pos[1] += stepY;
+                }
+            };
 
+            if (!Array.isArray(st.hVel) || st.hVel.length !== target.h.length) st.hVel = target.h.map(() => [0, 0]);
+            if (!Array.isArray(st.aVel) || st.aVel.length !== target.a.length) st.aVel = target.a.map(() => [0, 0]);
             for (let i = 0; i < target.h.length; i++) {
-                dampPointToward(st.h[i], target.h[i][0], target.h[i][1], pAlpha, maxPStep);
+                springDampPt(st.h[i], st.hVel[i], target.h[i][0], target.h[i][1]);
             }
             for (let i = 0; i < target.a.length; i++) {
-                dampPointToward(st.a[i], target.a[i][0], target.a[i][1], pAlpha, maxPStep);
+                springDampPt(st.a[i], st.aVel[i], target.a[i][0], target.a[i][1]);
             }
+
+            const bAlpha = target.fastBall ? (1 - Math.exp(-dt * 26.0)) : (1 - Math.exp(-dt * 20.0));
+            const maxBStep = 1320 * dt;
             if (target.ball) {
                 const isFlyKind = !!(target.ball.kind && ["PASS", "GOAL", "SAVE", "POST", "SHOT_MAKE", "SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE", "MISS", "REBOUND", "TURNOVER"].includes(target.ball.kind));
                 const flyProg = target.ball.progress ?? 1;
@@ -28522,8 +28607,31 @@
                     ];
                 }
             } else if (kind === "SHOT_3_MAKE") {
-                const v = variant % 6;
-                if (v === 0) {
+                const v = variant % 7;
+                if (v === 6) {
+                    // Kozioł na szczycie łuku, zmyłka crossover i step-back za 3 pkt!
+                    const topStart = setOff.map(p => [...p]);
+                    topStart[0] = [sx(515), 235];
+                    const driveTop = setOff.map(p => [...p]);
+                    driveTop[0] = [sx(604), 235 + topSide * 18];
+                    driveTop[1] = [sx(776), 54];
+                    driveTop[2] = [sx(776), 416];
+                    driveTop[4] = [sx(730), 235 - topSide * 58];
+                    const dDriveTop = shiftDefHelp(setDef, driveTop[0][0], driveTop[0][1], driveTop);
+                    const stepTop = driveTop.map(p => [...p]);
+                    stepTop[0] = [sx(548), 235 - topSide * 10];
+                    const dStepTop = dDriveTop.map(p => [...p]);
+                    dStepTop[0] = [sx(622), 235 + topSide * 18];
+                    kfs = [
+                        { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🏀 Wyprowadzenie piłki na szczyt łuku` },
+                        { t: 0.24, att: topStart, def: setDef, bx: topStart[0][0], by: topStart[0][1], bz: 0, carrier: 0, dribbleAmp: 2.0, phaseText: "🎭 Kozioł na szczycie — skrzydła szeroko w rogach" },
+                        { t: 0.46, att: driveTop, def: dDriveTop, bx: driveTop[0][0], by: driveTop[0][1], bz: 0, carrier: 0, dribbleAmp: 2.6, phaseText: "⚡ Atak w środek i ostre zatrzymanie przed linią wolnych!" },
+                        { t: 0.68, att: stepTop, def: dStepTop, bx: stepTop[0][0], by: stepTop[0][1], bz: 0, carrier: 0, dribbleAmp: 1.8, phaseText: "🎭 Dynamiczny step-back na szczyt za linię 3 punktów!" },
+                        { t: 0.80, att: stepTop, def: dStepTop, bx: stepTop[0][0], by: stepTop[0][1], bz: 0, carrier: 0, isTension: true, phaseText: `${clutchNote}⏳ Wyskakuje zza łuku — piłka w rękach...` },
+                        { t: 0.96, att: stepTop, def: dStepTop, bx: basketX, by: basketY, bz: 0.1, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 1.0, curveY: -22, phaseText: "🏀 Rzut ze szczytu leci w stronę obręczy..." },
+                        { t: 1.0, att: stepTop, def: dStepTop, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🎯 STEP-BACK ZA 3 ZE SZCZYTU (+3)!" }
+                    ];
+                } else if (v === 0) {
                     const p1Off = setOff.map(p => [...p]);
                     const p2Off = p1Off.map(p => [...p]);
                     p2Off[0] = [sx(734), 235 + topSide * 14];
@@ -28616,7 +28724,7 @@
                     ];
                 }
             } else if (kind === "SHOT_2_MAKE") {
-                if (ev?.isPutback) {
+                if (ev?.isPutback || (variant % 9 === 8)) {
                     const putOff = setOff.map(p => [...p]);
                     const putDef = setDef.map(p => [...p]);
                     putOff[4] = [sx(796), 218]; putOff[3] = [sx(782), 296];
@@ -28624,14 +28732,34 @@
                     const liftOff = putOff.map(p => [...p]);
                     liftOff[4] = [sx(816), 232];
                     kfs = [
-                        { t: 0.0, att: putOff, def: putDef, bx: putOff[4][0], by: putOff[4][1], bz: 0.25, carrier: 4, phaseText: "🔁 Zbiórka w ataku pod samym koszem!" },
-                        { t: 0.56, att: liftOff, def: putDef, bx: liftOff[4][0], by: liftOff[4][1], bz: 0.35, carrier: 4, isTension: true, phaseText: "⏳ Pompka pod obręczą — wysocy obrońcy lecą na blok..." },
-                        { t: 0.94, att: liftOff, def: putDef, bx: basketX, by: basketY, bz: 0.18, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.32, phaseText: "💥 POTĘŻNA DOBITKA Z GÓRY!" },
+                        { t: 0.0, att: putOff, def: putDef, bx: putOff[4][0], by: putOff[4][1], bz: 0.25, carrier: 4, phaseText: "🔁 Walka pod obręczą i zbiórka w ataku!" },
+                        { t: 0.56, att: liftOff, def: putDef, bx: liftOff[4][0], by: liftOff[4][1], bz: 0.35, carrier: 4, isTension: true, phaseText: "⏳ Wyskok nad obrońcą — piłka nad obręczą..." },
+                        { t: 0.94, att: liftOff, def: putDef, bx: basketX, by: basketY, bz: 0.18, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.32, phaseText: "🏀 Dobitka leci do kosza..." },
                         { t: 1.0, att: liftOff, def: putDef, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🔥 DOBITKA W KOSZU (+2)!" }
                     ];
                 } else {
-                    const v = variant % 7;
-                    if (v === 5 || v === 1) {
+                    const v = variant % 9;
+                    if (v === 7) {
+                        // Pick & Roll -> wejście z kontaktem i miękki floater nad centrem!
+                        const pnrPrep = setOff.map(p => [...p]);
+                        pnrPrep[4] = [sx(584), elbowY];
+                        const pnrDrive = pnrPrep.map(p => [...p]);
+                        pnrDrive[0] = [sx(686), 235 - topSide * 20];
+                        pnrDrive[4] = [sx(768), 235 + topSide * 18];
+                        const pnrDef = shiftDefHelp(setDef, pnrDrive[0][0], pnrDrive[0][1], pnrDrive);
+                        const pnrFloat = pnrDrive.map(p => [...p]);
+                        pnrFloat[0] = [sx(746), 235];
+                        const pnrDefF = pnrDef.map(p => [...p]);
+                        pnrDefF[0] = [sx(768), 235 + topSide * 10];
+                        kfs = [
+                            { t: 0.0, att: startOff, def: startDef, bx: startOff[0][0], by: startOff[0][1], bz: 0, carrier: 0, phaseText: `${clutchNote}🔄 Przywołanie zasłony Pick & Roll` },
+                            { t: 0.24, att: pnrPrep, def: setDef, bx: pnrPrep[0][0], by: pnrPrep[0][1], bz: 0, carrier: 0, phaseText: "🔄 Wysoki stawia twardą zasłonę na łokciu" },
+                            { t: 0.50, att: pnrDrive, def: pnrDef, bx: pnrDrive[0][0], by: pnrDrive[0][1], bz: 0, carrier: 0, dribbleAmp: 2.2, phaseText: "⚡ Miniecie zasłony — wjazd w środek z kontaktem!" },
+                            { t: 0.72, att: pnrFloat, def: pnrDefF, bx: pnrFloat[0][0], by: pnrFloat[0][1], bz: 0.08, carrier: 0, isTension: true, phaseText: "⏳ Wysokie wypuszczenie floatera nad blokiem..." },
+                            { t: 0.96, att: pnrFloat, def: pnrDefF, bx: basketX, by: basketY, bz: 0.14, carrier: -1, trailKind: "SHOT_MAKE", ballEase: "linear", arcZ: 0.86, phaseText: "🏀 Floater w wysokim łuku nad obręczą..." },
+                            { t: 1.0, att: pnrFloat, def: pnrDefF, bx: basketX, by: basketY, bz: 0, carrier: -1, isScoreFlash: true, phaseText: "🏀 CELNY FLOATER PO PICK & ROLL (+2)!" }
+                        ];
+                    } else if (v === 5 || v === 1) {
                         const isAlley = v === 1;
                         const runnerIdx = isAlley ? 4 : 1;
                         const scrPrep = setOff.map(p => [...p]);
@@ -29077,7 +29205,7 @@
                             <path d="M-9 0h18 M0 -9v18 M-6 -6q12 6 0 12" fill="none" stroke="#7c2d12" stroke-width="1.4"/>
                         </g>
                     </svg>
-                    <div class="tv-cut-curtain" data-tv-curtain="1" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><div class="tv-cut-pill" data-tv-cut-pill="1">${esc(frame.transition?.label || "🎬 NOWA AKCJA")}</div></div>
+                    <div class="tv-cut-curtain" data-tv-curtain="1" data-tv-snap-key="${esc(frame.transition?.snapKey || "")}" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><button type="button" class="tv-cut-pill" data-tv-cut-pill="1" data-label="${esc(frame.transition?.label || "📺 Aurum TV")}" onclick="skipTvTransition(this.parentElement.dataset.tvSnapKey, event)"><span>${esc(frame.transition?.label || "📺 Aurum TV")}</span><span class="tv-cut-skip">Pomiń ⏭</span></button></div>
                 </div>
             </div>`;
         }
@@ -29948,13 +30076,16 @@
                     const isLayoffToMid = (carrier === attRoles.st || carrier === attRoles.st2) && !["ST", "ST2"].includes(targetRole);
 
                     let label = "Budowanie ataku pozycyjnego";
-                    if (isLayoffToMid) label = "Zgranie napastnika na drugą linię";
-                    else if (isCrossSwitch) label = "Długi przerzut na wolną flankę";
-                    else if (["LW", "RW", "LM", "RM"].includes(targetRole)) label = "Rozszerzenie akcji do skrzydła";
-                    else if (["ST", "ST2"].includes(targetRole)) label = "Prostopadłe zagranie do napastnika";
+                    if (["GK"].includes(defFormObj.roles[carrier])) label = "Budowanie ataku od bramkarza";
+                    else if (carrier === prevCarrier && candidates.length > 0) label = "Krótka gra na klepkę";
+                    else if (stepNo % 5 === 2 && passDist < 120) label = "Krótka gra na klepkę w trójkącie";
+                    else if (isLayoffToMid) label = "Zgranie napastnika na drugą linię";
+                    else if (isCrossSwitch) label = "Długi przerzut na drugie skrzydło";
+                    else if (["LW", "RW", "LM", "RM"].includes(targetRole)) label = "Wejście skrzydłowego w przestrzeń";
+                    else if (["ST", "ST2"].includes(targetRole)) label = "Prostopadłe zagranie do napastnika (wiązanie stoperów)";
                     else if (["CAM", "LAM", "RAM"].includes(targetRole)) label = "Podanie między linie do ofensywnego pomocnika";
-                    else if (["LB", "RB", "LWB", "RWB"].includes(targetRole)) label = "Włączenie bocznego obrońcy / wahadłowego";
-                    else if (["GK", "LCB", "CB", "RCB"].includes(targetRole)) label = "Spokojne rozegranie w linii obrony";
+                    else if (["LB", "RB", "LWB", "RWB"].includes(targetRole)) label = "Ruch na obieg bocznego obrońcy";
+                    else if (["LCB", "CB", "RCB"].includes(targetRole)) label = "Spokojne rozegranie w linii obrony";
 
                     beats.push({
                         startMin: curMin, endMin: nextMin, secondHalf,
@@ -30009,19 +30140,54 @@
             const zoneKind = beat.zoneKind || "MID";
             // Realistyczne zmęczenie w końcówce meczu (po 70' nieco wolniejszy ruch bez piłki, bardziej zwarty blok)
             const fatigue = exactDisplayMin > 70 ? (1 - sportClamp((exactDisplayMin - 70) / 80, 0, 0.22)) : 1.0;
-            const paceMul = (zoneKind === "BUILD" ? 0.90 : zoneKind === "ATT" ? 1.16 : 1.04) * fatigue;
-            const lifeAmp = (zoneKind === "BUILD" ? 1.4 : zoneKind === "ATT" ? 2.5 : 1.9) * fatigue;
-            const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 1.32 : zoneKind === "ATT" ? 2.0 : 1.64);
-            for (let i = 1; i < 11; i++) {
-                const refBx = bxRefForMicroRun(bx, beat.endSnap.bx);
-                // Celowe pokazywanie się do podania zamiast losowego kołysania
-                const towardH = (beat.toTeam === "H" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (refBx - h[i][0]) * 0.012)) : 0;
-                const towardA = (beat.toTeam === "A" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (refBx - a[i][0]) * 0.012)) : 0;
-                h[i][0] = sportClamp(h[i][0] + Math.sin(lifePh + i * 1.9) * lifeAmp + towardH, 52, 848);
-                h[i][1] = sportClamp(h[i][1] + Math.cos(lifePh * 0.85 + i * 2.3) * (lifeAmp * 1.05), 44, 456);
-                a[i][0] = sportClamp(a[i][0] + Math.sin(lifePh * 0.92 + i * 2.7) * lifeAmp + towardA, 52, 848);
-                a[i][1] = sportClamp(a[i][1] + Math.cos(lifePh * 0.8 + i * 1.5) * (lifeAmp * 1.05), 44, 456);
-            }
+            const paceMul = (zoneKind === "BUILD" ? 0.92 : zoneKind === "ATT" ? 1.18 : 1.06) * fatigue;
+            const runPh = exactDisplayMin * (zoneKind === "BUILD" ? 1.15 : zoneKind === "ATT" ? 1.85 : 1.48);
+            const refBx = bxRefForMicroRun(bx, beat.endSnap.bx);
+            const refBy = Number.isFinite(beat.endSnap.by) ? beat.endSnap.by : by;
+            const hRight = !beat.secondHalf;
+            const applyRoleMicroRun = (pts, isHomeTeam) => {
+                const isAtt = beat.toTeam === (isHomeTeam ? "H" : "A");
+                const fDef = getFormationDef(isHomeTeam ? homeForm : awayForm);
+                const dir = (isHomeTeam ? hRight : !hRight) ? 1 : -1;
+                for (let i = 0; i < pts.length; i++) {
+                    const role = fDef.roles[i] || "CM";
+                    if (role === "GK") {
+                        // Bramkarz trzyma linię pola karnego i śledzi kąt piłki
+                        const gkBaseX = isHomeTeam ? (hRight ? 66 : 834) : (hRight ? 834 : 66);
+                        pts[i][0] = sportClamp(tvLerp(pts[i][0], gkBaseX + dir * (zoneKind === "ATT" ? 12 : 4), 0.28), 44, 856);
+                        pts[i][1] = sportClamp(tvLerp(pts[i][1], 250 + (refBy - 250) * 0.14, 0.35), 210, 290);
+                        continue;
+                    }
+                    if (isAtt && i === beat.toCarrier) continue;
+                    if (isAtt) {
+                        // Zawodnicy bez piłki: krótkie ruchy „na obieg”, w przestrzeń lub do kąta podania
+                        if (["LW", "RW", "LM", "RM"].includes(role)) {
+                            pts[i][0] = sportClamp(pts[i][0] + dir * Math.sin(runPh + i) * 3.8 * fatigue, 54, 846);
+                            pts[i][1] = sportClamp(pts[i][1] + Math.cos(runPh * 0.9 + i) * 2.4 * fatigue, 44, 456);
+                        } else if (["LB", "RB", "LWB", "RWB"].includes(role)) {
+                            const overlap = Math.max(0, Math.sin(runPh * 0.8 + i)) * 4.2 * fatigue;
+                            pts[i][0] = sportClamp(pts[i][0] + dir * (zoneKind === "BUILD" ? 1.5 : overlap), 54, 846);
+                        } else if (["ST", "ST2"].includes(role)) {
+                            pts[i][0] = sportClamp(pts[i][0] + dir * Math.sin(runPh * 1.1 + i) * 2.8 * fatigue, 54, 846);
+                            pts[i][1] = sportClamp(pts[i][1] + Math.sin(runPh * 0.75 + i * 2) * 3.2 * fatigue, 145, 355);
+                        } else {
+                            // Pomocnicy szukają kątów podania względem piłki
+                            const supportX = Math.max(-2.6, Math.min(2.6, (refBx - pts[i][0]) * 0.014));
+                            const supportY = Math.max(-2.6, Math.min(2.6, (refBy - pts[i][1]) * 0.012));
+                            pts[i][0] = sportClamp(pts[i][0] + supportX + Math.sin(runPh + i * 1.6) * 1.8 * fatigue, 54, 846);
+                            pts[i][1] = sportClamp(pts[i][1] + supportY + Math.cos(runPh + i * 1.6) * 1.8 * fatigue, 44, 456);
+                        }
+                    } else {
+                        // Blok obrony kompaktowo przesuwa się za piłką i asekuruje środek
+                        const shiftDefX = Math.max(-2.0, Math.min(2.0, (refBx - pts[i][0]) * 0.010));
+                        const shiftDefY = Math.max(-2.6, Math.min(2.6, (refBy - pts[i][1]) * 0.014));
+                        pts[i][0] = sportClamp(pts[i][0] + shiftDefX, 54, 846);
+                        pts[i][1] = sportClamp(pts[i][1] + shiftDefY, 44, 456);
+                    }
+                }
+            };
+            applyRoleMicroRun(h, true);
+            applyRoleMicroRun(a, false);
 
             const bz = 4 * (beat.arcZ || 0.12) * t * (1 - t);
             return {
@@ -30072,7 +30238,7 @@
                 // Zbalansowane, żywsze tempo akcji: 2.35 min (~9.5s) zamiast ślimaczego 4.55 min (~18.2s)
                 const leadSpan = isCard ? 1.55 : 2.35;
                 const baseTail = ev.type === "GOAL" ? 0.85 : isCard ? 0.55 : 0.65;
-                const outCutDur = 0.01;
+                const outCutDur = 0.20;
 
                 let minStartFloor = Math.max(halfMin, prevEnd + 0.08);
                 if (climaxMin - minStartFloor < 0.82) {
@@ -30092,7 +30258,8 @@
                 const startMin = Math.max(minStartFloor, climaxMin - leadSpan);
                 if (climaxMin - startMin < 0.65) continue;
 
-                const inCutEndMin = startMin;
+                const inCutDur = sportClamp((climaxMin - startMin) * 0.14, 0.18, 0.26);
+                const inCutEndMin = Math.min(climaxMin - 0.35, startMin + inCutDur);
 
                 let nextSameHalfClimax = halfMax + 1.5;
                 for (let j = i + 1; j < sorted.length; j++) {
@@ -30112,14 +30279,14 @@
                 if (!(startMin < climaxMin && climaxMin < playEndMin && playEndMin <= endMin)) continue;
 
                 const lblLo = String(ev.label || "").toLowerCase();
-                let cutInLabel = "⚽ Aurum TV";
-                if (ev.type === "CORNER") cutInLabel = "⚽ Aurum TV";
-                else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLo.includes("karny"))) cutInLabel = "⚽ Aurum TV";
-                else if (lblLo.includes("woln")) cutInLabel = "⚽ Aurum TV";
-                else if (lblLo.includes("kontr")) cutInLabel = "⚽ Aurum TV";
-                else if (ev.type === "YELLOW" || ev.type === "RED") cutInLabel = ev.type === "RED" ? "⚽ Aurum TV" : "⚽ Aurum TV";
-                else if (ev.type === "GOAL") cutInLabel = "⚽ Aurum TV";
-                const cutOutLabel = ev.type === "GOAL" ? "⚽ Aurum TV" : "⚽ Aurum TV";
+                // Neutralne etykiety przerywnika Aurum TV — zero spojlerowania wyniku akcji!
+                let cutInLabel = "⚽ Aurum TV · Groźna akcja";
+                if (ev.type === "CORNER") cutInLabel = "⚽ Aurum TV · Rzut rożny";
+                else if (ev.type === "PEN_MISS" || (ev.type === "GOAL" && lblLo.includes("karny"))) cutInLabel = "⚽ Aurum TV · Rzut karny";
+                else if (lblLo.includes("woln")) cutInLabel = "⚽ Aurum TV · Rzut wolny";
+                else if (lblLo.includes("kontr")) cutInLabel = "⚽ Aurum TV · Kontratak";
+                else if (ev.type === "YELLOW" || ev.type === "RED") cutInLabel = "⚽ Aurum TV · Interwencja sędziego";
+                const cutOutLabel = "⚽ Aurum TV · Wznowienie gry";
 
                 windows.push({
                     ev, startMin, inCutEndMin, climaxMin, playEndMin, endMin,
@@ -30413,14 +30580,71 @@
                 const isOffsideTrap = ev.type === "ATTACK" && (lblLow.includes("spalon") || lblLow.includes("chorągiew"));
                 const isLowCross = !isOffsideTrap && ev.type === "ATTACK" && lblLow.includes("płaskie dośrodkow");
                 const isFirstTime = !isOffsideTrap && !isLowCross && lblLow.includes("pierwszej piłki");
-                const isReboundPlay = !isOffsideTrap && !isLowCross && (lblLow.includes("dobit") || ((ev.type === "GOAL" || ev.type === "SAVE") && seed % 7 === 0));
-                const isCounter = !isOffsideTrap && !isLowCross && !isReboundPlay && (lblLow.includes("kontr") || ((ev.type === "GOAL" || ev.type === "ATTACK") && (seed % 6 === 1)));
-                const isRicochet = !isOffsideTrap && !isLowCross && !isReboundPlay && (lblLow.includes("rykoszet") || (ev.type === "GOAL" && !isCounter && (seed % 6 === 2)));
-                const isHeader = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && (lblLow.includes("główk") || lblLow.includes("skrzydł") || lblLow.includes("obieg") || ((ev.type === "SAVE" || ev.type === "POST") && (seed % 6 === 4)));
-                const isLongShot = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && !isRicochet && (lblLow.includes("dystans") || ((ev.type === "SAVE" || ev.type === "GOAL" || ev.type === "POST") && seed % 6 === 5));
-                const isTikiTaka = !isOffsideTrap && !isLowCross && !isReboundPlay && !isCounter && !isRicochet && !isHeader && !isLongShot && (lblLow.includes("tiki-taka") || lblLow.includes("prostopad") || lblLow.includes("klepk") || lblLow.includes("ścian") || seed % 6 === 3);
+                const isPostRebound = !isOffsideTrap && !isLowCross && (ev.type === "GOAL" || ev.type === "SAVE") && (lblLow.includes("poprzeczk") || (lblLow.includes("słupek") && lblLow.includes("dobit")) || seed % 8 === 7);
+                const isReboundPlay = !isOffsideTrap && !isLowCross && !isPostRebound && (lblLow.includes("dobit") || lblLow.includes("wyplut") || ((ev.type === "GOAL" || ev.type === "SAVE") && seed % 7 === 0));
+                const isCounter = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && (lblLow.includes("kontr") || ((ev.type === "GOAL" || ev.type === "ATTACK") && (seed % 6 === 1)));
+                const isRicochet = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && (lblLow.includes("rykoszet") || (ev.type === "GOAL" && !isCounter && (seed % 6 === 2)));
+                const isHeader = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && !isCounter && (lblLow.includes("główk") || lblLow.includes("skrzydł") || lblLow.includes("obieg") || ((ev.type === "SAVE" || ev.type === "POST") && (seed % 6 === 4)));
+                const isLongShot = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && !isCounter && !isRicochet && (lblLow.includes("dystans") || ((ev.type === "SAVE" || ev.type === "GOAL" || ev.type === "POST") && seed % 6 === 5));
+                const isGkBuildUp = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && !isCounter && !isRicochet && !isHeader && !isLongShot && (seed % 8 === 6);
+                const isTikiTaka = !isOffsideTrap && !isLowCross && !isPostRebound && !isReboundPlay && !isCounter && !isRicochet && !isHeader && !isLongShot && !isGkBuildUp && (lblLow.includes("tiki-taka") || lblLow.includes("prostopad") || lblLow.includes("klepk") || lblLow.includes("ścian") || seed % 6 === 3);
 
-                if (isOffsideTrap) {
+                if (isPostRebound) {
+                    // Strzał trafia w słupek / poprzeczkę -> piłka wraca w pole karne -> błyskawiczna dobitka!
+                    const sh0 = snapShape(-12, flY * 16, rCDM);
+                    const sh1 = snapShape(42, flY * 20, shootMidIdx);
+                    sh1.att[rST] = [ax(742), 250 - flY * 18];
+                    sh1.def[dCB1] = [ax(760), 250 - flY * 8];
+                    sh1.att[wingIdx] = [ax(744), 250 + flY * 46];
+                    sh1.def[dCB2] = [ax(764), 250 + flY * 38];
+                    enforceFrameOnside(sh1, sh1.att[shootMidIdx][0], shootMidIdx, 8);
+                    const shPost = cloneSnap(sh1);
+                    setGK(shPost, postY, "POST");
+                    const rebSpotX = ax(774), rebSpotY = 250 + flY * 32;
+                    shPost.att[wingIdx] = [ax(766), rebSpotY + flY * 8];
+                    const shFin = cloneSnap(shPost);
+                    setGK(shFin, gy, ev.type, { reachFrac: 0.58 });
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[rCDM][0], by: sh0.att[rCDM][1], bz: 0, carrier: rCDM, phaseText: `${mTag} · Rozpędzenie akcji środkiem pola` },
+                        { t: 0.22, att: sh1.att, def: sh1.def, bx: sh1.att[shootMidIdx][0], by: sh1.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, trailKind: "PASS", phaseText: `${mTag} · Podanie na 18. metr — #9 wiąże stoperów!` },
+                        { t: 0.44, att: sh1.att, def: sh1.def, bx: sh1.att[shootMidIdx][0], by: sh1.att[shootMidIdx][1], bz: 0, carrier: shootMidIdx, isTension: true, phaseText: `${mTag} · ⏳ Mocny strzał z przedpola...` },
+                        { t: 0.60, att: shPost.att, def: shPost.def, bx: lineX, by: postY, bz: 0.22, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${mTag} · 🥅 HUKNĘŁO W SŁUPEK / POPRZECZKĘ!` },
+                        { t: 0.72, att: shPost.att, def: shPost.def, bx: rebSpotX, by: rebSpotY, bz: 0.14, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · Piłka wraca w pole karne — dopada skrzydłowy!` },
+                        ev.type === "GOAL"
+                            ? { t: 0.84, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL Z DOBITKI PO SŁUPKU!` }
+                            : { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.10, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Niewiarygodna interwencja bramkarza po dobitce!` },
+                        { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(706), by: ev.type === "GOAL" ? gy : 250 - flY * 56, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ Piłka w siatce po dobitce!` : `${ev.minute}' · Obrona oddala zagrożenie` }
+                    ];
+                } else if (isGkBuildUp) {
+                    // Budowanie ataku od własnego bramkarza -> klepka w środku -> prostopadłe podanie do skrzydłowego!
+                    const cbStart = attRoles.cbL;
+                    const sh0 = snapShape(-130, -flY * 14, 0, { skipOnside: true });
+                    sh0.att[0] = [ax(68), 250];
+                    const sh1 = snapShape(-88, -flY * 18, cbStart);
+                    const sh2 = snapShape(-24, flY * 14, rCDM);
+                    const sh3 = snapShape(44, flY * 26, wingIdx);
+                    sh3.att[wingIdx] = [ax(742), topFlank ? 112 : 388];
+                    sh3.att[rST] = [ax(762), 248];
+                    sh3.def[dCB1] = [ax(778), 244];
+                    enforceFrameOnside(sh3, sh3.att[wingIdx][0], wingIdx, 8);
+                    const shFin = cloneSnap(sh3);
+                    setGK(shFin, ev.type === "POST" ? postY : gy, ev.type, { reachFrac: 0.60 });
+                    kfs = [
+                        { t: 0.0, att: sh0.att, def: sh0.def, bx: sh0.att[0][0], by: sh0.att[0][1], bz: 0, carrier: 0, phaseText: `${mTag} · Spokojne budowanie od bramkarza` },
+                        { t: 0.18, att: sh1.att, def: sh1.def, bx: sh1.att[cbStart][0], by: sh1.att[cbStart][1], bz: 0, carrier: cbStart, trailKind: "PASS", phaseText: `${mTag} · Krótkie podanie do stopera — wyjście spod pressingu` },
+                        { t: 0.36, att: sh2.att, def: sh2.def, bx: sh2.att[rCDM][0], by: sh2.att[rCDM][1], bz: 0, carrier: rCDM, trailKind: "PASS", phaseText: `${mTag} · Szybka klepka przez pivota i przeniesienie gry` },
+                        { t: 0.56, att: sh3.att, def: sh3.def, bx: sh3.att[wingIdx][0], by: sh3.att[wingIdx][1], bz: 0, carrier: wingIdx, trailKind: "PASS", ballEase: "fast", phaseText: `${mTag} · Skrzydłowy wchodzi w wolną przestrzeń na skrzydle!` },
+                        { t: 0.70, att: shFin.att, def: shFin.def, bx: shFin.att[rST][0], by: shFin.att[rST][1], bz: 0, carrier: rST, trailKind: "PASS", isTension: true, phaseText: `${mTag} · ⏳ Zagranie w pole karne pod presją stopera...` },
+                        ev.type === "GOAL"
+                            ? { t: 0.84, att: shFin.att, def: shFin.def, bx: goalX, by: gy, bz: 0.12, carrier: -1, trailKind: "GOAL", ballEase: "linear", isGoal: true, phaseText: `${ev.minute}' · ⚽ GOL PO AKCJI OD BRAMKARZA!` }
+                            : ev.type === "POST"
+                                ? { t: 0.84, att: shFin.att, def: shFin.def, bx: lineX, by: postY, bz: 0.16, carrier: -1, trailKind: "POST", ballEase: "linear", postShock: true, phaseText: `${ev.minute}' · 🥅 Słupek po pięknej akcji od własnej bramki!` }
+                                : ev.type === "SAVE"
+                                    ? { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[0][0], by: gy, bz: 0.12, carrier: 11, trailKind: "SAVE", ballEase: "linear", phaseText: `${ev.minute}' · 🧤 Interwencja bramkarza po szybkiej akcji!` }
+                                    : { t: 0.84, att: shFin.att, def: shFin.def, bx: shFin.def[dCB1][0], by: shFin.def[dCB1][1], bz: 0, carrier: 11 + dCB1, trailKind: "PASS", phaseText: `${ev.minute}' · 🛡️ Obrońca przerywa akcję w szesnastce` },
+                        { t: 1.0, att: shFin.att, def: shFin.def, bx: ev.type === "GOAL" ? goalX : ax(712), by: ev.type === "GOAL" ? gy : 250 + flY * 54, bz: 0, carrier: -1, isGoal: ev.type === "GOAL", phaseText: ev.type === "GOAL" ? `${ev.minute}' · ⚽ ${ev.label}!` : `${ev.minute}' · Powrót do ustawienia` }
+                    ];
+                } else if (isOffsideTrap) {
                     // Dramatyczna akcja ze SPALONYM — chorągiewka sędziego idzie w górę dopiero PO zakończeniu akcji!
                     const offLineX = ax(706);
                     const sh0 = snapShape(-10, flY * 18, rCDM);
@@ -30786,12 +31010,36 @@
                     return { ...pose, empty: false, matchId, status: match.status, homeForm, awayForm, ...tr };
                 }
 
-                // 2. Kluczowe akcje z timeline 1:1 z zegarem — ciągłe budowanie ataku pozycyjnego, zero czarnego przerywnika!
+                // 2. Kluczowe akcje z timeline 1:1 z zegarem + krótki, pomijalny przerywnik ⚽ Aurum TV
                 const windows = getFootballChoreographyWindows(match);
                 const activeWin = windows.find(w => exactDisplayMin >= w.startMin && exactDisplayMin <= w.endMin);
                 if (activeWin) {
-                    const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
-                    return { ...hf, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, transition: null };
+                    if (exactDisplayMin < activeWin.inCutEndMin && !skippedTvTransitionKeys.has(activeWin.sceneKey)) {
+                        const cutT = sportClamp((exactDisplayMin - activeWin.startMin) / Math.max(0.04, activeWin.inCutEndMin - activeWin.startMin), 0, 1);
+                        const tr = computeCutTransitionState(cutT, activeWin.sceneKey, activeWin.cutInLabel, 0.88);
+                        if (tr.freezePose) {
+                            const prePose = evalFootballOpenPlay(match, activeWin.startMin, possH, homeForm, awayForm);
+                            return { ...prePose, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, ...tr };
+                        }
+                        const setupPose = buildFootballHighlightFrame(activeWin, activeWin.inCutEndMin, homeAttacksRight, 0.0, homeForm, awayForm);
+                        return { ...setupPose, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, ...tr };
+                    }
+                    if (exactDisplayMin <= activeWin.playEndMin) {
+                        const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
+                        return { ...hf, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, cutSnapKey: activeWin.sceneKey, transition: null };
+                    }
+                    if (!skippedTvTransitionKeys.has(activeWin.outSceneKey)) {
+                        const outT = sportClamp((exactDisplayMin - activeWin.playEndMin) / Math.max(0.04, activeWin.endMin - activeWin.playEndMin), 0, 1);
+                        const trOut = computeCutTransitionState(outT, activeWin.outSceneKey, activeWin.cutOutLabel, 0.82);
+                        if (trOut.freezePose) {
+                            const endPose = buildFootballHighlightFrame(activeWin, activeWin.playEndMin, homeAttacksRight, 1.0, homeForm, awayForm);
+                            return { ...endPose, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, ...trOut };
+                        }
+                        const openResume = evalFootballOpenPlay(match, activeWin.endMin + 0.02, possH, homeForm, awayForm);
+                        return { ...openResume, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, ...trOut };
+                    }
+                    const openSkip = evalFootballOpenPlay(match, activeWin.endMin + 0.02, possH, homeForm, awayForm);
+                    return { ...openSkip, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, cutSnapKey: activeWin.outSceneKey, transition: null };
                 }
 
                 // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn (+ automatyczna adaptacja po czerwonej kartce)
@@ -30912,7 +31160,7 @@
                         ${ballShadow}
                         ${ballHtml}
                     </svg>
-                    <div class="tv-cut-curtain" data-tv-curtain="1" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><div class="tv-cut-pill" data-tv-cut-pill="1">${esc(frame.transition?.label || "🎬 NOWA AKCJA")}</div></div>
+                    <div class="tv-cut-curtain" data-tv-curtain="1" data-tv-snap-key="${esc(frame.transition?.snapKey || "")}" style="opacity:${frame.transition?.active ? frame.transition.alpha.toFixed(3) : "0"};"><button type="button" class="tv-cut-pill" data-tv-cut-pill="1" data-label="${esc(frame.transition?.label || "📺 Aurum TV")}" onclick="skipTvTransition(this.parentElement.dataset.tvSnapKey, event)"><span>${esc(frame.transition?.label || "📺 Aurum TV")}</span><span class="tv-cut-skip">Pomiń ⏭</span></button></div>
                 </div>
             </div>`;
         }
