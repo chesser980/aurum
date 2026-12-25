@@ -8484,6 +8484,44 @@
             return String(nick || "").trim().toLowerCase();
         }
 
+        function escapePostgrestLike(val) {
+            return String(val || "").replace(/[\\%_]/g, ch => "\\" + ch);
+        }
+
+        function isTransientSupabaseError(err) {
+            if (!err) return false;
+            const status = Number(err.status || err.statusCode || 0);
+            if (status >= 500 || status === 408 || status === 429) return true;
+            const msg = String(err.message || err.details || err || "").toLowerCase();
+            if (/invalid login credentials|email not confirmed|user already registered|permission denied|jwt expired|row-level security/.test(msg)) return false;
+            return /failed to fetch|network|timeout|timed out|abort|load failed|connection|fetch|502|503|504|520|522|524|pgrst000|pgrst001|pgrst002|pgrst301/.test(msg);
+        }
+
+        async function withSupabaseRetry(fn, { attempts = 3, delaysMs = [600, 1100], onRetry = null } = {}) {
+            let lastErr = null;
+            for (let i = 0; i < attempts; i++) {
+                try {
+                    const res = await fn(i);
+                    if (res && res.error && isTransientSupabaseError(res.error) && i < attempts - 1) {
+                        lastErr = res.error;
+                        if (typeof onRetry === "function") onRetry(i + 1, res.error);
+                        await new Promise(r => setTimeout(r, delaysMs[i] ?? delaysMs[delaysMs.length - 1] ?? 800));
+                        continue;
+                    }
+                    return res;
+                } catch (err) {
+                    lastErr = err;
+                    if (isTransientSupabaseError(err) && i < attempts - 1) {
+                        if (typeof onRetry === "function") onRetry(i + 1, err);
+                        await new Promise(r => setTimeout(r, delaysMs[i] ?? delaysMs[delaysMs.length - 1] ?? 800));
+                        continue;
+                    }
+                    throw err;
+                }
+            }
+            throw lastErr || new Error("Błąd połączenia z bazą danych.");
+        }
+
         function nickToTechEmail(nick) {
             return normalizeNickKey(nick) + "@aurumbet.app";
         }
@@ -10610,11 +10648,17 @@
         const trimPvpChallenges = list => trimKeepingOpen(list, 50, isPvpChallengeDone);
 
         function extractPlayerSaveData() {
-            const resolvedAuthEmail = state.user?.authEmail || currentUser?.email || "";
+            const resolvedAuthEmail = (state.user?.authEmail || currentUser?.email || "").trim().toLowerCase();
+            const previousNicks = Array.isArray(state.user?.previousNicks) ? state.user.previousNicks.slice(-10) : [];
             return {
                 theme: state.theme,
                 authEmail: resolvedAuthEmail,
-                user: resolvedAuthEmail ? { ...state.user, authEmail: resolvedAuthEmail } : state.user,
+                ...(previousNicks.length ? { previousNicks } : {}),
+                user: {
+                    ...state.user,
+                    ...(resolvedAuthEmail ? { authEmail: resolvedAuthEmail } : {}),
+                    ...(previousNicks.length ? { previousNicks } : {})
+                },
                 warmupClaimed: !!state.warmupClaimed || (Array.isArray(state.claimedPromos) && state.claimedPromos.includes("promo_start_welcome")),
                 worldResetAt: state.worldResetAt || null,
                 wallet: state.wallet,
@@ -11234,13 +11278,17 @@
             state.theme = saved.theme || base.theme;
             state.warmupClaimed = !!saved.warmupClaimed || (Array.isArray(saved.claimedPromos) && saved.claimedPromos.includes("promo_start_welcome"));
             state.worldResetAt = saved.worldResetAt || null;
-            const savedAuthEmail = saved.authEmail || saved.user?.authEmail || currentUser?.email || "";
+            const savedAuthEmail = (saved.authEmail || saved.user?.authEmail || currentUser?.email || "").trim().toLowerCase();
+            const savedPrevNicks = Array.isArray(saved.previousNicks)
+                ? saved.previousNicks
+                : (Array.isArray(saved.user?.previousNicks) ? saved.user.previousNicks : []);
             state.user = {
                 ...base.user,
                 ...(saved.user || {}),
                 username: profileRow?.username || saved.user?.username || fallbackNick,
                 vipTier: profileRow?.vip_tier || saved.user?.vipTier || "BRONZE",
-                ...(savedAuthEmail ? { authEmail: savedAuthEmail } : {})
+                ...(savedAuthEmail ? { authEmail: savedAuthEmail } : {}),
+                ...(savedPrevNicks.length ? { previousNicks: savedPrevNicks.slice(-10) } : {})
             };
             state.wallet = {
                 ...base.wallet,
@@ -12262,11 +12310,12 @@
         }
 
         async function loadOrInitWorldState() {
-            const { data: row, error } = await sb
-                .from("world_state")
-                .select("id, data, updated_at")
-                .eq("id", 1)
-                .maybeSingle();
+            const { data: row, error } = await withSupabaseRetry(() =>
+                sb.from("world_state")
+                    .select("id, data, updated_at")
+                    .eq("id", 1)
+                    .maybeSingle()
+            );
             await hydrateWorldRowFromDB(row, error);
         }
 
@@ -12667,21 +12716,29 @@
             }
 
             const normNick = normalizeNickKey(nick);
+            const escapedNick = escapePostgrestLike(nick);
             const regAliasEmail = generateNeutralAuthEmail();
+            const setStatusText = (msg, isNeutral = true) => {
+                if (!errEl) return;
+                errEl.style.color = isNeutral ? "var(--muted)" : "";
+                errEl.textContent = msg;
+            };
             btn.disabled = true;
             btn.textContent = authMode === "login" ? "Logowanie..." : "Tworzenie konta...";
 
             try {
                 if (authMode === "register") {
                     // Sprawdź, czy nick jest wolny w tabeli profiles (dokładne porównanie po trim().toLowerCase())
-                    const { data: existingRows, error: checkErr } = await sb
-                        .from("profiles")
-                        .select("id, username")
-                        .ilike("username", nick)
-                        .limit(20);
+                    const { data: existingRows, error: checkErr } = await withSupabaseRetry(() =>
+                        sb.from("profiles")
+                            .select("id, username")
+                            .ilike("username", escapedNick)
+                            .limit(20),
+                        { onRetry: () => { setStatusText("Łączenie z bazą...", true); } }
+                    );
                     if (checkErr) throw checkErr;
                     if ((existingRows || []).some(r => normalizeNickKey(r.username) === normNick)) {
-                        errEl.textContent = "Ten nick jest już zajęty. Wybierz inny.";
+                        setStatusText("Ten nick jest już zajęty. Wybierz inny.", false);
                         return;
                     }
 
@@ -12692,9 +12749,9 @@
                     });
                     if (signUpErr) {
                         if (/already registered|exists/i.test(signUpErr.message)) {
-                            errEl.textContent = "Ten nick jest już zajęty lub zarezerwowany w systemie. Wybierz inny.";
+                            setStatusText("Ten nick jest już zajęty lub zarezerwowany w systemie. Wybierz inny.", false);
                         } else {
-                            errEl.textContent = "Błąd rejestracji: " + signUpErr.message;
+                            setStatusText("Błąd rejestracji: " + signUpErr.message, false);
                         }
                         return;
                     }
@@ -12704,7 +12761,7 @@
                     if (!authSession) {
                         const { data: loginRes, error: loginErr } = await sb.auth.signInWithPassword({ email: regAliasEmail, password });
                         if (loginErr || !loginRes.user) {
-                            errEl.textContent = "Konto utworzone, ale wymaga wyłączenia potwierdzania e-mail w ustawieniach Supabase Auth.";
+                            setStatusText("Konto utworzone, ale wymaga wyłączenia potwierdzania e-mail w ustawieniach Supabase Auth.", false);
                             return;
                         }
                         authUser = loginRes.user;
@@ -12732,60 +12789,96 @@
                     if (profErr) throw profErr;
 
                     document.getElementById("authPassInput").value = "";
+                    setStatusText("", false);
                     clearAurumSessionCaches();
                     showToast(`🎉 Witamy w AurumBet, ${nick}! Otrzymałeś 100,00 zł na start.`, "ok");
                     await enterAuthenticatedApp(authUser, nick);
                 } else {
                     // Zawsze pobieraj rekord z tabeli profiles po AKTUALNYM, znormalizowanym nicku (trim().toLowerCase()).
-                    // Zero zgadywania e-maila ze starego nicku i zero obejścia blokady.
-                    const { data: lookupRows, error: lookupErr } = await sb
-                        .from("profiles")
-                        .select("id, username, save_data")
-                        .ilike("username", nick)
-                        .limit(20);
+                    // Escapujemy znaki specjalne LIKE (np. '_'), aby uniknąć nietrafionego dopasowania.
+                    const { data: lookupRows, error: lookupErr } = await withSupabaseRetry(() =>
+                        sb.from("profiles")
+                            .select("id, username, save_data")
+                            .ilike("username", escapedNick)
+                            .limit(50),
+                        { onRetry: () => { setStatusText("Łączenie z bazą...", true); } }
+                    );
                     if (lookupErr) {
                         console.error("Błąd wyszukiwania profilu po nicku:", lookupErr.message);
-                        errEl.textContent = "Nie udało się zweryfikować nicku w bazie. Spróbuj ponownie.";
+                        setStatusText("Nie udało się zweryfikować nicku w bazie. Spróbuj ponownie.", false);
                         return;
                     }
                     const matchedProfile = Array.isArray(lookupRows)
                         ? (lookupRows.find(r => normalizeNickKey(r.username) === normNick) || null)
                         : null;
                     if (!matchedProfile) {
-                        errEl.textContent = "Nieprawidłowy nick lub hasło.";
+                        // Opcjonalnie sprawdź, czy wpisany nick nie znajduje się na liście poprzednich nicków (bez logowania i bez użycia starego aliasu!)
+                        let isKnownOldNick = false;
+                        try {
+                            const { data: oldRows, error: oldErr } = await sb
+                                .from("profiles")
+                                .select("id")
+                                .contains("save_data", { previousNicks: [normNick] })
+                                .limit(1);
+                            if (!oldErr && Array.isArray(oldRows) && oldRows.length > 0) isKnownOldNick = true;
+                        } catch (_) {}
+                        setStatusText(
+                            isKnownOldNick
+                                ? "To jest stary nick (został zmieniony). Proszę podać swój nowy nick."
+                                : "Nieprawidłowy nick lub hasło.",
+                            false
+                        );
                         return;
                     }
 
+                    let parsedSave = matchedProfile.save_data;
+                    if (typeof parsedSave === "string") {
+                        try { parsedSave = JSON.parse(parsedSave); } catch (_) { parsedSave = {}; }
+                    }
                     const storedEmail = (
                         matchedProfile.login_email ||
-                        matchedProfile.save_data?.authEmail ||
-                        matchedProfile.save_data?.user?.authEmail ||
+                        parsedSave?.authEmail ||
+                        parsedSave?.user?.authEmail ||
                         ""
                     ).trim().toLowerCase();
                     // Fallback na nickToTechEmail wyłącznie dla już dopasowanego, aktualnego rekordu profiles bez zapisanego authEmail
                     const resolvedEmail = storedEmail || nickToTechEmail(matchedProfile.username);
 
-                    const { data: loginData, error: loginErr } = await sb.auth.signInWithPassword({
-                        email: resolvedEmail,
-                        password
-                    });
-                    if (loginErr || !loginData.user) {
-                        errEl.textContent = "Nieprawidłowy nick lub hasło.";
+                    const { data: loginData, error: loginErr } = await withSupabaseRetry(() =>
+                        sb.auth.signInWithPassword({
+                            email: resolvedEmail,
+                            password
+                        }),
+                        { onRetry: () => { setStatusText("Łączenie z bazą...", true); } }
+                    );
+                    if (loginErr || !loginData?.user) {
+                        if (loginErr && isTransientSupabaseError(loginErr)) {
+                            setStatusText("Chwilowy problem z połączeniem. Spróbuj ponownie.", false);
+                        } else if (!storedEmail) {
+                            setStatusText("Nieprawidłowy nick lub hasło (jeśli zmieniałeś wcześniej nick, konto wymaga zapisania e-maila logowania w bazie).", false);
+                        } else {
+                            setStatusText("Nieprawidłowy nick lub hasło.", false);
+                        }
                         return;
                     }
 
-                    // Końcowa weryfikacja zgodności ID i aktualnego nicku w Supabase
-                    const { data: verifyProf, error: verifyErr } = await sb
-                        .from("profiles")
-                        .select("id, username")
-                        .eq("id", loginData.user.id)
-                        .maybeSingle();
+                    // Końcowa weryfikacja zgodności ID i aktualnego nicku w Supabase (z cichym ponowieniem przy błędzie sieci)
+                    const { data: verifyProf, error: verifyErr } = await withSupabaseRetry(() =>
+                        sb.from("profiles")
+                            .select("id, username")
+                            .eq("id", loginData.user.id)
+                            .maybeSingle(),
+                        { onRetry: () => { setStatusText("Łączenie z bazą...", true); } }
+                    );
                     if (verifyErr || !verifyProf || normalizeNickKey(verifyProf.username) !== normNick || loginData.user.id !== matchedProfile.id) {
                         await sb.auth.signOut();
                         clearAurumSessionCaches();
-                        errEl.textContent = verifyProf && normalizeNickKey(verifyProf.username) !== normNick
-                            ? "Ten nick został zmieniony. Zaloguj się używając swojego aktualnego nicku."
-                            : "Nie udało się zweryfikować konta. Spróbuj ponownie.";
+                        setStatusText(
+                            verifyProf && normalizeNickKey(verifyProf.username) !== normNick
+                                ? "To jest stary nick (został zmieniony). Proszę podać swój nowy nick."
+                                : "Nie udało się zweryfikować konta. Spróbuj ponownie.",
+                            false
+                        );
                         return;
                     }
 
@@ -12795,13 +12888,15 @@
                     }
                     const currentNick = verifyProf.username || matchedProfile.username || nick;
                     document.getElementById("authPassInput").value = "";
+                    setStatusText("Łączenie z bazą...", true);
                     clearAurumSessionCaches();
                     showToast(`👋 Witaj ponownie, ${currentNick}!`, "ok");
                     await enterAuthenticatedApp(loginData.user, currentNick);
+                    setStatusText("", false);
                 }
             } catch (err) {
                 console.error("Błąd autoryzacji:", err);
-                errEl.textContent = err?.message || "Wystąpił błąd połączenia z serwerem.";
+                setStatusText(err?.message || "Wystąpił błąd połączenia z serwerem.", false);
             } finally {
                 btn.disabled = false;
                 btn.textContent = authMode === "login" ? "Zaloguj się do gry" : "Utwórz konto (100,00 zł na start)";
@@ -12821,16 +12916,30 @@
             initialBetsReconciled = false;
             lastOwnPlayerSaveUpdatedAt = "";
 
-            // Równoległe pobranie profilu, stanu świata oraz kalibracja zegara serwera
+            const authErrEl = document.getElementById("authErrorMsg");
+            const showConnecting = () => {
+                if (authErrEl) {
+                    authErrEl.style.color = "var(--muted)";
+                    authErrEl.textContent = "Łączenie z bazą...";
+                }
+            };
+
+            // Równoległe pobranie profilu, stanu świata (z cichym ponowieniem 2x przy chwilowym błędzie sieci/timeoutu) oraz kalibracja zegara serwera
             const [profRes, worldRes] = await Promise.all([
-                sb.from("profiles")
-                    .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data")
-                    .eq("id", user.id)
-                    .maybeSingle(),
-                sb.from("world_state")
-                    .select("id, data, updated_at")
-                    .eq("id", 1)
-                    .maybeSingle(),
+                withSupabaseRetry(() =>
+                    sb.from("profiles")
+                        .select("id, username, vip_tier, balance, biggest_single_win, highest_won_odds, is_admin, save_data")
+                        .eq("id", user.id)
+                        .maybeSingle(),
+                    { attempts: 3, delaysMs: [600, 1200], onRetry: showConnecting }
+                ),
+                withSupabaseRetry(() =>
+                    sb.from("world_state")
+                        .select("id, data, updated_at")
+                        .eq("id", 1)
+                        .maybeSingle(),
+                    { attempts: 3, delaysMs: [600, 1200], onRetry: showConnecting }
+                ),
                 syncServerClockOffset(true)
             ]);
 
@@ -12843,6 +12952,7 @@
             const resolvedNick = profileRow?.username || user.user_metadata?.username || fallbackNick || "Gracz";
             isAdmin = profileRow?.is_admin === true;
             lastSavedPlayerSignature = "";
+            let needsImmediateAuthEmailSave = false;
 
             if (!profileRow) {
                 const initPlayer = createInitialPlayerState(resolvedNick);
@@ -12864,15 +12974,20 @@
                 mergePlayerDataIntoState({ username: resolvedNick, vip_tier: "BRONZE", balance: initPlayer.wallet.balance, biggest_single_win: 0, highest_won_odds: 0, save_data: initPlayer }, resolvedNick);
             } else {
                 mergePlayerDataIntoState(profileRow, resolvedNick);
-                // Zawsze zapisz realny authEmail w save_data dla starszych kont, aby zmiana nicku działała niezawodnie
-                const realEmail = user.email || "";
-                if (realEmail && (!profileRow.save_data?.authEmail || profileRow.save_data.authEmail !== realEmail)) {
+                // Zawsze zapisz realny authEmail w save_data natychmiast, aby zmiana nicku działała niezawodnie nawet przy szybkim wylogowaniu
+                const realEmail = (user.email || "").trim().toLowerCase();
+                const savedEmail = String(profileRow.save_data?.authEmail || profileRow.save_data?.user?.authEmail || "").trim().toLowerCase();
+                if (realEmail && savedEmail !== realEmail) {
                     state.user.authEmail = realEmail;
-                    initialBetsReconciled = true;
+                    needsImmediateAuthEmailSave = true;
                 }
             }
 
             await hydrateWorldRowFromDB(worldRes.data, worldRes.error);
+            if (authErrEl) {
+                authErrEl.style.color = "";
+                authErrEl.textContent = "";
+            }
 
             // Bezpieczne zasilenie rankingu lekkim lokalnym cache na start (odświeżane zaraz w tle z Supabase)
             const cachedLb = readSafeLocalCache(AURUM_CACHE_KEYS.leaderboard, 5 * 60_000);
@@ -12896,7 +13011,10 @@
             // Zapisy po migracjach/rozliczeniu zaległych kuponów oraz pobranie rankingu bez blokowania startu UI;
             // ciężkie profile społeczności i panel admina ładują się leniwie przy wejściu w te zakładki.
             if (!lastSavedWorldSignature || worldNeedsRepublish) saveWorldState(true);
-            if (initialBetsReconciled) {
+            if (needsImmediateAuthEmailSave) {
+                initialBetsReconciled = false;
+                saveState(true);
+            } else if (initialBetsReconciled) {
                 initialBetsReconciled = false;
                 saveState(false);
             }
@@ -18146,12 +18264,13 @@
             const normOld = normalizeNickKey(oldNick);
 
             if (currentUser && normNew !== normOld) {
-                const { data: takenRows, error: checkErr } = await sb
-                    .from("profiles")
-                    .select("id, username")
-                    .ilike("username", v)
-                    .neq("id", currentUser.id)
-                    .limit(20);
+                const { data: takenRows, error: checkErr } = await withSupabaseRetry(() =>
+                    sb.from("profiles")
+                        .select("id, username")
+                        .ilike("username", escapePostgrestLike(v))
+                        .neq("id", currentUser.id)
+                        .limit(50)
+                );
                 if (checkErr) return showToast("Błąd sprawdzania dostępności nicku. Spróbuj ponownie.", "err");
                 if ((takenRows || []).some(r => normalizeNickKey(r.username) === normNew)) {
                     return showToast("Ten nick jest już zajęty przez innego gracza.", "err");
@@ -18159,9 +18278,15 @@
             }
 
             // Zachowaj faktyczny email konta Supabase Auth wewnątrz rekordu profilu (logowanie zawsze po aktualnym profiles.username!)
-            const realAuthEmail = currentUser?.email || state.user.authEmail || nickToTechEmail(oldNick);
+            const prevAuthEmail = state.user.authEmail || "";
+            const prevNicksCopy = Array.isArray(state.user.previousNicks) ? [...state.user.previousNicks] : [];
+            const realAuthEmail = (currentUser?.email || prevAuthEmail || nickToTechEmail(oldNick)).trim().toLowerCase();
             state.user.username = v;
             state.user.authEmail = realAuthEmail;
+            if (normOld && normOld !== normNew) {
+                const nextPrev = [...prevNicksCopy.filter(x => x !== normNew && x !== normOld), normOld].slice(-10);
+                state.user.previousNicks = nextPrev;
+            }
             if (inputEl) inputEl.value = "";
 
             try {
@@ -18178,6 +18303,8 @@
                 }
             } catch (err) {
                 state.user.username = oldNick;
+                state.user.authEmail = prevAuthEmail;
+                state.user.previousNicks = prevNicksCopy;
                 showToast("Nie udało się zapisać nowego nicku: " + (err?.message || "błąd bazy"), "err");
                 return;
             }
@@ -19204,7 +19331,7 @@
 
         <div class="flex-between flex-wrap mt-3" style="border-top:1px solid var(--border); padding-top:10px; font-size:0.78rem; gap:6px;">
           <button type="button" class="btn btn-secondary btn-sm" data-role="btn-stats" onclick="toggleStats('${match.id}')">📊 ${isStats ? "Ukryj statystyki" : "Forma, Tabela & H2H"}</button>
-          <button type="button" class="btn btn-gold btn-sm" onclick="openSportsLive('${match.id}')">🔴 Transmisja</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="openSportsLive('${esc(match.id)}')">🔴 Transmisja</button>
           <button type="button" class="btn btn-secondary btn-sm" data-role="btn-expand" style="color:var(--gold);" onclick="toggleExpand('${match.id}')">
             ${isExp ? "▲ Zwiń rynki" : `▼ +${extras.length} rynków (BTTS, O/U, Handicap, DW)`}
           </button>
@@ -27427,12 +27554,24 @@
         }
 
         function openSportsLive(matchId) {
-            const m = findAnyMatchById(matchId);
+            const targetId = String(matchId || "");
+            const m = findAnyMatchById(targetId);
             if (!m) return showToast("Szczegóły tego archiwalnego meczu nie są już dostępne.", "gold");
-            activeSportsLiveMatchId = matchId;
+            activeSportsLiveMatchId = targetId;
+            if (!m.sport && m.status === "LIVE" && !m.simPlan) {
+                try { m.simPlan = generateMatchSimulationPlan(m); } catch (err) { console.error("Błąd odtwarzania simPlan:", err); }
+            }
             const modal = document.getElementById("sportsLiveModal");
             const body = document.getElementById("sportsLiveBody");
-            if (body) delete body.dataset.liveRenderedKey;
+            if (body) {
+                const oldFbWrap = body.querySelector("[data-fb-pitch-wrap]");
+                if (oldFbWrap) fbSmoothStateMap.delete(oldFbWrap);
+                const oldNbaWrap = body.querySelector("[data-nba-court-wrap]");
+                if (oldNbaWrap) nbaSmoothStateMap.delete(oldNbaWrap);
+                delete body.dataset.liveRenderedKey;
+                body.dataset.activeMatchId = targetId;
+                body.innerHTML = "";
+            }
             modal.classList.add("open"); modal.setAttribute("aria-hidden", "false");
             document.body.classList.add("modal-open");
             renderSportsLivePreview();
@@ -28123,7 +28262,7 @@
                 fastBall: !!k1.fastBall || !!k1.trailKind,
                 phaseText,
                 isGoal: !!((k1.isGoal && rawT >= 0.92) || (k0.isGoal && rawT < 0.95)),
-                isScoreFlash: !!((k1.isScoreFlash && rawT >= 0.25) || (k0.isScoreFlash && rawT < 0.80)),
+                isScoreFlash: !!((k1.isScoreFlash && rawT >= 0.90) || (k0.isScoreFlash && rawT < 0.80)),
                 cardKind: (rawT >= 0.88 && k1.cardKind) ? k1.cardKind : (k0.cardKind || ""),
                 cardX: k1.cardX ?? k0.cardX ?? bx,
                 cardY: k1.cardY ?? k0.cardY ?? by,
@@ -28131,7 +28270,7 @@
                 offsideLineX: Number.isFinite(k1.offsideLineX) ? k1.offsideLineX : (Number.isFinite(k0.offsideLineX) ? k0.offsideLineX : null),
                 offsideFlag: !!((k1.offsideFlag && rawT >= 0.92) || (k0.offsideFlag && rawT < 0.98)),
                 postShock: !!((k1.postShock && rawT >= 0.92) || (k0.postShock && rawT < 0.55)),
-                blockFlash: !!((k1.blockFlash && rawT >= 0.88) || (k0.blockFlash && rawT < 0.45))
+                blockFlash: !!((k1.blockFlash && rawT >= 0.90) || (k0.blockFlash && rawT < 0.45))
             };
         }
 
@@ -28139,11 +28278,13 @@
             const perfNow = typeof performance !== "undefined" ? performance.now() : nowMs;
             let st = cacheMap.get(wrapEl);
             const curHalf = !!target.secondHalf;
+            const curMatchId = String(target.matchId || "");
             const snapKey = target.cutSnapKey || "";
-            const isHardSnap = !!snapKey && st && st.cutSnappedKey !== snapKey;
+            const isMatchSwitch = !!(st && curMatchId && st.lastMatchId && st.lastMatchId !== curMatchId);
+            const isHardSnap = isMatchSwitch || (!!snapKey && st && st.cutSnappedKey !== snapKey);
 
             // Zamroź bieżące pozycje podczas opadania kurtyny przejściowej (zero teleports przed zakryciem sceny!)
-            if (target.freezePose && st && !st.wasEmpty) {
+            if (target.freezePose && st && !st.wasEmpty && !isMatchSwitch) {
                 st.lastPerfNow = perfNow;
                 return {
                     ...target,
@@ -28156,6 +28297,7 @@
             if (!st || st.wasEmpty || target.empty || st.lastStatus !== target.status || (kind === "fb" && st.lastHalf !== curHalf) || isHardSnap) {
                 st = {
                     lastPerfNow: perfNow,
+                    lastMatchId: curMatchId,
                     lastStatus: target.status,
                     lastHalf: curHalf,
                     cutSnappedKey: snapKey,
@@ -28180,6 +28322,7 @@
             }
             const dt = sportClamp(rawDtMs / 1000, 0.002, 0.050);
             st.lastPerfNow = perfNow;
+            st.lastMatchId = curMatchId;
             st.lastStatus = target.status;
             st.lastHalf = curHalf;
 
@@ -28224,12 +28367,20 @@
                 st.bz = tvLerp(st.bz, target.ball.z || 0, Math.min(1, bAlpha * 1.12));
             }
 
-            return {
+            const dampedResult = {
                 ...target,
                 h: st.h,
                 a: st.a,
                 ball: target.ball ? { ...target.ball, x: st.bx, y: st.by, z: st.bz } : null
             };
+            // NBA: nie pokazuj zielonego błysku wokół obręczy, dopóki wygładzona piłka faktycznie nie doleci do kosza!
+            if (kind === "nba" && dampedResult.isScoreFlash) {
+                const hx = dampedResult.hoopSide === "LEFT" ? 68 : 832;
+                if (Math.hypot(st.bx - hx, st.by - 235) > 22) {
+                    dampedResult.isScoreFlash = false;
+                }
+            }
+            return dampedResult;
         }
 
         /* ---------- REALISTYCZNE BOISKO NBA Z PŁYNNĄ ANIMACJĄ TV 60FPS ---------- */
@@ -28679,7 +28830,7 @@
             }
 
             const f = evalWaypointTimeline(kfs, u, evIdx);
-            const isScoreWindow = f.isScoreFlash || (prevEv && ["SHOT_3_MAKE", "SHOT_2_MAKE", "FT_MAKE"].includes(prevEv.actionKind) && u < 0.16 && (!seamlessInfo || !seamlessInfo.needsCut));
+            const isScoreWindow = !!f.isScoreFlash;
             const baseZone = f.phaseText || "Akcja NBA";
             const finalZone = nextEv?.isClutch && !baseZone.includes("CLUTCH") ? `🔥 CLUTCH · ${baseZone}` : baseZone;
             return {
@@ -28704,9 +28855,10 @@
         }
 
         function buildNBACourtLiveFrame(match, nowMs = getServerNowMs()) {
-            if (match.status === "SCHEDULED") {
+            const matchId = match?.id ? String(match.id) : "";
+            if (!match || match.status === "SCHEDULED") {
                 return {
-                    empty: true, status: "SCHEDULED",
+                    empty: true, matchId, status: "SCHEDULED",
                     h: [], a: [], ball: null, hoopSide: "RIGHT",
                     possession: "HOME", zone: "Czyste boisko przed pierwszym gwizdkiem",
                     quarter: 1, clock: "12:00", shotClock: 24, isScoreFlash: false, transition: null
@@ -28717,7 +28869,7 @@
             if (match.status === "FINISHED" || !plan || !Array.isArray(plan.events) || !plan.events.length) {
                 const base = live.court || buildNBACourtFrame("HOME", "ADVANCE", "RIGHT", 0);
                 return {
-                    empty: false, status: match.status,
+                    empty: false, matchId, status: match.status,
                     h: base.h, a: base.a,
                     ball: { ...base.ball, z: base.ball?.z || 0 },
                     hoopSide: base.hoopSide || "RIGHT",
@@ -28783,20 +28935,21 @@
                         const prevSide = prevEv.team || "HOME";
                         const prevHoop = prevEv.court?.hoopSide || (prevEv.period <= 2 ? (prevSide === "HOME" ? "RIGHT" : "LEFT") : (prevSide === "HOME" ? "LEFT" : "RIGHT"));
                         const prevPose = buildNBAPossessionChoreo(match, nextIdx > 1 ? events[nextIdx - 2] : null, prevEv, nextIdx - 1, prevSide === "HOME", prevHoop, 1.0, null);
-                        return { ...prevPose, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
+                        return { ...prevPose, empty: false, matchId, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
                     }
                     const startPose = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, 0.0, seam);
-                    return { ...startPose, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
+                    return { ...startPose, empty: false, matchId, status: match.status, quarter, clock: clockStr, shotClock, paceMul, ...tr };
                 }
                 const uPlay = (u - cutFrac) / (1 - cutFrac);
                 const frame = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, uPlay, seam);
-                return { ...frame, empty: false, status: match.status, quarter, clock: clockStr, shotClock, paceMul, cutSnapKey: snapKey, transition: null };
+                return { ...frame, empty: false, matchId, status: match.status, quarter, clock: clockStr, shotClock, paceMul, cutSnapKey: snapKey, transition: null };
             }
 
             const frame = buildNBAPossessionChoreo(match, prevEv, nextEv, nextIdx, side === "HOME", hoopSide, u, seam);
             return {
                 ...frame,
                 empty: false,
+                matchId,
                 status: match.status,
                 quarter,
                 clock: clockStr,
@@ -28816,20 +28969,24 @@
             const tx = Number.isFinite(b.toX) ? b.toX : b.x;
             const ty = Number.isFinite(b.toY) ? b.toY : b.y;
             const prog = Number(b.progress || 0);
+            const hx = court.hoopSide === "LEFT" ? 68 : 832;
+            const ballAtHoop = Math.hypot(b.x - hx, b.y - 235) <= 22;
+            const scoreFlashNow = !!(court.isScoreFlash && ballAtHoop);
             let html = "";
             if (isShot && (Math.abs(tx - b.fromX) + Math.abs(ty - b.fromY)) > 10) {
                 const mx = (b.fromX + tx) / 2;
                 const my = Math.min(b.fromY, ty) - 56;
-                // Neutralny kolor w trakcie lotu — zero spojlerowania wyniku przed dotarciem piłki do obręczy!
-                const stroke = prog >= 0.94
-                    ? (kind === "REBOUND" ? "#f87171" : (kind === "MISS" || kind === "MISS_3" || kind === "MISS_2") ? "#fb923c" : "#4ade80")
-                    : "#e2e8f0";
-                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" opacity="${prog >= 0.94 ? "0.78" : "0.52"}"/>`;
+                // Strefa wokół kosza i tor lotu pozostają w 100% neutralne przez cały czas lotu piłki!
+                const stroke = isMake
+                    ? (scoreFlashNow ? "#4ade80" : "#e2e8f0")
+                    : (prog >= 0.96 && ballAtHoop)
+                        ? (kind === "REBOUND" ? "#f87171" : "#fb923c")
+                        : "#e2e8f0";
+                html += `<path d="M${b.fromX.toFixed(1)} ${b.fromY.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}" fill="none" stroke="${stroke}" stroke-width="2.4" stroke-linecap="round" opacity="${scoreFlashNow ? "0.78" : "0.52"}"/>`;
             } else if (isPass && (Math.abs(tx - b.fromX) + Math.abs(ty - b.fromY)) > 14) {
                 html += `<line x1="${b.fromX.toFixed(1)}" y1="${b.fromY.toFixed(1)}" x2="${tx.toFixed(1)}" y2="${ty.toFixed(1)}" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 5" opacity="0.52"/>`;
             }
-            if (court.isScoreFlash || (isMake && prog >= 0.96)) {
-                const hx = court.hoopSide === "LEFT" ? 68 : 832;
+            if (scoreFlashNow) {
                 html += `<circle cx="${hx}" cy="235" r="24" fill="none" stroke="#4ade80" stroke-width="3.4" opacity="0.92"/>`;
             }
             if (court.blockFlash) {
@@ -29856,10 +30013,10 @@
             const lifeAmp = (zoneKind === "BUILD" ? 1.4 : zoneKind === "ATT" ? 2.5 : 1.9) * fatigue;
             const lifePh = exactDisplayMin * (zoneKind === "BUILD" ? 1.32 : zoneKind === "ATT" ? 2.0 : 1.64);
             for (let i = 1; i < 11; i++) {
-                const bx = bxRefForMicroRun(bx, beat.endSnap.bx);
+                const refBx = bxRefForMicroRun(bx, beat.endSnap.bx);
                 // Celowe pokazywanie się do podania zamiast losowego kołysania
-                const towardH = (beat.toTeam === "H" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (bx - h[i][0]) * 0.012)) : 0;
-                const towardA = (beat.toTeam === "A" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (bx - a[i][0]) * 0.012)) : 0;
+                const towardH = (beat.toTeam === "H" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (refBx - h[i][0]) * 0.012)) : 0;
+                const towardA = (beat.toTeam === "A" && i !== beat.toCarrier) ? Math.max(-2.2, Math.min(2.2, (refBx - a[i][0]) * 0.012)) : 0;
                 h[i][0] = sportClamp(h[i][0] + Math.sin(lifePh + i * 1.9) * lifeAmp + towardH, 52, 848);
                 h[i][1] = sportClamp(h[i][1] + Math.cos(lifePh * 0.85 + i * 2.3) * (lifeAmp * 1.05), 44, 456);
                 a[i][0] = sportClamp(a[i][0] + Math.sin(lifePh * 0.92 + i * 2.7) * lifeAmp + towardA, 52, 848);
@@ -29935,9 +30092,7 @@
                 const startMin = Math.max(minStartFloor, climaxMin - leadSpan);
                 if (climaxMin - startMin < 0.65) continue;
 
-                const inCutDur = 0.01;
-                const inCutEndMin = Math.min(climaxMin - 0.40, startMin + inCutDur);
-                if (inCutEndMin <= startMin + 0.04) continue;
+                const inCutEndMin = startMin;
 
                 let nextSameHalfClimax = halfMax + 1.5;
                 for (let j = i + 1; j < sorted.length; j++) {
@@ -29954,7 +30109,7 @@
                 let playEndMin = Math.min(halfMax - outCutDur, climaxMin + baseTail, maxPlayEndByNext);
                 playEndMin = Math.max(climaxMin + 0.18, Math.min(halfMax - outCutDur, playEndMin));
                 const endMin = Math.min(halfMax, playEndMin + outCutDur);
-                if (!(startMin < inCutEndMin && inCutEndMin < climaxMin && climaxMin < playEndMin && playEndMin < endMin)) continue;
+                if (!(startMin < climaxMin && climaxMin < playEndMin && playEndMin <= endMin)) continue;
 
                 const lblLo = String(ev.label || "").toLowerCase();
                 let cutInLabel = "⚽ Aurum TV";
@@ -30572,11 +30727,12 @@
         }
 
         function buildFootballPitchFrame(match, nowMs = getServerNowMs()) {
-            const homeForm = getTeamFormationName(match.homeTeam);
-            const awayForm = getTeamFormationName(match.awayTeam);
-            if (match.status === "SCHEDULED") {
+            const matchId = match?.id ? String(match.id) : "";
+            const homeForm = getTeamFormationName(match?.homeTeam);
+            const awayForm = getTeamFormationName(match?.awayTeam);
+            if (!match || match.status === "SCHEDULED") {
                 return {
-                    empty: true, status: "SCHEDULED",
+                    empty: true, matchId, status: "SCHEDULED",
                     homeForm, awayForm,
                     h: [], a: [], ball: null,
                     possession: "H", secondHalf: false,
@@ -30585,73 +30741,90 @@
                 };
             }
             if (!match.simPlan && match.status === "LIVE") {
-                match.simPlan = generateMatchSimulationPlan(match);
+                try { match.simPlan = generateMatchSimulationPlan(match); } catch (err) { console.error("Błąd odtwarzania simPlan dla meczu", matchId, err); }
             }
             const { exactDisplayMin } = getFootballDisplayClock(match, nowMs);
             const secondHalf = exactDisplayMin > 45;
             const homeAttacksRight = !secondHalf;
             const possH = match.simPlan?.finalStats?.possH || 50;
 
+            const makeFallbackFrame = (zoneText) => {
+                const sh = createTacticalShape(x => (homeAttacksRight ? x : 900 - x), x => (homeAttacksRight ? 900 - x : x), 0, 0, { attForm: homeForm, defForm: awayForm });
+                return {
+                    empty: false, matchId, status: match.status,
+                    homeForm, awayForm,
+                    h: sh.att, a: sh.def, hOut: [], aOut: [],
+                    ball: { x: 450, y: 250, z: 0, fromX: 450, fromY: 250, toX: 450, toY: 250, kind: "PASS", progress: 0.5 },
+                    possession: "H", secondHalf, actionKind: "PASS",
+                    zone: zoneText, isGoal: false, transition: null
+                };
+            };
+
             if (match.status === "FINISHED") {
                 const tl = Array.isArray(match.simPlan?.timeline) ? match.simPlan.timeline : (match.simPlan?.goalEvents || []);
                 const last = tl[tl.length - 1];
                 const sh = createTacticalShape(x => (homeAttacksRight ? x : 900 - x), x => (homeAttacksRight ? 900 - x : x), 0, 0, { attForm: homeForm, defForm: awayForm });
                 return {
-                    empty: false, status: "FINISHED",
+                    empty: false, matchId, status: "FINISHED",
                     homeForm, awayForm,
-                    h: sh.att, a: sh.def,
+                    h: sh.att, a: sh.def, hOut: [], aOut: [],
                     ball: { x: 450, y: 250, z: 0, fromX: 450, fromY: 250, toX: 450, toY: 250, kind: "FT" },
                     possession: "H", secondHalf, actionKind: "FT",
-                    zone: `Koniec meczu (${match.homeScore}:${match.awayScore})${last ? ` · Ost. akcja ${last.minute}'` : ""}`,
+                    zone: `Koniec meczu (${match.homeScore ?? 0}:${match.awayScore ?? 0})${last ? ` · Ost. akcja ${last.minute}'` : ""}`,
                     isGoal: false
                 };
             }
 
-            // 1. Przerwa 45' (krótkie, delikatne przejście zmiany stron bez długiego czarnego ekranu)
-            if (exactDisplayMin >= 44.88 && exactDisplayMin <= 45.12) {
-                const htT = sportClamp((exactDisplayMin - 44.88) / (45.12 - 44.88), 0, 1);
-                const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 2. POŁOWA · ZMIANA STRON", 0.68);
-                const pose = htT < 0.44
-                    ? { ...evalFootballOpenPlay(match, 44.88, possH, homeForm, awayForm), secondHalf: false }
-                    : { ...evalFootballOpenPlay(match, 45.12, possH, homeForm, awayForm), secondHalf: true };
-                return { ...pose, empty: false, status: match.status, homeForm, awayForm, ...tr };
-            }
-
-            // 2. Kluczowe akcje z timeline 1:1 z zegarem — ciągłe budowanie ataku pozycyjnego, zero czarnego przerywnika!
-            const windows = getFootballChoreographyWindows(match);
-            const activeWin = windows.find(w => exactDisplayMin >= w.startMin && exactDisplayMin <= w.endMin);
-            if (activeWin) {
-                const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
-                return { ...hf, empty: false, status: match.status, secondHalf, homeForm, awayForm, transition: null };
-            }
-
-            // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn (+ automatyczna adaptacja po czerwonej kartce)
-            const openFrame = evalFootballOpenPlay(match, exactDisplayMin, possH, homeForm, awayForm);
-            const reds = getActiveRedCardsAtMinute(match, exactDisplayMin);
-            if (reds.homeOut.length || reds.awayOut.length) {
-                const hDef = getFormationDef(homeForm), aDef = getFormationDef(awayForm);
-                const axH = x => (homeAttacksRight ? x : 900 - x);
-                const axA = x => (homeAttacksRight ? 900 - x : x);
-                const hPts = openFrame.h.map(p => [p[0], p[1]]);
-                const aPts = openFrame.a.map(p => [p[0], p[1]]);
-                if (reds.homeOut.length) rebalanceFormationForRedCards(hPts, hDef, reds.homeOut, axH, openFrame.possession === "H");
-                if (reds.awayOut.length) rebalanceFormationForRedCards(aPts, aDef, reds.awayOut, axA, openFrame.possession === "A");
-                let cIdx = openFrame.carrierIdx;
-                const cOut = openFrame.carrierSide === "H" ? reds.homeOut : (openFrame.carrierSide === "A" ? reds.awayOut : []);
-                if (cIdx >= 0 && cOut.includes(cIdx)) {
-                    const cArr = openFrame.carrierSide === "H" ? hPts : aPts;
-                    let best = 0, bestD = Infinity;
-                    for (let i = 1; i < cArr.length; i++) {
-                        if (cOut.includes(i)) continue;
-                        const d = Math.hypot(cArr[i][0] - openFrame.ball.x, cArr[i][1] - openFrame.ball.y);
-                        if (d < bestD) { bestD = d; best = i; }
-                    }
-                    cIdx = best;
-                    openFrame.ball = { ...openFrame.ball, x: cArr[cIdx][0], y: cArr[cIdx][1] };
+            try {
+                // 1. Przerwa 45' (krótkie, delikatne przejście zmiany stron bez długiego czarnego ekranu)
+                if (exactDisplayMin >= 44.88 && exactDisplayMin <= 45.12) {
+                    const htT = sportClamp((exactDisplayMin - 44.88) / (45.12 - 44.88), 0, 1);
+                    const tr = computeCutTransitionState(htT, "fb:ht:45", "🔄 2. POŁOWA · ZMIANA STRON", 0.68);
+                    const pose = htT < 0.44
+                        ? { ...evalFootballOpenPlay(match, 44.88, possH, homeForm, awayForm), secondHalf: false }
+                        : { ...evalFootballOpenPlay(match, 45.12, possH, homeForm, awayForm), secondHalf: true };
+                    return { ...pose, empty: false, matchId, status: match.status, homeForm, awayForm, ...tr };
                 }
-                return { ...openFrame, h: hPts, a: aPts, carrierIdx: cIdx, hOut: reds.homeOut, aOut: reds.awayOut, status: match.status, secondHalf, homeForm, awayForm, transition: null };
+
+                // 2. Kluczowe akcje z timeline 1:1 z zegarem — ciągłe budowanie ataku pozycyjnego, zero czarnego przerywnika!
+                const windows = getFootballChoreographyWindows(match);
+                const activeWin = windows.find(w => exactDisplayMin >= w.startMin && exactDisplayMin <= w.endMin);
+                if (activeWin) {
+                    const hf = buildFootballHighlightFrame(activeWin, exactDisplayMin, homeAttacksRight, null, homeForm, awayForm);
+                    return { ...hf, empty: false, matchId, status: match.status, secondHalf, homeForm, awayForm, transition: null };
+                }
+
+                // 3. Otwarta gra pozycyjna w prawdziwych formacjach obu drużyn (+ automatyczna adaptacja po czerwonej kartce)
+                const openFrame = evalFootballOpenPlay(match, exactDisplayMin, possH, homeForm, awayForm);
+                const reds = getActiveRedCardsAtMinute(match, exactDisplayMin);
+                if (reds.homeOut.length || reds.awayOut.length) {
+                    const hDef = getFormationDef(homeForm), aDef = getFormationDef(awayForm);
+                    const axH = x => (homeAttacksRight ? x : 900 - x);
+                    const axA = x => (homeAttacksRight ? 900 - x : x);
+                    const hPts = openFrame.h.map(p => [p[0], p[1]]);
+                    const aPts = openFrame.a.map(p => [p[0], p[1]]);
+                    if (reds.homeOut.length) rebalanceFormationForRedCards(hPts, hDef, reds.homeOut, axH, openFrame.possession === "H");
+                    if (reds.awayOut.length) rebalanceFormationForRedCards(aPts, aDef, reds.awayOut, axA, openFrame.possession === "A");
+                    let cIdx = openFrame.carrierIdx;
+                    const cOut = openFrame.carrierSide === "H" ? reds.homeOut : (openFrame.carrierSide === "A" ? reds.awayOut : []);
+                    if (cIdx >= 0 && cOut.includes(cIdx)) {
+                        const cArr = openFrame.carrierSide === "H" ? hPts : aPts;
+                        let best = 0, bestD = Infinity;
+                        for (let i = 1; i < cArr.length; i++) {
+                            if (cOut.includes(i)) continue;
+                            const d = Math.hypot(cArr[i][0] - openFrame.ball.x, cArr[i][1] - openFrame.ball.y);
+                            if (d < bestD) { bestD = d; best = i; }
+                        }
+                        cIdx = best;
+                        openFrame.ball = { ...openFrame.ball, x: cArr[cIdx][0], y: cArr[cIdx][1] };
+                    }
+                    return { ...openFrame, matchId, h: hPts, a: aPts, carrierIdx: cIdx, hOut: reds.homeOut, aOut: reds.awayOut, status: match.status, secondHalf, homeForm, awayForm, transition: null };
+                }
+                return { ...openFrame, matchId, hOut: [], aOut: [], status: match.status, secondHalf, homeForm, awayForm, transition: null };
+            } catch (err) {
+                console.error("Błąd renderowania klatki boiska dla meczu", matchId, err);
+                return makeFallbackFrame("Budowanie ataku pozycyjnego");
             }
-            return { ...openFrame, hOut: [], aOut: [], status: match.status, secondHalf, homeForm, awayForm, transition: null };
         }
 
         function getFootballPitchActionOverlayHTML(frame) {
@@ -30746,6 +30919,8 @@
 
         function patchFootballPitchContainerDOM(wrapEl, match) {
             if (!wrapEl || !match) return false;
+            const wrapMatchId = wrapEl.getAttribute("data-match-id");
+            if (wrapMatchId && String(wrapMatchId) !== String(match.id)) return false;
             const now = getServerNowMs();
             const rawFrame = buildFootballPitchFrame(match, now);
             const possEl = wrapEl.querySelector('[data-fb-hud-poss="1"]');
@@ -30851,6 +31026,9 @@
         }
 
         function renderFootballLivePreview(match) {
+            if (match.status === "LIVE" && !match.simPlan) {
+                try { match.simPlan = generateMatchSimulationPlan(match); } catch (err) { console.error("Błąd odtwarzania simPlan:", err); }
+            }
             const disp = getFootballDisplayClock(match, getServerNowMs());
             const min = disp.minute;
             const hs = disp.hs, as = disp.as;
@@ -30957,7 +31135,8 @@
         }
 
         function renderSportsLivePreview() {
-            const match = findAnyMatchById(activeSportsLiveMatchId);
+            const targetId = String(activeSportsLiveMatchId || "");
+            const match = targetId ? findAnyMatchById(targetId) : null;
             if (!match) return closeSportsLive();
             const title = document.getElementById("sportsLiveTitle");
             const body = document.getElementById("sportsLiveBody");
@@ -30969,11 +31148,16 @@
                     ? `🏀 NBA · ${match.homeTeam} vs ${match.awayTeam}`
                     : `⚽ ${match.league || "Piłka Nożna"} · ${match.homeTeam} vs ${match.awayTeam}`;
             const key = `${sportKind}:${match.id}`;
-            if (body.dataset.liveRenderedKey === key) {
+            if (body.dataset.liveRenderedKey === key && body.dataset.activeMatchId === String(match.id)) {
                 if (sportKind === "darts") renderDartsLivePreview(match);
                 else if (sportKind === "basketball") renderBasketballLivePreview(match);
                 else renderFootballLivePreview(match);
             } else {
+                const oldFbWrap = body.querySelector("[data-fb-pitch-wrap]");
+                if (oldFbWrap) fbSmoothStateMap.delete(oldFbWrap);
+                const oldNbaWrap = body.querySelector("[data-nba-court-wrap]");
+                if (oldNbaWrap) nbaSmoothStateMap.delete(oldNbaWrap);
+                body.dataset.activeMatchId = String(match.id);
                 body.innerHTML = sportKind === "darts"
                     ? renderDartsLivePreview(match)
                     : sportKind === "basketball"
@@ -31123,6 +31307,9 @@
                     const arch = state.settledMatches?.[ent.matchId];
                     visualHtml = `<div class="muted" style="font-size:.8rem;">Wynik zarchiwizowany: <b>${arch ? `${arch.hs}:${arch.as}` : (refLeg.finalScore || "—")}</b></div>`;
                 } else if (sport === "football") {
+                    if (m.status === "LIVE" && !m.simPlan) {
+                        try { m.simPlan = generateMatchSimulationPlan(m); } catch (_) {}
+                    }
                     if (m.status === "LIVE" && m.simPlan) {
                         const tl = Array.isArray(m.simPlan.timeline) ? m.simPlan.timeline : (m.simPlan.goalEvents || []);
                         const curMinInit = fbDispInit ? fbDispInit.minute : (m.liveMinute || 1);
